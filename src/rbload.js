@@ -1,0 +1,43 @@
+/* ---------- Microsoft Rocketbox avatars (MIT licence) — photo-scanned heads, retargeted onto the game skeleton ---------- */
+const RBX=(()=>{
+const BN=['hips','spine','chest','head','uL','fL','hL','uR','fR','hR','tL','sL','oL','tR','sR','oR','eL','eR'],PARI=[-1,0,1,2,2,4,5,2,7,8,0,10,11,0,13,14,3,3];
+const BASE=(window.__RB_BASE!==undefined?window.__RB_BASE:'rb/'),TLd=new THREE.TextureLoader(),ANI=Math.min(8,renderer.capabilities.getMaxAnisotropy()),cache={};
+function tx(P,k,srgb){const u=P[k];if(!u)return null;const t=TLd.load(u);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;return t}
+function decode(M,buf){
+  const V=M.V,o=M.offs,A=(T,k,n)=>new T(buf,o[k],n);
+  const q=A(Uint16Array,0,V*3),n8=A(Int8Array,1,V*4),u16=A(Uint16Array,2,V*2),s8=A(Uint8Array,3,V*4),w8=A(Uint8Array,4,V*4);
+  const P=new Float32Array(V*3),N=new Float32Array(V*3),U=new Float32Array(V*2);
+  for(let i=0;i<V*3;i++){const k=i%3;P[i]=M.pmin[k]+q[i]/65535*(M.pmax[k]-M.pmin[k])}
+  for(let i=0;i<V;i++){const x=n8[i*4]/127,y=n8[i*4+1]/127,z=n8[i*4+2]/127,l=1/(Math.hypot(x,y,z)||1);N[i*3]=x*l;N[i*3+1]=y*l;N[i*3+2]=z*l}
+  for(let i=0;i<V*2;i++){const k=i%2;U[i]=M.umin[k]+u16[i]/65535*(M.umax[k]-M.umin[k])}
+  const IT=M.i32?Uint32Array:Uint16Array,morph=(ki,kd,n)=>{const ix=A(IT,ki,n),d=A(Int16Array,kd,n*3),out=new Float32Array(V*3);for(let j=0;j<n;j++){const v=ix[j]*3;out[v]=d[j*3]*M.ms;out[v+1]=d[j*3+1]*M.ms;out[v+2]=d[j*3+2]*M.ms}return out};
+  const fist=morph(5,6,M.nf),blink=morph(7,8,M.nb),idx=new IT(buf.slice(o[9],o[9]+M.I*IT.BYTES_PER_ELEMENT));
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(s8),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(w8),4,true));
+  g.morphAttributes.position=[new THREE.BufferAttribute(blink,3),new THREE.BufferAttribute(fist,3)];
+  g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(idx,1));for(const[s,c,m]of M.groups)g.addGroup(s,c,m);
+  {const hc=[M.J.head[0],M.J.head[1]+.13,M.J.head[2]-.01],seen=new Uint8Array(V);const hm=M.mats.indexOf('opacity');for(const[s0,c,m]of M.groups)if(m===hm)for(let t=s0;t<s0+c;t++){const v=idx[t];if(seen[v])continue;seen[v]=1;
+    let rx=P[v*3]-hc[0],ry=P[v*3+1]-hc[1],rz=P[v*3+2]-hc[2];const rl=1/(Math.hypot(rx,ry,rz)||1);rx=rx*rl*.8+N[v*3]*.2;ry=ry*rl*.8+N[v*3+1]*.2;rz=rz*rl*.8+N[v*3+2]*.2;const nl=1/(Math.hypot(rx,ry,rz)||1);N[v*3]=rx*nl;N[v*3+1]=ry*nl;N[v*3+2]=rz*nl}}
+  g.computeBoundingSphere();g.boundingSphere.radius+=.6;return g}
+function skel(J){const pos=[],inv=[];BN.forEach((k,i)=>{const p=PARI[i],j=J[k];pos.push(new THREE.Vector3(j[0]-(p>=0?J[BN[p]][0]:0),j[1]-(p>=0?J[BN[p]][1]:0),j[2]-(p>=0?J[BN[p]][2]:0)));inv.push(new THREE.Matrix4().makeTranslation(-j[0],-j[1],-j[2]))});return{pos,inv,hip:J.hips[1]}}
+// gentle subsurface wrap for photo-textured skin + softened self-shadowing
+const SOFTSH=k=>THREE.ShaderChunk.lights_fragment_begin.split('? getShadow( directionalShadowMap').join('? '+k.toFixed(2)+'+'+(1-k).toFixed(2)+'*getShadow( directionalShadowMap');
+const SKIN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',SOFTSH(.2)).replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );',
+  '{float wr=dot(geometry.normal,directLight.direction);vec3 wv=vec3(.22,.1,.06);vec3 sss=directLight.color*clamp((vec3(wr)+wv)/(1.+wv),0.,1.);\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nsss*=PI;\n#endif\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * sss * BRDF_Diffuse_Lambert( material.diffuseColor );}'))};
+function mats(P,M){
+  const sk=(o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({skinning:true,morphTargets:true,metalness:0,envMapIntensity:.3},o));m.onBeforeCompile=SKIN;m.customProgramCacheKey=()=>'rbskin2';return m};
+  return M.mats.map(k=>{
+    if(k==='opacity'){const h=new THREE.MeshStandardMaterial({map:tx(P,'opacity',true),alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.15,skinning:true,morphTargets:true});h.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <lights_fragment_begin>',SOFTSH(.5))};h.customProgramCacheKey=()=>'rbhair';return h}
+    if(k==='head')return sk({map:tx(P,'head',true),normalMap:tx(P,'head_n'),normalScale:new THREE.Vector2(.7,.7),roughnessMap:tx(P,'head_r'),roughness:1});
+    if(k==='body')return sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(.9,.9),roughness:.74});
+    if(k==='glasses')return new THREE.MeshStandardMaterial({color:0x15181a,roughness:.08,metalness:.3,transparent:true,opacity:.75,envMapIntensity:1,skinning:true,morphTargets:true});
+    const m=new THREE.MeshStandardMaterial({map:tx(P,k,true),normalMap:tx(P,k+'_n'),roughness:.55,metalness:.1,envMapIntensity:.5,skinning:true,morphTargets:true});if(!m.map)m.color.set(0x2a2d30);return m})}
+function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fail:false};
+  fetch(BASE+n+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
+    const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+    const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];
+    const M=H.meta;A.geo=decode(M,u.buffer);A.sk=skel(M.J);A.mats=mats(P,M);A.h=M.pmax[1];A.ready=true})
+    .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
+  return A}
+return{load,BN,PARI,cache}})();

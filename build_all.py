@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Portable build for White City (replaces the old mk.sh).
+
+Usage:  python build_all.py            (from the repo root, any OS)
+Output: dist/index.html  -> production page (three.js from CDN) — this is what gets published
+        www/index.html   -> local test page (uses www/three.min.js), served by serve.py
+Then runs `node --check` on the main game script if node is installed.
+"""
+import os, sys, shutil, subprocess
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(ROOT, 'src')
+DIST = os.path.join(ROOT, 'dist')
+WWW = os.path.join(ROOT, 'www')
+CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
+
+# Order matters: each patcher edits index.html/test.html in place and asserts its anchors.
+STEPS = ['build.py', 'build3.py', 'build4.py', 'build5.py', 'build6.py', 'build7.py',
+         'build8.py', 'build9.py', 'build10.py', 'build11.py', 'skywater.py', 'build12.py',
+         'build13.py', 'build14.py', 'build15.py', 'build16.py', 'build17.py', 'build18.py',
+         'build19.py']
+
+
+def main():
+    os.makedirs(DIST, exist_ok=True)
+    os.chdir(SRC)
+    shutil.copy('index_v1.html', 'index.html')
+    shutil.copy('test_v1.html', 'test.html')
+    for st in STEPS:
+        args = [sys.executable, st] + ([] if st == 'build.py' else ['index.html', 'test.html'])
+        # PYTHONUTF8 so open() reads the Hebrew sources correctly on Windows (default cp1252 would break)
+        r = subprocess.run(args, stdout=subprocess.DEVNULL, env=dict(os.environ, PYTHONUTF8='1'))
+        if r.returncode:
+            sys.exit('BUILD FAILED at ' + st)
+    t = open('test.html', encoding='utf-8').read()
+    open(os.path.join(WWW, 'index.html'), 'w', encoding='utf-8').write(t.replace(CDN, 'three.min.js'))
+    s = open('index.html', encoding='utf-8').read()
+    open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8').write(s)
+    i = s.index('use strict'); a = s.rindex('<script>', 0, i) + 8; j = s.index('</script>', i)
+    chk = os.path.join(DIST, '_check.js')
+    open(chk, 'w', encoding='utf-8').write(s[a:j])
+    if shutil.which('node'):
+        r = subprocess.run(['node', '--check', chk])
+        if r.returncode:
+            sys.exit('SYNTAX ERROR in built script (see above)')
+    os.remove('index.html'); os.remove('test.html')
+    print('BUILD OK  ->  dist/index.html (%d KB), www/index.html' % (len(s) // 1024))
+
+
+if __name__ == '__main__':
+    main()

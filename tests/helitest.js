@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:900,height:560}});p.on('pageerror',e=>console.log('PAGEERR',e.message,(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error')console.log('ERR',m.text().slice(0,200))});
+await p.goto('http://localhost:8080/index.html#test',{waitUntil:'domcontentloaded',timeout:180000});await p.waitForFunction(()=>window.__go,null,{timeout:200000});
+await p.evaluate(()=>{window.__go(9);const W=__wc;W.exitCar(true);W.game.hour=10.5;window.__cam=null;window.requestAnimationFrame=()=>0});await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>{const W=__wc,V=__veh.H0,h=W.player.hum;h.x=V.p.x-2;h.z=V.p.z;__veh.enter(V);W.inp.lastMouse=-99;const k=W.inp.k,out=[];let t=0;
+  const S=n=>{for(let i=0;i<n;i++){W.step(1/30);t+=1/30}};const rec=tag=>out.push([tag,t.toFixed(1),'p',V.p.x.toFixed(1),V.p.y.toFixed(1),V.p.z.toFixed(1),'v',V.v.x.toFixed(1),V.v.y.toFixed(1),V.v.z.toFixed(1),'yaw',(V.yaw*57.3).toFixed(0),'rr',V.rr.toFixed(2),V.onG?'G':'A',V.dead?'DEAD':''].join(' '));
+  S(150);rec('spool');k.ShiftLeft=true;S(90);rec('climb');k.ShiftLeft=false;S(60);rec('hover');k.KeyW=true;S(120);rec('fwd');k.KeyW=false;S(60);rec('rel');k.KeyD=true;S(60);rec('right');k.KeyD=false;k.KeyE=true;S(45);rec('yawE');k.KeyE=false;
+  k.ControlLeft=true;for(let i=0;i<40&&!V.onG;i++)S(15);k.ControlLeft=false;rec('landed');S(30);rec('after');for(let i=0;i<4;i++)W.frame(1/30);return out.join('\n')}));
+await p.screenshot({path:'shots/heli1.png',timeout:300000});
+await p.evaluate(()=>{const W=__wc,k=W.inp.k;k.ShiftLeft=true;for(let i=0;i<60;i++){W.step(1/30)}k.ShiftLeft=false;k.KeyW=true;for(let i=0;i<30;i++){W.step(1/30)}k.KeyW=false;for(let i=0;i<6;i++){W.step(1/30);W.frame(1/30)}});
+await p.screenshot({path:'shots/heli2.png',timeout:300000});console.log('shots');
+await b.close()})();

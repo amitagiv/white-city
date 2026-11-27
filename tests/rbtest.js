@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:900,height:560}});p.on('pageerror',e=>console.log('PAGEERR',e.message,(e.stack||'').split('\n')[1]));
+await p.goto('http://localhost:8080/index.html#test',{waitUntil:'domcontentloaded',timeout:180000});await p.waitForFunction(()=>window.__go,null,{timeout:200000});
+await p.evaluate(()=>{window.__go(9);const W=__wc;W.exitCar(true);W.game.hour=10.5;window.requestAnimationFrame=()=>0});await p.waitForTimeout(1200);
+console.log(await p.evaluate(()=>{const W=__wc;let c=W.cars.find(c=>!c.driver&&!c.dead&&!c.cop);W.enterCar(c);for(let i=0;i<60;i++)W.step(1/30);
+  const a=__nodeP(1,3),b2=__nodeP(2,3);c.x=a[0]+6;c.z=a[1]-3;c.h=Math.atan2(b2[0]-a[0],b2[1]-a[1]);c.vx=Math.sin(c.h)*20;c.vz=Math.cos(c.h)*20;c.vf=20;W.setStars(3);W.game.rbT=.5;
+  let log='nodes '+a+' '+b2+' h '+c.h.toFixed(2);const k=W.inp.k;k.KeyW=true;for(let i=0;i<90;i++){W.step(1/30);if(i%15==0)log+=' | '+i+' b'+__BLOCKS.length+' v'+(W.player.car?W.player.car.vf.toFixed(0):'x')}k.KeyW=false;
+  const B=__BLOCKS[0];if(B){const c0=B.cars[0];window.__rb=c0;log+=' block at '+c0.x.toFixed(0)+','+c0.z.toFixed(0)}return log}));
+await p.evaluate(()=>{const c=window.__rb;if(!c)return;const h=__wc.player.hum;window.__cam=T=>[new T.Vector3(c.x-14,5,c.z+4),new T.Vector3(c.x,1,c.z),50];for(let i=0;i<3;i++)__wc.frame(1/30)});
+await p.screenshot({path:'shots/rb.png',timeout:300000});
+await b.close()})();

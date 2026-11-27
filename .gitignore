@@ -1,0 +1,7 @@
+node_modules/
+shots/
+dist/_check.js
+src/index.html
+src/test.html
+__pycache__/
+*.pyc

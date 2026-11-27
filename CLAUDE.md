@@ -1,0 +1,266 @@
+# CLAUDE.md — White City (עיר לבנה)
+
+This is a GTA-style open-world browser game. It has a Tel-Aviv-like Bauhaus city, cars, buses and trucks, planes, jets, helicopters, boats, police, boxing, an island, a forest and a town. It is built as **one self-contained HTML page** on **three.js r128**. There is no bundler, no npm and no framework.
+
+All UI text is **Hebrew (RTL)**. Keep any new in-game text in Hebrew.
+
+The owner is Amit. He gives short, enthusiastic, informal feedback in English ("make it look like real life", "make no mistakes"). He cares most about the following, roughly in this order:
+
+- Visual realism: vehicles, lighting, characters.
+- Movement and animation that look human.
+- Flight that is fun: arcade-fast and hard to crash.
+- More content: vehicles, map areas.
+
+## Golden rules
+
+1. **Never hand-edit `dist/index.html` or `www/index.html`.** They are build outputs. Edit the files in `src/`, then run `python build_all.py`.
+2. **Every patch must apply exactly once.** Builders are `src/build*.py`. Each one is a list `R=[(anchor, replacement), ...]` that is string-replaced into `index.html` and `test.html`, and each has `assert s.count(anchor)==1`.
+   - If you change code that a later builder anchors on, that builder breaks. Run the build after every change.
+   - Prefer adding new code to a module `.js` file, or a new anchor in the newest builder, over rewriting old anchors.
+3. **Build order matters.** See `STEPS` in `build_all.py`:
+   - build, build3…build11, skywater, build12…build19.
+   - A new feature normally becomes a new `src/build20.py` plus an optional new `src/<feature>.js`.
+   - Add it to `STEPS`.
+4. **Bump the version label** in `src/build5.py`. Search for `גרסה 32`, which is shown in the corner in-game. Use the form `גרסה NN · <short Hebrew summary>`.
+5. **Always run `node --check`.** `build_all.py` does this automatically. A syntax error gives a black screen with no message.
+6. **Verify visually before claiming something works.** Serve `www/`, open it, and take screenshots (see Testing). Look at the frames yourself. Many past "fixes" only became right after looking at strips of frames.
+7. Keep everything free and redistributable (CC0, MIT or similar). See Assets.
+
+## Repo layout
+
+```
+build_all.py        portable build (replaces old mk.sh). Writes dist/index.html + www/index.html
+serve.py            static server for www/ on :8080
+src/
+  index_v1.html     base page (production: three.js from cdnjs)
+  test_v1.html      same base, title "TEST …" (used to produce www/index.html with local three.min.js)
+  build.py … build19.py, skywater.py   ordered patchers (see table)
+  *.js              feature modules concatenated in by the builders
+  ext/              generated data modules + textures inlined at build time
+    mocap.js        CMU mocap clips retargeted to Rocketbox skeleton (walk/run/idle…)
+    moves.js        MOVES: extra mocap (roll, dive, vault, climb, swim, falls, getups…)
+    box.js          BOXMC: boxing clips (jab, cross, hook, uppercut, guard, slip, kick, knee…)
+    emotes.js       emote clips (dance, wave…)
+    ezt.js          ez-tree procedural tree generator (MIT)
+    tex/            bark + leaf-card textures (inlined as base64 by build4)
+  legacy/           old/merged sources kept for reference only (NOT built)
+www/                what the browser loads (also the asset set for publishing)
+  three.min.js      three r128 for local testing
+  rb/               Microsoft Rocketbox avatars converted to JSON + textures (loaded at runtime)
+  env/              HDRI environment maps (Poly Haven CC0) as RGBE-ish PNG
+  tex/              asphalt / sand PBR textures (Poly Haven CC0, 1k)
+  index.html        build output (test build)
+dist/index.html     build output (production build — this is what gets published)
+tools/mocap/        python tools used to generate src/ext/*.js from CMU BVH files
+tools/hdr/          hdr2png.py (HDRI -> env PNG)
+tests/              Playwright scripts (screenshots, flight/turn tests, movement tests)
+```
+
+## Builders: what each patch adds
+
+| builder | module(s) | adds |
+|---|---|---|
+| build.py | cars.js | car models, traffic cars |
+| build3.py | ext/mocap.js, people2.js, anim.js | humans, Rocketbox people, mocap animation (`mocapPose`) |
+| build4.py | ext/ezt.js, nature.js, ext/tex | trees, bushes, roofs/solar/dishes, nature props |
+| build5.py | rbload.js, rbgame.js | Rocketbox loader + game hookup. **Also holds the version label** |
+| build6.py | aoenv.js | AO / environment lighting |
+| build7.py | weather.js | weather, rain, time of day |
+| build8.py | mp.js | multiplayer via Claude artifact `room` capability (`window.claude.use`) |
+| build9.py | ext/emotes.js, emote.js | emote wheel (G) |
+| build10.py | air.js | `VEH` module: planes, jets, biz jet, helicopters, boats, airport/runway, map, HUD, vehicle camera, vehicle audio, decals |
+| build11.py | island.js | the southern/western island |
+| skywater.py | — | sky + water shaders |
+| build12.py | ext/moves.js, moves.js | movement: roll, dive, crouch, swim, ragdoll falls/getups, vault/climb parkour, foot anti-crossing (`footLines`) |
+| build13.py | dmg.js | car damage (dents, cracked glass), police roadblocks, police helicopter chases |
+| build14.py | — | PBR/HDR post pipeline, colour grade, bloom, god rays |
+| build15.py | — | animation fixes: upright stiff back, posture, skin shading |
+| build16.py | ext/box.js | boxing combos, guard, slip, kick, knee |
+| build17.py | forest.js | southern forest, bridge, town, lake, tower; 24-bit depth buffer |
+| build18.py | bus.js | buses (Egged/Dan/Kavim liveries) and trucks in traffic |
+| build19.py | — | camera motion blur, live HDR cube reflections (CENV), metallic paint flakes |
+
+`air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
+
+## Key systems and where to find them
+
+- **Main loop / globals.** These are in `index_v1.html`: `game`, `player` (`player.hum`, `player.car`, `player.veh`), `humans`, `cars`, `inp`, `act(code)` key handler, `POST` (render pipeline), `CT` car types.
+- **Vehicles (`air.js`, `VEH`).**
+  - `planeStep` uses CFG per kind. Fields: `m, S, AR, cd0, cl0, CLa, stall, flaps, pr, rr, yr, crash, rot, vr, mb, tr, thrust, pts`.
+  - Turning is **bank-to-turn with a coordinated-turn assist**. `mb` is the max bank and `tr` is the turn rate in rad/s. Current values:
+    - light: tr 1.05, mb .62, rr 3.6
+    - jet: tr 1.65, mb 1.25, rr 5.2
+    - biz: tr .88, mb .72, rr 3.2
+  - The user explicitly wanted planes to "turn in 1 second" and **loves the current flight feel ("THE PLANES ARE SO GOOD")**. Don't make it more simulation-like without asking.
+  - Other pieces in `air.js`:
+    - `heliStep`: attitude targets, collective altitude hold, rooftop landing via `roofAt`.
+    - Chase camera.
+    - `skyEnvSync`.
+    - Spawns:
+      - Main plane P0 (342,272).
+      - Jets near x≈±290.
+      - Biz jets (342,±235).
+      - Helipads (338,±118).
+- **Damage / police (`dmg.js`).** Includes `dentCar` (skips `c.custom` meshes such as buses), `updateRoadblocks`, and wanted stars.
+- **Buses and trucks (`bus.js`).**
+  - `BUSOPS` liveries:
+    - Egged: white, green low band, lime sweep, text "אגד".
+    - Dan: white, blue, cyan, text "דן".
+    - Kavim: grey, blue, text "קווים".
+  - Buses have LED route signs and a custom boxy body (`dressBus`).
+  - Trucks use `dressTruck` and `TRUCKCOL`.
+  - Traffic mix is about 6% buses and 6% trucks. Collision uses multiple circles.
+- **Animation.**
+  - Rocketbox skeleton, driven by mocap (`mocapPose`), with phase from `h.asp`.
+  - Posture is upright: spine and chest are slerped toward identity.
+  - Feet are kept apart by `footLines`, with `FOOTW=.09` in `moves.js`.
+  - Leg history: crossed → too wide → measured `footLines`. The user finally said it "looks fine". **Be very careful touching leg or foot code.**
+- **Rendering.**
+  - `POST` uses an MSAA HalfFloat render target with a 24-bit depth texture. 16-bit depth caused z-fighting stripes of water through land.
+  - The comp shader does: ACES, saturation, split-tone, vignette, grain, sharpen, god rays, and depth-masked camera motion blur.
+  - `CENV`: a 256 HalfFloat cube camera, PMREM'd every 0.5 s, used for vehicle reflections. Vehicles are hidden during capture.
+  - `XENV`: an array of extra materials that get CENV.
+  - Aircraft use a skin shader with panel seams, rivets and soot.
+- **Map.**
+  - City core, airport to the east (x≈340), island, and a southern forest centred at (0,600).
+  - Road links: bridge at x=0 over z 286–392, and a town x±75 / z 398–492.
+  - Ring road radius 105, a lake and a tower.
+  - Ground height comes from `groundY`/`GY`, which includes `forestY`.
+
+## Controls (for testing and docs)
+
+**On foot**
+
+- WASD: move
+- Shift: sprint
+- Space: jump
+- X: walk/jog toggle
+- C: crouch
+- Shift+Space: dive
+- F / Enter: enter or exit a vehicle
+- E: interact
+- Q / 1–6: switch weapon
+- R: reload
+- G: emote wheel
+- M: map
+- P / Esc: pause
+
+**Boxing (fists)**
+
+- LMB: combo
+- RMB+LMB: guard combo
+- V: kick
+- B: knee
+- RMB+Space: slip
+
+**Car**
+
+- WASD: drive
+- H: horn
+- R: radio station
+- C: camera distance
+- T: taxi job
+
+**Plane**
+
+- Shift/Ctrl: throttle
+- W/S: pitch
+- A/D: bank-to-turn
+- Q/E: yaw
+- G: gear
+- V: flaps
+
+**Helicopter**
+
+- Shift/Ctrl: collective
+- WASD: tilt
+- Q/E: yaw
+
+## Build and run
+
+```bash
+python build_all.py        # -> BUILD OK, dist/index.html (~3.4 MB), www/index.html
+python serve.py            # http://localhost:8080/index.html
+```
+
+- The page uses `#test` to expose test hooks and a separate multiplayer room: `http://localhost:8080/index.html#test`.
+- Builders call `open()` without an encoding. `build_all.py` runs them with `PYTHONUTF8=1`. **On Windows, always build via `build_all.py`** and do not run builders directly, or the Hebrew text will be corrupted.
+- Node is optional. It is only used for the `node --check` syntax check, but install it: it catches black-screen bugs.
+
+## Testing (Playwright)
+
+```bash
+npm i -D playwright && npx playwright install chromium
+python serve.py            # in another terminal
+node tests/v24.js          # screenshots into shots/ (create the folder first: mkdir shots)
+```
+
+- Scripts launch Chromium with swiftshader flags (`--use-angle=swiftshader`). That was needed in a GPU-less cloud box. On a real Windows machine you can remove those flags for much faster rendering.
+- Pattern:
+  1. `goto('http://localhost:8080/index.html#test')`.
+  2. `waitForFunction(()=>window.__go)`.
+  3. `__go(9)`.
+  4. Teleport the player or set the camera.
+  5. `waitForTimeout`.
+  6. Screenshot.
+- `v24.js` takes a JSON list of `[name, jsCode]` shots as `argv[2]`.
+- **Test hooks:**
+  - `window.__wc`: `step`, `frame`, `player`, `cars`, `game`, `inp`, `act`, `setCam`, `newCar`, `setStars`, `groundY`, `exitCar`, …
+  - `window.__veh`: `LIST`, `enter`, `exit`, `P0`, `J0`, `BZ0`, `H0`, `MAT`.
+  - `window.__mv`: moves.
+  - `__strike`, `__slip`: boxing.
+  - `__spawnBus`.
+  - `__dent`, `__BLOCKS`, `__nodeP`: damage and roadblocks.
+  - `__footw`: foot width.
+  - `window.__cam = T => [pos, target, fov]`: camera override.
+- Other tests:
+  - `turntest.js` / `flytest.js`: flight. Prints turn rate in °/s and altitude hold.
+  - `helitest.js`: helicopter.
+  - `mvtest4.js`: movement moves.
+  - `dmgtest.js`: damage.
+  - `bustraffic.js`: buses driving.
+  - `walkstrip3.js`: side strip of walk frames. Check legs and back here.
+  - `shdbg.js`: finds shader compile errors.
+- Caveat: when you call `step` without `frame`, the animation doesn't advance, so strips look frozen. Use both.
+
+## Publishing (the live game)
+
+- The live game is a claude.ai artifact.
+  - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
+  - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
+  - Last published version id: `1795789259-95cd` (גרסה 32).
+- Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
+  - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
+    - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.
+    - Pass `slug` and `base_version` (get it with `get_artifact`). Assets that haven't changed can be omitted, because publish is a patch.
+  - Or host `dist/` + `www/{rb,env,tex}` anywhere static (GitHub Pages, Netlify). Everything works except multiplayer.
+- Multiplayer (`mp.js`) uses `window.claude.use('room')`. It only exists inside the artifact. The artifact declares the capability `{room:{topics:{hit:"interact"}}}`. Locally, MP silently stays off.
+
+## Assets and licences (keep it free)
+
+- **Rocketbox avatars** (Microsoft, MIT): converted to JSON in `www/rb/`.
+- **CMU Graphics Lab Motion Capture** (free for any use): retargeted with `tools/mocap/mocap.py`.
+  - Source BVH came from the GitHub repo `una-dinosauria/cmu-mocap` via a sparse checkout. It is not included because it's huge.
+  - `moves.py`, `box_clips.py` and `emotes.py` regenerate `src/ext/*.js`. Their paths were absolute cloud paths, so adjust them before re-running.
+- **Poly Haven** HDRIs and textures (CC0): `www/env/*`, `www/tex/*`, bark.
+- **ez-tree** (MIT): `src/ext/ezt.js`.
+- three.js r128 (MIT).
+
+## Known issues / ideas
+
+- Buses don't dent: `dentCar` skips custom bodies.
+- The user once said walking looked like "Parkinson's". It was never reproduced. The step rhythm was smoothed and the lean reduced, and he later said it looks fine.
+- The page is large (~3.4 MB, mostly mocap/people data inlined). Startup is slow on weak machines.
+- Possible next steps the user may ask for:
+  - More realistic graphics: SSR, better car interiors, wet roads, headlight shadows.
+  - More vehicles: motorbikes, trains, light rail.
+  - Missions.
+  - Better police AI.
+  - Interiors.
+  - Mobile controls.
+
+## Working style for this project
+
+- Make the change, build, take screenshots, look at them, iterate, then report briefly. The user wants results, not explanations.
+- When the user complains about something visual, take frames (strips) before and after the change and compare them.
+- Keep the version label updated for every shipped change so the user can confirm he's on the new build.

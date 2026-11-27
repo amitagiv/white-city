@@ -563,7 +563,7 @@ const RW={x0:288,x1:350,z0:-322,z1:322,cx:315,w:30,top:.12};
   for(let x=RW.cx;x<341;x+=.6)q(x,x+.6,267.6,268.1,Y);
   const pm=new THREE.Mesh(paint.geo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-1}));pm.position.y=RW.top+.006;pm.receiveShadow=true;scene.add(pm);
   // runway numbers
-  for(const[t,z,ry]of[['36',RW.z0+46,PI],['18',RW.z1-46,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(14,16),new THREE.MeshStandardMaterial({map:textTex(t,512,512,'bold 380px Arial','#f4f4ef'),transparent:true,depthWrite:false,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-PI/2,0,ry);m.position.set(RW.cx,RW.top+.008,z);scene.add(m)}
+  for(const[t,z,ry]of[['21',RW.z0+46,PI],['03',RW.z1-46,0]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(14,16),new THREE.MeshStandardMaterial({map:textTex(t,512,512,'bold 380px Arial','#f4f4ef'),transparent:true,depthWrite:false,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-PI/2,0,ry);m.position.set(RW.cx,RW.top+.008,z);scene.add(m)}
   // edge lights, windsock
   const lg=new THREE.CylinderGeometry(.08,.1,.35,8),lm=new THREE.MeshStandardMaterial({color:C('#ccd2d6'),emissive:C('#fff3c2'),emissiveIntensity:0,roughness:.4});RW.lm=lm;
   const n=Math.floor((RW.z1-RW.z0-8)/60)+1,li=new THREE.InstancedMesh(lg,lm,n*2);let k=0;for(let z=RW.z0+4;z<=RW.z1-4;z+=60)for(const s of[1,-1])li.setMatrixAt(k++,MX(RW.cx+s*(RW.w/2+1.5),RW.top+.17,z));li.count=k;scene.add(li);

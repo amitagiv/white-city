@@ -80,6 +80,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build18.py | bus.js | buses (Egged/Dan/Kavim liveries) and trucks in traffic |
 | build19.py | — | camera motion blur, live HDR cube reflections (CENV), metallic paint flakes |
 | build20.py | cars2.js | 9 more car types (see below), Israeli traffic/parking mix (`trafficPick`, `parkPick`, `CIVIL`), PEDS 56 / TRAFFIC 30 |
+| build22.py | interiors.js | every building is enterable: `DOORS` registry filled by `building()`, door meshes, on-demand interiors (`INT`) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -136,6 +137,25 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Pedestrians: `SEG` sidewalk segments. Zone peds have `h.ai.zone=[x0,z0,x1,z1]` and walk along their segment (see the `pedRoute`/`pedTarget` patches). They spawn via `ISR.ped()` at the start of `spawnPed`.
   - Traffic: `LANES` (right-hand lane polylines) with AI mode `'road'` driven by `ISR.drive`. Cars reaching the city end call `joinTraffic` and become normal city traffic.
   - `ISR.zone(x,z)` names; `zoneName` now shows Tel Aviv street names when you stand on a road (`STR_NS`/`STR_EW`) and district names otherwise.
+- **Interiors (`interiors.js`, module `INT`).**
+  - Every `building()` call registers itself in `DOORS`, except the walk-in shop buildings, which have their own interiors.
+  - The terminal (3 doors on the curb) and the control tower are added by hand.
+  - `INT.init()` runs after `parkCars()`:
+    - It picks the most open facade for each door (`resolve` / `openness`, using `pushOut`) and draws instanced door meshes.
+    - `opt.door` buildings keep their own entrance.
+  - Walk to a door and press E (`INT.prompt` is hooked into `updatePrompt`). `INT.enter` fades out, builds the interior and teleports you there.
+  - Interiors are built far away at (3000, y=60, 3000). `groundY` returns `INTB.y` while `INTON` is set.
+  - Interiors are built from `solidBox` walls and furniture, so the camera collides with them.
+  - There are 3 always-present point lights plus a hemisphere light; they're 0 outdoors, so shaders never recompile.
+  - NPCs are `keep:true` (zone walkers, sitters, standers).
+  - Interior types (`kindOf`):
+    - `home`: lobby plus apartment.
+    - `house`: an apartment without the lobby.
+    - `old`: a stone house; style-3 buildings.
+    - `office`: lobby, reception, lifts and an open-plan office; style 4 and podiums.
+    - `terminal`: check-in hall with FIDS, security, the rotunda with the rain fountain and duty-free shops, then the gates with an apron view.
+  - Leave by pressing E at the inner side of the entrance door (local 0,0). `INT.clear` removes the meshes, boxes and NPCs.
+- **LLBG look:** stone-clad T3 facade, elevated departures deck with a glass canopy, the round rotunda on the concourse, runways numbered 03/21.
 - **Airliner (`liner.js`, inside the `VEH` module).** Kind `'liner'`, `makeLiner(li)` with liveries `LLIV` (fictional Israeli airlines KANAF / YAM AIR / SABRA), CFG `liner`. Flyable ones are at (378,±190). One AI airliner circles at 430 m. Static ones at the gates come from `makeLinerStatic`.
 - **Map.**
   - City core, airport to the east (x≈340), island, and a southern forest centred at (0,600).
@@ -239,6 +259,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
   - `shots.js`: generic screenshot runner. `node tests/shots.js '[["name","js run in page; may set window.__cam",waitMs]]' [w h]`.
   - `linertest.js`: airliner takeoff and turn.
   - `isrtest.js`: Route 1 traffic, Jerusalem pedestrians, district names.
+  - Interiors: `__INT.LIVE()` lists doors, `__INT.enter(D)` / `__INT.exit()`; see the shots used in the v34 work (enter, walk with `inp.k.KeyW`, `act('KeyE')`).
   - `shdbg.js`: finds shader compile errors.
 - Caveat: when you call `step` without `frame`, the animation doesn't advance, so strips look frozen. Use both.
 

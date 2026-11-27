@@ -71,23 +71,26 @@ const W1=C('#eceeef'),W2=C('#d9dcdf'),ST=C('#5d6166'),G0=.12;
   boxW(gl,412.3,412.6,G0+.3,10.4,-127.5,127.5,W1,3.2);
   // the hall with its curved roof; glass on the landside and the ends
   boxW(b,428,429,G0,14,-80,80,W1);boxW(gl,465.4,465.7,G0,14.8,-80,80,W1,3.2);for(const s of[-1,1])boxW(gl,428,466,G0,14,s*80-.15,s*80+.15,W1,3.2);
-  for(let z=-78;z<=78;z+=9.75)boxW(b,465.7,466.2,G0,14.8,z-.25,z+.25,W2);
+  {const sb=new GB();for(let z=-78;z<=78;z+=9.75)boxW(sb,465.6,466.5,G0,14.9,z-.7,z+.7,C('#efe4cc'),2.5);for(const s of[-1,1])boxW(sb,428,466.6,G0,14.9,s*80-(s>0?.3:-.3)-.5,s*80-(s>0?.3:-.3)+.5,C('#efe4cc'),2.5);
+   boxW(sb,465.4,466.7,13.2,14.9,-80.5,80.5,C('#e6d9bd'),2.5);const sm=new THREE.Mesh(geoN(sb),stoneMat);sm.castShadow=sm.receiveShadow=true;scene.add(sm)}
   const rg=new GB(),N=24;for(let i=0;i<=N;i++){const x=426.5+41*i/N,y=14+6.5*(1-((x-447)/20.5)**2);for(const z of[-83,83])rg.v(x,y,z,W1)}
   for(let i=0;i<N;i++){const a=i*2;rg.i.push(a,a+1,a+2,a+1,a+3,a+2)}mesh(rg.geo(),roofMat);
   for(const s of[-1,1]){const cap=new GB();for(let i=0;i<=N;i++){const x=428+38*i/N,y=14+6.5*(1-((x-447)/20.5)**2);cap.v(x,14,s*80,W1,x/3.2,14/3.2);cap.v(x,y,s*80,W1,x/3.2,y/3.2)}for(let i=0;i<N;i++){const a=i*2;cap.i.push(a,a+2,a+1,a+1,a+2,a+3)}mesh(cap.geo(),new THREE.MeshStandardMaterial({map:glassTex,roughness:.07,metalness:.75,side:THREE.DoubleSide}))}
   // drop-off canopy and columns
-  boxW(b,466,471.4,7,7.45,-72,72,W2);for(let z=-70;z<=70;z+=14)boxW(b,470.3,470.9,G0,7,z-.3,z+.3,W1);
+  boxW(b,466,482,5.6,6.3,-76,76,W2);boxW(b,481.6,482,6.3,7.3,-76,76,C('#c9cdd0'));for(let z=-70;z<=70;z+=14){boxW(b,470.3,470.9,G0,5.6,z-.3,z+.3,W1);boxW(b,481.9,482.7,G0,5.6,z-.4,z+.4,W1);boxW(b,481.9,482.5,6.3,11.2,z-.15,z+.15,ST)}
+  boxW(gl,466.2,482.4,11.2,11.35,-76,76,W1,3.2);for(let z=-76;z<=76;z+=4)boxW(b,466.2,482.4,11.35,11.6,z-.06,z+.06,ST);
   // jet bridges
   for(const zg of[-88,-44,0,44,88]){const zb=zg-3;boxW(b,399.2,412.3,2.75,5.35,zb-1.35,zb+1.35,W2);boxW(gl,399.3,412.2,3.6,4.6,zb-1.4,zb+1.4,W1,3.2);boxW(b,396.3,399.2,2.6,5.6,zb-1.4,zg-.15,C('#2b2d30'));
     boxW(b,402.1,402.7,G0,2.75,zb-.3,zb+.3,ST);boxW(b,401.5,403.3,G0,.7,zb-1.1,zb+1.1,C('#3a3c3f'));solidBox(405.8,zb,13.2,2.7,5.5,2.7);solidBox(402.4,zb,.8,.8,2.8)}
   mesh(geoN(b),whiteMat);mesh(geoN(gl),glassMat,false);
-  solidBox(419.3,0,13.4,256,11.2);solidBox(447,0,38,160,20);for(let z=-70;z<=70;z+=14)solidBox(470.6,z,.6,.6,7)}
+  solidBox(419.3,0,13.4,256,11.2);solidBox(447,0,38,160,20);for(let z=-70;z<=70;z+=14){solidBox(470.6,z,.6,.6,5.6);solidBox(482.3,z,.8,.8,5.6)}}
 // signs
 {const sgn=(t,w,h,x,y,z,ry,font,col,bg)=>{const c=document.createElement('canvas');c.width=2048;c.height=Math.round(2048*h/w);const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)}g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';const LS=String(t).split('\n');
    LS.forEach((l,k,a)=>{let fs=Math.min(+font.match(/(\d+)px/)[1],Math.floor(c.height/a.length*.78));g.font=font.replace(/\d+px/,fs+'px');const mw=g.measureText(l).width;if(mw>c.width*.94){fs=Math.floor(fs*c.width*.94/mw);g.font=font.replace(/\d+px/,fs+'px')}g.fillText(l,c.width/2,c.height*(k+.5)/a.length+fs*.04)});const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;
    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,transparent:!bg,roughness:.5,emissive:C('#ffffff'),emissiveMap:tx,emissiveIntensity:.18}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
-  sgn('נמל התעופה בן גוריון',40,3.6,466.9,11.9,0,PI/2,'bold 300px Arial, sans-serif','#14305e','#f4f6f7');
-  sgn('BEN GURION AIRPORT  ·  TERMINAL 3',40,1.5,466.9,9.35,0,PI/2,'bold 120px Arial, sans-serif','#ffffff','#14305e');
+  sgn('נמל התעופה בן גוריון',36,2.7,467.85,14.15,0,PI/2,'bold 300px Arial, sans-serif','#14305e','#f4f6f7');
+  sgn('BEN GURION AIRPORT  ·  TERMINAL 3',30,1.0,467.85,12.2,0,PI/2,'bold 120px Arial, sans-serif','#ffffff','#14305e');
+  sgn('יציאות  ✈  Departures',16,.9,482.1,6.8,0,PI/2,'bold 200px Arial, sans-serif','#14305e','#f2c230');sgn('הגעות  ·  Arrivals',10,.7,482.8,4.9,0,PI/2,'bold 200px Arial, sans-serif','#ffffff','#14305e');
   sgn('TLV  ·  נתב״ג',22,2.4,411.4,8.4,0,-PI/2,'bold 230px Arial, sans-serif','#14305e');
   for(const[k,zg]of[[1,-88],[2,-44],[3,0],[4,44],[5,88]])sgn('B'+k,2.2,1.3,411.4,6.4,zg+4,-PI/2,'bold 900px Arial, sans-serif','#f2c230','#1d2b3c');
   // green Route 1 gantries (Israeli intercity style)
@@ -97,6 +100,11 @@ const W1=C('#eceeef'),W2=C('#d9dcdf'),ST=C('#5d6166'),G0=.12;
   {const x=256,z=300,y0=SG(x,z),b=new GB();for(const s of[-1,1])boxW(b,x+s*6.2-.2,x+s*6.2+.2,y0,y0+7.4,z-.2,z+.2,C('#8a8f94'));boxW(b,x-6.4,x+6.4,y0+6.4,y0+7,z-.25,z+.25,C('#8a8f94'));mesh(geoN(b),whiteMat);
    sgn('נמל התעופה בן גוריון ✈  ·  ירושלים 1\nBen Gurion Airport · Jerusalem',11,3.2,x,y0+8.1,z-.3,PI,'bold 200px Arial, sans-serif','#ffffff','#0b6b3a');solidCirc(x-6.2,z,.3,8);solidCirc(x+6.2,z,.3,8)}
   ISR_SIGN=sgn}
+// the rotunda on the concourse
+{const x=419,z=0,R=11,g=new THREE.CylinderGeometry(R,R,17,48,1,true);g.translate(x,G0+8.5,z);const gt=glassTex.clone();gt.needsUpdate=true;gt.repeat.set(26,3);const rm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:gt,roughness:.07,metalness:.75,envMapIntensity:1.7,side:THREE.DoubleSide}));scene.add(rm);
+ const L=[{g:new THREE.CylinderGeometry(R+.4,R+.4,.9,48),m:T_(x,G0+17.3,z),c:C('#e9eaea')},{g:new THREE.SphereGeometry(R+.2,48,12,0,2*PI,0,PI*.22),m:TR(x,G0+15.6,z,0,0,0,1,.9,1),c:C('#cfd4d8')},{g:new THREE.CylinderGeometry(R+.2,R+.2,.6,48),m:T_(x,G0+11.4,z),c:C('#e9eaea')}];
+ for(let k=0;k<24;k++){const a=k/24*2*PI;L.push({g:new THREE.BoxGeometry(.35,17,.35),m:T_(x+Math.cos(a)*(R+.05),G0+8.5,z+Math.sin(a)*(R+.05)),c:C('#d8dcdf')})}
+ mesh(merge(L),vc({roughness:.35,metalness:.4}));solidCirc(x,z,R,19)}
 // control tower
 {const L=[],x=505,z=-165,y=G0;L.push({g:new THREE.CylinderGeometry(2.6,3.2,50,24),m:T_(x,y+25,z),c:C('#d8d6d0')},{g:new THREE.CylinderGeometry(7.4,2.6,4.5,28),m:T_(x,y+52.2,z),c:C('#e9eaea')},
    {g:new THREE.CylinderGeometry(8,8,.6,28),m:T_(x,y+59.7,z),c:C('#e9eaea')},{g:new THREE.CylinderGeometry(4,4,2.6,20),m:T_(x,y+61.3,z),c:C('#d8d6d0')},{g:new THREE.CylinderGeometry(.12,.12,7,6),m:T_(x+1.5,y+66,z),c:C('#c0392b')},

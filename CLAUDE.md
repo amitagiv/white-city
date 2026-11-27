@@ -79,6 +79,8 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build17.py | forest.js | southern forest, bridge, town, lake, tower; 24-bit depth buffer |
 | build18.py | bus.js | buses (Egged/Dan/Kavim liveries) and trucks in traffic |
 | build19.py | — | camera motion blur, live HDR cube reflections (CENV), metallic paint flakes |
+| build20.py | cars2.js | 9 more car types (see below), Israeli traffic/parking mix (`trafficPick`, `parkPick`, `CIVIL`), PEDS 56 / TRAFFIC 30 |
+| build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
 
@@ -121,6 +123,20 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - `CENV`: a 256 HalfFloat cube camera, PMREM'd every 0.5 s, used for vehicle reflections. Vehicles are hidden during capture.
   - `XENV`: an array of extra materials that get CENV.
   - Aircraft use a skin shader with panel seams, rivets and soot.
+- **More cars (`cars2.js`).**
+  - New CT types: `mini`, `suv`, `jeep`, `ev`, `wagon`, `super`, `minivan`, `muscle`, `police2` (police SUV).
+  - Each new type has `like:'<parent>'`, so `carGeos` builds its body with the parent's shape rules (`id=t.like||id` at the top of carGeos) but with its own profile (`low`, `cab`, `roof`), size, wheels and handling.
+  - Optional per-type lamp/grille heights: `hl` (headlamps), `gy` (grille), `pf` (front plate), `ty` (tail lamps), `pr` (rear plate). Use them for tall bodies.
+  - `t.cop:true` makes a type a police car.
+- **Eastern mainland (`israel_gy.js` + `israel.js`, module `ISR`).**
+  - Geography: `eastY(x,z)` is a `groundY` branch for land east of the runway (x 350–~895) plus a strip south of the runway connecting the city's SE corner. The sea is west of the city, so geography roughly matches Israel: Jaffa SW, Herzliya (island) north, airport east, Jerusalem further east.
+  - LLBG (x 350–535): apron, Terminal 3 concourse (x 412–426) and hall (x 428–466) with a curved roof, 5 jet bridges (gates B1–B5 at z −88,−44,0,44,88) with static airliners, control tower (505,−165), parking lots, flags, green Route 1 gantries.
+  - Route 1: the road `CONN` from the city corner (256,262) south of the runway to the terminal road (x=476), then east along z=0. It climbs from y .12 to `JH`=16 between x 545 and 640 through the Judean hills (`r1Y`, `eHills`). The Chords Bridge is at x 628.
+  - Jerusalem plateau: x 640–835, |z|≤235, flat at `JH`. It has Jaffa Road (z=0) with a moving light-rail tram (`TRAM`), N-S streets at x 680/715/750, E-W streets at z ±115, stone buildings (`fillBlock`), Mahane Yehuda market (`MKT`), and the Old City walls (`OLDC` x 770–830, z ±55) with Jaffa Gate, Tower of David and stone houses.
+  - Pedestrians: `SEG` sidewalk segments. Zone peds have `h.ai.zone=[x0,z0,x1,z1]` and walk along their segment (see the `pedRoute`/`pedTarget` patches). They spawn via `ISR.ped()` at the start of `spawnPed`.
+  - Traffic: `LANES` (right-hand lane polylines) with AI mode `'road'` driven by `ISR.drive`. Cars reaching the city end call `joinTraffic` and become normal city traffic.
+  - `ISR.zone(x,z)` names; `zoneName` now shows Tel Aviv street names when you stand on a road (`STR_NS`/`STR_EW`) and district names otherwise.
+- **Airliner (`liner.js`, inside the `VEH` module).** Kind `'liner'`, `makeLiner(li)` with liveries `LLIV` (fictional Israeli airlines KANAF / YAM AIR / SABRA), CFG `liner`. Flyable ones are at (378,±190). One AI airliner circles at 430 m. Static ones at the gates come from `makeLinerStatic`.
 - **Map.**
   - City core, airport to the east (x≈340), island, and a southern forest centred at (0,600).
   - Road links: bridge at x=0 over z 286–392, and a town x±75 / z 398–492.
@@ -220,6 +236,9 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
   - `dmgtest.js`: damage.
   - `bustraffic.js`: buses driving.
   - `walkstrip3.js`: side strip of walk frames. Check legs and back here.
+  - `shots.js`: generic screenshot runner. `node tests/shots.js '[["name","js run in page; may set window.__cam",waitMs]]' [w h]`.
+  - `linertest.js`: airliner takeoff and turn.
+  - `isrtest.js`: Route 1 traffic, Jerusalem pedestrians, district names.
   - `shdbg.js`: finds shader compile errors.
 - Caveat: when you call `step` without `frame`, the animation doesn't advance, so strips look frozen. Use both.
 
@@ -228,7 +247,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published version id: `1795789259-95cd` (גרסה 32).
+  - Last published: גרסה 33 (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

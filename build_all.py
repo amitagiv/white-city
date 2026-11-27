@@ -18,7 +18,7 @@ CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 STEPS = ['build.py', 'build3.py', 'build4.py', 'build5.py', 'build6.py', 'build7.py',
          'build8.py', 'build9.py', 'build10.py', 'build11.py', 'skywater.py', 'build12.py',
          'build13.py', 'build14.py', 'build15.py', 'build16.py', 'build17.py', 'build18.py',
-         'build19.py']
+         'build19.py', 'build20.py', 'build21.py']
 
 
 def main():

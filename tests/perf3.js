@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--expose-gc']});
+const p=await b.newPage({viewport:{width:800,height:500}});p.on('pageerror',e=>console.log('PAGEERR',e.message));
+p.on('console',m=>{const t=m.text();if(/ms|LOG/.test(t))console.log('c:',t.slice(0,200))});
+const t0=Date.now();await p.goto('http://localhost:8080/index.html'+(process.argv[2]||'')+'#test',{waitUntil:'domcontentloaded',timeout:180000});
+await p.waitForFunction(()=>window.__go,null,{timeout:300000});console.log('ready s',(Date.now()-t0)/1000);
+console.log(await p.evaluate(()=>{const W=__wc,r=W.renderer.info;let geo=0,tri=0,verts=0,meshes=0;const seen=new Set();W.scene.traverse(o=>{if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);const a=o.geometry.attributes;for(const k in a)geo+=a[k].array?a[k].array.byteLength:0;if(o.geometry.index&&o.geometry.index.array)geo+=o.geometry.index.array.byteLength;verts+=a.position?a.position.count:0}if(o.isMesh)meshes++});
+ gc();gc();const C=[];let tot=0;for(const o of W.scene.children){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)continue;const a=o.geometry.attributes;if(!a.position||a.position.count<20000)continue;let dyn=false,b=0;for(const k in a){b+=a[k].array?a[k].array.byteLength:0;if(a[k].usage!==35044)dyn=true}if(o.geometry.index&&o.geometry.index.array)b+=o.geometry.index.array.byteLength;tot+=b;C.push((b/1e6).toFixed(1)+(dyn?'D':'')+(o.material.type[4]))}const X={cand:C.length,candMB:tot/1e6|0,list:C.join(' '),SL:__FAC3.SL,boxes:W.boxes.length,cloth:__NAT.counts,doors:(window.__INT&&__INT.LIVE&&__INT.LIVE().length)};return JSON.stringify(X)+JSON.stringify({heapMB:performance.memory&&Math.round(performance.memory.usedJSHeapSize/1e6),geoMB:Math.round(geo/1e6),verts,meshes,tex:r.memory.textures})}));
+await b.close()})();

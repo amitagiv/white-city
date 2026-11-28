@@ -176,6 +176,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - City traffic uses `CLANES`→`CLN` (picked when |focus.z|>1500); peds walk the city sidewalks via HSEG; `cityName` feeds `zone()`.
   - The sea plane is 14000×14000 (UVs scaled to keep the old tiling).
 - **Aircraft added in v38:** liners at LLBG (378,±150); Haifa liner, biz, light, heli and two boats; Eilat two liners, biz, light, heli and two boats (see `build26.py` SPAWN). `NAV` HUD (left side) shows arrows and distances to the airports while flying.
+- **Phones (v38.1, `build27.py`).** `window.__LITE` (set in `<head>`: phone/tablet UA, iPadOS, deviceMemory ≤ 4, or `?lite`) builds a fifth of the laundry lines and, after init, drops the CPU copies of big static scene meshes once they're on the GPU (`onUpload`). On every device the geometry builders (`bFac`, `bPlain`…, the hood `GB`s, `lineB`) are emptied after meshing (JS heap ~1.2 GB → ~0.65 GB desktop, ~0.3 GB phone). A `#wcload` overlay shows while the world builds. The 🌐 touch button opens the friends panel. Tests: `tests/mobiletest.js`, `tests/mobiletap.js`, `tests/perf.js`.
 - **Friends' worlds (v38, `mp.js`).** Each player has a 6-character world code (localStorage `wc-world`). J opens the panel: copy your code, type a friend's code to join, or go back to your own world. Each world is `lobby.join('wc-world-'+code)`; max 20 players (a full world bounces you back home). Friends need access to the artifact link (Share menu).
 - **Map.**
   - City core, airport to the east (x≈340), island, and a southern forest centred at (0,600).
@@ -288,7 +289,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 38 (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 38.1 (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

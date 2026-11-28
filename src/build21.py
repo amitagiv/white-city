@@ -1,6 +1,6 @@
 import sys
 GY=open('israel_gy.js').read()
-IJ=open('israel.js').read()
+IJ=open('israel.js').read().replace('/*HOODS*/',open('hoods.js').read())
 LJ=open('liner.js').read()
 LINER_CFG="""  liner:{m:45000,S:124,AR:9.4,cd0:.023,cl0:.28,CLa:5.2,stall:.24,flaps:true,pr:1.05,rr:2.6,yr:.45,crash:6,rot:-.15,vr:120,mb:.62,tr:.8,
     thrust:(V,s)=>V.thr*262000,pts:[['n',V3(0,0,15.25)],['l',V3(2.85,0,0)],['r',V3(-2.85,0,0)],['t',V3(0,2.55,-15.5)],['wl',V3(17.9,3.55,-4.3)],['wr',V3(-17.9,3.55,-4.3)],['p',V3(0,2.6,19.6)],['b',V3(0,1.42,0)]]},

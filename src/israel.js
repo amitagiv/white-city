@@ -33,12 +33,12 @@ function terrain(X0,X1,Z0,Z1,st,own){const nx=Math.round((X1-X0)/st),nz=Math.rou
   const dry=C('#c9bd8c'),dry2=C('#a9aa72'),pine=C('#7f8a52'),rock=C('#d6ccb4'),pave=C('#cfc4ab'),sand=C('#e1cf9f'),wet=C('#a99368');
   for(let k=0;k<p.count;k++){const x=p.getX(k)+(X0+X1)/2,z=p.getZ(k)+(Z0+Z1)/2;let y=eastY(x,z);if(y===null)y=-3.5;if(!own(x,z))y=Math.min(y,-.8);if(masked(x,z))y-=.35;p.setXYZ(k,x,Math.max(y,-9),z);uv.setXY(k,x/8,z/8);
     const o=eOut(x,z),n1=Math.sin(x*.05)*Math.cos(z*.043)+.5*Math.sin(x*.13+z*.07);let c=dry.clone().lerp(dry2,smo(-.4,.8,n1));
-    if(x>540){const hh=y-r1Y(Math.min(x,640));const rk=smo(.2,1.1,Math.sin(x*.09+z*.05)*.6+Math.cos(z*.12-x*.03)*.5+hh*.03);c=pine.clone().lerp(rock,rk*.75).lerp(dry,x>JX1+10?.3:0)}
+    if(x>540&&Math.abs(z)<398){const hh=y-r1Y(Math.min(x,640));const rk=smo(.2,1.1,Math.sin(x*.09+z*.05)*.6+Math.cos(z*.12-x*.03)*.5+hh*.03);c=pine.clone().lerp(rock,rk*.75).lerp(dry,x>JX1+10?.3:0)}
     if(x>=JX0&&x<=JX1&&Math.abs(z)<=JZ)c=pave.clone();
     if(o>-10)c=sand.clone();if(o>0)c=sand.clone().lerp(wet,Math.min(1,o/8));col.set([c.r,c.g,c.b],k*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,weather(vc({map:gSand.map,normalMap:gGrass.normalMap,roughness:.95}),3));m.receiveShadow=true;scene.add(m);return m}
-terrain(350,930,-410,430,2.5,()=>true);
+terrain(350,930,-410,430,2.5,()=>true);terrain(350,930,-810,-410,2.5,()=>true);terrain(350,930,430,810,2.5,()=>true);
 terrain(240,352,262,430,2,(x,z)=>!((x>286&&x<350&&z<322)||(x<272&&z<272)));
 plate(350,412,-208,208,.126,gPave,'#a9a8a2',4);                       // apron
 plate(412,536,-150,150,.126,gPave,'#bdbab2',3);                       // landside paving around the terminal
@@ -62,6 +62,7 @@ const XS=[680,715,750],ZS=[-115,115];
 for(const x of XS)for(const[z0,z1]of[[-233,-121],[-109,-8],[8,109],[121,233]]){const P=[[x,z0],[x,z1]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const z of ZS)for(const[x0,x1]of[[642,674],[686,709],[721,744],[756,833]]){const P=[[x0,z],[x1,z]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const x of XS)for(const z of[0,-115,115])for(const s of[-1,1]){const zz=z+s*(z?7.5:9.5);for(let q=0;q<6;q++){const xx=x-4.4+q*1.75;line([[xx,zz-1.4],[xx,zz+1.4]],0,.85,WH,0,0,.08)}}
+/*HOODS*/
 mesh(road.geo(),roadMat,false);mesh(paint.geo(),paintMat,false);
 // ---------------------------------------------------------------- LLBG: concourse, Terminal 3 hall, jet bridges, tower, parking, signs, flags
 const W1=C('#eceeef'),W2=C('#d9dcdf'),ST=C('#5d6166'),G0=.12;
@@ -202,7 +203,7 @@ function tramStep(dt){const T=TRAM;if(!T.g)return;const lo=662,hi=752;
   const h=player.hum;if(h&&!player.car&&!player.veh&&Math.abs(h.z)<1.7&&Math.abs(h.x-T.x)<16.2&&h.y<JH+4){const s=h.z>=0?1:-1;h.z=s*1.75;if(T.v>2){h.vz=s*6;h.vx=T.dir*T.v;h.down=1.2;h.tiltT=-PI/2}}
   const c=player.car;if(c&&Math.abs(c.z)<2.6&&Math.abs(c.x-T.x)<16.5&&c.y<JH+3){const s=c.z>=0?1:-1;c.z=s*2.65;c.vz=s*Math.max(2,Math.abs(c.vz))}}
 // ---------------------------------------------------------------- pedestrians: sidewalk segments people walk along
-const SEG=[];const seg=(x0,z0,x1,z1,w)=>SEG.push({s:[x0,z0,x1,z1],w:w||1,L:Math.hypot(x1-x0,z1-z0)});
+const SEG=HSEG.slice();const seg=(x0,z0,x1,z1,w)=>SEG.push({s:[x0,z0,x1,z1],w:w||1,L:Math.hypot(x1-x0,z1-z0)});
 seg(468.2,-66,468.2,66,3);
 for(const[x0,x1]of[[646,671],[689,706],[724,741],[759,768]])for(const s of[-1,1])seg(x0,s*9.6,x1,s*9.6,1.6);
 for(const x of XS)for(const s of[-1,1])for(const[z0,z1]of ZB)seg(x+s*7.5,z0,x+s*7.5,z1);
@@ -221,37 +222,38 @@ function lanes(P,oFn){P=dens(P,4);const mk=Q=>{const o=[];let s=0;for(let i=0;i<
   return[mk(P),mk(P.slice().reverse())]}
 const laneOff=(x,z)=>x<478.5?2.6:x<640?3.6:4.6;
 const LANES=[];{const[a,b]=lanes([[256,262],[256,326],[260,338],[270,345],[462,345],[472,341],[476,331],[476,14],[479,5],[488,0],[770,0]],laneOff);a.join=false;b.join=true;LANES.push(a,b);
-  const[c,d]=lanes([[476,-146],[476,-14],[479,-5],[488,0],[770,0]],laneOff);LANES.push(c,d)}
-const spd=(x)=>x<478?11:x<545?16:x<640?21:11;
+  const[c,d]=lanes([[476,-146],[476,-14],[479,-5],[488,0],[770,0]],laneOff);LANES.push(c,d);
+  for(const P of[[[476,-152],[476,-512],[480,-518],[488,-520],[862,-520]],[[476,-152],[476,-730]],[[476,352],[476,512],[480,518],[488,520],[862,520]],[[476,352],[476,730]],[[384,-600],[862,-600]],[[384,600],[862,600]]]){const[e,f]=lanes(P,()=>2.6);LANES.push(e,f)}}
+const spd=(x,z)=>Math.abs(z||0)>352?12.5:x<478?11:x<545?16:x<640?21:11;
 function laneAt(L,k){return L[Math.max(0,Math.min(L.length-1,k))]}
 function drive(c,dt){const a=c.ai,L=a.L;
   while(a.k<L.length-2){const p=L[a.k],q=L[a.k+1],dx=q.x-p.x,dz=q.z-p.z,l2=dx*dx+dz*dz||1,t=((c.x-p.x)*dx+(c.z-p.z)*dz)/l2;if(t>=1)a.k++;else break}
   const p=L[a.k],q=L[a.k+1]||p;let la=4+Math.abs(c.vf)*.42,k=a.k+1;while(k<L.length-1&&L[k].s-p.s<la)k++;const tg=L[k];
-  let want=a.v*spd(tg.x)/14;const ah=laneAt(L,k+5);const bend=Math.abs(wrap(ah.hd-p.hd));if(bend>.35)want=Math.min(want,Math.max(6,9-bend*3));
+  let want=a.v*spd(tg.x,tg.z)/14;const ah=laneAt(L,k+5);const bend=Math.abs(wrap(ah.hd-p.hd));if(bend>.35)want=Math.min(want,Math.max(6,9-bend*3));
   const rem=L[L.length-1].s-p.s;
   if(rem<14){if(L.join&&rem<8){c.ai=null;joinTraffic(c);c.traffic=true;return}want=Math.min(want,Math.sqrt(2*3*Math.max(0,rem-3)));if(rem<6&&!onScreen(c.x,c.z)&&pd(c)>25){removeCar(c);return}}
   const gap=ahead(c,6+Math.abs(c.vf)*1.5,false);if(gap<60)want=Math.min(want,Math.sqrt(2*5.5*Math.max(0,gap-1.6)));
   follow(c,tg.x,tg.z,want,dt);
   if(want>1.5&&Math.abs(c.vf)<.5)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);if(c.stuck>9&&!onScreen(c.x,c.z))removeCar(c)}
 let spT=0;
-function spawnRoad(){const mine=cars.filter(c=>c.ai&&c.ai.mode==='road').length;if(mine>=9)return;
+function spawnRoad(){const mine=cars.filter(c=>c.ai&&c.ai.mode==='road').length;if(mine>=13)return;
   for(let tr=0;tr<12;tr++){const L=pick(LANES),i=Math.floor(Math.random()*(L.length-6)),p=L[i],d=Math.hypot(p.x-focus.x,p.z-focus.z);if(d<55||d>200||(d<120&&onScreen(p.x,p.z)))continue;
     if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';
     const c=newCar(id,p.x,p.z,p.hd,id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,0);if(id==='truck')dressTruck(c);
-    c.sleep=false;const v=spd(p.x)*.7;c.vx=Math.sin(p.hd)*v;c.vz=Math.cos(p.hd)*v;c.traffic=true;c.stuck=0;c.ai={mode:'road',L,k:i,v:rnd(12.5,15.5),panic:0,rude:0};return}}
+    c.sleep=false;const v=spd(p.x,p.z)*.7;c.vx=Math.sin(p.hd)*v;c.vz=Math.cos(p.hd)*v;c.traffic=true;c.stuck=0;c.ai={mode:'road',L,k:i,v:rnd(12.5,15.5),panic:0,rude:0};return}}
 function near(){return focus.x>236||(focus.z>250&&focus.x>200)}
 function update(dt){tramStep(dt);spT-=dt;if(spT<=0){spT=.5;if(near())spawnRoad()}
   const t=game.time||0;for(let k=0;k<FLAGS.length;k++){const f=FLAGS[k],p=f.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin(x*2.2-t*5.5+k)*.12*(x/2.6))}p.needsUpdate=true}}
 // ---------------------------------------------------------------- parked cars: airport lots and Jerusalem curbs
-function park(){liners();for(const[x0,x1,z0,z1]of LOTS)for(let z=z0+6;z<z1-4;z+=13)for(const s of[-1,1])for(let x=x0+3.4;x<=x1-3;x+=2.8)if(sr()<.3)parked.push({x,z:z+s*3.4,h:s>0?PI:0,id:parkPick(sr()),col:spick(carCols)});
+function park(){liners();for(const p of HPARK)parked.push({x:p.x,z:p.z,h:p.h,id:parkPick(sr()),col:spick(carCols)});for(const[x0,x1,z0,z1]of LOTS)for(let z=z0+6;z<z1-4;z+=13)for(const s of[-1,1])for(let x=x0+3.4;x<=x1-3;x+=2.8)if(sr()<.3)parked.push({x,z:z+s*3.4,h:s>0?PI:0,id:parkPick(sr()),col:spick(carCols)});
   for(const x of XS)for(const s of[-1,1])for(const[z0,z1]of ZB)for(let z=z0+5;z<z1-4;z+=7.4)if(sr()<.28)parked.push({x:x+s*4.6,z,h:s<0?0:PI,id:parkPick(sr()),col:spick(carCols)});
   for(const z of ZS)for(const s of[-1,1])for(const[x0,x1]of XB)for(let x=x0+5;x<x1-4;x+=7.4)if(sr()<.25)parked.push({x,z:z+s*4.6,h:s<0?-PI/2:PI/2,id:parkPick(sr()),col:spick(carCols)});
   parked.push({x:489.4,z:-25.6,h:PI,id:'taxi'},{x:492.2,z:-25.6,h:PI,id:'taxi'},{x:495,z:-25.6,h:PI,id:'taxi'},{x:497.8,z:25.6,h:0,id:'minivan',col:'#f4f4ee'},{x:700,z:-118.6,h:PI/2,id:'super',col:'#f2c230'},{x:505,z:-150,h:PI/2,id:'jeep',col:'#3d4b35'})}
 // ---------------------------------------------------------------- names, map
-function zone(x,z){if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1 · שער הגיא';
+function zone(x,z){if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;{const hn=hoodName(x,z);if(hn)return hn}if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1 · שער הגיא';
   if(x>OLDC.x0&&x<OLDC.x1&&z>OLDC.z0&&z<OLDC.z1)return'העיר העתיקה · ירושלים';if(x>MKT.x0-2&&x<MKT.x1+2&&z>MKT.z0&&z<MKT.z1)return'שוק מחנה יהודה';if(Math.abs(z)<10&&x<OLDC.x0)return'רחוב יפו · ירושלים';
   if(Math.abs(z)>JZ||x>JX1)return'הרי ירושלים';return'ירושלים'}
-window.drawIsraelMap=(g,k,X)=>{const P=[];for(let x=350;x<=eCoastX(eCoastN(900));x+=10)P.push([x,eCoastN(x)]);for(let z=-340;z<=380;z+=10)P.push([eCoastX(z),z]);for(let x=eCoastX(380);x>=248;x-=10)P.push([x,eCoastS(x)]);P.push([248,284],[286,284],[286,322],[350,322],[350,eCoastN(350)]);
+window.drawIsraelMap=(g,k,X)=>{const P=[[350,-322],[350,-350]];for(let z=-350;z>=-745;z-=10)P.push([eCoastW(z),z]);for(let x=eCoastW(-750);x<=eCoastX(-750);x+=10)P.push([x,eCoastN(x)]);for(let z=-750;z<=750;z+=10)P.push([eCoastX(z),z]);for(let x=eCoastX(750);x>=eCoastW(750);x-=10)P.push([x,eCoastS(x)]);for(let z=745;z>=395;z-=10)P.push([eCoastW(z),z]);P.push([352,388]);for(let x=350;x>=248;x-=10)P.push([x,eCoastS(x)]);P.push([248,284],[286,284],[286,322]);
   g.fillStyle='#d6cc9f';g.beginPath();P.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.closePath();g.fill();
   g.fillStyle='#8a9a5c';g.fillRect(X(548),X(-330),92*k,660*k);g.fillRect(X(JX0),X(-330),(JX1-JX0+40)*k,(330-JZ)*k);g.fillRect(X(JX0),X(JZ),(JX1-JX0+40)*k,(370-JZ)*k);
   g.fillStyle='#e8dfc6';g.fillRect(X(JX0),X(-JZ),(JX1-JX0)*k,2*JZ*k);g.fillStyle='#c9b78f';for(const[x0,x1]of XB)for(const[z0,z1]of ZB)g.fillRect(X(x0+1),X(z0+1),(x1-x0-2)*k,(z1-z0-2)*k);
@@ -260,6 +262,9 @@ window.drawIsraelMap=(g,k,X)=>{const P=[];for(let x=350;x<=eCoastX(eCoastN(900))
   g.strokeStyle='#5d6166';g.lineCap='round';const st=(Q,w)=>{g.lineWidth=w*k;g.beginPath();Q.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke()};
   st(CONN,10);st([[476,0],[770,0]],14);for(const x of XS)st([[x,-233],[x,233]],12);for(const z of ZS)st([[642,z],[833,z]],12);
   g.fillStyle='#ffffff';for(const zg of[-88,-44,0,44,88]){g.fillRect(X(372),X(zg),20*k,4*k)}
+  for(const b of HBLK){g.fillStyle=b.name==='סביון'?'#e7c9a9':b.name==='מודיעין'?'#e2cdb5':b.name==='רמת גן'?'#d4d7da':'#dcd8cc';g.fillRect(X(b.x0),X(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k)}
+  for(const z of[...HZN,...HZS])st([[380,z],[878,z]],10);for(const x of HX){st([[x,-735],[x,-440]],10);st([[x,440],[x,735]],10)}st([[476,-150],[476,-440]],10);st([[476,350],[476,440]],10);
+  g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';for(const[n,x,z]of[['רמת גן',540,-560],['פתח תקווה',750,-560],['סביון',540,560],['מודיעין',750,560]])g.fillText(n,X(x),X(z));
   g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';g.fillText('ירושלים',X(740),X(-170));g.fillText('נתב״ג',X(470),X(-185));g.font=`bold ${Math.round(11*k)}px Arial`;g.fillText('העיר העתיקה',X(800),X(72));g.fillText('שער הגיא',X(592),X(-40))};
 return{update,drive,park,ped:()=>{if(focus.x<300&&!(focus.z>260&&focus.x>200))return false;return spawnZonePed()},zone,land:(x,z)=>{const y=eastY(x,z);return y!==null&&eOut(x,z)<0},TRAM,LANES,SEG,PARKED_LINERS};
 })();

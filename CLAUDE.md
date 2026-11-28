@@ -80,6 +80,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build18.py | bus.js | buses (Egged/Dan/Kavim liveries) and trucks in traffic |
 | build19.py | — | camera motion blur, live HDR cube reflections (CENV), metallic paint flakes |
 | build20.py | cars2.js | 9 more car types (see below), Israeli traffic/parking mix (`trafficPick`, `parkPick`, `CIVIL`), PEDS 56 / TRAFFIC 30 |
+| build23.py | — | roller shutters (תריסים) on the Bauhaus ribbon-window facade texture |
 | build22.py | interiors.js | every building is enterable: `DOORS` registry filled by `building()`, door meshes, on-demand interiors (`INT`) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
@@ -137,6 +138,15 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Pedestrians: `SEG` sidewalk segments. Zone peds have `h.ai.zone=[x0,z0,x1,z1]` and walk along their segment (see the `pedRoute`/`pedTarget` patches). They spawn via `ISR.ped()` at the start of `spawnPed`.
   - Traffic: `LANES` (right-hand lane polylines) with AI mode `'road'` driven by `ISR.drive`. Cars reaching the city end call `joinTraffic` and become normal city traffic.
   - `ISR.zone(x,z)` names; `zoneName` now shows Tel Aviv street names when you stand on a road (`STR_NS`/`STR_EW`) and district names otherwise.
+- **Neighbourhoods (`hoods.js`, spliced into `israel.js` at `/*HOODS*/` by build21).**
+  - The mainland now reaches z ±750 (`eCoastN`/`eCoastS`/`eCoastW` in `israel_gy.js`). North and south of the hills it is a flat coastal plain (`az>355` blend).
+  - The street grid is `HX` × `HZN`/`HZS` (10 m streets, sidewalks with ped segments `HSEG`, crossing patches). The arterial x=476 joins the terminal road and the Route 1 connector.
+  - Blocks (`HBLK`):
+    - רמת גן: mid-rise perimeter plus a tower.
+    - פתח תקווה: שיכון slabs with gardens.
+    - סביון: villas with red hip roofs, gardens, walls, gates, pools and palms (`villa`).
+    - מודיעין: attached cottages with gables (`cottages`).
+  - Villas and cottages push their own `DOORS` (kind `house`). `HPARK` cars are parked in `park()`. Traffic lanes are appended to `LANES` (speed 12.5 m/s when |z|>352).
 - **Interiors (`interiors.js`, module `INT`).**
   - Every `building()` call registers itself in `DOORS`, except the walk-in shop buildings, which have their own interiors.
   - The terminal (3 doors on the curb) and the control tower are added by hand.

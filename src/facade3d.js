@@ -1,0 +1,69 @@
+/* ---------- real 3D facades near the camera: every painted window gets a modelled window around it —
+   punched windows with a projecting surround, stone sill, aluminium sliding frame, roller-shutter box and a 3D shutter (תריס);
+   Bauhaus ribbon windows with the projecting concrete ledge (brise-soleil) and mullions; office windows with fins;
+   a "thermometer" stairwell window above every apartment-block entrance; shopfronts with frames, mullions and glass.
+   Reflective glass (lit from inside at night). Streamed in around the camera (GTA-style LOD); the textured facade remains in the distance. ---------- */
+const FAC3=(()=>{
+const SL=[];               // slots: {x,y,z,nx,nz,rx,rz,st,lit,sh,shx,cell}
+const CELLS=new Map(),CS=40,ck2=(a,b)=>a*4096+b;
+const hs=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
+// ---- unit geometries (local: x along the facade, y up, z out of the wall; origin at the window centre on the wall surface)
+function U(parts){const L=parts.map(([w,h,d,x,y,z,c,rx])=>({g:new THREE.BoxGeometry(w,h,d),m:TR(x,y,z,rx||0,0,0),c:C(c)}));return merge(L)}
+const GEO={
+  1:U([[2.2,.14,.15,0,1.155,.075,'#efe9dc'],[.14,2.31,.15,-1.03,0,.075,'#efe9dc'],[.14,2.31,.15,1.03,0,.075,'#efe9dc'],[2.3,.08,.27,0,-1.0,.135,'#e4ddd0'],
+      [1.74,.22,.19,0,.975,.095,'#e3e0d8'],[.05,1.72,.07,-.83,-.08,.045,'#d6d9db'],[.05,1.72,.07,.83,-.08,.045,'#d6d9db'],[1.7,.05,.07,0,-.92,.045,'#d6d9db'],[.04,1.7,.06,.02,-.08,.05,'#cfd2d4'],[1.7,.04,.07,0,.85,.045,'#d6d9db']]),
+  4:U([[.1,2.6,.42,-1.15,0,.21,'#cfd2d4'],[.1,2.6,.42,1.15,0,.21,'#cfd2d4'],[2.4,.14,.42,0,1.12,.21,'#d9dbdc'],[2.3,.06,.14,0,-1.02,.07,'#bfc4c6'],[.05,2.0,.06,0,0,.045,'#3b474c'],[2.16,.05,.06,0,.35,.045,'#3b474c']]),
+  0:U([[3.2,.12,.52,0,.72,.26,'#f4f2ec'],[3.2,.1,.11,0,-.66,.055,'#e9e7e0'],[.06,1.2,.08,-1.57,0,.04,'#dfe2df'],[.05,1.18,.07,.02,0,.04,'#e4e7e4']]),
+  9:U([[.18,3.2,.24,-.55,0,.12,'#efe9dc'],[.18,3.2,.24,.55,0,.12,'#efe9dc'],[1.28,.16,.26,0,1.52,.13,'#efe9dc'],...[-1.35,-.95,-.55,-.15,.25,.65,1.05].map(y=>[.92,.04,.3,0,y,.15,'#f4f1ea',-.95])]),
+  sh:U([[1,.12,.1,0,2.72,.05,'#3a3d40'],[.06,2.7,.1,-.5,1.35,.05,'#3a3d40'],[.06,2.7,.1,.5,1.35,.05,'#3a3d40'],[.04,2.6,.08,0,1.3,.05,'#4a4e52'],[1,.3,.04,0,.15,.035,'#55595d']])};
+const GL=new THREE.BoxGeometry(1,1,.02);GL.translate(0,0,.025);
+const CU=new THREE.BoxGeometry(1,1,.025);CU.translate(0,-.5,.062);
+const slatT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');g.fillStyle='#d3cfc5';g.fillRect(0,0,64,256);for(let y=0;y<256;y+=8){g.fillStyle='#b9b4a9';g.fillRect(0,y+6,64,2);g.fillStyle='#e2ded5';g.fillRect(0,y,64,1)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,6);t.encoding=THREE.sRGBEncoding;return t})();
+const trimM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.05,envMapIntensity:.6});
+const glassD=new THREE.MeshStandardMaterial({color:C('#71889a'),roughness:.06,metalness:.55,envMapIntensity:2.1});
+const glassL=new THREE.MeshStandardMaterial({color:C('#7a8790'),roughness:.08,metalness:.6,envMapIntensity:1.3,emissive:C('#ffcf8a'),emissiveIntensity:0});
+const shopG=new THREE.MeshStandardMaterial({color:C('#c9e0e8'),roughness:.04,metalness:.3,transparent:true,opacity:.22,depthWrite:false,envMapIntensity:1.8});
+const curM=new THREE.MeshStandardMaterial({map:slatT,roughness:.75,metalness:0});
+const CAP={1:6500,4:3500,0:5000,9:900,sh:900,gD:9000,gL:5000,gS:900,cu:7000};
+const IM={};for(const k of[1,4,0,9,'sh'])IM[k]=new THREE.InstancedMesh(GEO[k],trimM,CAP[k]);IM.gD=new THREE.InstancedMesh(GL,glassD,CAP.gD);IM.gL=new THREE.InstancedMesh(GL,glassL,CAP.gL);IM.gS=new THREE.InstancedMesh(GL,shopG,CAP.gS);IM.cu=new THREE.InstancedMesh(CU,curM,CAP.cu);
+for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='1'||k==='4'||k==='0'||k==='9';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
+// ---- slot capture (called from the facade batches while the city is being built)
+function addSlot(o){SL.push(o)}
+function wall(x,y,z,w,h,d,st){const F_=3.2,rows=Math.floor(h/F_+.01);if(rows<2)return;
+  const faces=[[0,1,x-w/2,z+d/2,1,0,w],[0,-1,x+w/2,z-d/2,-1,0,w],[1,0,x+w/2,z+d/2,0,-1,d],[-1,0,x-w/2,z-d/2,0,1,d]];
+  const vy=st===1?1.575:st===4?1.625:1.7;
+  for(const[nx,nz,lx,lz,rx,rz,L]of faces){const n=Math.floor(L/F_+.001);for(let i=0;i<n;i++)for(let k=1;k<rows;k++){const a=i*F_+1.6;addSlot({x:lx+rx*a,y:y+k*F_+vy,z:lz+rz*a,nx,nz,rx,rz,st})}}}
+function shop(cx,cy,cz,nx,nz,w){addSlot({x:cx,y:cy,z:cz,nx,nz,rx:nz,rz:-nx,st:'s',w})}
+const BAL=[];function balcony(x,y,z,nx,nz,len){BAL.push([x,y,z,nx,nz,len])}
+// ---- after the world is built: drop slots hidden inside neighbours, behind balconies or entrance stairwells; add the stairwells
+const _m=new THREE.Matrix4(),_b1=new THREE.Vector3(),_b2=new THREE.Vector3(0,1,0),_b3=new THREE.Vector3(),_s=new THREE.Vector3(1,1,1);
+function mat(o,ox,oy,sx,sy){_b1.set(o.rx,0,o.rz);_b3.set(o.nx,0,o.nz);_m.makeBasis(_b1,_b2,_b3);_m.scale(_s.set(sx||1,sy||1,1));_m.setPosition(o.x+o.rx*(ox||0),o.y+(oy||0),o.z+o.rz*(ox||0));return _m.elements.slice()}
+function init(){
+  const keep=[];
+  for(const o of SL){if(o.st!=='s'){const px=o.x+o.nx*.35,pz=o.z+o.nz*.35;if(pushOut(px,pz,.12,o.y-.4).hit)continue;
+      let bad=false;for(const[bx,by,bz,nx,nz,len]of BAL){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break}}if(bad)continue}
+    keep.push(o)}
+  SL.length=0;SL.push(...keep);
+  // thermometer stairwells above apartment-block entrances
+  for(const D of INT.LIVE()){if(D.k!=='home'||D.ent||!D.nx&&!D.nz||D.floors<3||D.style===2)continue;const rx=D.nz,rz=-D.nx;
+    for(let i=SL.length-1;i>=0;i--){const o=SL[i];if(o.nx!==D.nx||o.nz!==D.nz||o.st==='s')continue;const along=(o.x-D.fx)*rx+(o.z-D.fz)*rz,off=(o.x-D.fx)*D.nx+(o.z-D.fz)*D.nz;if(Math.abs(off)<.3&&Math.abs(along)<(o.st===0?2.7:2.2))SL.splice(i,1)}
+    for(let k=1;k<D.floors;k++)SL.push({x:D.fx,y:D.y+k*3.2+1.6,z:D.fz,nx:D.nx,nz:D.nz,rx,rz,st:9})}
+  // per-slot matrices and choices
+  for(const o of SL){const h=hs(o.x,o.y,o.z);o.lit=h<.38;o.sh=o.st===1?(h*7%1<.3?0:.18+(h*13%1)*.8):o.st===0?((h*5%1)<.45?(h*17%1)*.9:0):0;o.shx=(h*23%1)<.5?-1:1;
+    o.M=mat(o);if(o.st===1)o.G=mat(o,0,-.08,1.62,1.72);else if(o.st===4)o.G=mat(o,0,0,2.16,2.0);else if(o.st===0)o.G=mat(o,0,0,3.2,1.18);else if(o.st===9)o.G=mat(o,0,0,.88,3.2);else o.G=mat(o,0,1.42,o.w,2.6);
+    if(o.st==='s')o.M=mat(o,0,0,o.w,1);
+    if(o.sh>.05)o.C=o.st===1?mat(o,0,.86,1.62,1.72*o.sh):mat(o,o.shx*.8,.58,1.56,1.12*o.sh);
+    const a=Math.floor(o.x/CS),b=Math.floor(o.z/CS),key=ck2(a+2048,b+2048);let c=CELLS.get(key);if(!c)CELLS.set(key,c=[]);c.push(o)}
+  for(const k in IM)scene.add(IM[k]);window.__FAC3={SL:SL.length,IM,arr:SL}}
+// ---- streaming around the camera
+let T=0,lx=1e9,lz=1e9;const R=150,near=[];
+function put(m,el){if(m.count>=m.instanceMatrix.count)return;m.instanceMatrix.array.set(el,m.count*16);m.count++}
+function update(dt){glassL.emissiveIntensity=nightF*1.35;T-=dt;const cx=camera.position.x,cz=camera.position.z;if(INTON){for(const k in IM)IM[k].count=0;lx=1e9;return}
+  if(T>0&&Math.abs(cx-lx)+Math.abs(cz-lz)<5)return;T=.4;lx=cx;lz=cz;near.length=0;
+  const a0=Math.floor((cx-R)/CS),a1=Math.floor((cx+R)/CS),b0=Math.floor((cz-R)/CS),b1=Math.floor((cz+R)/CS);
+  for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=CELLS.get(ck2(a+2048,b+2048));if(!c)continue;for(const o of c){const d=(o.x-cx)**2+(o.z-cz)**2;if(d<R*R){o.d=d;near.push(o)}}}
+  if(near.length>8000)near.sort((p,q)=>p.d-q.d);
+  for(const k in IM)IM[k].count=0;
+  for(const o of near){const t=o.st==='s'?null:IM[o.st];if(t)put(t,o.M);else put(IM.sh,o.M);put(o.st==='s'?IM.gS:o.lit?IM.gL:IM.gD,o.G);if(o.C)put(IM.cu,o.C)}
+  for(const k in IM)IM[k].instanceMatrix.needsUpdate=true}
+return{wall,shop,balcony,init,update,get count(){return SL.length}}})();

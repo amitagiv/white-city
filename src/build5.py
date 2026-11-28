@@ -16,7 +16,7 @@ R=[
 ]
 for fn in sys.argv[1:]:
   s=open(fn).read()
-  s=s.replace('</body>','<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 36 · מבט גוף ראשון לכל דבר (N) · עלייה למטוסים בשערים דרך השרוול</div></body>',1)
+  s=s.replace('</body>','<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 37 · חלונות, תריסים, אדני חלון, חלונות מדרגות וחזיתות חנויות בתלת־ממד אמיתי</div></body>',1)
   for a,b in R:
     n=s.count(a)
     if n!=1: raise SystemExit('pattern count %d in %s: %s'%(n,fn,a[:70]))

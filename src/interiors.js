@@ -60,7 +60,10 @@ function doorMeshes(){
 function init(){for(const l of LT){l.castShadow=false;scene.add(l)}scene.add(HEMI);
   DOORS.push({x:447,z:0,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0]},{x:447,z:-40,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0],zoff:-40},{x:447,z:40,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0],zoff:40},
     {x:509,z:-163,w:22,d:15,y:.12,floors:3,style:4,kind:'office',name:'מגדל הפיקוח',door:[-1,0]});
-  LIVE=resolve();for(const D of LIVE)if(D.zoff!==undefined){D.fz=D.z+D.zoff;D.tz=D.fz;D.fx=466.9;D.tx=468.2}
+  LIVE=resolve();
+  [[-88,0,1],[-44,1,2],[0,2,3],[44,0,4],[88,1,5]].forEach(([zg,li,gate])=>{const zb=zg-3;LIVE.push({kind:'cabin',k:'cabin',x:402.4,z:zb,y:.12,fx:404.4,fz:zb,tx:404.9,tz:zb,nx:1,nz:0,li,gate,seed:hsh(zg,li),name:'עלייה למטוס · שער B'+gate,ent:true});
+    const L=[];for(let k=0;k<12;k++)L.push({g:new THREE.BoxGeometry(.9,.08,.3),m:T_(403.95,.2+k*.215,zb-1.6+k*.0),c:C('#8d949b')});for(let k=0;k<12;k++)L[k].m=T_(404.3-k*.0,.2+k*.215,zb+1.7-k*.27);L.push({g:new THREE.BoxGeometry(.04,1,.04),m:T_(403.5,2.2,zb-1.4),c:C('#c9ccd0')});L.push({g:new THREE.BoxGeometry(1.2,.12,1.1),m:T_(403.9,2.7,zb-1.75),c:C('#8d949b')});
+    const m=new THREE.Mesh(merge(L),vc({roughness:.5,metalness:.4}));m.castShadow=true;scene.add(m)});for(const D of LIVE)if(D.zoff!==undefined){D.fz=D.z+D.zoff;D.tz=D.fz;D.fx=466.9;D.tx=468.2}
   doorMeshes();window.__DOORS=LIVE}
 // ------------------------------------------------------------------ interior builder
 function newCtx(){return{L:[],G:[],W:[],S:[],COL:[],meshes:[],npcs:[],anim:[]}}
@@ -214,15 +217,51 @@ function terminal(K,R){
   for(const gx of[-15,0,15]){SB(K,2.2,1.1,.7,gx,.55,92.6,'#d5d9dc');const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.8),new THREE.MeshBasicMaterial({map:signTex('B'+(gx/15+3),'#1d2b3c','#f2c230',512,160)}));m.position.set(gx,2.6,92.2);m.rotation.y=PI;K.meshes.push(m);
     for(let r=0;r<3;r++)for(const s of[-1,1])SB(K,4.6,.45,.6,gx+s*3.6,.23,84+r*2.2,'#3a4a5a')}
   for(let x=-22;x<=22;x+=11)lamp(K,x,5.98,87);
-  K.lights=[[0,9,17],[0,10,RC],[0,5,87]];K.bright=1;
+  K.lights=[[0,9,17],[0,10,RC],[0,5,87]];K.bright=1;K.links=[[-15,92,2],[0,92,3],[15,92,4]].map(([x,z,g])=>({x,z,g}));
   for(const x of[-14,0,14])walkNPC(K,x,4,x,30);walkNPC(K,-22,4.2,22,4.2);walkNPC(K,-24,31.6,24,31.6);walkNPC(K,0,43,0,47);walkNPC(K,-RR+3,RC,-6,RC);walkNPC(K,6,RC,RR-3,RC);walkNPC(K,-24,82,24,82);walkNPC(K,-24,90,24,90);
   for(const x of[-21,-7,7,21])standNPC(K,x+2.7,14+R()*8,-PI/2);for(const[x,z]of[[-15,84],[3.6,86.2],[15,88.4]])seatNPC(K,x+3.6,z,0);standNPC(K,1.7,38,PI);
   K.exit=[0,0];K.spawn=[0,1.9,0];K.name='טרמינל 3 · נתב״ג'}
+// ---------- inside an airliner at the gate: the jet bridge, the forward galley, the cabin (business + economy), the cockpit
+const ckTex=cv(1024,256,(g,w,h)=>{g.fillStyle='#16181b';g.fillRect(0,0,w,h);for(let i=0;i<5;i++){const x=12+i*202,W=186;g.fillStyle='#04070c';g.fillRect(x,14,W,h-28);
+  if(i===0||i===4){g.fillStyle='#2f7fd6';g.fillRect(x+30,24,W-60,(h-48)/2);g.fillStyle='#8a5a2b';g.fillRect(x+30,24+(h-48)/2,W-60,(h-48)/2);g.fillStyle='#ffd400';g.fillRect(x+W/2-30,h/2-2,22,4);g.fillRect(x+W/2+8,h/2-2,22,4);g.fillStyle='#fff';g.font='bold 14px Arial';g.fillText('0',x+8,h/2+5);g.fillText('120',x+W-28,h/2+5)}
+  else if(i===2){g.strokeStyle='#4dff88';g.lineWidth=6;for(const c of[.3,.7]){g.beginPath();g.arc(x+W*c,h*.4,30,PI*.75,PI*1.1);g.stroke()}g.fillStyle='#fff';g.font='bold 13px Arial';g.fillText('N1  21%  21%',x+40,h*.78);g.fillStyle='#4dff88';g.fillText('GEAR DN',x+60,h*.9)}
+  else{g.strokeStyle='#e8e8e8';g.lineWidth=2;g.beginPath();g.arc(x+W/2,h*.82,h*.6,PI*1.15,PI*1.85);g.stroke();g.fillStyle='#ff4df0';g.fillRect(x+W/2-1,h*.25,2,h*.55);g.fillStyle='#4dd6ff';g.font='bold 13px Arial';g.fillText('LLBG  B'+(i+1),x+10,30)}}});
+function cabin(K,R,D){const LV=[['#16306b','#3d8fd6'],['#0d6c74','#e3a33a'],['#1c1d20','#d8262f']][D.li||0];
+  // jet bridge: a corridor with accordion rings and a rubber canopy at the aircraft door
+  shell(K,-1.1,1.1,0,8,2.4,{floor:TX.carpet,rep:1.2,fcol:'#59606a',wc:'#d6d8da',ceil:'#cfd2d4',hz1:[[0,1.0,2.1]]});
+  for(let z=1;z<8;z+=1.1){B(K,2.3,.08,.12,0,2.36,z,'#9aa0a6');for(const s of[-1,1])B(K,.08,2.4,.12,s*1.12,1.2,z,'#9aa0a6')}for(let z=1.5;z<8;z+=2.2)glowBox(K,.9,.03,.3,0,2.38,z,'#f4f8ff');
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({map:signTex('B'+(D.gate||1)+'  ·  '+['KANAF','YAM AIR','SABRA'][D.li||0],'#1d2b3c','#f2c230',512,140)}));m.position.set(0,1.95,.12);K.meshes.push(m)}
+  // the cabin: along x, door on the side at z=8; floor at the bridge level
+  const z0=8,z1=11.7,zc=(z0+z1)/2,xa=-22.5,xb=3.2,H=2.25;
+  shell(K,xa,xb,z0,z1,H,{floor:TX.carpet,rep:.9,fcol:LV[0]==='#1c1d20'?'#4a3a3a':'#33466a',wc:'#e9e7e2',ceil:'#efeeea',skip:['z0']});wall(K,'x',z0,xa-.09,-.5,H,[],'#e9e7e2');wall(K,'x',z0,.5,xb+.09,H,[],'#e9e7e2');
+  // overhead bins and the curved ceiling panels
+  for(const s of[-1,1]){const zz=s<0?z0+.32:z1-.32;B(K,xb-xa-3.6,.5,.62,(xa+xb-3.6)/2,H-.32,zz,'#f4f3ef');B(K,xb-xa-3.6,.04,.05,(xa+xb-3.6)/2,H-.6,zz+(s<0?.3:-.3),'#cfd2d6');for(let x=xa+.6;x<xb-3.6;x+=1.64)B(K,.03,.48,.02,x,H-.32,zz+(s<0?.32:-.32),'#cfd2d6')}
+  glowBox(K,xb-xa-4,.02,.25,(xa+xb-4)/2,H-.02,zc,'#fff4e0');for(const s of[-1,1])glowBox(K,xb-xa-4,.02,.05,(xa+xb-4)/2,H-.6,s<0?z0+.6:z1-.6,'#cfe6ff');
+  // windows along both sides
+  for(let x=xa+.9;x<xb-3.8;x+=.82)for(const s of[-1,1]){const night=game.hour<6||game.hour>19.2;const m=new THREE.Mesh(new THREE.PlaneGeometry(.26,.36),new THREE.MeshBasicMaterial({map:night?VIEW.aNight:VIEW.aDay}));m.position.set(x,1.25,s<0?z0+.1:z1-.1);m.rotation.y=s<0?0:PI;K.meshes.push(m);
+    if(s<0)B(K,.34,.44,.02,x,1.25,z0+.095,'#d9d9d4');else B(K,.34,.44,.02,x,1.25,z1-.095,'#d9d9d4')}
+  // seats: 3 rows of business (2+2), then economy (3+3), with a passenger in many of them
+  const seat=(x,z,w,col,face)=>{B(K,.5,.12,w,x,.45,z,col);B(K,.12,.75,w,x-.24,.8,z,col);B(K,.14,.18,w*.7,x-.25,1.2,z,'#f4f3ef');B(K,.5,.06,.06,x,.66,z-w/2+.03,'#3b3f44');B(K,.5,.06,.06,x,.66,z+w/2-.03,'#3b3f44');B(K,.08,.4,.08,x,.2,z,'#3b3f44')};
+  const occ=[];let x=-1.2;for(let r=0;r<3;r++,x-=1.15){for(const s of[-1,1])for(const k of[0,1]){const z=s<0?z0+.45+k*.62:z1-.45-k*.62;seat(x,z,.58,'#3b2f35');if(R()<.55)occ.push([x+.05,z])}solid(K,x-.4,x+.3,z0,z0+1.4,1.25);solid(K,x-.4,x+.3,z1-1.4,z1,1.25)}
+  glowBox(K,.03,.6,3.2,x+.6,1.55,zc,'#ffffff');B(K,.06,.9,3.4,x+.6,1.7,zc,'#e1dfda');
+  for(let r=0;x>xa+.6;r++,x-=.82){for(const s of[-1,1])for(const k of[0,1,2]){const z=s<0?z0+.36+k*.47:z1-.36-k*.47;seat(x,z,.46,LV[0]);if(R()<.4)occ.push([x+.05,z])}solid(K,x-.36,x+.28,z0,z0+1.55,1.25);solid(K,x-.36,x+.28,z1-1.55,z1,1.25)}
+  for(const[px,pz]of occ.slice(0,26))seatNPC(K,px,pz,PI/2);
+  // forward galley with trolleys, the lavatory door, the flight attendant
+  SB(K,.6,1.0,1.6,xb-3.3,.5,z1-.9,'#c9ccd0');B(K,.6,.06,1.6,xb-3.3,1.02,z1-.9,'#9aa0a6');for(let k=0;k<3;k++)B(K,.55,.02,.4,xb-3.3,1.4+k*.25,z1-.9,'#9aa0a6');
+  B(K,.04,2.0,.8,xb-3.55,1.0,z0+.6,'#d9d9d4');glowBox(K,.03,.08,.2,xb-3.53,2.05,z0+.6,'#4dff88');standNPC(K,1.4,zc+.6,-PI/2);
+  // cockpit door, cockpit (seats, glass instruments, windscreen with the apron outside)
+  wall(K,'z',xb-.05,z0,z1,H,[[zc,1.05,2.0]],'#d6d4ce');B(K,.05,1.95,.8,xb-.05+.45,1.0,zc-.95,'#c9ccd0',-1.2);
+  shell(K,xb,xb+2.6,z0+.35,z1-.35,2.0,{floor:TX.carpet,rep:1,fcol:'#2a2e33',wc:'#3a3f45',ceil:'#2b2f33',noBase:true});
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.55),new THREE.MeshBasicMaterial({map:ckTex}));m.position.set(xb+2.0,.95,zc);m.rotation.set(0,-PI/2,0);m.rotateX(-.35);K.meshes.push(m)}
+  B(K,.6,.7,2.7,xb+2.3,.6,zc,'#1d2023');win(K,'x1',xb+2.6,zc,1.55,2.6,.7,true);B(K,.5,.1,.5,xb+1.3,1.85,zc,'#1d2023');
+  for(const s of[-1,1]){SB(K,.55,.12,.55,xb+1.2,.5,zc+s*.62,'#3a3f45');B(K,.12,.8,.55,xb+.95,.9,zc+s*.62,'#3a3f45');B(K,.05,.25,.25,xb+1.6,.8,zc+s*.62,'#1a1b1d')}seatNPC(K,xb+1.25,zc+.62,PI/2);
+  lamp(K,0,2.38,4);K.lights=[[0,2.1,4],[-6,2.0,zc],[-16,2.0,zc]];K.exit=[0,0];K.spawn=[0,1.6,0];K.name='מטוס '+['KANAF','YAM AIR','SABRA'][D.li||0]+' · שער B'+(D.gate||1);
+  standNPC(K,-8,zc,PI/2)}
 // ------------------------------------------------------------------ enter / leave
 function fade(mid){if(!fadeEl){fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60;transition:opacity .28s';document.body.appendChild(fadeEl)}
   fadeEl.style.opacity='1';setTimeout(()=>{try{mid()}finally{fadeEl.style.opacity='0'}},300)}
 function build(D){const K=newCtx(),R=(()=>{let s=Math.floor((D.seed||.5)*1e9)%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647})();
-  if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else apartment(K,R,D.k==='home');
+  if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else apartment(K,R,D.k==='home');
   const G=new THREE.Group();G.position.set(IX,IY,IZ);
   const add=(list,mat)=>{if(!list.length)return;const m=new THREE.Mesh(merge(list),mat);m.castShadow=m.receiveShadow=true;G.add(m)};add(K.L,M.furn);add(K.W,M.wall);add(K.S,M.stoneW);add(K.G,M.glow);for(const m of K.meshes)G.add(m);
   // exit door on the inside of the entrance wall
@@ -237,10 +276,11 @@ function clear(){if(!cur)return;scene.remove(cur.G);cur.G.traverse(o=>{if(o.geom
   const S=new Set(cur.bx);for(let i=boxes.length-1;i>=0;i--)if(S.has(boxes[i]))boxes.splice(i,1);for(const c of cells.values())if(c.b.length)c.b=c.b.filter(b=>!S.has(b));
   for(const n of cur.K.npcs){const k=humans.indexOf(n);if(k>=0)humans.splice(k,1)}
   for(const l of LT)l.intensity=0;HEMI.intensity=0;cur=null;INTON=false}
-function enter(D){if(cur||player.car||player.veh)return;fade(()=>{clear();cur=build(D);INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=0;h.sit=null;camYaw=0;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
+function enter(D){if(player.car||player.veh)return;fade(()=>{clear();cur=build(D);INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=0;h.sit=null;camYaw=0;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
 function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
 function prompt(){if(player.car||player.veh)return null;const h=player.hum;
-  if(cur){const e=cur.K.exit;if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return{k:'E',t:'יציאה החוצה',f:exit};return null}
+  if(cur){const e=cur.K.exit;if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
+    for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{k:'E',t:'עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
   let best=null,bd=1.7;for(const D of LIVE){const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{k:'E',t:'כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
 function update(dt){if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);syncFocus()}else clear()}}

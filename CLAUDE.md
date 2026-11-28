@@ -80,6 +80,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build18.py | bus.js | buses (Egged/Dan/Kavim liveries) and trucks in traffic |
 | build19.py | — | camera motion blur, live HDR cube reflections (CENV), metallic paint flakes |
 | build20.py | cars2.js | 9 more car types (see below), Israeli traffic/parking mix (`trafficPick`, `parkPick`, `CIVIL`), PEDS 56 / TRAFFIC 30 |
+| build24.py | fp.js | first person everywhere: `FPON` (N anywhere, C in aircraft). On foot: `footFP`, head bone hidden. Cars: `cockpitCam`; buses and trucks get a `busCk` interior. Aircraft and boats: `fpCam` in VEH, with a cockpit shell (`CKP` per kind), live canvas instruments (PFD/ND/engines/six-pack) and a fighter HUD. Opaque own-hull meshes around the eye are hidden (`skinSides`). |
 | build23.py | — | roller shutters (תריסים) on the Bauhaus ribbon-window facade texture |
 | build22.py | interiors.js | every building is enterable: `DOORS` registry filled by `building()`, door meshes, on-demand interiors (`INT`) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
@@ -165,6 +166,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
     - `office`: lobby, reception, lifts and an open-plan office; style 4 and podiums.
     - `terminal`: check-in hall with FIDS, security, the rotunda with the rain fountain and duty-free shops, then the gates with an apron view.
   - Leave by pressing E at the inner side of the entrance door (local 0,0). `INT.clear` removes the meshes, boxes and NPCs.
+- **Airliner cabins:** interior kind `cabin` (jet bridge, galley, business and economy seats with passengers, cockpit). Entered from the service stairs under each gate's jet bridge (5 `LIVE` entries added in `INT.init`) or from the gates B2–B4 inside the terminal (`K.links`).
 - **LLBG look:** stone-clad T3 facade, elevated departures deck with a glass canopy, the round rotunda on the concourse, runways numbered 03/21.
 - **Airliner (`liner.js`, inside the `VEH` module).** Kind `'liner'`, `makeLiner(li)` with liveries `LLIV` (fictional Israeli airlines KANAF / YAM AIR / SABRA), CFG `liner`. Flyable ones are at (378,±190). One AI airliner circles at 430 m. Static ones at the gates come from `makeLinerStatic`.
 - **Map.**

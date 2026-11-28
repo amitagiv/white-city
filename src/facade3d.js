@@ -15,6 +15,8 @@ const GEO={
   4:U([[.1,2.6,.42,-1.15,0,.21,'#cfd2d4'],[.1,2.6,.42,1.15,0,.21,'#cfd2d4'],[2.4,.14,.42,0,1.12,.21,'#d9dbdc'],[2.3,.06,.14,0,-1.02,.07,'#bfc4c6'],[.05,2.0,.06,0,0,.045,'#3b474c'],[2.16,.05,.06,0,.35,.045,'#3b474c']]),
   0:U([[3.2,.12,.52,0,.72,.26,'#f4f2ec'],[3.2,.1,.11,0,-.66,.055,'#e9e7e0'],[.06,1.2,.08,-1.57,0,.04,'#dfe2df'],[.05,1.18,.07,.02,0,.04,'#e4e7e4']]),
   9:U([[.18,3.2,.24,-.55,0,.12,'#efe9dc'],[.18,3.2,.24,.55,0,.12,'#efe9dc'],[1.28,.16,.26,0,1.52,.13,'#efe9dc'],...[-1.35,-.95,-.55,-.15,.25,.65,1.05].map(y=>[.92,.04,.3,0,y,.15,'#f4f1ea',-.95])]),
+  3:U([[1.62,.09,.24,0,-1.08,.12,'#e8dcc0'],[.3,.22,.12,0,1.12,.06,'#e2d3b2'],[1.9,.08,.1,0,1.0,.05,'#e8dcc0'],[.7,1.62,.04,-1.02,-.12,.33,'#3f7a6a',0],[.7,1.62,.04,1.02,-.12,.33,'#3f7a6a',0],[.66,.025,.05,-1.02,-0.8,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.55,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.3,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.05,.35,'#24302c',0],[.66,.025,.05,-1.02,0.2,.35,'#24302c',0],[.66,.025,.05,-1.02,0.45,.35,'#24302c',0],[.66,.025,.05,1.02,-0.8,.35,'#24302c',0],[.66,.025,.05,1.02,-0.55,.35,'#24302c',0],[.66,.025,.05,1.02,-0.3,.35,'#24302c',0],[.66,.025,.05,1.02,-0.05,.35,'#24302c',0],[.66,.025,.05,1.02,0.2,.35,'#24302c',0],[.66,.025,.05,1.02,0.45,.35,'#24302c',0],[.04,1.6,.06,-.68,-.12,.05,'#5a4632'],[.04,1.6,.06,.68,-.12,.05,'#5a4632'],[1.36,.04,.06,0,-.9,.05,'#5a4632']]),
+  '3b':U([[1.62,.09,.24,0,-1.08,.12,'#e8dcc0'],[.3,.22,.12,0,1.12,.06,'#e2d3b2'],[1.9,.08,.1,0,1.0,.05,'#e8dcc0'],[.7,1.62,.04,-1.02,-.12,.33,'#2d6f86',0],[.7,1.62,.04,1.02,-.12,.33,'#2d6f86',0],[.66,.025,.05,-1.02,-0.8,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.55,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.3,.35,'#24302c',0],[.66,.025,.05,-1.02,-0.05,.35,'#24302c',0],[.66,.025,.05,-1.02,0.2,.35,'#24302c',0],[.66,.025,.05,-1.02,0.45,.35,'#24302c',0],[.66,.025,.05,1.02,-0.8,.35,'#24302c',0],[.66,.025,.05,1.02,-0.55,.35,'#24302c',0],[.66,.025,.05,1.02,-0.3,.35,'#24302c',0],[.66,.025,.05,1.02,-0.05,.35,'#24302c',0],[.66,.025,.05,1.02,0.2,.35,'#24302c',0],[.66,.025,.05,1.02,0.45,.35,'#24302c',0],[.04,1.6,.06,-.68,-.12,.05,'#5a4632'],[.04,1.6,.06,.68,-.12,.05,'#5a4632'],[1.36,.04,.06,0,-.9,.05,'#5a4632']]),
   sh:U([[1,.12,.1,0,2.72,.05,'#3a3d40'],[.06,2.7,.1,-.5,1.35,.05,'#3a3d40'],[.06,2.7,.1,.5,1.35,.05,'#3a3d40'],[.04,2.6,.08,0,1.3,.05,'#4a4e52'],[1,.3,.04,0,.15,.035,'#55595d']])};
 const GL=new THREE.BoxGeometry(1,1,.02);GL.translate(0,0,.025);
 const CU=new THREE.BoxGeometry(1,1,.025);CU.translate(0,-.5,.062);
@@ -24,15 +26,20 @@ const glassD=new THREE.MeshStandardMaterial({color:C('#71889a'),roughness:.06,me
 const glassL=new THREE.MeshStandardMaterial({color:C('#7a8790'),roughness:.08,metalness:.6,envMapIntensity:1.3,emissive:C('#ffcf8a'),emissiveIntensity:0});
 const shopG=new THREE.MeshStandardMaterial({color:C('#c9e0e8'),roughness:.04,metalness:.3,transparent:true,opacity:.22,depthWrite:false,envMapIntensity:1.8});
 const curM=new THREE.MeshStandardMaterial({map:slatT,roughness:.75,metalness:0});
-const CAP={1:6500,4:3500,0:5000,9:900,sh:900,gD:9000,gL:5000,gS:900,cu:7000};
-const IM={};for(const k of[1,4,0,9,'sh'])IM[k]=new THREE.InstancedMesh(GEO[k],trimM,CAP[k]);IM.gD=new THREE.InstancedMesh(GL,glassD,CAP.gD);IM.gL=new THREE.InstancedMesh(GL,glassL,CAP.gL);IM.gS=new THREE.InstancedMesh(GL,shopG,CAP.gS);IM.cu=new THREE.InstancedMesh(CU,curM,CAP.cu);
-for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='1'||k==='4'||k==='0'||k==='9';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
+const CAP={1:6500,4:4000,0:5500,3:1500,'3b':1500,9:900,sh:900,gD:10000,gL:6000,gS:900,cu:7000};
+const IM={};for(const k of[1,4,0,3,'3b',9,'sh'])IM[k]=new THREE.InstancedMesh(GEO[k],trimM,CAP[k]);IM.gD=new THREE.InstancedMesh(GL,glassD,CAP.gD);IM.gL=new THREE.InstancedMesh(GL,glassL,CAP.gL);IM.gS=new THREE.InstancedMesh(GL,shopG,CAP.gS);IM.cu=new THREE.InstancedMesh(CU,curM,CAP.cu);
+for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='1'||k==='4'||k==='0'||k==='9'||k==='3'||k==='3b';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
 // ---- slot capture (called from the facade batches while the city is being built)
 function addSlot(o){SL.push(o)}
 function wall(x,y,z,w,h,d,st){const F_=3.2,rows=Math.floor(h/F_+.01);if(rows<2)return;
   const faces=[[0,1,x-w/2,z+d/2,1,0,w],[0,-1,x+w/2,z-d/2,-1,0,w],[1,0,x+w/2,z+d/2,0,-1,d],[-1,0,x-w/2,z-d/2,0,1,d]];
-  const vy=st===1?1.575:st===4?1.625:1.7;
+  const vy=st===1?1.575:st===4?1.625:st===3?1.45:1.7;
   for(const[nx,nz,lx,lz,rx,rz,L]of faces){const n=Math.floor(L/F_+.001);for(let i=0;i<n;i++)for(let k=1;k<rows;k++){const a=i*F_+1.6;addSlot({x:lx+rx*a,y:y+k*F_+vy,z:lz+rz*a,nx,nz,rx,rz,st})}}}
+function ring(p,y0,y1,st,ov){const F_=3.2,n=p.length,yb=y0-(((ov||0)%F_)+F_)%F_;const cum=[0];for(let k=1;k<=n;k++){const a=p[k-1],b=p[k%n];cum.push(cum[k-1]+Math.hypot(b.x-a.x,b.z-a.z))}const per=cum[n];if(per<6)return;
+  const vy=st===1?1.575:st===4?1.625:1.7,cells=Math.floor(per/F_+.001);
+  for(let k=1;k<200;k++){const fl=yb+k*F_;if(fl+F_>y1+.01)break;if(fl<y0-.01)continue;
+    for(let i=0;i<cells;i++){const sp=(i+.5)*F_;let j=1;while(j<n&&cum[j]<sp)j++;const a=p[j-1],b=p[j%n],t=(sp-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]);let nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+      addSlot({x:a.x+(b.x-a.x)*t,y:fl+vy,z:a.z+(b.z-a.z)*t,nx,nz,rx:nz,rz:-nx,st})}}}
 function shop(cx,cy,cz,nx,nz,w){addSlot({x:cx,y:cy,z:cz,nx,nz,rx:nz,rz:-nx,st:'s',w})}
 const BAL=[];function balcony(x,y,z,nx,nz,len){BAL.push([x,y,z,nx,nz,len])}
 // ---- after the world is built: drop slots hidden inside neighbours, behind balconies or entrance stairwells; add the stairwells
@@ -51,6 +58,7 @@ function init(){
   // per-slot matrices and choices
   for(const o of SL){const h=hs(o.x,o.y,o.z);o.lit=h<.38;o.sh=o.st===1?(h*7%1<.3?0:.18+(h*13%1)*.8):o.st===0?((h*5%1)<.45?(h*17%1)*.9:0):0;o.shx=(h*23%1)<.5?-1:1;
     o.M=mat(o);if(o.st===1)o.G=mat(o,0,-.08,1.62,1.72);else if(o.st===4)o.G=mat(o,0,0,2.16,2.0);else if(o.st===0)o.G=mat(o,0,0,3.2,1.18);else if(o.st===9)o.G=mat(o,0,0,.88,3.2);else o.G=mat(o,0,1.42,o.w,2.6);
+    if(o.st===3){o.G=mat(o,0,-.12,1.32,1.6);if(h*31%1<.5)o.st3='3b'}
     if(o.st==='s')o.M=mat(o,0,0,o.w,1);
     if(o.sh>.05)o.C=o.st===1?mat(o,0,.86,1.62,1.72*o.sh):mat(o,o.shx*.8,.58,1.56,1.12*o.sh);
     const a=Math.floor(o.x/CS),b=Math.floor(o.z/CS),key=ck2(a+2048,b+2048);let c=CELLS.get(key);if(!c)CELLS.set(key,c=[]);c.push(o)}
@@ -64,6 +72,6 @@ function update(dt){glassL.emissiveIntensity=nightF*1.35;T-=dt;const cx=camera.p
   for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=CELLS.get(ck2(a+2048,b+2048));if(!c)continue;for(const o of c){const d=(o.x-cx)**2+(o.z-cz)**2;if(d<R*R){o.d=d;near.push(o)}}}
   if(near.length>8000)near.sort((p,q)=>p.d-q.d);
   for(const k in IM)IM[k].count=0;
-  for(const o of near){const t=o.st==='s'?null:IM[o.st];if(t)put(t,o.M);else put(IM.sh,o.M);put(o.st==='s'?IM.gS:o.lit?IM.gL:IM.gD,o.G);if(o.C)put(IM.cu,o.C)}
+  for(const o of near){const t=o.st==='s'?null:IM[o.st3||o.st];if(t)put(t,o.M);else put(IM.sh,o.M);put(o.st==='s'?IM.gS:o.lit?IM.gL:IM.gD,o.G);if(o.C)put(IM.cu,o.C)}
   for(const k in IM)IM[k].instanceMatrix.needsUpdate=true}
-return{wall,shop,balcony,init,update,get count(){return SL.length}}})();
+return{wall,ring,shop,balcony,init,update,get count(){return SL.length}}})();

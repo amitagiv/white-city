@@ -23,7 +23,7 @@ function hipRoof(x,z,w,d,y,col,gable){const o=.55,W=w/2+o,D=d/2+o,alongX=w>=d,rh
 function hStreet(P,w){const o=hRoad.p.length/3;const[a,b]=P,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;
   for(const p of[a,b])for(const s of[-1,1]){const x=p[0]+nx*s*w/2,z=p[1]+nz*s*w/2;hRoad.v(x,SG(x,z)+.05,z,HWH,x/10,z/10)}hRoad.i.push(o,o+2,o+1,o+1,o+2,o+3);
   line(P,0,.12,HWH,3,5);for(const s of[-1,1]){const P2=[[a[0]+dx/l*3,a[1]+dz/l*3],[b[0]-dx/l*3,b[1]-dz/l*3]];if(l>8){const ox=nx*s*6.5,oz=nz*s*6.5;
-      const q=hWalk.p.length/3;for(const p of P2)for(const e of[-1.5,1.5]){const x=p[0]+ox+nx*e,z=p[1]+oz+nz*e;hWalk.v(x,.165,z,HWH,x/2.5,z/2.5)}hWalk.i.push(q,q+2,q+1,q+1,q+2,q+3);
+      const q=hWalk.p.length/3;for(const p of P2)for(const e of[-1.5,1.5]){const x=p[0]+ox+nx*e,z=p[1]+oz+nz*e;hWalk.v(x,SG(x,z)+.045,z,HWH,x/2.5,z/2.5)}hWalk.i.push(q,q+2,q+1,q+1,q+2,q+3);
       HSEG.push({s:[P2[0][0]+ox,P2[0][1]+oz,P2[1][0]+ox,P2[1][1]+oz],w:1,L:Math.hypot(P2[1][0]-P2[0][0],P2[1][1]-P2[0][1])})}}}
 function hPatch(x,z,s){const o=hRoad.p.length/3;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])hRoad.v(x+a*s/2,SG(x,z)+.05,z+b*s/2,HWH,(x+a*s/2)/10,(z+b*s/2)/10);hRoad.i.push(o,o+2,o+1,o+1,o+2,o+3)}
 function gaps(L,a0,a1){const o=[];let a=a0;for(const c of L){if(c-5<=a0||c+5>=a1)continue;o.push([a,c-5]);a=c+5}o.push([a,a1]);return o}

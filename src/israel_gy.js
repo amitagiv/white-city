@@ -24,3 +24,17 @@ function eastY(x,z){
     if(az>355)h=h+(.12-h)*smo(355,398,az)}                                // north and south of the hills: the flat coastal plain                                   // the city itself is flat
   const f=smo(0,42,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;
   const d=isleD(x,z),fb=d<292?.1:.1-(d-292)*.055;return Math.max(h,fb)}
+/* ---------- far cities reached by air (or boat): חיפה in the north, אילת on the Red Sea in the south ---------- */
+const HF={x0:120,x1:1020,z0:-3200,z1:-2300},EL={x0:300,x1:1120,z0:3680,z1:4620};
+const hfCoastN=x=>-3110+22*Math.sin(x*.008),hfCoastW=z=>165+18*Math.sin(z*.011);
+const elCoastS=x=>4420+16*Math.sin(x*.011+1);
+function cityY(x,z){
+  if(x>HF.x0-60&&x<HF.x1+60&&z>HF.z0-60&&z<HF.z1+60){const o=Math.max(hfCoastN(x)-z,hfCoastW(z)-x,x-1000,z+2330);if(o>45)return null;
+    let h=.12+100*smo(-2962,-2700,z);if(z>-2955&&z<-2705)h+=2*Math.sin(x*.05)*Math.sin(z*.07)*smo(-2955,-2930,z)*smo(-2705,-2730,z);
+    const f=smo(0,30,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;return h}
+  if(x>EL.x0-60&&x<EL.x1+60&&z>EL.z0-60&&z<EL.z1+60){const o=Math.max(z-elCoastS(x),EL.x0-x,x-1110,EL.z0-z);if(o>45)return null;
+    if(x>700&&x<752&&z>4358)return -2.2;                                           // the marina
+    const n=.5+.5*Math.sin(x*.06+z*.025)*Math.cos(z*.05-x*.02)+.3*Math.sin(x*.17+z*.11);
+    let h=.12+Math.max(0,(510-x)/110)**1.3*70*(.65+.5*n)+Math.max(0,(3840-z)/120)**1.2*55*(.6+.5*n)*(1-smo(860,960,x));
+    const f=smo(0,30,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;return h}
+  return null}

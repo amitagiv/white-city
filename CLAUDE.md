@@ -170,6 +170,13 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 - **Airliner cabins:** interior kind `cabin` (jet bridge, galley, business and economy seats with passengers, cockpit). Entered from the service stairs under each gate's jet bridge (5 `LIVE` entries added in `INT.init`) or from the gates B2–B4 inside the terminal (`K.links`).
 - **LLBG look:** stone-clad T3 facade, elevated departures deck with a glass canopy, the round rotunda on the concourse, runways numbered 03/21.
 - **Airliner (`liner.js`, inside the `VEH` module).** Kind `'liner'`, `makeLiner(li)` with liveries `LLIV` (fictional Israeli airlines KANAF / YAM AIR / SABRA), CFG `liner`. Flyable ones are at (378,±190). One AI airliner circles at 430 m. Static ones at the gates come from `makeLinerStatic`.
+- **Far cities (v38, `cities.js`, spliced into `hoods.js` before `mesh(hRoad.geo()...)` by build21; terrain `cityY` in `israel_gy.js`, wired into `groundY` by build26).**
+  - חיפה, box x 120–1020 / z −3200…−2300: port with gantry cranes, container yard and a container ship (x 180–380); runway along x at z −3041 (x 400–985) with an apron and small terminal; lower town street z −2990; הדר rows on the slope z −2945…−2730; Carmel centre grid on the 100 m plateau (z −2660…−2420).
+  - אילת, box x 300–1120 / z 3680…4620: desert town grid x 560–960 / z 3940–4260, promenade z 4346, beach hotels z ≈4366 with pools and palms, marina x 700–752 (z>4358), red mountains west (x<510) and north (z<3840, flattened near the runway), runway N–S at x 1030 (z 3865–4396).
+  - City traffic uses `CLANES`→`CLN` (picked when |focus.z|>1500); peds walk the city sidewalks via HSEG; `cityName` feeds `zone()`.
+  - The sea plane is 14000×14000 (UVs scaled to keep the old tiling).
+- **Aircraft added in v38:** liners at LLBG (378,±150); Haifa liner, biz, light, heli and two boats; Eilat two liners, biz, light, heli and two boats (see `build26.py` SPAWN). `NAV` HUD (left side) shows arrows and distances to the airports while flying.
+- **Friends' worlds (v38, `mp.js`).** Each player has a 6-character world code (localStorage `wc-world`). J opens the panel: copy your code, type a friend's code to join, or go back to your own world. Each world is `lobby.join('wc-world-'+code)`; max 20 players (a full world bounces you back home). Friends need access to the artifact link (Share menu).
 - **Map.**
   - City core, airport to the east (x≈340), island, and a southern forest centred at (0,600).
   - Road links: bridge at x=0 over z 286–392, and a town x±75 / z 398–492.
@@ -281,7 +288,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 33 (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 38 (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

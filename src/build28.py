@@ -19,7 +19,7 @@ CSS = r"""
  .touch .tb[data-k="use"]{right:calc(max(20px,env(safe-area-inset-right)) + 146px)!important;bottom:26px!important}
  .touch .tb[data-k="gun"]{right:calc(max(20px,env(safe-area-inset-right)) + 148px)!important;bottom:96px!important;width:46px!important;height:46px!important}
  #wcmp{top:max(52px,calc(env(safe-area-inset-top) + 44px))!important;font-size:11px!important;padding:2px 8px!important}
- .touch .tb[data-k="pause"],.touch .tb[data-k="friends"]{width:40px!important;height:40px!important;top:max(8px,env(safe-area-inset-top))!important}
+ .touch .tb[data-k="pause"],.touch .tb[data-k="friends"],.touch .tb[data-k="settings"]{width:40px!important;height:40px!important;top:max(8px,env(safe-area-inset-top))!important}
 }
 #wcrot{display:none}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){#wcrot{display:flex;position:fixed;inset:0;z-index:999998;background:#0d1622;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;direction:rtl;font:700 20px system-ui,sans-serif;padding:24px}

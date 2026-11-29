@@ -45,7 +45,7 @@ const MP=(()=>{
         '<button data-k="close" style="margin-top:8px;width:100%;padding:8px;border-radius:9px;border:0;background:#555;color:#fff;font:600 15px system-ui">סגירה (Esc)</button><div data-k="note" style="font-size:12px;opacity:.6;margin-top:10px"></div></div>';
       document.body.appendChild(d);S.panel=d;const q=k=>d.querySelector('[data-k="'+k+'"]');
       S.fill=()=>{q('mine').textContent=S.mine;q('now').textContent=S.lobby?('אתם בעולם: '+(S.code||'—')+' · '+(S.R.size+1)+'/'+S.MAX+' שחקנים'):'משחק מרובה משתתפים לא זמין כאן';q('note').textContent=S.p2p?'שלחו לחברים את הקוד. כולם צריכים את האפליקציה ואינטרנט.':'החברים צריכים גישה לקישור של המשחק כדי להיכנס.'};
-      q('copy').onclick=()=>{try{navigator.clipboard.writeText(S.mine);q('copy').textContent='הועתק ✓'}catch(e){}};
+      q('copy').onclick=()=>{try{navigator.clipboard.writeText(S.mine).then(()=>{q('copy').textContent='הועתק ✓'}).catch(()=>{q('copy').textContent='הקוד: '+S.mine})}catch(e){}};
       q('join').onclick=async()=>{const c=clean(q('in').value);if(c.length!==6){q('now').textContent='הקוד צריך להיות 6 תווים';return}q('now').textContent='מתחבר לעולם '+c+'…';const ok=await joinWorld(c);if(!ok)q('now').textContent='לא הצלחנו להתחבר';else{panel(false);toast('🌐 עולם '+c,'הצטרפתם לעולם של חבר',2.5)}};
       q('home').onclick=async()=>{await joinWorld(S.mine);panel(false)};q('close').onclick=()=>panel(false);
       d.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape')panel(false);if(e.code==='Enter')q('join').click()})}
@@ -53,10 +53,10 @@ const MP=(()=>{
     if(open){S.prev=game.mode;game.mode='world';clearInput();unlock();setTimeout(()=>S.panel.querySelector('[data-k="in"]').focus(),50)}else{if(game.mode==='world')game.mode=S.prev==='world'?'play':(S.prev||'play');canvas.focus();lock()}}
   setTimeout(start,1500);
   // ---- send my state ~20x/s (absolute, rounded)
-  function send(dt){if(!S.on)return;S.t-=dt;if(S.t>0)return;S.t=.05;const h=player.hum;if(!h)return;const c=player.car;const vp=VEH.presence();if(vp){const V=player.veh;S.room.presence({v:1,x:r2(V.p.x),y:r2(V.p.y),z:r2(V.p.z),h:r2(vp.h),sp:r2(V.spd||Math.abs(V.u||0)),o:player.outfit|0,pu:0,k:0,e:null,w:'fist',d:0,c:vp}).catch(()=>{});return}
+  function send(dt){if(!S.on)return;S.t-=dt;if(S.t>0)return;S.t=.05;const h=player.hum;if(!h)return;const c=player.car;const vp=VEH.presence();if(vp){const V=player.veh;S.room.presence({v:1,x:r2(V.p.x),y:r2(V.p.y),z:r2(V.p.z),h:r2(vp.h),sp:r2(V.spd||Math.abs(V.u||0)),o:player.outfit|0,pu:0,k:0,e:null,w:'fist',d:0,c:vp,g:window.__wcG?window.__wcG():null}).catch(()=>{});return}
     const o={v:1,x:r2(c?c.x:h.x),y:r2(c?c.y:h.y),z:r2(c?c.z:h.z),h:r2(c?c.h:h.h),sp:r2(c?hyp(c.vx,c.vz):h.sp||0),o:player.outfit|0,pu:r2(h.punch||0),k:h.kick?1:0,e:h.emote&&!h.emote.stop?h.emote.k:null,w:player.cur||'fist',d:(game.mode==='dead'||h.dead)?1:0,
       c:c?{t:c.id,col:typeof c.col==='string'?c.col:'#888',p:r2(c.pitch||0),r:r2(c.roll||0),s:r2(c.steer||0)}:null};
-    S.room.presence(o).catch(()=>{});}
+    o.g=window.__wcG?window.__wcG():null;S.room.presence(o).catch(()=>{});}
   // ---- drive a remote player's body
   function step(h,dt){const r=[...S.R.values()].find(q=>q.h===h);if(!r)return;const P=r.P,k=1-Math.exp(-dt*12);
     h.hp=1e6;h.dead=false;h.down=0;

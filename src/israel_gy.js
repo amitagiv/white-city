@@ -38,3 +38,7 @@ function cityY(x,z){
     let h=.12+Math.max(0,(510-x)/110)**1.3*70*(.65+.5*n)+Math.max(0,(3840-z)/120)**1.2*55*(.6+.5*n)*(1-smo(860,960,x));
     const f=smo(0,30,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;return h}
   return null}
+// ---- v39: causeway highways (and the railway beside them) from the inland suburbs to Haifa (north) and Eilat (south): axis-aligned deck rectangles at y .15
+const HWYR=[[855,1068,-608,-592],[1052,1081,-2998,-592],[940,1068,-2998,-2982],[1052,1090,-690,-600],[1052,1090,-3000,-2935],
+            [855,1158,592,608],[1142,1171,592,3858],[952,1158,3842,3858],[952,968,3842,3910],[1142,1180,600,690],[1142,1180,3780,3858]];
+function hwyY(x,z){if(x<850||x>1185)return null;for(const r of HWYR)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return .15;return null}

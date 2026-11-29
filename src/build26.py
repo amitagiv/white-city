@@ -15,11 +15,11 @@ const NAV=(()=>{const DST=[['נתב״ג',319,0],['תל אביב',0,0],['ירוש
   return{update}})();
 """
 SPAWN = ("newPlane(378,150,-PI/2,{kind:'liner',li:1});newPlane(378,-150,-PI/2,{kind:'liner',li:0});\n"
-  "/* Haifa */newPlane(432,-3041,PI/2,{kind:'liner',li:2});newPlane(950,-3076,-PI/2,{kind:'biz',li:1});newPlane(972,-3076,-PI/2,{si:3});newHeli(975,-2988,PI/2,{li:1});newBoat(420,-3128,PI/2,1);newBoat(250,-3168,PI/2,4);\n"
+  "/* Haifa */newPlane(432,-3041,PI/2,{kind:'liner',li:2});newPlane(950,-3076,-PI/2,{kind:'biz',li:1});newPlane(972,-3076,-PI/2,{si:3});newHeli(996,-3042,PI/2,{li:1});newBoat(420,-3128,PI/2,1);newBoat(250,-3168,PI/2,4);\n"
   "/* Eilat */newPlane(1030,4378,PI,{kind:'liner',li:1});newPlane(1076,4150,PI,{kind:'liner',li:0});newPlane(1076,4292,PI,{kind:'biz',li:2});newPlane(1076,4246,PI,{si:2});newHeli(1076,4004,PI,{li:0});newBoat(726,4392,PI,3);newBoat(640,4446,PI/2,0);\n"
   "const AIP=newPlane(")
 R = [
- ("{const ey=eastY(x,z);if(ey!==null)return ey}", "{const ey=eastY(x,z);if(ey!==null)return ey}\n  {const cy=cityY(x,z);if(cy!==null)return cy}"),
+ ("{const ey=eastY(x,z);if(ey!==null)return ey}", "{const hy=hwyY(x,z);if(hy!==null)return hy}\n  {const ey=eastY(x,z);if(ey!==null)return ey}\n  {const cy=cityY(x,z);if(cy!==null)return cy}"),
  ("{const g=new THREE.PlaneGeometry(2600,2600);g.rotateX(-PI/2);",
   "{const g=new THREE.PlaneGeometry(14000,14000);g.rotateX(-PI/2);{const u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*14000/2600,u.getY(k)*14000/2600)}"),
  ("function act(code){if(code==='KeyN')", "function act(code){if(code==='KeyJ'){MP.panel(true);return}if(code==='KeyN')"),

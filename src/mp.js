@@ -6,7 +6,7 @@ const MP=(()=>{
   S.mine=(()=>{try{let c=localStorage.getItem('wc-world');if(!c||!/^[A-Z2-9]{6}$/.test(c)){c=mkCode();localStorage.setItem('wc-world',c)}return c}catch(e){return mkCode()}})();
   const clean=c=>String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'').replace(/[IO]/g,'').slice(0,6);
   const r2=v=>Math.round(v*100)/100;
-  function hud(){if(!S.hud){S.hud=document.createElement('div');S.hud.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:50;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;pointer-events:none;direction:rtl';document.body.appendChild(S.hud)}return S.hud}
+  function hud(){if(!S.hud){S.hud=document.createElement('div');S.hud.style.cssText='position:fixed;top:'+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'64px':'8px')+';left:50%;transform:translateX(-50%);z-index:50;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;pointer-events:none;direction:rtl';document.body.appendChild(S.hud)}return S.hud}
   function tag(){const d=document.createElement('div');d.style.cssText='position:fixed;z-index:40;font:600 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;direction:rtl';document.body.appendChild(d);return d}
   const nick=p=>'שחקן '+(parseInt(String(p).slice(-4),36)%900+100);
   function remote(peer){let r=S.R.get(peer.peer);if(r)return r;
@@ -29,7 +29,8 @@ const MP=(()=>{
         const h=player.hum;hurtHuman(h,clamp(+d.d||0,0,45),'remote',clamp(+d.x||0,-4,4),clamp(+d.z||0,-4,4),!!d.l)},()=>{});
       hud().textContent='🌐 עולם '+code+' · מתחבר…';if(S.panel)S.fill();return true}catch(e){console.warn('world',e);return false}}
   async function start(){
-    try{if(!window.claude||!window.claude.use)return;const room=await window.claude.use('room');if(!room)return;S.lobby=room;
+    try{let room=null;if(window.claude&&window.claude.use){try{room=await window.claude.use('room')}catch(e){room=null}}
+      if(!room&&NET.ok){room={join:n=>NET.join(n)};S.p2p=true}if(!room)return;S.lobby=room;
       await joinWorld(S.mine);
     }catch(e){console.warn('multiplayer',e)}
   }
@@ -41,9 +42,9 @@ const MP=(()=>{
         '<div style="opacity:.8;font-size:14px;margin-top:16px">הצטרפות לעולם של חבר:</div><div style="display:flex;gap:8px;margin-top:6px"><input data-k="in" maxlength="7" placeholder="ABC123" style="flex:1;min-width:0;width:100%;font:700 22px monospace;letter-spacing:3px;padding:8px;border-radius:9px;border:0;direction:ltr;text-align:center;text-transform:uppercase">'+
         '<button data-k="join" style="padding:8px 14px;border-radius:9px;border:0;background:#1f9d55;color:#fff;font:600 15px system-ui">הצטרפות</button></div>'+
         '<div data-k="now" style="margin-top:14px;font-size:14px;opacity:.85"></div><button data-k="home" style="margin-top:8px;width:100%;padding:8px;border-radius:9px;border:0;background:#3b4a5c;color:#fff;font:600 15px system-ui">חזרה לעולם שלי</button>'+
-        '<button data-k="close" style="margin-top:8px;width:100%;padding:8px;border-radius:9px;border:0;background:#555;color:#fff;font:600 15px system-ui">סגירה (Esc)</button><div style="font-size:12px;opacity:.6;margin-top:10px">החברים צריכים גישה לקישור של המשחק כדי להיכנס.</div></div>';
+        '<button data-k="close" style="margin-top:8px;width:100%;padding:8px;border-radius:9px;border:0;background:#555;color:#fff;font:600 15px system-ui">סגירה (Esc)</button><div data-k="note" style="font-size:12px;opacity:.6;margin-top:10px"></div></div>';
       document.body.appendChild(d);S.panel=d;const q=k=>d.querySelector('[data-k="'+k+'"]');
-      S.fill=()=>{q('mine').textContent=S.mine;q('now').textContent=S.lobby?('אתם בעולם: '+(S.code||'—')+' · '+(S.R.size+1)+'/'+S.MAX+' שחקנים'):'משחק מרובה משתתפים לא זמין כאן'};
+      S.fill=()=>{q('mine').textContent=S.mine;q('now').textContent=S.lobby?('אתם בעולם: '+(S.code||'—')+' · '+(S.R.size+1)+'/'+S.MAX+' שחקנים'):'משחק מרובה משתתפים לא זמין כאן';q('note').textContent=S.p2p?'שלחו לחברים את הקוד. כולם צריכים את האפליקציה ואינטרנט.':'החברים צריכים גישה לקישור של המשחק כדי להיכנס.'};
       q('copy').onclick=()=>{try{navigator.clipboard.writeText(S.mine);q('copy').textContent='הועתק ✓'}catch(e){}};
       q('join').onclick=async()=>{const c=clean(q('in').value);if(c.length!==6){q('now').textContent='הקוד צריך להיות 6 תווים';return}q('now').textContent='מתחבר לעולם '+c+'…';const ok=await joinWorld(c);if(!ok)q('now').textContent='לא הצלחנו להתחבר';else{panel(false);toast('🌐 עולם '+c,'הצטרפתם לעולם של חבר',2.5)}};
       q('home').onclick=async()=>{await joinWorld(S.mine);panel(false)};q('close').onclick=()=>panel(false);
@@ -81,3 +82,4 @@ const MP=(()=>{
   function hit(target,d,x,z,l){if(!S.on)return;for(const[peer,r]of S.R)if(r.h===target){S.room.emit('hit',{to:peer,d:Math.round(d),x:r2(x),z:r2(z),l:l?1:0}).catch(()=>{});return true}return false}
   return{send,step,stepCar,frame,hit,panel,joinWorld,get on(){return S.on},get code(){return S.code},S};
 })();
+window.__MP=MP;

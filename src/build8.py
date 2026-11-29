@@ -1,5 +1,5 @@
 import sys
-MPJS=open('mp.js').read()
+MPJS=open('net.js').read()+'\n'+open('mp.js').read()
 R=[
 ("/* ---------- cars ---------- */",MPJS+"\n/* ---------- cars ---------- */"),
 ("const h=humans[k];if(h===player.hum)continue;const d=pd(h);","const h=humans[k];if(h===player.hum)continue;if(h.remote){MP.step(h,dt);continue}const d=pd(h);"),

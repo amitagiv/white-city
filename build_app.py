@@ -57,7 +57,7 @@ def main():
     open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(SRC, 'sw.js'), encoding='utf-8').read().replace('__VERSION__', ver))
     import json
     man = {"name": "עיר לבנה", "short_name": "עיר לבנה", "lang": "he", "dir": "rtl", "start_url": "./", "scope": "./", "id": "./",
-           "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
+           "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
            "background_color": "#0c2028", "theme_color": "#0c2028",
            "description": "משחק עולם פתוח בתל אביב, ירושלים, חיפה ואילת",
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},

@@ -6,7 +6,7 @@ const MP=(()=>{
   S.mine=(()=>{try{let c=localStorage.getItem('wc-world');if(!c||!/^[A-Z2-9]{6}$/.test(c)){c=mkCode();localStorage.setItem('wc-world',c)}return c}catch(e){return mkCode()}})();
   const clean=c=>String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'').replace(/[IO]/g,'').slice(0,6);
   const r2=v=>Math.round(v*100)/100;
-  function hud(){if(!S.hud){S.hud=document.createElement('div');S.hud.style.cssText='position:fixed;top:'+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'64px':'8px')+';left:50%;transform:translateX(-50%);z-index:50;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;pointer-events:none;direction:rtl';document.body.appendChild(S.hud)}return S.hud}
+  function hud(){if(!S.hud){S.hud=document.createElement('div');S.hud.id='wcmp';S.hud.style.cssText='position:fixed;top:'+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'64px':'8px')+';left:50%;transform:translateX(-50%);z-index:50;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:10px;pointer-events:none;direction:rtl';document.body.appendChild(S.hud)}return S.hud}
   function tag(){const d=document.createElement('div');d.style.cssText='position:fixed;z-index:40;font:600 12px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;direction:rtl';document.body.appendChild(d);return d}
   const nick=p=>'שחקן '+(parseInt(String(p).slice(-4),36)%900+100);
   function remote(peer){let r=S.R.get(peer.peer);if(r)return r;

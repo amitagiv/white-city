@@ -4,6 +4,7 @@
    a "thermometer" stairwell window above every apartment-block entrance; shopfronts with frames, mullions and glass.
    Reflective glass (lit from inside at night). Streamed in around the camera (GTA-style LOD); the textured facade remains in the distance. ---------- */
 const FAC3=(()=>{
+const LITE3=!!window.__LITE; // phones: no 3D window frames (memory)
 const SL=[];               // slots: {x,y,z,nx,nz,rx,rz,st,lit,sh,shx,cell}
 const CELLS=new Map(),CS=40,ck2=(a,b)=>a*4096+b;
 const hs=(a,b,c)=>{const s=Math.sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)};
@@ -31,21 +32,21 @@ const IM={};for(const k of[1,4,0,3,'3b',9,'sh'])IM[k]=new THREE.InstancedMesh(GE
 for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='1'||k==='4'||k==='0'||k==='9'||k==='3'||k==='3b';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
 // ---- slot capture (called from the facade batches while the city is being built)
 function addSlot(o){SL.push(o)}
-function wall(x,y,z,w,h,d,st){const F_=3.2,rows=Math.floor(h/F_+.01);if(rows<2)return;
+function wall(x,y,z,w,h,d,st){if(LITE3)return;const F_=3.2,rows=Math.floor(h/F_+.01);if(rows<2)return;
   const faces=[[0,1,x-w/2,z+d/2,1,0,w],[0,-1,x+w/2,z-d/2,-1,0,w],[1,0,x+w/2,z+d/2,0,-1,d],[-1,0,x-w/2,z-d/2,0,1,d]];
   const vy=st===1?1.575:st===4?1.625:st===3?1.45:1.7;
   for(const[nx,nz,lx,lz,rx,rz,L]of faces){const n=Math.floor(L/F_+.001);for(let i=0;i<n;i++)for(let k=1;k<rows;k++){const a=i*F_+1.6;addSlot({x:lx+rx*a,y:y+k*F_+vy,z:lz+rz*a,nx,nz,rx,rz,st})}}}
-function ring(p,y0,y1,st,ov){const F_=3.2,n=p.length,yb=y0-(((ov||0)%F_)+F_)%F_;const cum=[0];for(let k=1;k<=n;k++){const a=p[k-1],b=p[k%n];cum.push(cum[k-1]+Math.hypot(b.x-a.x,b.z-a.z))}const per=cum[n];if(per<6)return;
+function ring(p,y0,y1,st,ov){if(LITE3)return;const F_=3.2,n=p.length,yb=y0-(((ov||0)%F_)+F_)%F_;const cum=[0];for(let k=1;k<=n;k++){const a=p[k-1],b=p[k%n];cum.push(cum[k-1]+Math.hypot(b.x-a.x,b.z-a.z))}const per=cum[n];if(per<6)return;
   const vy=st===1?1.575:st===4?1.625:1.7,cells=Math.floor(per/F_+.001);
   for(let k=1;k<200;k++){const fl=yb+k*F_;if(fl+F_>y1+.01)break;if(fl<y0-.01)continue;
     for(let i=0;i<cells;i++){const sp=(i+.5)*F_;let j=1;while(j<n&&cum[j]<sp)j++;const a=p[j-1],b=p[j%n],t=(sp-cum[j-1])/Math.max(1e-6,cum[j]-cum[j-1]);let nx=a.nx+(b.nx-a.nx)*t,nz=a.nz+(b.nz-a.nz)*t;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
       addSlot({x:a.x+(b.x-a.x)*t,y:fl+vy,z:a.z+(b.z-a.z)*t,nx,nz,rx:nz,rz:-nx,st})}}}
-function shop(cx,cy,cz,nx,nz,w){addSlot({x:cx,y:cy,z:cz,nx,nz,rx:nz,rz:-nx,st:'s',w})}
-const BAL=[];function balcony(x,y,z,nx,nz,len){BAL.push([x,y,z,nx,nz,len])}
+function shop(cx,cy,cz,nx,nz,w){if(LITE3)return;addSlot({x:cx,y:cy,z:cz,nx,nz,rx:nz,rz:-nx,st:'s',w})}
+const BAL=[];function balcony(x,y,z,nx,nz,len){if(LITE3)return;BAL.push([x,y,z,nx,nz,len])}
 // ---- after the world is built: drop slots hidden inside neighbours, behind balconies or entrance stairwells; add the stairwells
 const _m=new THREE.Matrix4(),_b1=new THREE.Vector3(),_b2=new THREE.Vector3(0,1,0),_b3=new THREE.Vector3(),_s=new THREE.Vector3(1,1,1);
 function mat(o,ox,oy,sx,sy){_b1.set(o.rx,0,o.rz);_b3.set(o.nx,0,o.nz);_m.makeBasis(_b1,_b2,_b3);_m.scale(_s.set(sx||1,sy||1,1));_m.setPosition(o.x+o.rx*(ox||0),o.y+(oy||0),o.z+o.rz*(ox||0));return _m.elements.slice()}
-function init(){
+function init(){if(LITE3){window.__FAC3={SL:0,IM:{},arr:[]};return}
   const keep=[];
   for(const o of SL){if(o.st!=='s'){const px=o.x+o.nx*.35,pz=o.z+o.nz*.35;if(pushOut(px,pz,.12,o.y-.4).hit)continue;
       let bad=false;for(const[bx,by,bz,nx,nz,len]of BAL){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break}}if(bad)continue}
@@ -66,7 +67,7 @@ function init(){
 // ---- streaming around the camera
 let T=0,lx=1e9,lz=1e9;const R=150,near=[];
 function put(m,el){if(m.count>=m.instanceMatrix.count)return;m.instanceMatrix.array.set(el,m.count*16);m.count++}
-function update(dt){glassL.emissiveIntensity=nightF*1.35;T-=dt;const cx=camera.position.x,cz=camera.position.z;if(INTON){for(const k in IM)IM[k].count=0;lx=1e9;return}
+function update(dt){if(LITE3)return;glassL.emissiveIntensity=nightF*1.35;T-=dt;const cx=camera.position.x,cz=camera.position.z;if(INTON){for(const k in IM)IM[k].count=0;lx=1e9;return}
   if(T>0&&Math.abs(cx-lx)+Math.abs(cz-lz)<5)return;T=.4;lx=cx;lz=cz;near.length=0;
   const a0=Math.floor((cx-R)/CS),a1=Math.floor((cx+R)/CS),b0=Math.floor((cz-R)/CS),b1=Math.floor((cz+R)/CS);
   for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=CELLS.get(ck2(a+2048,b+2048));if(!c)continue;for(const o of c){const d=(o.x-cx)**2+(o.z-cz)**2;if(d<R*R){o.d=d;near.push(o)}}}

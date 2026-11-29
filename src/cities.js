@@ -23,7 +23,7 @@ const corrTex=tex(256,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);fo
 const corrMat=new THREE.MeshStandardMaterial({map:corrTex,vertexColors:true,roughness:.6,metalness:.3});
 // ============================================================ חיפה
 {const pal=(x,z,y)=>{const o=Math.max(hfCoastN(x)-z,hfCoastW(z)-x,x-1000,z+2330);if(o>-8)return C(o>0?'#a99368':'#e1cf9f');if(z<-2962)return C('#b7b2a6');const n=.5+.5*Math.sin(x*.05)*Math.cos(z*.043);return C('#6f8a48').lerp(C('#8a8a5a'),n*.6).lerp(C('#b1a68c'),y>96?.15:0)};
-  cityTerrain(100,1040,-3220,-2280,3,pal);
+  cityTerrain(100,1040,-3220,-2280,3,pal);if(!window.__ULTRA){
   // airport: runway along the bay, a small terminal, a helipad
   runway(400,985,-3058,-3024,'x');apron(930,990,-3088,-3060);
   cBuild(966,-3006,30,14,2,4,spick(tintO));
@@ -52,10 +52,10 @@ const corrMat=new THREE.MeshStandardMaterial({map:corrTex,vertexColors:true,roug
     if(sr()<.45){const tw=18,fl=16+Math.floor(sr()*16);tower(cx,cz,tw,tw,fl,{base:cyBase(cx,cz,tw,tw)});DOORS.push({x:cx,z:cz,w:tw,d:tw,y:SG(cx,cz)+.03,floors:fl,style:2,kind:'home'})}else for(let k=0;k<5;k++)trees.push([x0+dd+3+sr()*(x1-x0-2*dd-6),z0+dd+3+sr()*(z1-z0-2*dd-6),srr(.8,1.2)])}
   CLANES.push([[320,-2660],[960,-2660]],[[320,-2500],[960,-2500]],[[560,-2690],[560,-2360]]);
   for(let k=0;k<180;k++){const x=180+sr()*800,z=-2950+sr()*230;const y=SG(x,z);if(y<2||y>98)continue;trees.push([x,z,srr(.7,1.1)])}
-  CITYZ.push({x0:100,x1:1040,z0:-3220,z1:-2280,f:(x,z)=>x<385&&z<-2995?'חיפה · הנמל':z<-3020&&x>385?'שדה התעופה חיפה':z<-2962?'חיפה · העיר התחתונה':z<-2700?'חיפה · הדר':'חיפה · מרכז הכרמל'})}
+  CITYZ.push({x0:100,x1:1040,z0:-3220,z1:-2280,f:(x,z)=>x<385&&z<-2995?'חיפה · הנמל':z<-3020&&x>385?'שדה התעופה חיפה':z<-2962?'חיפה · העיר התחתונה':z<-2700?'חיפה · הדר':'חיפה · מרכז הכרמל'})}}
 // ============================================================ אילת
 {const pal=(x,z,y)=>{const o=Math.max(z-elCoastS(x),EL.x0-x,x-1110,EL.z0-z);if(x>700&&x<752&&z>4358)return C('#a99368');if(o>-12)return C(o>0?'#b79f6e':'#ead8a8');if(y>3){const n=.5+.5*Math.sin(x*.09+z*.05);return C('#9c5a3c').lerp(C('#c48a5c'),n).lerp(C('#6d4a3a'),Math.min(1,y/90)*.4)}return C('#e2cfa3').lerp(C('#d9bf8f'),.5+.5*Math.sin(x*.03))};
-  cityTerrain(260,1160,3640,4660,3,pal);
+  cityTerrain(260,1160,3640,4660,3,pal);if(!window.__ULTRA){
   runway(1015,1045,3865,4396,'z');apron(1050,1100,4085,4335);apron(1045,1050,4180,4240);cBuild(1082,3960,22,30,2,4,spick(tintO));
   const XL=[560,640,720,800,880,960],ZL=[3940,4020,4100,4180,4260];grid(XL,ZL,[520,1000],[3905,4340]);
   hStreet([[515,4346],[1000,4346]],12);for(const x of XL)hPatch(x,4346,12);
@@ -71,5 +71,5 @@ const corrMat=new THREE.MeshStandardMaterial({map:corrTex,vertexColors:true,roug
   for(let x=530;x<1000;x+=9){if(x>696&&x<756)continue;const z=elCoastS(x)-10+sr()*3;umbrellas.push([x,z,sr()*6,spick(['#e0523f','#1fa3a8','#ffb25c','#f3f0e6','#3f6fb0'])])}
   for(let x=524;x<998;x+=11)if(Math.abs(x-560)>7&&Math.abs(x-640)>7&&Math.abs(x-720)>7&&Math.abs(x-800)>7&&Math.abs(x-880)>7&&Math.abs(x-960)>7)palms.push([x,4335.5,srr(.85,1.15)]);
   CLANES.push([[560,3905],[560,4338]],[[880,3905],[880,4338]],[[522,4100],[1000,4100]],[[520,4346],[1000,4346]]);
-  CITYZ.push({x0:260,x1:1160,z0:3640,z1:4660,f:(x,z)=>x>1005?'שדה התעופה אילת':z>4352?'אילת · חוף הים':x<520||z<3900?'הרי אילת':'אילת'})}
+  CITYZ.push({x0:260,x1:1160,z0:3640,z1:4660,f:(x,z)=>x>1005?'שדה התעופה אילת':z>4352?'אילת · חוף הים':x<520||z<3900?'הרי אילת':'אילת'})}}
 function cityName(x,z){for(const c of CITYZ)if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1){const y=cityY(x,z);if(y!==null&&y>-.5)return c.f(x,z)}return null}

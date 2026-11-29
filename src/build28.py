@@ -35,7 +35,7 @@ R = [
  ("@media(prefers-reduced-motion:reduce){", CSS + "@media(prefers-reduced-motion:reduce){"),
  ('<body><div id="wcload"', '<body>' + ROT + '<div id="wcload"'),
  ("</body>", FS + "</body>"),
- ("גרסה 38.2 · חיפה", "גרסה 38.3 · חיפה"),
+ ("גרסה 38.2 · חיפה", "גרסה 38.4 · חיפה"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn).read()

@@ -33,3 +33,19 @@ const WCCULL=(()=>{const F=new THREE.Frustum(),PM=new THREE.Matrix4(),S=new THRE
     for(const c of __ICH){const sp=c.userData.sph,d=Math.hypot(sp.center.x-cx,sp.center.z-cz)-sp.radius;
       if(d>propFar){c.visible=false;continue}const df=Math.hypot(sp.center.x-fx,sp.center.z-fz)-sp.radius;S.copy(sp);S.radius+=10;c.visible=df<90||F.intersectsSphere(S)}
     if(LITE)for(const m of __CHUNKS){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<far}}})();
+/* phones: shrink every big texture (facade atlases, ground maps, avatar skins) to at most 512 px — the GPU and RAM copies of the
+   2048 px canvases alone were several hundred MB, which is what made phones kill the page. Images loaded later go through wcShrink too. */
+if(window.__LITE){const seen=new Map();const users=new Map();
+  const visit=t=>{if(!t||!t.isTexture||t.isCubeTexture||t.isDataTexture||t.isVideoTexture||t.isRenderTargetTexture)return;const im=t.image;if(!im||!im.width||Array.isArray(im))return;if(!users.has(im))users.set(im,new Set());users.get(im).add(t)};
+  scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;for(const k in m){const v=m[k];if(v&&v.isTexture)visit(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)visit(v)}}
+    for(const k of['customDepthMaterial','customDistanceMaterial']){const m=o[k];if(m)for(const q in m){const v=m[q];if(v&&v.isTexture)visit(v)}}});
+  let saved=0;for(const[im,ts]of users){if(Math.max(im.width,im.height)<(window.__ULTRA?512:1024))continue;if(im instanceof HTMLCanvasElement&&im.isConnected)continue;
+    const c=wcShrinkImg(im,window.__ULTRA?256:512);saved+=im.width*im.height*4-c.width*c.height*4;for(const t of ts){t.image=c;t.needsUpdate=true}if(im instanceof HTMLCanvasElement){im.width=1;im.height=1}}
+  console.log('LOG lite textures shrunk, saved MB',Math.round(saved/1e6))}
+/* phones: store vertex colours as bytes and normals as signed bytes on the big static meshes (44 -> 26 bytes per vertex on the GPU) */
+if(window.__LITE){let saved=0;const pack=(G)=>{const A=G.attributes;
+    if(A.color&&A.color.itemSize===3&&A.color.array instanceof Float32Array){const a=A.color.array;let ok=true;for(let i=0;i<a.length;i++)if(a[i]>1.0001||a[i]<0){ok=false;break}
+      if(ok){const u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=Math.round(a[i]*255);G.setAttribute('color',new THREE.BufferAttribute(u,3,true));saved+=a.length*3}}
+    if(A.normal&&A.normal.itemSize===3&&A.normal.array instanceof Float32Array){const a=A.normal.array,u=new Int8Array(a.length);for(let i=0;i<a.length;i++)u[i]=Math.max(-127,Math.min(127,Math.round(a[i]*127)));G.setAttribute('normal',new THREE.BufferAttribute(u,3,true));saved+=a.length*3}};
+  for(const o of[...scene.children,...__CHUNKS])if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.geometry.attributes.position&&o.geometry.attributes.position.count>2000&&Object.values(o.geometry.attributes).every(a=>a.usage===THREE.StaticDrawUsage))pack(o.geometry);
+  console.log('LOG lite packed vertex data, saved MB',Math.round(saved/1e6))}

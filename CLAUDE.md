@@ -187,6 +187,11 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Catapults: lanes at z 889/899, x -1185..-1120. Facing the bow at full throttle gives 22 m/s² until the bow. Arresting wires: on the deck at x > -1140, the plane decelerates at 30 m/s².
   - Ocean: a 40 km segmented plane that follows the camera (snapped to 520 m so the texture doesn't swim).
   - Round world: positions wrap at ±20 km. The NAV HUD uses wrapped distances. `THREE.ShaderChunk.project_vertex` bends everything down by d²/(2R) (R ≈ 6.4 km) once the camera is above 250 m, fully above 3 km.
+- **v41 jets + first-person fixes.**
+  - `milair.js` was rewritten. Fuselages are lofted from real cross-sections (`loft`, with a superellipse whose top and bottom exponents differ). Wings, stabilisers and fins are NACA airfoils on the real planforms (`wing`, `finG`). There are lofted intake ducts (caret/DSI/box/D/chin/grid), round nozzles with petals, 2D nozzles, the F-117 slot exhaust and SR-71 nacelles with spikes. Also: a bubble canopy with rails, seat and pilot, detailed gear, AIM-9s, tanks, and box-mapped panel-line paint with normal maps (`paint`). Markings are IAF/USAF/USN decals plus tail codes.
+  - The fuselage is split into forward, aft, sills and belly, so first person (`skinSides` hides meshes whose bbox holds the eye) still shows the aircraft around you.
+  - Lift is cl0 .12 / CLa 4.2. The airbase island now runs to z -700 (room to take off straight from the apron).
+  - First person: `camera_` calls `place(V)` before positioning the camera, because the model used to be a frame behind the physics and the cockpit jittered at speed. The car cockpit view is now locked to the car's heading with a mouse offset that decays (`c._fh`), so it no longer lags when turning.
 - **Unstuck (v39.1):** U or the button in ⚙️ settings leaves any vehicle, interior or train and puts the character on the nearest safe sidewalk from `SAFE` in extras.js (Tel Aviv curbs, airport, Jerusalem, suburbs, Haifa, Eilat, stations).
 - **v39 extras (`src/extras.js`, spliced by build29 right after chunks.js; hooks: `EXTRA.update(dt)` after WCCULL, `__EXTRA.prompt()` first in updatePrompt, `__wcTarget()` first in target(), KeyO / ⚙️ settings).**
   - Side jobs (`JOBS`, run through the normal mission system with `k:-1` so story progress is untouched): charter flight LLBG→Eilat (372,166), port escape Haifa (392,-2995), Carmel taxi (520,-2984), Eilat promenade race (596,4340). Blue cylinders mark them.
@@ -310,7 +315,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 40 (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 41 (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

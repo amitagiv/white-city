@@ -102,7 +102,7 @@ const EXTRA=(()=>{
   // ---------------------------------------------------------------- unstuck (U / ⚙️): put the character back on the nearest safe sidewalk
   const SAFE=[];for(let i=0;i<8;i++)for(let j=0;j<8;j++)SAFE.push([roadC(i)+10.2,roadC(j)+37]);
   SAFE.push([478,-30],[700,10],[482.5,-560],[482.5,560],[642.5,-560],[642.5,560],[802.5,-560],[802.5,560],[600,-2983.5],[566.5,-2620],[800,-2620],[600,4339.5],[646.5,4100],[886.5,4100],
-    [1080,-660],[1080,-2960],[1170,660],[1170,3820]);
+    [1080,-660],[1080,-2960],[1170,660],[1170,3820],[-1120,912],[-1550,-1290]);
   let unT=0;function unstuck(){if(performance.now()-unT<3000){toast('','רגע…',1);return}unT=performance.now();
     if(ride)alight(ride.t);if(INT.on){INT.exit();toast('🔄 שוחררתם','',2);return}
     if(player.veh&&VEH.exit)VEH.exit(player.veh,true);if(player.car)exitCar(true);

@@ -41,4 +41,12 @@ function cityY(x,z){
 // ---- v39: causeway highways (and the railway beside them) from the inland suburbs to Haifa (north) and Eilat (south): axis-aligned deck rectangles at y .15
 const HWYR=[[855,1068,-608,-592],[1052,1081,-2998,-592],[940,1068,-2998,-2982],[1052,1090,-690,-600],[1052,1090,-3000,-2935],
             [855,1158,592,608],[1142,1171,592,3858],[952,1158,3842,3858],[952,968,3842,3910],[1142,1180,600,690],[1142,1180,3780,3858]];
-function hwyY(x,z){if(x<850||x>1185)return null;for(const r of HWYR)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return .15;return null}
+function hwyY(x,z){{const my=milY(x,z);if(my!==null)return my}if(x<850||x>1185)return null;for(const r of HWYR)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return .15;return null}
+// ---- v40: aircraft carrier (flight deck 18 m above the sea, bow towards -x) and the "Nevatim" island airbase
+const CV={x0:-1365,x1:-1035,z0:880,z1:921,y:18,ax:-1040,az:884,bx:-1250,bz:851,hw:14};
+const AB={x0:-2470,x1:-1330,z0:-1580,z1:-920,y:.5};
+function milY(x,z){
+  if(x>-1400&&x<-1000&&z>820&&z<960){if(x>=CV.x0&&x<=CV.x1&&z>=CV.z0&&z<=CV.z1)return CV.y;
+    const dx=CV.bx-CV.ax,dz=CV.bz-CV.az,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=x-CV.ax,pz=z-CV.az,t=px*ux+pz*uz,n=-px*uz+pz*ux;if(t>=-2&&t<=L&&Math.abs(n)<=CV.hw)return CV.y;return null}
+  if(x>AB.x0-40&&x<AB.x1+40&&z>AB.z0-40&&z<AB.z1+40){const o=Math.max(AB.x0-x,x-AB.x1,AB.z0-z,z-AB.z1);if(o<=0)return AB.y;return AB.y-o*.09}
+  return null}

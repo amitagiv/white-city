@@ -9,7 +9,7 @@ const NAV=(()=>{const DST=[['נתב״ג',319,0],['תל אביב',0,0],['ירוש
     if(!air){if(el.style.display!=='none')el.style.display='none';return}
     const d=new THREE.Vector3();camera.getWorldDirection(d);const cy=Math.atan2(d.x,d.z),x=V.p.x,z=V.p.z;const AR=['⬆','⬈','➡','⬊','⬇','⬋','⬅','⬉'];
     let h='<div style="opacity:.75;font-size:12px">ניווט · שדות תעופה</div>';
-    for(const[n,dx,dz]of DST){const D=Math.hypot(dx-x,dz-z);let a=Math.atan2(dx-x,dz-z)-cy;a=Math.atan2(Math.sin(a),Math.cos(a));const k=((Math.round(-a/(Math.PI/4))%8)+8)%8;
+    for(const[n,dx,dz]of DST){const wr=v=>((v+20000)%40000+40000)%40000-20000,ex=wr(dx-x),ez=wr(dz-z);const D=Math.hypot(ex,ez);let a=Math.atan2(ex,ez)-cy;a=Math.atan2(Math.sin(a),Math.cos(a));const k=((Math.round(-a/(Math.PI/4))%8)+8)%8;
       h+='<div>'+(D<60?'●':AR[k])+' '+n+' · '+(D<1000?Math.round(D)+' מ׳':(D/1000).toFixed(1)+' ק״מ')+'</div>'}
     if(el._h!==h){el._h=h;el.innerHTML=h}el.style.display='block'}
   return{update}})();

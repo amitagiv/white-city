@@ -99,6 +99,16 @@ const EXTRA=(()=>{
     for(const j of JOBS)if(near(j.pos,2.8))return player.stars?{t:'התחמקו מהמשטרה לפני עבודה'}:{k:'E',t:'עבודה: '+j.t,f:()=>startJob(j)};
     for(const t of TR){const h=player.hum;if(Math.abs(h.x-(t.x+3.6))<3.5&&Math.abs(h.z-trainZ(t))<37)return atStation(t)?{k:'E',t:'עלייה לרכבת לתחנת '+t.name[t.s>t.L/2?0:1],f:()=>board(t)}:{t:'הרכבת בתנועה'}}
     return null}
+  // ---------------------------------------------------------------- unstuck (U / ⚙️): put the character back on the nearest safe sidewalk
+  const SAFE=[];for(let i=0;i<8;i++)for(let j=0;j<8;j++)SAFE.push([roadC(i)+10.2,roadC(j)+37]);
+  SAFE.push([478,-30],[700,10],[482.5,-560],[482.5,560],[642.5,-560],[642.5,560],[802.5,-560],[802.5,560],[600,-2983.5],[566.5,-2620],[800,-2620],[600,4339.5],[646.5,4100],[886.5,4100],
+    [1080,-660],[1080,-2960],[1170,660],[1170,3820]);
+  let unT=0;function unstuck(){if(performance.now()-unT<3000){toast('','רגע…',1);return}unT=performance.now();
+    if(ride)alight(ride.t);if(INT.on){INT.exit();toast('🔄 שוחררתם','',2);return}
+    if(player.veh&&VEH.exit)VEH.exit(player.veh,true);if(player.car)exitCar(true);
+    const h=player.hum,px=h.x,pz=h.z;let best=null,bd=1e18;for(const p of SAFE){const d=(p[0]-px)**2+(p[1]-pz)**2;if(d<bd&&groundY(p[0],p[1])>.05){bd=d;best=p}}
+    if(!best)return;h.x=best[0];h.z=best[1];h.y=groundY(best[0],best[1])+.05;h.vx=h.vz=h.vy=0;h.onG=true;h.down=0;h.hide=false;if('swim'in h)h.swim=false;if('crouch'in h)h.crouch=false;
+    syncFocus();sfx('pick');toast('🔄 הדמות שוחררה',Math.round(Math.sqrt(bd))>3?'הועברתם למדרכה הקרובה':'',2.2)}
   // ---------------------------------------------------------------- settings (O / ⚙️): graphics, look sensitivity, volume, vibration, progress transfer
   window.__SENS=+LS('wc-sens')||1;window.__VOL=LS('wc-vol')===null?1:+LS('wc-vol');window.__VIB=LS('wc-vib')!=='0';
   const VIBN={crash:60,explosion:180,pistol:18,smg:12,shotgun:40,punch:25,hurt:50};window.__VIBF=n=>{if(window.__VIB&&isTouch()&&navigator.vibrate&&VIBN[n])try{navigator.vibrate(VIBN[n])}catch(e){}};
@@ -111,7 +121,7 @@ const EXTRA=(()=>{
         '<div style="'+row+'"><span>רגישות מבט</span><input data-k="s" type="range" min="0.4" max="2.2" step="0.1" style="width:55%"></div>'+
         '<div style="'+row+'"><span>עוצמת קול</span><input data-k="v" type="range" min="0" max="1" step="0.05" style="width:55%"></div>'+
         '<div style="'+row+'"><span>רטט (טלפון)</span><input data-k="vb" type="checkbox" style="width:22px;height:22px"></div>'+
-        '<div style="margin-top:16px;font-size:16px">העברת התקדמות למכשיר אחר</div><div style="font-size:12px;opacity:.7">מעתיקים את הקוד כאן ומדביקים אותו במכשיר השני.</div>'+
+        '<button data-k="unstuck" style="'+btn+';width:100%;margin-top:14px;background:#d98a1a">🔄 הדמות תקועה? שחררו אותה (U)</button><div style="margin-top:16px;font-size:16px">העברת התקדמות למכשיר אחר</div><div style="font-size:12px;opacity:.7">מעתיקים את הקוד כאן ומדביקים אותו במכשיר השני.</div>'+
         '<textarea data-k="code" rows="3" style="width:100%;box-sizing:border-box;margin-top:6px;font:12px monospace;direction:ltr;border-radius:8px"></textarea>'+
         '<div style="display:flex;gap:8px;margin-top:6px"><button data-k="exp" style="'+btn+';background:#2a6fdb">יצירת קוד והעתקה</button><button data-k="imp" style="'+btn+';background:#1f9d55">טעינת קוד</button></div><div data-k="msg" style="font-size:13px;margin-top:6px;min-height:18px"></div>'+
         '<button data-k="close" style="'+btn+';width:100%;margin-top:12px;background:#555">סגירה</button></div>';
@@ -123,7 +133,7 @@ const EXTRA=(()=>{
       q('exp').onclick=()=>{save();const raw=LS(SAVE)||'';const code='WC1.'+btoa(unescape(encodeURIComponent(raw)));q('code').value=code;q('code').select&&q('code').select();try{navigator.clipboard.writeText(code).then(()=>{q('msg').textContent='הקוד הועתק ✓'}).catch(()=>{q('msg').textContent='סמנו והעתיקו את הקוד'})}catch(e){q('msg').textContent='סמנו והעתיקו את הקוד'}};
       q('imp').onclick=()=>{const v=q('code').value.trim();try{if(!v.startsWith('WC1.'))throw 0;const raw=decodeURIComponent(escape(atob(v.slice(4))));const o=JSON.parse(raw);if(typeof o.money!=='number'||!Array.isArray(o.found)||!o.ammo||!o.own)throw 0;
           LS(SAVE,raw);q('msg').textContent='נטען! המשחק נפתח מחדש…';setTimeout(()=>location.reload(),900)}catch(e){q('msg').textContent='הקוד לא תקין'}};
-      q('close').onclick=()=>settings(false);SP.q=q}
+      q('close').onclick=()=>settings(false);q('unstuck').onclick=()=>{settings(false);unstuck()};SP.q=q}
     const q=SP.q;q('q').value=LS('wc-quality')||'';q('s').value=window.__SENS;q('v').value=window.__VOL;q('vb').checked=window.__VIB;q('msg').textContent='';
     SP.style.display=open?'flex':'none';if(open){SP.prev=game.mode;game.mode='world';clearInput();unlock()}else{if(game.mode==='world')game.mode=SP.prev==='world'?'play':(SP.prev||'play');canvas.focus();lock()}}
   {const b=document.createElement('div');b.className='tb';b.dataset.k='settings';b.style.cssText='left:50%;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;margin-left:-74px;font-size:20px';b.textContent='⚙️';const T=$('touch');if(T)T.appendChild(b)}
@@ -184,6 +194,6 @@ const EXTRA=(()=>{
       for(const k of['jump','run']){const e=document.querySelector('.tb[data-k="'+k+'"]');if(e)e.style.visibility=inCar_?'hidden':''}if(!inCar_){inp.k.KeyW=inp.k.KeyS=false}}
     if(MP.S.panel){panelHook();sbT-=dt;if(sbT<=0&&MP.S.panel.wcsb){sbT=.5;MP.S.panel.wcsb.textContent='טבלת ניצחונות: '+scoreboard().map(s=>s[2]+' '+s[1]).join(' · ')}}
     fgStep(dt)}
-  return{update,prompt,settings,JOBS,TR,FG,board:b=>board(b),get ride(){return ride}};
+  return{update,prompt,settings,unstuck,JOBS,TR,FG,board:b=>board(b),get ride(){return ride}};
 })();
 window.__EXTRA=EXTRA;

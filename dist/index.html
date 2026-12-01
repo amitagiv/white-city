@@ -9681,19 +9681,19 @@ const SHOWP=(()=>{
   const AV=[];let x=S.x1-40;
   for(const[k,o,span,en,he]of ROW){const xc=x-span/2;x-=span+9;
     const V=k==='heli'?newHeli(xc,AZ+2,0,o):newPlane(xc,AZ,0,o);V.show=1;AV.push(V);
-    label(he||V.n,en,xc,AZ+(k==='liner'?24:k==='sr71'?25:k==='heli'?11:15),PI,Math.min(span*.8,10));
+    label(he||V.n,en,xc,AZ+(k==='liner'?24:k==='sr71'?25:k==='heli'?11:15),0,Math.min(span*.8,10));
     if(k==='heli'){const hp=new GB();const ring=new THREE.RingGeometry(5.2,5.8,48);ring.rotateX(-PI/2);hp.add(ring,MX(xc,0,AZ+2),WH);
       hp.add(new THREE.BoxGeometry(.8,.01,4.4),MX(xc-1.4,0,AZ+2),WH);hp.add(new THREE.BoxGeometry(.8,.01,4.4),MX(xc+1.4,0,AZ+2),WH);hp.add(new THREE.BoxGeometry(2.2,.01,.8),MX(xc,0,AZ+2),WH);
       const h=new THREE.Mesh(hp.geo(),pm.material);h.position.y=Y+.012;grp.add(h)}}
   const midX=(S.x1-40+x+9)/2;
   // boats along the north edge, in the water
   for(let i=0;i<5;i++)newBoat(midX+40-i*22,S.z1+9,PI/2,i);
-  label('סירות מנוע','Motor boats',midX-4,S.z1-6,0,9);
+  label('סירות מנוע','Motor boats',midX-4,S.z1-6,PI,9);
   // ---------------- cars, buses and trucks (parked entries: the city's parking system spawns them when you are near)
   function cars(){const ids=Object.keys(CT).filter(id=>id!=='bus'&&id!=='truck');const n=ids.length+2;let cx2=midX+(n-1)*7.5/2+4;
-    for(const id of ids){parked.push({x:cx2,z:CZ,h:PI,id,show:1});label(CT[id].n||id,id,cx2,CZ-5.2,0,5);cx2-=7.5}
-    cx2-=3;parked.push({x:cx2,z:CZ+2,h:PI,id:'bus',dress:c=>{try{dressBus(c,0)}catch(e){}},show:1});label('אוטובוס','Egged bus',cx2,CZ-7.5,0,6);cx2-=10;
-    parked.push({x:cx2,z:CZ+2,h:PI,id:'truck',col:'#1c4f8c',dress:c=>{try{dressTruck(c)}catch(e){}},show:1});label('משאית','Truck',cx2,CZ-7.5,0,6)}
+    for(const id of ids){parked.push({x:cx2,z:CZ,h:PI,id,show:1});label(CT[id].n||id,id,cx2,CZ-5.2,PI,5);cx2-=7.5}
+    cx2-=3;parked.push({x:cx2,z:CZ+2,h:PI,id:'bus',dress:c=>{try{dressBus(c,0)}catch(e){}},show:1});label('אוטובוס','Egged bus',cx2,CZ-7.5,PI,6);cx2-=10;
+    parked.push({x:cx2,z:CZ+2,h:PI,id:'truck',col:'#1c4f8c',dress:c=>{try{dressTruck(c)}catch(e){}},show:1});label('משאית','Truck',cx2,CZ-7.5,PI,6)}
   window.SHOWCARS=cars;
   // spawn here only on the first load after this version (not in tests unless ?show)
   window.__SHOWSPAWN=()=>{try{const f=/[?&]show\b/.test(location.search);if(!f&&(location.hash==='#test'||localStorage.getItem('wc-show45')))return null;localStorage.setItem('wc-show45','1');

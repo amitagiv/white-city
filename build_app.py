@@ -70,6 +70,12 @@ def main():
             for f in files:
                 p = os.path.join(base, f)
                 zf.write(p, os.path.join('white-city', os.path.relpath(p, OUT)))
+    # GitHub Pages serves the repo's docs/ folder: keep it an exact copy of app/
+    docs = os.path.join(ROOT, 'docs')
+    if os.path.isdir(docs):
+        shutil.rmtree(docs)
+    shutil.copytree(OUT, docs)
+    open(os.path.join(docs, '.nojekyll'), 'w').close()
     n = sum(len(f) for _, _, f in os.walk(OUT))
     print('APP OK -> app/ (%d files), app.zip (%d MB), version %s' % (n, os.path.getsize(z) // 2**20, ver))
 

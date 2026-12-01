@@ -11,6 +11,20 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
 - Flight that is fun: arcade-fast and hard to crash.
 - More content: vehicles, map areas.
 
+## Where things live
+
+- **GitHub is the home of the project:** `https://github.com/__GHUSER__/white-city` (public).
+  - Play it at **https://__GHUSER__.github.io/white-city/**. GitHub Pages serves the `docs/` folder on `main`.
+  - `docs/` is the installable PWA. It holds index.html, a local three.min.js, the rb/env/tex assets, the manifest, icons and sw.js. `python build_app.py` regenerates it as an exact copy of `app/`. Never edit `docs/` by hand.
+- **Ship a change:**
+  1. Edit `src/`.
+  2. Run `python build_all.py`.
+  3. Run the tests and look at the screenshots.
+  4. Run `python build_app.py`, which refreshes `app/`, `app.zip` and `docs/`.
+  5. `git commit`, then `git push`. Pages redeploys in about a minute.
+  - The version string inside `sw.js` changes on every build, so installed phones pick up the update.
+- The claude.ai artifact (see Publishing) is kept as a **backup copy**. It is not the main release channel any more.
+
 ## Golden rules
 
 1. **Never hand-edit `dist/index.html` or `www/index.html`.** They are build outputs. Edit the files in `src/`, then run `python build_all.py`.
@@ -21,7 +35,7 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
    - build, build3…build11, skywater, build12…build19.
    - A new feature normally becomes a new `src/build20.py` plus an optional new `src/<feature>.js`.
    - Add it to `STEPS`.
-4. **Bump the version label** in `src/build5.py`. Search for `גרסה 32`, which is shown in the corner in-game. Use the form `גרסה NN · <short Hebrew summary>`.
+4. **Bump the version label.** It is shown in the corner in-game. Each new builder replaces the previous label (`גרסה NN · <short Hebrew summary>`) with its own; the newest one is in the last `src/buildNN.py` in `STEPS`.
 5. **Always run `node --check`.** `build_all.py` does this automatically. A syntax error gives a black screen with no message.
 6. **Verify visually before claiming something works.** Serve `www/`, open it, and take screenshots (see Testing). Look at the frames yourself. Many past "fixes" only became right after looking at strips of frames.
 7. Keep everything free and redistributable (CC0, MIT or similar). See Assets.
@@ -328,9 +342,9 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
   - `shdbg.js`: finds shader compile errors.
 - Caveat: when you call `step` without `frame`, the animation doesn't advance, so strips look frozen. Use both.
 
-## Publishing (the live game)
+## Publishing (backup copy on claude.ai)
 
-- The live game is a claude.ai artifact.
+- A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
   - Last published: גרסה 44 (aunt renamed to תיקווה by build34) (see git log; always fetch the live `version` with `get_artifact` before publishing).

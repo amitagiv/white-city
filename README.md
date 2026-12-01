@@ -5,4 +5,8 @@ GTA-style open-world browser game (three.js r128, single HTML page).
     python serve.py         # play at http://localhost:8080/index.html
 
 See CLAUDE.md for architecture and HANDOFF_PROMPT.md to continue in Claude Code.
-Live: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
+Play: https://__GHUSER__.github.io/white-city/ (installable on phones: Share → Add to Home Screen)
+
+    python build_app.py     # refresh app/, app.zip and docs/ (GitHub Pages)
+
+Backup copy: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD

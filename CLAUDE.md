@@ -98,6 +98,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build24.py | fp.js | first person everywhere: `FPON` (N anywhere, C in aircraft). On foot: `footFP`, head bone hidden. Cars: `cockpitCam`; buses and trucks get a `busCk` interior. Aircraft and boats: `fpCam` in VEH, with a cockpit shell (`CKP` per kind), live canvas instruments (PFD/ND/engines/six-pack) and a fighter HUD. Opaque own-hull meshes around the eye are hidden (`skinSides`). |
 | build23.py | — | roller shutters (תריסים) on the Bauhaus ribbon-window facade texture |
 | build22.py | interiors.js | every building is enterable: `DOORS` registry filled by `building()`, door meshes, on-demand interiors (`INT`) |
+| build36.py | realair.js, showcase.js, ext/GLTFLoader.js | real aircraft GLBs (www/models), afterburner FX, showcase platform |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -224,6 +225,17 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Stretch fix: `resize()` sizes from the canvas' `getBoundingClientRect` (`vpSize`, `VPW/VPH`), not innerWidth/innerHeight, which lag on phones. It re-runs on orientationchange, fullscreenchange and visualViewport resize (+120/450/1000 ms). A watchdog every 20 frames in `tick` resizes when the box changes. `postResize` uses VPW/VPH. Test: tests/stretch.js.
   - Governor: steps down after 1.4 s of slow frames on touch (2.5 s on desktop); the touch pr floor is .6.
   - Jets: FS-595-based schemes (F-22 two-tone Have Glass greys, F-15 two-tone, F-16I sand/brown/green with light-grey belly, F/A-18 36320/36375). `skinMat` countershading uses `opt.under` (onBeforeCompile; object-space normal.y). The F-16I has a dorsal spine (`spine`), CFTs (`cft`) and a 2-seat canopy.
+- **v45 real aircraft, afterburners, showcase platform (build36.py + `src/realair.js` + `src/showcase.js`, `src/ext/GLTFLoader.js`).**
+  - Real 3D models in `www/models/*.glb` (copied to app/docs by build_app). They are FlightGear aircraft, GPL-2.0; credits are in `www/models/CREDITS.txt`, the licence in `COPYING.GPL-2.0`. Keys: c172 (light), biz (Citation), a320 (liner), ec135 (heli), f16 (IAF desert, MIL f16), f16g (grey, the plain `jet`), f15, f22, f35, fa18, f117, sr71.
+  - Made by `tools/models/ac2glb.py tools/models/models.json [names]`. The AC3D or glTF sources were cloned to /tmp; see `models.json` for repos, excludes and part regexes. The converter:
+    - merges meshes per (part, texture), bakes material colours into vertex colours, and quantises the mesh (KHR_mesh_quantization).
+    - scales to the real length and outputs +z nose, +y up, +x left wing, with the origin on the ground under the main wheels.
+    - names the parts `gear`, `glass`, `mrotor`, `trotor`, `prop` and `body`. Body is split into cells along z (and centre/sides) so first person (`skinSides`) only hides the cell around the eye.
+    - Check results with a three.js viewer before shipping.
+  - `REAL` (inside VEH, before `window.__veh`): loads a GLB when a vehicle is within `loadD` (1600 m desktop, 420 m phone). It swaps the procedural model for the real one within `nearD` (950 m / 240 m; off in ULTRA): procedural meshes go to layer 31 (hidden from camera and shadows), the GLB clone is added to `m.G`, gear meshes go into `m.gear`, rotors and the prop spin from `m.mr`/`m.tr`/`m.pr`. Placement is by `zOf` (main-gear z of each kind); the heli is aligned by its rotor hub. Parked gate airliners (`makeLinerStatic` wrapper) and police helicopters (`heliModel` wrapper) are in `REAL.STAT`. Materials get the CENV/sky env through `REAL.envSync` (called from skyEnvSync).
+  - `ABX` afterburner: per nozzle (`REAL.SPEC[k].noz` = [x,y,z,r,flatten], measured on the GLBs). It has additive lathe shells with a fake-volume shader: an outer orange plume, a hot core with Mach diamonds, a separate diamond lathe, a dry-power heat plume, a nozzle glow disc and a halo sprite. HDR colours feed the bloom. AB stage = (thr−.9)/.1. It replaces the old `m.fl/fl2` cones (kept hidden). Preview without the game: copy the ABX block (see the v45 work, flame.html).
+  - Showcase platform: `SHOW` rectangle in israel_gy.js (x −1000..−400, z ±120, deck y 3). `milY` returns the deck height, plus a ramp from x −400 to −340 at |z|≤8 that leads to the seafront. `SHOWP` builds the deck, runway (south band, take off west), markings, labels and the sign. It spawns one of every aircraft (`SHOWP.AV`, noses north, main wheels z −28) and 5 boats on the north edge. Cars of every `CT` type plus a bus and a truck are `parked` entries (`SHOWCARS()` after parkCars; `p.dress` dresses bus/truck), so they appear when you're within 165 m. Zone name: פלטפורמת התצוגה.
+  - First load after v45 (localStorage `wc-show45` unset; never in `#test` unless `?show`): `startGame` spawns the player at (SHOWP.midX, 6) facing the aircraft. Test: `tests/showcase.js` (teleport with `__SHOWP.midX`).
 - **Unstuck (v39.1):** U or the button in ⚙️ settings leaves any vehicle, interior or train and puts the character on the nearest safe sidewalk from `SAFE` in extras.js (Tel Aviv curbs, airport, Jerusalem, suburbs, Haifa, Eilat, stations).
 - **v39 extras (`src/extras.js`, spliced by build29 right after chunks.js; hooks: `EXTRA.update(dt)` after WCCULL, `__EXTRA.prompt()` first in updatePrompt, `__wcTarget()` first in target(), KeyO / ⚙️ settings).**
   - Side jobs (`JOBS`, run through the normal mission system with `k:-1` so story progress is untouched): charter flight LLBG→Eilat (372,166), port escape Haifa (392,-2995), Carmel taxi (520,-2984), Eilat promenade race (596,4340). Blue cylinders mark them.
@@ -379,6 +391,8 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
   - Mobile controls.
 
 ## Working style for this project
+
+- Amit asked to always work on `main`: commit and push straight to main (Pages deploys from it).
 
 - Make the change, build, take screenshots, look at them, iterate, then report briefly. The user wants results, not explanations.
 - When the user complains about something visual, take frames (strips) before and after the change and compare them.

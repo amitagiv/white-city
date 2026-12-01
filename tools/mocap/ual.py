@@ -95,9 +95,16 @@ def build(anim):
         Mx = np.diag([-1., 1, 1]); G = np.einsum('ij,fkjl,lm->fkim', Mx, G, Mx); P = P * np.array([-1., 1, 1])
         for j in joints: j['off'] = j['off'] * np.array([-1., 1, 1])
     return joints, G, P, tmax / (nf - 1), nf
+ARMIN = {}   # anim -> lateral squeeze of elbows/hands towards the shoulder (Quaternius jog/sprint hold the elbows far out)
 def run(anim, kind='walk', yaw=0.):
     global parse, fk, FORCEYAW
     joints, G, P, ft, nf = build(anim)
+    if anim in ARMIN:
+        k = ARMIN[anim]; ix = {n: i for i, n in enumerate(CN)}
+        for S in ('Left', 'Right'):
+            sh = P[:, ix[S + 'Arm'], 0:1]
+            for j in ('ForeArm', 'Hand', 'HandIndex1'):
+                P[:, ix[S + j], 0:1] = sh + (P[:, ix[S + j], 0:1] - sh) * k
     parse = lambda path: (joints, np.zeros((nf, 1)), ft)
     fk = lambda js, vals: (G.copy(), P.copy())
     FORCEYAW = yaw
@@ -134,8 +141,12 @@ def enc(q): return base64.b64encode(np.round(q * 32767).astype(np.int16).tobytes
 def readjs(p):
     s = open(p).read(); i = s.index('{'); return s[:i], json.loads(s[i:s.rindex('}') + 1]), s[s.rindex('}') + 1:]
 pre_m, MO, post_m = readjs(os.path.join(OUT, 'mocap.js'))
+ARMIN.update({'Jog_Fwd_Loop': .42, 'Sprint_Loop': .5})
+# stride per cycle: matched to the game's speeds (walk 1.5, jog 3.9, sprint 7 m/s) at each clip's own cadence, so feet don't skate
+DIST = {'run': 3.9, 'run2': 3.9, 'sprint': 7.0}
 for nm, anim, kind in [('walk', 'Walk_Loop', 'walk'), ('walk2', 'Walk_Formal_Loop', 'walk'), ('run', 'Jog_Fwd_Loop', 'run'), ('run2', 'Jog_Fwd_Loop', 'run'), ('sprint', 'Sprint_Loop', 'run')]:
     q, h, per, dist = loop32(anim, kind)
+    if nm in DIST: dist = DIST[nm] * per; h = h * .55
     print(nm, anim, 'per', round(per, 3), 'stride', round(dist, 3), 'speed', round(dist / per, 2), 'h', round(h.min(), 3), round(h.max(), 3), ' (CMU was', MO[nm]['per'], MO[nm]['dist'], ')')
     MO[nm] = {'q': enc(q), 'h': [round(float(x), 4) for x in h], 'per': round(per, 4), 'dist': round(dist, 4)}
 q, h, per, dist = loop32('Idle_Loop', 'idle', N=48, startL=False)

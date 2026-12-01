@@ -13,6 +13,7 @@ R = [
  ("window.__EXTRA=EXTRA;", "window.__EXTRA=EXTRA;\n" + V46),
  ("function act(code){if(code==='KeyJ'){MP.panel(true);return}", "function act(code){if(code==='KeyK'){V46.respawnNow();return}if(code==='KeyL'){V46.panel(true);return}if(code==='KeyJ'){MP.panel(true);return}"),
  ("WCCULL();EXTRA.update(dt);EXTRA2.update(dt);", "WCCULL();EXTRA.update(dt);EXTRA2.update(dt);V46.update(dt);"),
+ ("      if(j>=10){clipQ(MC.walk,h.sph*2.2,j,_vq3);_vq2.identity().slerp(_vq3,j%3===1?.25:.45)} // straight legs, flutter kick\n", ""),
  ("גרסה 45 · מטוסים אמיתיים · מבער אחורי · תצוגת כלי רכב · ", "גרסה 46 · K התחדשות · L עיצוב דמות · אנימציות חדשות · "),
 ]
 for fn in sys.argv[1:]:

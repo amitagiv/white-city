@@ -1,0 +1,21 @@
+White City - real aircraft 3D models (www/models/*.glb)
+
+These models were converted from FlightGear aircraft (AC3D / glTF) with tools/models/ac2glb.py
+(merged meshes, vertex-colour materials, quantised positions, downscaled textures, real-size scaling).
+They are free software under the GNU General Public License version 2 (or later, where the original says so);
+the full licence text is in COPYING.GPL-2.0 next to this file. Source: the repositories listed below.
+
+f16.glb F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 140 Sqn livery
+f16g.glb F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 101 Sqn livery
+f15.glb F-15 3D model: Richard Harrison / FlightGear (github.com/Zaretto/F-15), GPL-2.0
+f22.glb F-22 3D model: FlightGear F-22 team (github.com/racerretrocoder/Flightgear-F-22A-Raptor), GPL-2.0
+f35.glb F-35A 3D model: FlightGear F-35 team (github.com/PaoloAmoroso/F-35A), GPL-2.0
+fa18.glb F/A-18C 3D model: FlightGear F-18C (github.com/SammySkycrafts/F-18C), GPL-2.0
+f117.glb F-117A 3D model: FlightGear (github.com/FGMEMBERS/F-117), GPL-2.0
+sr71.glb SR-71A 3D model: FlightGear (github.com/FGMEMBERS/SR71-Blackbird), GPL-2.0
+c172.glb Cessna 172P 3D model: c172p team (github.com/c172p-team/c172p), GPL-2.0
+biz.glb Cessna Citation Bravo 3D model: FlightGear (github.com/FGMEMBERS/Citation-Bravo), GPL-2.0
+a320.glb Airbus A320 3D model: FlightGear A320-family via FlightAirMap-3dmodels, GPL-2.0
+ec135.glb Eurocopter EC135 3D model: FlightGear ec135 via FlightAirMap-3dmodels, GPL-2.0
+
+The rest of White City keeps its own licences (see README). The model files are separate works aggregated with the game.

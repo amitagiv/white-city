@@ -47,7 +47,7 @@ def main():
     s = s.replace('<head>', '<head>' + HEAD, 1).replace('</body>', INSTALL + '</body>', 1)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
     shutil.copy(os.path.join(WWW, 'three.min.js'), OUT)
-    for d in ('rb', 'env', 'tex'):
+    for d in ('rb', 'env', 'tex', 'models'):
         shutil.copytree(os.path.join(WWW, d), os.path.join(OUT, d))
     for f in os.listdir(SRC):
         if f.endswith('.png'):

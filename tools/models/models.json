@@ -1,0 +1,404 @@
+{
+ "out": "/home/user/white-city/www/models",
+ "models": {
+  "f16": {
+   "root": "/tmp/claude-0/dl/f16/Models",
+   "ac": "f16.ac",
+   "length": 15.06,
+   "maintex": [
+    "78-0351",
+    "f16.png"
+   ],
+   "retex": {
+    "f16.png": "Liveries/Block10/78-0351.png"
+   },
+   "exclude": [
+    "^Chute",
+    "Afetrburner",
+    "ExternalFlame",
+    "InternalFlame",
+    "HighSpeed",
+    "Lights$",
+    "Station",
+    "Link16"
+   ],
+   "parts": {
+    "gear": [
+     "Gear",
+     "Strut",
+     "Tire",
+     "GearDoor",
+     "MainDoor"
+    ],
+    "glass": [
+     "^Glass",
+     "CanopyForwardOutside",
+     "CanopyBackOutside"
+    ]
+   },
+   "credit": "F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 140 Sqn livery"
+  },
+  "f16g": {
+   "root": "/tmp/claude-0/dl/f16/Models",
+   "ac": "f16.ac",
+   "length": 15.06,
+   "maintex": [
+    "90-0874"
+   ],
+   "retex": {
+    "f16.png": "Liveries/Block40/90-0874.png"
+   },
+   "exclude": [
+    "^Chute",
+    "Afetrburner",
+    "ExternalFlame",
+    "InternalFlame",
+    "HighSpeed",
+    "Lights$",
+    "Station",
+    "Link16"
+   ],
+   "parts": {
+    "gear": [
+     "Gear",
+     "Strut",
+     "Tire",
+     "GearDoor",
+     "MainDoor"
+    ],
+    "glass": [
+     "^Glass",
+     "CanopyForwardOutside",
+     "CanopyBackOutside"
+    ]
+   },
+   "credit": "F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 101 Sqn livery"
+  },
+  "f15": {
+   "root": "/tmp/claude-0/dl/f15/Models",
+   "ac": "f15c.ac",
+   "length": 19.43,
+   "maintex": [
+    "livery"
+   ],
+   "exclude": [
+    "f15d-canopy",
+    "mk84",
+    "mk-84",
+    "gbu10",
+    "aim-?9",
+    "aim-?120",
+    "aim-?7",
+    "su59",
+    "lau128",
+    "adu552",
+    "^rails$",
+    "CFT",
+    "aircraft-ladder",
+    "convexhull",
+    "HighSpeed",
+    "Afterburner[LR]",
+    "radio-call",
+    "Bulb",
+    "LampLight|LightLamp|Lamp$",
+    "StandbyCompass",
+    "CanopyMirror",
+    "CanopyLock",
+    "CanopyRefuel",
+    "Fasteners",
+    "CanopyWire"
+   ],
+   "parts": {
+    "gear": [
+     "oleo",
+     "wheel",
+     "strut",
+     "linkage",
+     "Main door",
+     "Nose door",
+     "Landing light",
+     "Taxi light"
+    ],
+    "glass": [
+     "Glass"
+    ]
+   },
+   "credit": "F-15 3D model: Richard Harrison / FlightGear (github.com/Zaretto/F-15), GPL-2.0"
+  },
+  "f22": {
+   "root": "/tmp/claude-0/dl/f22/Models",
+   "ac": "F-22.ac",
+   "length": 18.92,
+   "maintex": [
+    "newbody",
+    "bottom",
+    "nose",
+    "wing"
+   ],
+   "exclude": [
+    "chocks",
+    "cones",
+    "^Cone$",
+    "^Base$",
+    "AIM-9",
+    "9xd",
+    "FlameModel",
+    "apuflame",
+    "smladder",
+    "oiltanks",
+    "OilTank",
+    "cover$",
+    "covers?$",
+    "rintcover",
+    "lintcover",
+    "sensorcover",
+    "^light$",
+    "navlight",
+    "Line0",
+    "FUS-.Probe",
+    "rect$",
+    "^phat$",
+    "smladder"
+   ],
+   "parts": {
+    "gear": [
+     "wheel",
+     "Gear_C",
+     "Gear_P",
+     "gear-axl",
+     "gear-door",
+     "Gear_Do",
+     "MGear_Door",
+     "Gear_Door",
+     "MAINDOOR",
+     "main-door"
+    ],
+    "glass": [
+     "canopy out"
+    ]
+   },
+   "credit": "F-22 3D model: FlightGear F-22 team (github.com/racerretrocoder/Flightgear-F-22A-Raptor), GPL-2.0"
+  },
+  "f35": {
+   "root": "/tmp/claude-0/dl/f35/Models",
+   "ac": "F-35A.ac",
+   "length": 15.67,
+   "maintex": [
+    "35A-"
+   ],
+   "extra": [
+    {
+     "ac": "Nozzle/nozzle.ac",
+     "off": [
+      4.567,
+      0.015,
+      0.189
+     ]
+    }
+   ],
+   "exclude": [
+    "Ladder",
+    "PilotBody",
+    "PilotHead",
+    "Visor",
+    "MaskHose",
+    "Internal ?Ordinance",
+    "FuelHousingandInternal",
+    "CanopyFrameWire"
+   ],
+   "parts": {
+    "gear": [
+     "Wheel",
+     "Strut",
+     "Spring",
+     "GearActuator",
+     "GearDoor",
+     "NoseGearBit",
+     "NoseActuator",
+     "DoorActuator"
+    ],
+    "glass": [
+     "CanopyGlass",
+     "SensorGlass"
+    ]
+   },
+   "credit": "F-35A 3D model: FlightGear F-35 team (github.com/PaoloAmoroso/F-35A), GPL-2.0"
+  },
+  "fa18": {
+   "root": "/tmp/claude-0/dl/fa18/Models",
+   "ac": "F-18.ac",
+   "length": 17.07,
+   "maintex": [
+    "fuselage",
+    "wing"
+   ],
+   "exclude": [
+    "DoubleSeat",
+    "FuselageTopDS",
+    "LightOn$",
+    "LightNone$",
+    "Carrier",
+    "MISS",
+    "FuelHose",
+    "CenterlineCarrier",
+    "TUBE-PAR"
+   ],
+   "parts": {
+    "gear": [
+     "Gear",
+     "Wheel",
+     "Shock",
+     "Arm",
+     "AxleBar",
+     "Hydraulic",
+     "GearFlap",
+     "FrontGearFlap"
+    ],
+    "glass": [
+     "CanopyGlas"
+    ]
+   },
+   "credit": "F/A-18C 3D model: FlightGear F-18C (github.com/SammySkycrafts/F-18C), GPL-2.0"
+  },
+  "f117": {
+   "root": "/tmp/claude-0/dl/f117/Models",
+   "ac": "F-117.ac",
+   "length": 20.09,
+   "maintex": [
+    "F_117_color"
+   ],
+   "exclude": [],
+   "parts": {},
+   "credit": "F-117A 3D model: FlightGear (github.com/FGMEMBERS/F-117), GPL-2.0"
+  },
+  "sr71": {
+   "root": "/tmp/claude-0/dl/sr71/Models",
+   "ac": "SR-71-Blackbird-Base.ac",
+   "extra": [
+    "SR-71A-Blackbird.ac"
+   ],
+   "length": 32.74,
+   "maintex": [
+    "fusedessus",
+    "Aile",
+    "ailecentre"
+   ],
+   "texdirs": [
+    "Texture-USAF"
+   ],
+   "exclude": [
+    "Chute"
+   ],
+   "parts": {
+    "gear": [
+     "Train",
+     "Roue"
+    ]
+   },
+   "credit": "SR-71A 3D model: FlightGear (github.com/FGMEMBERS/SR71-Blackbird), GPL-2.0"
+  },
+  "c172": {
+   "root": "/tmp/claude-0/dl/c172/Models",
+   "ac": "c172-common.ac",
+   "length": 8.28,
+   "maintex": [
+    "fuselage",
+    "wing"
+   ],
+   "exclude": [
+    "HotSpot",
+    "hotspots",
+    "Hotspot",
+    "Propeller.Fast",
+    "PropellerCowlPlugs",
+    "TieDown",
+    "tiedowns",
+    "courtesyon",
+    "BeaconOffX",
+    "sun_and_view_blocker",
+    "panel_blocker",
+    "lightlanding",
+    "lighttaxi"
+   ],
+   "parts": {
+    "prop": [
+     "^Propeller$",
+     "Spinner",
+     "^prop$"
+    ],
+    "glass": [
+     "glas",
+     "window$",
+     "transperant"
+    ]
+   },
+   "credit": "Cessna 172P 3D model: c172p team (github.com/c172p-team/c172p), GPL-2.0"
+  },
+  "biz": {
+   "root": "/tmp/claude-0/dl/fg-Citation-Bravo/Models",
+   "ac": "bravo.ac",
+   "length": 14.39,
+   "maintex": [
+    "Paint"
+   ],
+   "exclude": [],
+   "parts": {
+    "glass": [
+     "glass",
+     "window",
+     "windshield"
+    ]
+   },
+   "credit": "Cessna Citation Bravo 3D model: FlightGear (github.com/FGMEMBERS/Citation-Bravo), GPL-2.0"
+  },
+  "a320": {
+   "root": "/tmp/claude-0/dl/fam/a320/glTF2",
+   "ac": "A320.glb",
+   "length": 37.57,
+   "axes": "glb",
+   "roty": -90,
+   "maintex": [
+    "A320"
+   ],
+   "exclude": [],
+   "parts": {},
+   "credit": "Airbus A320 3D model: FlightGear A320-family via FlightAirMap-3dmodels, GPL-2.0"
+  },
+  "ec135": {
+   "root": "/tmp/claude-0/dl/fam/ec35/glTF2",
+   "ac": "EC35.glb",
+   "length": 12.16,
+   "axes": "glb",
+   "roty": 180,
+   "maintex": [
+    "EC35"
+   ],
+   "exclude": [
+    "blurred",
+    "rotor_disc",
+    "BigRadom",
+    "DoubleCargoHook",
+    "multifunctioncarrier"
+   ],
+   "parts": {
+    "mrotor": [
+     "blade\\d",
+     "Flexbeam",
+     "Hemi",
+     "rotorcap",
+     "pitchlink",
+     "scissor"
+    ],
+    "trotor": [
+     "Tblade"
+    ],
+    "glass": [
+     "glas",
+     "windscreen",
+     "win\\."
+    ]
+   },
+   "credit": "Eurocopter EC135 3D model: FlightGear ec135 via FlightAirMap-3dmodels, GPL-2.0"
+  }
+ }
+}

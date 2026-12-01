@@ -327,7 +327,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 43 (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 43.1 (aunt renamed to תיקווה by build34) (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

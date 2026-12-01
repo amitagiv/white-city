@@ -43,7 +43,7 @@ const MIL=(()=>{
     const g=c.getContext('2d'),H=h.getContext('2d');let seed=key.length*97+13;const rr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
     g.fillStyle=base;g.fillRect(0,0,S,S);H.fillStyle='#808080';H.fillRect(0,0,S,S);
     if(opt.patch)for(let i=0;i<46;i++){const w=40+rr()*220,hh=30+rr()*160,x=rr()*S,y=rr()*S;g.fillStyle=opt.patch[Math.floor(rr()*opt.patch.length)];g.globalAlpha=.55+rr()*.4;g.fillRect(x,y,w,hh);g.globalAlpha=1}
-    if(opt.camo)for(let i=0;i<70;i++){g.fillStyle=opt.camo[i%opt.camo.length];g.beginPath();const x=rr()*S,y=rr()*S,r=60+rr()*120;g.moveTo(x+r,y);for(let a=0;a<6.3;a+=.5){const rad=r*(.6+rr()*.5);g.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad*.7)}g.fill()}
+    if(opt.camo)for(let i=0;i<(opt.cn||70);i++){g.fillStyle=opt.camo[i%opt.camo.length];g.beginPath();const x=rr()*S,y=rr()*S,r=(opt.cr||60)+rr()*(opt.cr||60)*2;g.moveTo(x+r,y);for(let a=0;a<6.3;a+=.5){const rad=r*(.6+rr()*.5);g.lineTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad*.7)}g.fill()}
     for(let i=0;i<2200;i++){const v=rr();g.fillStyle=`rgba(${v<.5?0:255},${v<.5?0:255},${v<.5?0:255},${.012+rr()*.02})`;g.fillRect(rr()*S,rr()*S,2+rr()*30,2+rr()*30)}
     // panel grid with offsets, then fasteners along the lines
     g.strokeStyle=line;H.strokeStyle='#2a2a2a';g.lineWidth=1.6;H.lineWidth=2.2;
@@ -53,8 +53,13 @@ const MIL=(()=>{
     const map=new THREE.CanvasTexture(c);map.encoding=THREE.sRGBEncoding;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=8;
     let nm=null;try{nm=normalFrom(h,2.2);nm=canvasTex(nm,false,true)}catch(e){nm=null}
     return PAINT[key]={map,nm}}
-  function skinMat(key,base,line,opt,rough,metal){const p=paint(key,base,line,opt);const m=new THREE.MeshPhysicalMaterial({color:0xffffff,map:p.map,roughness:rough===undefined?.52:rough,metalness:metal===undefined?.18:metal,clearcoat:.12,clearcoatRoughness:.5,envMapIntensity:.55});
-    if(p.nm){m.normalMap=p.nm;m.normalScale=new THREE.Vector2(.35,.35)}return m}
+  function skinMat(key,base,line,opt,rough,metal){const p=paint(key,base,line,opt),un=opt&&opt.under;const m=new THREE.MeshPhysicalMaterial({color:0xffffff,map:p.map,roughness:rough===undefined?.52:rough,metalness:metal===undefined?.18:metal,clearcoat:.12,clearcoatRoughness:.5,envMapIntensity:.55});
+    if(p.nm){m.normalMap=p.nm;m.normalScale=new THREE.Vector2(.35,.35)}
+    if(un){const uc=C(un);m.onBeforeCompile=sh=>{sh.uniforms.uUnder={value:uc};
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vUy;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvUy=objectNormal.y;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uUnder;varying float vUy;').replace('#include <map_fragment>','#include <map_fragment>\n{float kU=smoothstep(-.08,-.5,vUy);float ln=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,uUnder*(.72+.4*clamp(ln/.25,0.,1.)),kU*.9);}')};
+      m.customProgramCacheKey=()=>'milUnder'}
+    return m}
   // ---------------- markings
   const DEC={};function decal(kind,txt,col){const key=kind+txt+col;if(DEC[key])return DEC[key];const c=document.createElement('canvas');const W=kind==='text'?512:256,H=kind==='text'?160:256;c.width=W;c.height=H;const g=c.getContext('2d');
     if(kind==='usaf'||kind==='usn'){g.translate(128,128);g.fillStyle=col||'#2b3138';g.fillRect(-120,-26,240,52);g.fillStyle='#d9dcde';g.fillRect(-116,-22,232,44);g.fillStyle=col||'#2b3138';g.fillRect(-112,-18,224,36);
@@ -74,7 +79,7 @@ const MIL=(()=>{
   const visorM=new THREE.MeshPhysicalMaterial({color:C('#3a2a10'),roughness:.05,metalness:.8,clearcoat:1});const missM=new THREE.MeshStandardMaterial({color:C('#e8e9e6'),roughness:.45,metalness:.2});
   // ---------------- the seven aircraft (metres; z forward, y up, x left)
   const T={
-    f22:{n:'F-22 ראפטור',m:27000,S:78,AR:2.36,v:669,T:312000,ab:.36,len:18.9,ins:'usaf',code:'AK',paint:['f22','#6c7278','#454a4f',{patch:['#62686e','#767c82','#5b6167']}],glass:'#c8a040',
+    f22:{n:'F-22 ראפטור',m:27000,S:78,AR:2.36,v:669,T:312000,ab:.36,len:18.9,ins:'usaf',code:'AK',paint:['f22','#737a80','#4a4f54',{camo:['#878e94','#6a7177'],cr:140,cn:26,patch:['#6e757b','#7b8288'],under:'#7f868c'}],glass:'#c8a040',
       fus:[[9.46,.02,2.1,.01,.01,2,2],[9.0,.2,2.06,.18,.16,1.6,1.6],[8.2,.42,2.0,.36,.3,1.5,1.5],[7.2,.62,1.96,.5,.42,1.5,1.4],[6.2,.78,1.92,.6,.5,1.5,1.4],[5.2,.95,1.9,.64,.54,1.6,1.4],
            [4.2,1.55,1.88,.7,.56,1.7,1.3],[3.2,2.05,1.84,.66,.58,1.9,1.3],[1.6,2.25,1.8,.62,.58,2,1.3],[-1,2.25,1.78,.6,.56,2,1.3],[-4,2.2,1.8,.52,.52,2,1.4],[-6.4,2.05,1.82,.46,.46,2,1.5],[-8.2,1.8,1.84,.4,.38,2.2,1.6],[-9.2,1.55,1.85,.34,.32,2.4,1.8]],
       cock:[5.9,3.2],can:{z0:7.35,z1:2.9,w:.5,h:.62,y:2.42},
@@ -83,7 +88,7 @@ const MIL=(()=>{
       fins:[{x:1.55,y:2.22,cant:.49,st:[{h:0,z:-4.2,c:4.6,t:.05},{h:3.0,z:-7.2,c:2.3,t:.045}]}],
       intake:{type:'caret',z:3.3,x:1.6,y:1.62,w:.95,h:1.05},noz:{type:'2d',x:.72,y:1.84,z:-9.3,w:1.1,h:.62},
       gear:[[0,0,5.8,.27],[1.55,0,-1.2,.45],[-1.55,0,-1.2,.45]],pil:[0,2.58,5.0]},
-    f35:{n:'F-35I אדיר',m:22000,S:42.7,AR:2.68,v:536,T:191000,ab:.32,len:15.7,ins:'iaf',paint:['f35','#5d6369','#3c4045',{patch:['#666c72','#545a60']}],glass:'#c4a050',
+    f35:{n:'F-35I אדיר',m:22000,S:42.7,AR:2.68,v:536,T:191000,ab:.32,len:15.7,ins:'iaf',paint:['f35','#62686d','#3f4347',{patch:['#6a7075','#5a6065','#70767b'],grime:'rgba(30,30,30,.12)'}],glass:'#c4a050',
       fus:[[7.9,.02,1.98,.01,.01,2,2],[7.4,.24,1.94,.2,.18,1.6,1.6],[6.6,.46,1.9,.38,.32,1.5,1.5],[5.6,.66,1.86,.52,.42,1.5,1.4],[4.6,.8,1.84,.6,.5,1.6,1.4],[3.6,1.35,1.82,.66,.56,1.8,1.3],
            [2.4,1.72,1.8,.66,.6,2,1.3],[0,1.8,1.78,.62,.6,2,1.3],[-2.6,1.7,1.8,.55,.56,2,1.4],[-4.6,1.35,1.84,.46,.48,2.2,1.6],[-6.2,.92,1.86,.4,.4,2.4,2],[-7.2,.7,1.86,.36,.36,2.4,2.2]],
       cock:[4.9,2.0],can:{z0:5.95,z1:1.8,w:.48,h:.6,y:2.36},
@@ -106,7 +111,7 @@ const MIL=(()=>{
       nac:{x:4.2,y:2.42,z0:5.6,z1:-15.8,r:.98},
       fins:[{x:4.2,y:3.2,cant:-.26,st:[{h:0,z:-10.2,c:4.6,t:.05},{h:3.0,z:-12.7,c:2.3,t:.045}],moving:1}],
       intake:null,noz:{type:'nac'},gear:[[0,0,9.6,.3],[2.25,0,-3.6,.5],[-2.25,0,-3.6,.5]],pil:[0,2.95,11.0]},
-    f15:{n:'F-15 בז',m:20000,S:56.5,AR:3.0,v:736,T:258000,ab:.38,len:19.4,ins:'iaf',paint:['f15','#7e858c','#4f555b',{patch:['#737a81','#888f96'],grime:'rgba(40,40,40,.15)'}],glass:'#bcd0d8',
+    f15:{n:'F-15 בז',m:20000,S:56.5,AR:3.0,v:736,T:258000,ab:.38,len:19.4,ins:'iaf',paint:['f15','#7b848c','#4f555b',{camo:['#99a1a8'],cr:110,cn:30,patch:['#767f87','#858d94'],grime:'rgba(40,40,40,.12)',under:'#a2a9af'}],glass:'#bcd0d8',
       fus:[[9.7,.02,2.02,.01,.01,2,2],[9.0,.26,2.0,.24,.22,2,2],[7.8,.5,1.98,.44,.4,2,2],[6.6,.66,1.98,.58,.5,2,2],[5.4,.74,2.0,.7,.56,2.2,2],[4.2,1.85,1.94,.62,.6,4,4],
            [2,2.05,1.92,.6,.6,5,4],[-1,2.0,1.92,.56,.6,5,4],[-4,1.85,1.94,.52,.56,5,4],[-7,1.6,1.98,.48,.5,4,4],[-9.2,1.35,2.0,.42,.42,3,3]],
       cock:[6.1,3.6],can:{z0:7.0,z1:3.4,w:.52,h:.68,y:2.56},
@@ -114,16 +119,16 @@ const MIL=(()=>{
       fins:[{x:1.45,y:2.4,cant:0,st:[{h:0,z:-5.2,c:3.9,t:.05},{h:3.15,z:-7.6,c:1.9,t:.045}]}],
       intake:{type:'box',z:4.6,x:1.4,y:1.95,w:1.0,h:1.25},noz:{type:'round',x:.64,y:1.96,z:-9.25,r:.58,petal:1},
       gear:[[0,0,5.6,.27],[1.4,0,-1.1,.45],[-1.4,0,-1.1,.45]],pil:[0,2.72,5.3],tanks:1},
-    f16:{n:'F-16I סופה',m:12000,S:27.9,AR:3.2,v:589,T:129000,ab:.36,len:15.1,ins:'iaf',paint:['f16','#c9b48c','#7a6a4c',{camo:['#a68c62','#7d8a5c','#bfa77a']}],glass:'#cdb050',
+    f16:{n:'F-16I סופה',m:12000,S:27.9,AR:3.2,v:589,T:129000,ab:.36,len:15.1,ins:'iaf',paint:['f16','#c4b18a','#6f604a',{camo:['#8a6a4b','#8c996b'],cr:120,cn:34,under:'#a8afb4'}],glass:'#cdb050',
       fus:[[7.55,.02,2.0,.01,.01,2,2],[6.9,.24,1.98,.22,.2,2,2],[5.9,.44,1.96,.4,.36,2,2],[4.8,.56,1.96,.54,.44,2.2,2],[3.4,.66,1.98,.66,.52,2.4,2],[1.6,.86,1.95,.58,.62,2.4,2],
            [-.8,.98,1.95,.56,.6,2.4,2.2],[-3.6,.9,1.97,.5,.52,2.2,2.2],[-6,.66,2.0,.44,.44,2,2],[-7.3,.52,2.02,.4,.4,2,2]],
-      cock:[4.6,2.2],can:{z0:5.75,z1:1.9,w:.46,h:.66,y:2.5},
+      cock:[4.6,1.3],can:{z0:5.75,z1:1.15,w:.46,h:.64,y:2.5},spine:{z0:1.3,z1:-3.6,w:.3,h:.26},cft:{x:.72,z0:1.6,z1:-3.3,w:.3,h:.24,y:2.18},
       wing:[{x:.9,z:2.3,c:5.4,t:.04,y:1.82},{x:4.7,z:-1.3,c:1.6,t:.04,y:1.82}],lex:[{x:.85,z:4.4,c:2.6,t:.04,y:1.82},{x:1.0,z:2.6,c:.9,t:.04,y:1.82}],
       stab:[{x:1.0,z:-4.9,c:2.6,t:.045,y:1.86},{x:2.85,z:-6.5,c:1.2,t:.04,y:1.86}],stabPiv:[1.6,1.86,-6.0],
       fins:[{x:0,y:2.4,cant:0,st:[{h:0,z:-3.4,c:3.5,t:.05},{h:3.0,z:-6.2,c:1.4,t:.045}]}],
       intake:{type:'chin',z:3.2,y:1.3,w:.62,h:.5},noz:{type:'round',x:0,y:2.0,z:-7.25,r:.56,petal:1},
       gear:[[0,0,4.5,.25],[1.2,0,-.5,.4],[-1.2,0,-.5,.4]],pil:[0,2.66,4.0],aim9:4.85,tanks:1},
-    fa18:{n:'F/A-18 הורנט',m:16800,S:38,AR:3.5,v:532,T:196000,ab:.34,len:17.1,ins:'usn',code:'NAVY',paint:['fa18','#737a81','#4a5056',{patch:['#7b8289','#6a7178'],grime:'rgba(30,30,30,.18)'}],glass:'#b8c8d0',
+    fa18:{n:'F/A-18 הורנט',m:16800,S:38,AR:3.5,v:532,T:196000,ab:.34,len:17.1,ins:'usn',code:'NAVY',paint:['fa18','#7b848c','#4c5258',{patch:['#838b92','#737b82'],grime:'rgba(30,30,30,.14)',under:'#a0a8ae'}],glass:'#b8c8d0',
       fus:[[8.55,.02,2.02,.01,.01,2,2],[7.9,.26,2.0,.24,.22,2,2],[6.8,.48,1.98,.44,.38,2,2],[5.6,.62,1.98,.58,.48,2.2,2],[4.4,.72,2.0,.66,.54,2.4,2],[3.0,1.2,1.96,.62,.6,3,2.4],
            [.5,1.5,1.94,.58,.62,3.4,2.6],[-2.6,1.45,1.95,.54,.6,3.4,2.6],[-5.6,1.15,1.98,.48,.52,3,2.6],[-8.0,.92,2.0,.42,.44,2.6,2.4],[-8.7,.85,2.0,.4,.42,2.6,2.4]],
       cock:[5.3,2.7],can:{z0:6.3,z1:2.4,w:.5,h:.66,y:2.58},
@@ -190,6 +195,8 @@ const MIL=(()=>{
       tk(0,D.fus[3][2]-D.fus[3][4]-.55,-.6,.36,2.6)}
     const flame=(r)=>{const L=[];const em=Nz.type==='nac'?[[D.nac.x,D.nac.y,D.nac.z1-1.4,D.nac.r*.8],[-D.nac.x,D.nac.y,D.nac.z1-1.4,D.nac.r*.8]]:Nz.type==='2d'?[[Nz.x,Nz.y,Nz.z,.42],[-Nz.x,Nz.y,Nz.z,.42]]:Nz.type==='slot'?[]:(Nz.x?[[Nz.x,Nz.y,Nz.z,Nz.r*.85],[-Nz.x,Nz.y,Nz.z,Nz.r*.85]]:[[0,Nz.y,Nz.z,Nz.r*.85]]);
       for(const[x,y,z,rr]of em){const c=new THREE.ConeGeometry(rr,r*rr*5,18,1,true);c.rotateX(-PI/2);c.translate(x,y,z-r*rr*2.5);L.push(c)}return L.length?mergeG(L):new THREE.BufferGeometry()};
+    if(D.spine){const S2=D.spine,st=[];for(let i=0;i<=8;i++){const t=i/8,z=S2.z0-t*(S2.z0-S2.z1),f=Math.sin(Math.min(1,t*3,(1-t)*4+.25)*PI/2),q=iz(z);st.push([z,S2.w*Math.max(.15,f),q[2]+q[3]-.12,S2.h*Math.max(.1,f)+.1,.05,2.6,2])}body.push(boxUV(loft(st,20),sc))}
+    if(D.cft)for(const s of[1,-1]){const c2=D.cft,st=[];for(let i=0;i<=8;i++){const t=i/8,z=c2.z0-t*(c2.z0-c2.z1),f=Math.sin(Math.min(1,t*3.2,(1-t)*3)*PI/2);st.push([z,c2.w*Math.max(.1,f),c2.y,c2.h*Math.max(.1,f),.08,2.4,2])}const g=loft(st,20);g.translate(s*c2.x,0,0);body.push(boxUV(g,sc))}
     if(body.length)parts.push(mergeG(body));
     if(D.facet)for(let i=0;i<parts.length;i++)parts[i].computeVertexNormals();
     return GEO[k]={parts,frames:frame,cock:mergeG(cock),dark:mergeG(dark),noz:mergeG(noz),glass:mergeG(gl),frame:mergeG(frame),gear:mergeG(gearL),tire:mergeG(tire),miss:miss.length?mergeG(miss):null,fl:flame(1),fl2:flame(.55),D}}

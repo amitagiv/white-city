@@ -392,6 +392,8 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 
 ## Working style for this project
 
+- Amit asked to always work on `main`: commit and push straight to main (Pages deploys from it).
+
 - Make the change, build, take screenshots, look at them, iterate, then report briefly. The user wants results, not explanations.
 - When the user complains about something visual, take frames (strips) before and after the change and compare them.
 - Keep the version label updated for every shipped change so the user can confirm he's on the new build.

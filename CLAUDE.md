@@ -13,8 +13,8 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
 
 ## Where things live
 
-- **GitHub is the home of the project:** `https://github.com/__GHUSER__/white-city` (public).
-  - Play it at **https://__GHUSER__.github.io/white-city/**. GitHub Pages serves the `docs/` folder on `main`.
+- **GitHub is the home of the project:** `https://github.com/amitagiv/white-city` (public).
+  - Play it at **https://amitagiv.github.io/white-city/**. GitHub Pages serves the `docs/` folder on `main`.
   - `docs/` is the installable PWA. It holds index.html, a local three.min.js, the rb/env/tex assets, the manifest, icons and sw.js. `python build_app.py` regenerates it as an exact copy of `app/`. Never edit `docs/` by hand.
 - **Ship a change:**
   1. Edit `src/`.

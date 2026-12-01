@@ -4055,7 +4055,7 @@ function mocapPose(h,b,dt,car){
   const hw=1-Math.max(M[1],M[2]);if(hw>.01){let y=lerp(clipH(W,h.mph),clipH(R_,h.mph),run);if(spr>0)y=lerp(y,clipH(S_,h.mph),spr);y=lerp(MC.h0,y,mv);
     if(M[3]>.01)y=lerp(y,actH(MC.cross,gu)-.012*(1+Math.sin(game.time*6+(h.sd||0))),M[3]*(1-mv));if(C_&&M[4]>.01)y=lerp(y,actH(C_,u)-(h.clip==='body'?.12:0),M[4]*(FULLB[h.clip]?1:1-mv));b[0].position.y=lerp(b[0].position.y,BP.hips[2]+y-MC.h0,hw)}
   // upright, steady back: pull spine and chest toward the neutral standing posture and take most of the forward pitch out of the pelvis
-  if(!dead&&!air&&!h.sit&&!h.swim&&!(h.clip&&M[4]>.3)){const up=.6*(1-M[2]);if(up>.01){_e.setFromQuaternion(b[0].quaternion,'YXZ');_e.x*=1-.65*up;_e.z*=1-.4*up;b[0].quaternion.setFromEuler(_e);_mqc.identity();b[1].quaternion.slerp(_mqc,up);b[2].quaternion.slerp(_mqc,up*.85)}}
+  if(!dead&&!air&&!h.sit&&!h.swim&&!(h.clip&&M[4]>.3)){const up=.6*(1-M[2])*(1-.8*smooth(2.4,4.2,h.asp||0));if(up>.01){_e.setFromQuaternion(b[0].quaternion,'YXZ');_e.x*=1-.65*up;_e.z*=1-.4*up;b[0].quaternion.setFromEuler(_e);_mqc.identity();b[1].quaternion.slerp(_mqc,up);b[2].quaternion.slerp(_mqc,up*.85)}}
   // give limbs room: open the arms away from the torso and keep the feet tracking under the hips
   {const rk=run*mv,AA=[lerp(.05,.12,rk),0,0],aw=(1-M[0])*(1-.6*M[3]),lw=1-M[1];
    if(aw>.01){for(const[k,sg]of[[4,1],[7,-1]]){_e.set(0,0,sg*AA[0]*aw);b[k].quaternion.premultiply(_mqc.setFromEuler(_e))}for(const[k,sg]of[[5,1],[8,-1]]){_e.set(0,0,sg*AA[1]*aw);b[k].quaternion.premultiply(_mqc.setFromEuler(_e))}}
@@ -11973,6 +11973,12 @@ const V46=(()=>{
     window.__wcRsBtn=mk('🔄',146,respawnNow,'התחדשות (K)');window.__wcChBtn=mk('👤',198,()=>panel(!(CP&&CP.open)),'עיצוב דמות (L)');
     const vis=()=>{const on=game.mode==='play'||game.mode==='world'||game.mode==='dead';__wcRsBtn.style.display=__wcChBtn.style.display=on?'flex':'none'};setInterval(vis,500)}
   window.__RESPAWN=respawnNow;
+/* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
+{const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
+ setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
+ canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
+ addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
+
   return{respawnNow,panel,update,CH}})();
 
 /* ================= v40: aircraft carrier, Nevatim airbase, catapult + arresting wires, endless ocean, a round world ================= */
@@ -12045,4 +12051,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;const L_=docu
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 46 · K התחדשות · L עיצוב דמות · אנימציות חדשות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 47 · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

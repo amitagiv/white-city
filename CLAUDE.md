@@ -192,6 +192,13 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - The fuselage is split into forward, aft, sills and belly, so first person (`skinSides` hides meshes whose bbox holds the eye) still shows the aircraft around you.
   - Lift is cl0 .12 / CLa 4.2. The airbase island now runs to z -700 (room to take off straight from the apron).
   - First person: `camera_` calls `place(V)` before positioning the camera, because the model used to be a frame behind the physics and the cockpit jittered at speed. The car cockpit view is now locked to the car's heading with a mouse offset that decays (`c._fh`), so it no longer lags when turning.
+- **v43 phone flight controls + phone graphics (build33.py + `src/flytouch.js`).**
+  - `FLYT` shows only on touch while flying (`#game.wcfly`, plus `.wch` for helicopters; `body.wcflyb` for the HUD that lives in body). It hides fire/jump/run/use/gun/enter/pedals.
+  - Planes get a throttle lever `#wcthr` that sets V.thr directly; the top 8% is afterburner. Helicopters get ▲▼ collective (inp.tb.run / KeyZ).
+  - Rudder ◀▶ (KeyQ/KeyE), a stick-inversion toggle (`wc-inv`, `__wcInv` multiplies stick y in plane+heli control), a 🧭 NAV toggle (`.wcnav`), and exit/camera/gear/flaps/brakes buttons.
+  - On touch, the Mach HUD (`.wcmach`) and the instruments (`.wcins`) move or shrink. enter() shows a touch hint instead of the keyboard one. Test: tests/flytouch.js.
+  - LITE look: `renderer.toneMapping=CustomToneMapping` with ACES plus the desktop grade (saturation, warm highlights, cool shadows, contrast), at exposure 1.05, plus a CSS vignette div after the canvas. Desktop is unchanged because it uses POST. Test: tests/litelook.js.
+  - Touch resolution climbs +0.2 pr every 5 s while the mean frame time is <18.5 ms and <2% of frames are >28 ms, up to min(dpr,2). A governor drop sets `tick.cap=pr-.2` so it won't climb back into lag.
 - **v42 world map, no stretching, faster quality drop, real jet colours (build32.py + `src/worldmap.js`).**
   - `WM` (after drawBig) samples `groundY` over x -2800..1750, z -3500..4650 into a hill-shaded canvas (5 m/px, 10 m/px on LITE/ULTRA), then draws the `boxes` footprints outside the core. On desktop it is built in 4 ms slices; on phones only while the map is open, so it never costs frames in play. `drawBig` now calls `WM.open()`: whole world by default, wheel/drag/pinch, buttons + − / כל העולם / איפה אני, labels, scale bar. `drawMini` draws WM under mapBase.
   - Stretch fix: `resize()` sizes from the canvas' `getBoundingClientRect` (`vpSize`, `VPW/VPH`), not innerWidth/innerHeight, which lag on phones. It re-runs on orientationchange, fullscreenchange and visualViewport resize (+120/450/1000 ms). A watchdog every 20 frames in `tick` resizes when the box changes. `postResize` uses VPW/VPH. Test: tests/stretch.js.
@@ -320,7 +327,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 42 (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 43 (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

@@ -192,6 +192,12 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - The fuselage is split into forward, aft, sills and belly, so first person (`skinSides` hides meshes whose bbox holds the eye) still shows the aircraft around you.
   - Lift is cl0 .12 / CLa 4.2. The airbase island now runs to z -700 (room to take off straight from the apron).
   - First person: `camera_` calls `place(V)` before positioning the camera, because the model used to be a frame behind the physics and the cockpit jittered at speed. The car cockpit view is now locked to the car's heading with a mouse offset that decays (`c._fh`), so it no longer lags when turning.
+- **v44 flight feel (build35.py + flytouch.js).**
+  - The touch stick has an expo curve (v*(.4+.6v²)) for planes and helicopters. It is 164 px while flying, and stick() now scales with the element size.
+  - An SVG drawing in #stick follows the finger: a yoke for light, biz and liner aircraft, and a fighter grip for jets and the helicopter cyclic.
+  - The 3D cockpit gets a moving control next to the pilot (built on demand from the `m.pil` bbox, `m._ck`). Jets and helicopters get a stick, everything else a yoke column with a turning wheel (`userData.wh`). It is driven by V.ctl: e<0 = pull = nose up, a>0 = right roll.
+  - Jets (V.kind==='jet', which includes the MIL jets) use fly-by-wire roll: rate command c.a*rr, holding bank when released, with auto-level under 8°. Their turn coordinator uses sin(bank) and is weakened when inverted.
+  - Default touch: finger up = nose up. ⇅ flips it to real-stick behaviour.
 - **v43 phone flight controls + phone graphics (build33.py + `src/flytouch.js`).**
   - `FLYT` shows only on touch while flying (`#game.wcfly`, plus `.wch` for helicopters; `body.wcflyb` for the HUD that lives in body). It hides fire/jump/run/use/gun/enter/pedals.
   - Planes get a throttle lever `#wcthr` that sets V.thr directly; the top 8% is afterburner. Helicopters get ▲▼ collective (inp.tb.run / KeyZ).
@@ -327,7 +333,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - The live game is a claude.ai artifact.
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 43.1 (aunt renamed to תיקווה by build34) (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 44 (aunt renamed to תיקווה by build34) (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

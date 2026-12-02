@@ -143,10 +143,18 @@ def readjs(p):
 pre_m, MO, post_m = readjs(os.path.join(OUT, 'mocap.js'))
 ARMIN.update({'Jog_Fwd_Loop': .42, 'Sprint_Loop': .5})
 # stride per cycle: matched to the game's speeds (walk 1.5, jog 3.9, sprint 7 m/s) at each clip's own cadence, so feet don't skate
+WALKAMP = {'walk': .7, 'walk2': .7}
 DIST = {'run': 3.9, 'run2': 3.9, 'sprint': 7.0}
 for nm, anim, kind in [('walk', 'Walk_Loop', 'walk'), ('walk2', 'Walk_Formal_Loop', 'walk'), ('run', 'Jog_Fwd_Loop', 'run'), ('run2', 'Jog_Fwd_Loop', 'run'), ('sprint', 'Sprint_Loop', 'run')]:
     q, h, per, dist = loop32(anim, kind)
     if nm in DIST: dist = DIST[nm] * per; h = h * .55
+    if nm in WALKAMP:  # shorter steps: legs swing with a fraction of the clip's amplitude around their average pose
+        k = WALKAMP[nm]
+        for b in range(10, 16):
+            m = q[:, b].mean(0); m /= np.linalg.norm(m)
+            for i in range(len(q)):
+                x = m * (1 - k) + q[i, b] * (1 if np.dot(m, q[i, b]) >= 0 else -1) * k; q[i, b] = x / np.linalg.norm(x)
+        hm = h.mean(); h = hm + (h - hm) * k; dist *= .85
     print(nm, anim, 'per', round(per, 3), 'stride', round(dist, 3), 'speed', round(dist / per, 2), 'h', round(h.min(), 3), round(h.max(), 3), ' (CMU was', MO[nm]['per'], MO[nm]['dist'], ')')
     MO[nm] = {'q': enc(q), 'h': [round(float(x), 4) for x in h], 'per': round(per, 4), 'dist': round(dist, 4)}
 q, h, per, dist = loop32('Idle_Loop', 'idle', N=48, startL=False)

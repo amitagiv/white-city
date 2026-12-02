@@ -393,6 +393,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 ## Working style for this project
 
 - End every message to Amit with the game link: https://amitagiv.github.io/white-city/
+- At the end of every session/conversation, republish the latest build to the White City artifact (see Publishing: dist/index.html + the `__MODEL_BASE` line) and open it in Amit's side panel (Artifact tool, action `open`).
 - Amit asked to always work on `main`: commit and push straight to main (Pages deploys from it).
 
 - Make the change, build, take screenshots, look at them, iterate, then report briefly. The user wants results, not explanations.

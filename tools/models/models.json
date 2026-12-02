@@ -399,6 +399,104 @@
     ]
    },
    "credit": "Eurocopter EC135 3D model: FlightGear ec135 via FlightAirMap-3dmodels, GPL-2.0"
+  },
+  "car_lgn": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/LGN",
+   "ac": "LGN.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Dacia Logan model by ShinyG, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_mc": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/MC",
+   "ac": "MC.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Mini Cooper S model by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_dch": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/DCH",
+   "ac": "DCH.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "1970 Dodge Challenger model by Liviu95, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_360": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/360",
+   "ac": "360.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Ferrari 360 model by Tyler Fric (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_350z": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/350Z",
+   "ac": "350Z.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Nissan 350Z model by Tyler Fric (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_tra": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/TRA",
+   "ac": "TRA.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Trabant 601 model by Mr.G, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_dsn": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/DSN",
+   "ac": "DSN.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Dacia Supernova model by Samuel Jigga, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
   }
  }
 }

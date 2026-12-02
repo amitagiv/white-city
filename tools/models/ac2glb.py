@@ -239,6 +239,95 @@ def read_glb(path, cfg, X, out, tmpdir):
     sc = J['scenes'][J.get('scene', 0)]
     for ni in sc['nodes']: walk(ni, np.eye(4), ())
 
+
+# ---------------- VDrift cars (.car + .joe meshes, GPL): x right, y forward, z up, metres
+def read_joe(p):
+    d = open(p, 'rb').read(); mg, ver, nf, nfr = struct.unpack('<4i', d[:16]); o = 16
+    F = np.frombuffer(d, np.int16, nf * 9, o).reshape(nf, 9).astype(np.int64); o += nf * 18
+    nv, nt, nn = struct.unpack('<3i', d[o:o + 12]); o += 12
+    V = np.frombuffer(d, np.float32, nv * 3, o).reshape(nv, 3).astype(np.float64); o += nv * 12
+    N = np.frombuffer(d, np.float32, nn * 3, o).reshape(nn, 3).astype(np.float64); o += nn * 12
+    T = np.frombuffer(d, np.float32, nt * 2, o).reshape(nt, 2).astype(np.float64)
+    return F, V, N, T
+def read_carini(p):
+    S = {}; cur = None
+    for l in open(p, encoding='latin-1'):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        if l.startswith('['): cur = l.strip('[]').strip(); S[cur] = {}; continue
+        if '=' in l and cur is not None: k, v = l.split('=', 1); S[cur][k.strip()] = v.strip()
+    return S
+VDX = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)   # vdrift (x right, y fwd, z up) -> game (x left, y up, z fwd)
+def rotxyz(r):
+    ax, ay, az = [math.radians(float(v)) for v in r]
+    Rx = np.array([[1, 0, 0], [0, math.cos(ax), -math.sin(ax)], [0, math.sin(ax), math.cos(ax)]])
+    Ry = np.array([[math.cos(ay), 0, math.sin(ay)], [0, 1, 0], [-math.sin(ay), 0, math.cos(ay)]])
+    Rz = np.array([[math.cos(az), -math.sin(az), 0], [math.sin(az), math.cos(az), 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+def read_vdrift(path, cfg, out, extras):
+    d = os.path.dirname(path); S = read_carini(path)
+    vec = lambda s: np.array([float(x) for x in s.split(',')])
+    def tex_of(sec):
+        t = S[sec].get('texture', '').split(',')[0].strip()
+        for base in (d, os.path.join(d, '..', '..', 'carparts'), os.path.join(d, '..', '..', 'textures'), os.path.join(d, '..')):
+            p = os.path.join(base, t)
+            if t and os.path.exists(p): return p
+        return None
+    def add(meshfile, part, tex, M=np.eye(3), t=np.zeros(3), emis=0, blend=False, rough=.5, scl=None):
+        p = os.path.join(d, meshfile)
+        if not os.path.exists(p): p = os.path.join(d, '..', '..', 'carparts', meshfile)
+        if not os.path.exists(p): print('  no mesh', meshfile); return
+        F, V, N, T = read_joe(p)
+        if scl is not None: V = V * scl; N = N * np.sign(scl)
+        Vg = (V @ M.T + t) @ VDX.T; Ng = N @ M.T @ VDX.T
+        key = (part, tex, 'blend' if blend else 'opaque', emis); L = out.setdefault(key, [])
+        flip = np.linalg.det(np.diag(scl) if scl is not None else np.eye(3)) < 0
+        for f in F:
+            a, b, c = (f[0], f[2], f[1]) if flip else (f[0], f[1], f[2])
+            na, nb, nc = (f[3], f[5], f[4]) if flip else (f[3], f[4], f[5])
+            ta, tb, tc = (f[6], f[8], f[7]) if flip else (f[6], f[7], f[8])
+            if max(a, b, c) >= len(Vg): continue
+            uv = [(T[i][0], T[i][1]) if i < len(T) else (0, 0) for i in (ta, tb, tc)]
+            ns = [Ng[i] / max(np.linalg.norm(Ng[i]), 1e-9) if i < len(Ng) else np.array([0, 1., 0]) for i in (na, nb, nc)]
+            L.append((Vg[[a, b, c]], ns, [(u, 1 - v) for u, v in uv], [1, 1, 1, .35 if blend else 1], blend, rough))
+    skip = set(cfg.get('vskip', []))
+    for sec, kv in S.items():
+        if 'mesh' not in kv or sec.startswith('wheel') or sec in skip: continue
+        part = {'body': 'body', 'interior': 'int', 'glass': 'glass', 'steering': 'steer'}.get(sec, 'brake' if sec.startswith('light-brake') else 'rev' if sec.startswith('light-rev') else 'body')
+        if part == 'rev': continue
+        M = rotxyz(vec(kv['rotation'])) if 'rotation' in kv else np.eye(3)
+        t = vec(kv['position']) if 'position' in kv else np.zeros(3)
+        if part == 'steer':
+            M = rotxyz(vec(kv['rotation'])) if 'rotation' in kv else np.eye(3)
+            extras['steer'] = (VDX @ t).tolist(); t = np.zeros(3)   # steering wheel kept at the origin; the game places and turns it
+            extras['steerAxis'] = (VDX @ (M @ np.array([0, 0, 1.]))).tolist()
+        add(kv['mesh'], part, tex_of(sec), M, t, emis=1 if part == 'brake' else 0, blend=(kv.get('draw') == 'transparent' or part == 'glass'), rough=.35 if part == 'body' else .6)
+    # wheels: one wheel mesh normalised to radius 1 around its hub, axle along game x; positions per corner
+    W = {}
+    for c in ('fl', 'fr', 'rl', 'rr'):
+        k = 'wheel.' + c
+        if k in S and 'position' in S[k]: W[c] = (VDX @ vec(S[k]['position'])).tolist()
+    extras['wheels'] = W
+    wk = S.get('wheel.fl', {})
+    wm = wk.get('mesh') or cfg.get('wheelmesh')
+    if wm:
+        wp = os.path.join(d, wm)
+        if not os.path.exists(wp): wp = os.path.join(d, '..', '..', 'carparts', wm)
+        F, V, N, T = read_joe(wp); ctr = (V.min(0) + V.max(0)) / 2; ctr[0] = 0
+        r = max(np.abs(V[:, 1] - ctr[1]).max(), np.abs(V[:, 2] - ctr[2]).max())
+        tw = (tex_of('wheel.fl') if 'texture' in wk else None)
+        key = ('wheel', tw, 'opaque', 0); L = out.setdefault(key, [])
+        Vg = ((V - ctr) / r) @ VDX.T; Ng = N @ VDX.T
+        for f in F:
+            uv = [(T[i][0], 1 - T[i][1]) if i < len(T) else (0, 0) for i in f[6:9]]
+            ns = [Ng[i] / max(np.linalg.norm(Ng[i]), 1e-9) if i < len(Ng) else np.array([1., 0, 0]) for i in f[3:6]]
+            L.append((Vg[f[:3]], ns, uv, [1, 1, 1, 1], False, .6))
+        extras['wheelR'] = 1.0
+    try:
+        tr = S.get('wheel.fl.tire', {}).get('size')
+        if tr: w, ar, rim = [float(x) for x in tr.split(',')]; extras['tireR'] = rim * .0254 / 2 + w / 1000 * ar / 100; extras['rimR'] = rim * .0254 / 2; extras['tireW'] = w / 1000
+    except Exception: pass
+
 def load_tex(p, maxs):
     try:
         im = Image.open(p); im.load()
@@ -258,7 +347,9 @@ def load_tex(p, maxs):
     return (b.getvalue(), mime), alpha
 
 QS = 1024.0
+VEXTRA = {}
 def build(cfg, name):
+    VEXTRA.clear()
     root = cfg['root']; src = [cfg['ac']] + cfg.get('extra', [])
     # AC (x aft, y up, z left) -> out (x left, y up, z nose)
     X = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)
@@ -273,7 +364,9 @@ def build(cfg, name):
         sub = dict(cfg); sub['exclude'] = cfg.get('exclude', []) + s.get('exclude', [])
         if 'only' in s: sub['only'] = s['only']
         tmp = {}
-        if p.endswith('.glb'):
+        if p.endswith('.car'):
+            read_vdrift(p, sub, tmp, VEXTRA); X = np.eye(3)
+        elif p.endswith('.glb'):
             td = '/tmp/claude-0/glbtex'; os.makedirs(td, exist_ok=True); read_glb(p, sub, X, tmp, td)
         else:
             mats, obj = parse(p)
@@ -299,6 +392,11 @@ def build(cfg, name):
         back = low[low[:, 2] < mid + (hi[2] - lo[2]) * .1]
         mz = back[:, 2].mean() if len(back) else mid
     org = np.array([cx, gy, mz])
+    if VEXTRA.get('wheels'):
+        W = np.array(list(VEXTRA['wheels'].values())); tr = VEXTRA.get('tireR', .31)
+        org = np.array([0., W[:, 1].mean() - tr, (W[:, 2].max() + W[:, 2].min()) / 2]); sc = 1.0
+        VEXTRA['wheels'] = {k: (np.array(v) - org).tolist() for k, v in VEXTRA['wheels'].items()}
+        if 'steer' in VEXTRA: VEXTRA['steer'] = (np.array(VEXTRA['steer']) - org).tolist()
     print(' bbox', lo, hi, 'len', L0, 'scale', sc, 'origin', org)
     # pack
     texcache = {}; images = []; textures = []; materials = []; meshes = []; nodes = []; accessors = []; views = []; blob = bytearray()
@@ -331,6 +429,7 @@ def build(cfg, name):
         two = any(t[4] for t in L) or mode == 'blend' or alpha
         if two: mat['doubleSided'] = True
         if mode == 'blend': mat['alphaMode'] = 'BLEND'
+        elif alpha and cfg.get('paintmask') and part == 'body': mat['name'] += '|paint'   # VDrift: alpha = where the car paint shows
         elif alpha: mat['alphaMode'] = 'MASK'; mat['alphaCutoff'] = .4
         if emis: mat['emissiveFactor'] = [1, 1, 1]
         if emis and ti is not None: mat['emissiveTexture'] = {'index': ti}
@@ -375,7 +474,7 @@ def build(cfg, name):
     gl = {'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'asset': {'version': '2.0', 'generator': 'white-city ac2glb', 'copyright': cfg.get('credit', '')},
           'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': materials,
           'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
-          'extras': {'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'credit': cfg.get('credit', '')}}
+          'extras': dict({'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'credit': cfg.get('credit', '')}, **VEXTRA)}
     if images: gl['images'] = images; gl['textures'] = textures
     js = json.dumps(gl, separators=(',', ':')).encode()
     while len(js) % 4: js += b' '

@@ -1,5 +1,5 @@
 /* White City app service worker: the page itself is network-first (so updates arrive), everything else cache-first (works offline). */
-const V='47.1-20261202182426',CACHE='white-city-'+V;
+const V='48-20261202201952',CACHE='white-city-'+V;
 const CORE=['./','index.html','three.min.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('white-city-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

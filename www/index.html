@@ -10689,7 +10689,7 @@ function parkCars(){
 }
 function updateParked(){for(const p of parked){const d=hyp(p.x-focus.x,p.z-focus.z);if(p.c&&(p.c.gone||p.c.dead&&game.time-(p.c.deadT||0)>30))p.c=null;if(!p.c&&d<165&&(d>70||!game.warm)){if(!cars.some(c=>hyp(c.x-p.x,c.z-p.z)<4.4)){p.c=newCar(p.id,p.x,p.z,p.h,p.col?{col:p.col}:{});p.c.sleep=true;if(p.dress)p.dress(p.c)}}else if(p.c&&!p.c.mine&&!p.c.keep&&d>185){removeCar(p.c);p.c=null}}}
 function updateCars(dt){
-  let tr=0;ISR.update(dt);INT.update(dt);FAC3.update(dt);NAV.update(dt);WCCULL();EXTRA.update(dt);EXTRA2.update(dt);V46.update(dt);
+  let tr=0;ISR.update(dt);INT.update(dt);FAC3.update(dt);NAV.update(dt);WCCULL();EXTRA.update(dt);EXTRA2.update(dt);V46.update(dt);try{RCAR.update(dt)}catch(e){if(!window.__rcErr){window.__rcErr=1;console.warn('RCAR',e)}}
   for(const c of cars.slice()){if(c.gone)continue;if(c.remote)continue;
     if(c.autoClose>0){c.autoClose-=dt;if(c.autoClose<=0)c.doorT=0}
     if(c.held>0&&c.ai&&!c.dead){c.held-=dt;c.inT=0;c.inS=0;c.inH=true;if(c.ai.mode==='traffic')tr++;c.vx*=Math.exp(-7*dt);c.vz*=Math.exp(-7*dt)}
@@ -11913,6 +11913,77 @@ const EXTRA=(()=>{
   return{update,prompt,settings,unstuck,JOBS,TR,FG,board:b=>board(b),get ride(){return ride}};
 })();
 window.__EXTRA=EXTRA;
+/* ---------- v48: real cars (VDrift car models, GPL-2.0, converted by tools/models/ac2glb.py; credits in www/models/CREDITS.txt) ----------
+   Near the camera a mapped car type swaps its procedural body for the real model: body (paint mask in the texture alpha -> the car's own
+   colour under a clearcoat), glass, full interior (dashboard, gauges, seats), steering wheel and real rims on the game's tyres.
+   The model is fitted to the procedural car's wheelbase and track, so physics, wheels and the cockpit camera keep working. */
+const RCAR=(()=>{
+  const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
+  const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
+  const nearD=ULTRA?0:LITE?55:110,farD=nearD*1.15;
+  const TPL={},LD={};let loader=null;
+  function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
+    loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(g)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
+  function prep(g){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
+    S.updateMatrixWorld(true);
+    S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0],m=o.material;o.userData.p=p;
+      if(/\|paint/.test(m.name))parts.paint.push(o);else(parts[p]||parts.body).push(o);
+      if(p==='glass'){m.transparent=true;m.opacity=.38;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.5;m.color.setRGB(.55,.6,.62)}
+      else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
+      else{m.envMapIntensity=.8}
+      if(m.map)m.map.anisotropy=LITE?2:8;try{XENV.push(m)}catch(e){}
+      o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
+    // fit data: track, wheelbase, rim radius relative to the tyre
+    const W=E.wheels||{},xs=Object.values(W).map(w=>Math.abs(w[0])),zs=Object.values(W).map(w=>w[2]);
+    const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6;
+    return{S,E,parts,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
+  // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
+  const PAINT=new Map();
+  function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
+    const c=new THREE.Color(col).convertSRGBToLinear();
+    m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:true,roughness:.32,metalness:.35,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.25});
+    m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;')
+      .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
+    m.customProgramCacheKey=()=>'wcpaint';try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
+  const brakeOn=new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,.18,.12)}),brakeOff=new THREE.MeshStandardMaterial({color:0x5a0d0a,roughness:.15,metalness:.1,emissive:0x2a0402});
+  function pick(c){const L=MAP[c.id];if(!L)return null;let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
+  function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
+    // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
+    const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
+    const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.userData.p==='brake')c._rbrake=(c._rbrake||[]).concat(n)}};
+    add(T.parts.body);add(T.parts.int);add(T.parts.glass);add(T.parts.brake);
+    for(const o of T.parts.paint){const n=o.clone();n.material=paintMat(o.material,c.col||'#b0b4b8');R.add(n)}
+    if(c._rbrake)for(const b of c._rbrake)b.material=brakeOff;
+    // steering wheel: a pivot at the model's steering position, turned like the game's own wheel
+    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=new THREE.Group();const s=T.E.steer;sp.position.set(s[0],s[1],s[2]);R.add(sp);
+      const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,.4,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
+      const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);for(const o of T.parts.steer){const n=o.clone();inner.add(n)}sp.userData.inner=inner}
+    // rims: the model's rim on the game's tyres (front in the steering groups, rear on the rear axle group)
+    const rims=[];if(T.parts.wheel.length){const rr=(c.t.wr||.32)*T.rimK;
+      const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
+      for(const w of c.wF){const side=w.position.x>0?1:-1,G=mkRim(side);w.m.add(G);rims.push(G)}
+      for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(g.wx||.8);c.wR.add(G);rims.push(G)}}
+    c.b.add(R);
+    // hide the procedural body, rims and steering wheel (layer 31: not drawn, no shadow)
+    const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
+    for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs])hide(o);if(sp)hide(c.swm);
+    if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
+    c._real={R,rims,sp,hid,k};c._realOn=true}
+  function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
+    for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
+  const cp=new THREE.Vector3(),ZA=new THREE.Vector3(0,0,1);
+  function update(){cp.copy(camera.position);
+    for(const c of cars){if(c.gone||!c.g||!c.t)continue;let k=c._rk;if(k===undefined)k=c._rk=pick(c);if(!k)continue;
+      const d=Math.hypot(c.x-cp.x,c.z-cp.z),own=player.car===c;
+      if(d<nearD*2.2||own)load(k);if(!TPL[k])continue;
+      if(!c._real){if(own||d<nearD)attach(c,k);continue}
+      show(c,own||(c._realOn?d<farD:d<nearD));if(!c._realOn)continue;
+      const r=c._real;if(r.sp){const inn=r.sp.userData.inner;inn.quaternion.setFromAxisAngle(ZA,-c.steer*4).multiply(r.sp.userData.qi)}
+      if(c._rbrake){const used=!!(c.driver||c.ai)&&!c.dead,brake=used&&(c.inH||c.inT*c.vf<-.4||c.inT===0&&Math.abs(c.vf)<.6&&!!c.ai);for(const b of c._rbrake)b.material=brake?brakeOn:brakeOff}
+      if(c.dg&&c.dg.layers.mask!==1<<HIDE){c.dg.layers.set(HIDE);if(c.dh)c.dh.layers.set(HIDE)}}}
+  return{update,MAP,TPL,load}})();
+window.__RCAR=RCAR;
+
 /* ---------- v46: respawn any time (K / 🔄), character designer (L / 👤), "מקסימום" graphics preset ---------- */
 const V46=(()=>{
   const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -11976,7 +12047,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 47.1';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 48';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -12089,4 +12160,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 47.1 · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 48 · מכוניות אמיתיות עם פנים · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

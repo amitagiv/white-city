@@ -19,3 +19,12 @@ a320.glb Airbus A320 3D model: FlightGear A320-family via FlightAirMap-3dmodels,
 ec135.glb Eurocopter EC135 3D model: FlightGear ec135 via FlightAirMap-3dmodels, GPL-2.0
 
 The rest of White City keeps its own licences (see README). The model files are separate works aggregated with the game.
+
+Cars (v48): converted from the VDrift open-source racing game data (github.com/VDrift/vdrift-data), GPL-2.0:
+car_lgn.glb  Dacia Logan model by ShinyG, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_mc.glb   Mini Cooper S model by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_dch.glb  1970 Dodge Challenger model by Liviu95, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_360.glb  Ferrari 360 model by Tyler Fric (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_350z.glb Nissan 350Z model by Tyler Fric (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_tra.glb  Trabant 601 model by Mr.G, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+car_dsn.glb  Dacia Supernova model by Samuel Jigga, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)

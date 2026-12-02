@@ -5,6 +5,7 @@
 const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
   const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
+  const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
   const nearD=ULTRA?0:LITE?55:110,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
@@ -31,8 +32,21 @@ const RCAR=(()=>{
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
     m.customProgramCacheKey=()=>'wcpaint';try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
   const brakeOn=new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,.18,.12)}),brakeOff=new THREE.MeshStandardMaterial({color:0x5a0d0a,roughness:.15,metalness:.1,emissive:0x2a0402});
-  function pick(c){const L=MAP[c.id];if(!L)return null;let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
-  function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
+  function pick(c){const L=MAP[c.id];if(!L)return NOINT[c.id]||c.custom?null:'car_lgn';let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
+  function attachInt(c,k){const T=TPL[k],R=new THREE.Group();
+    // interior only: uniform scale from the cabin width, placed so the model's driver eye sits on the game's driver eye
+    const W=c.t.W||1.8,s=Math.min(1.15,Math.max(.85,(W*.82)/(T.track*2)));R.scale.setScalar(s);
+    const e=T.E.eye||[.38,1.3,-.2],ey=new THREE.Vector3(W*.21,c.t.roof[1]-.24,(c.t.seat||-.05)-.07);R.position.set(ey.x-e[0]*s,ey.y-(e[1]-.12)*s,ey.z-e[2]*s);
+    for(const o of T.parts.int)R.add(o.clone());
+    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=steerPivot(T);R.add(sp)}
+    c.b.add(R);const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};hide(c.mI);if(sp)hide(c.swm);
+    c._real={R,rims:[],sp,hid,k,io:1};c._realOn=true}
+  function steerPivot(T){const sp=new THREE.Group();const st=T.E.steer;sp.position.set(st[0],st[1],st[2]);
+    const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,0,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
+    const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);
+    for(const o of T.parts.steer){const n=o.clone();if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*o.scale.x,-ct.y*o.scale.y,-ct.z*o.scale.z);inner.add(n)}
+    sp.userData.inner=inner;return sp}
+  function attach(c,k){if(!MAP[c.id])return attachInt(c,k);const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
     const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.userData.p==='brake')c._rbrake=(c._rbrake||[]).concat(n)}};
@@ -40,9 +54,7 @@ const RCAR=(()=>{
     for(const o of T.parts.paint){const n=o.clone();n.material=paintMat(o.material,c.col||'#b0b4b8');R.add(n)}
     if(c._rbrake)for(const b of c._rbrake)b.material=brakeOff;
     // steering wheel: a pivot at the model's steering position, turned like the game's own wheel
-    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=new THREE.Group();const s=T.E.steer;sp.position.set(s[0],s[1],s[2]);R.add(sp);
-      const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,.4,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
-      const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);for(const o of T.parts.steer){const n=o.clone();inner.add(n)}sp.userData.inner=inner}
+    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=steerPivot(T);R.add(sp)}
     // rims: the model's rim on the game's tyres (front in the steering groups, rear on the rear axle group)
     const rims=[];if(T.parts.wheel.length){const rr=(c.t.wr||.32)*T.rimK;
       const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
@@ -53,7 +65,7 @@ const RCAR=(()=>{
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs])hide(o);if(sp)hide(c.swm);
     if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
-    c._real={R,rims,sp,hid,k};c._realOn=true}
+    const e=T.E.eye;c._real={R,rims,sp,hid,k,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
   function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
     for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
   const cp=new THREE.Vector3(),ZA=new THREE.Vector3(0,0,1);

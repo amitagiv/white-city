@@ -4202,7 +4202,7 @@ function drawPeople(dt){
   list.sort((a,b)=>a[0]-b[0]);let n=0;hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
-    const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:1)}m.visible=true;const LL=LOOKS[look.g],A=rbLook(LL),g=A?A.geo:d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g){m.geometry=g;m.material=A?A.mats:PM;rbSkel(o,A)}m.castShadow=d<42*42;
+    const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:1)}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?A.geo:d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g){m.geometry=g;m.material=A?A.mats:PM;rbSkel(o,A)}m.castShadow=d<42*42;
     if(c){h.steer=c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=c.t.W*.21,sz=c.t.seat||-.05;m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
@@ -11239,7 +11239,7 @@ function cockpitCam(dt,moved){
   const c=player.car,g=c.t.geo;
   if(c._fh===undefined)c._fh=c.h;let rel=wrap(camYaw-c._fh);if(moved>1.1){rel*=Math.exp(-dt*5);camPitch=lerp(camPitch,-.07,Math.min(1,dt*4))}rel=clamp(rel,-2.1,2.1);camYaw=wrap(c.h+rel);c._fh=c.h;camPitch=clamp(camPitch,-.7,.35);
   syncCar(c,0);c.g.updateMatrixWorld(true);
-  _va.set(c.t.W*.21,c.id==='bus'?2.2:c.t.roof[1]-.24,(c.t.seat||-.05)-.07);c.b.localToWorld(_va);
+  if(c._realOn&&c._real&&c._real.eye)_va.copy(c._real.eye);else _va.set(c.t.W*.21,c.id==='bus'?2.2:c.t.roof[1]-.24,(c.t.seat||-.05)-.07);c.b.localToWorld(_va);
   const want=72;fov=lerp(fov,want+clamp(Math.abs(c.vf)*.15,0,8),Math.min(1,dt*5));if(Math.abs(camera.fov-fov)>.05||camera.near!==.06){camera.fov=fov;camera.near=.06;camera.updateProjectionMatrix()}
   shake=Math.max(0,shake-dt*1.8);const k=shake*shake*.3+(c.onG?Math.min(.004,Math.abs(c.vf)*.00008):0);
   const d=camDir();camX=_va.x;camY=_va.y;camZ=_va.z;camera.position.set(camX+rnd(-k,k),camY+rnd(-k,k),camZ+rnd(-k,k));
@@ -11920,6 +11920,7 @@ window.__EXTRA=EXTRA;
 const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
   const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
+  const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
   const nearD=ULTRA?0:LITE?55:110,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
@@ -11946,8 +11947,21 @@ const RCAR=(()=>{
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
     m.customProgramCacheKey=()=>'wcpaint';try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
   const brakeOn=new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,.18,.12)}),brakeOff=new THREE.MeshStandardMaterial({color:0x5a0d0a,roughness:.15,metalness:.1,emissive:0x2a0402});
-  function pick(c){const L=MAP[c.id];if(!L)return null;let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
-  function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
+  function pick(c){const L=MAP[c.id];if(!L)return NOINT[c.id]||c.custom?null:'car_lgn';let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
+  function attachInt(c,k){const T=TPL[k],R=new THREE.Group();
+    // interior only: uniform scale from the cabin width, placed so the model's driver eye sits on the game's driver eye
+    const W=c.t.W||1.8,s=Math.min(1.15,Math.max(.85,(W*.82)/(T.track*2)));R.scale.setScalar(s);
+    const e=T.E.eye||[.38,1.3,-.2],ey=new THREE.Vector3(W*.21,c.t.roof[1]-.24,(c.t.seat||-.05)-.07);R.position.set(ey.x-e[0]*s,ey.y-(e[1]-.12)*s,ey.z-e[2]*s);
+    for(const o of T.parts.int)R.add(o.clone());
+    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=steerPivot(T);R.add(sp)}
+    c.b.add(R);const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};hide(c.mI);if(sp)hide(c.swm);
+    c._real={R,rims:[],sp,hid,k,io:1};c._realOn=true}
+  function steerPivot(T){const sp=new THREE.Group();const st=T.E.steer;sp.position.set(st[0],st[1],st[2]);
+    const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,0,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
+    const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);
+    for(const o of T.parts.steer){const n=o.clone();if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*o.scale.x,-ct.y*o.scale.y,-ct.z*o.scale.z);inner.add(n)}
+    sp.userData.inner=inner;return sp}
+  function attach(c,k){if(!MAP[c.id])return attachInt(c,k);const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
     const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.userData.p==='brake')c._rbrake=(c._rbrake||[]).concat(n)}};
@@ -11955,9 +11969,7 @@ const RCAR=(()=>{
     for(const o of T.parts.paint){const n=o.clone();n.material=paintMat(o.material,c.col||'#b0b4b8');R.add(n)}
     if(c._rbrake)for(const b of c._rbrake)b.material=brakeOff;
     // steering wheel: a pivot at the model's steering position, turned like the game's own wheel
-    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=new THREE.Group();const s=T.E.steer;sp.position.set(s[0],s[1],s[2]);R.add(sp);
-      const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,.4,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
-      const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);for(const o of T.parts.steer){const n=o.clone();inner.add(n)}sp.userData.inner=inner}
+    let sp=null;if(T.parts.steer.length&&T.E.steer){sp=steerPivot(T);R.add(sp)}
     // rims: the model's rim on the game's tyres (front in the steering groups, rear on the rear axle group)
     const rims=[];if(T.parts.wheel.length){const rr=(c.t.wr||.32)*T.rimK;
       const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
@@ -11968,7 +11980,7 @@ const RCAR=(()=>{
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs])hide(o);if(sp)hide(c.swm);
     if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
-    c._real={R,rims,sp,hid,k};c._realOn=true}
+    const e=T.E.eye;c._real={R,rims,sp,hid,k,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
   function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
     for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
   const cp=new THREE.Vector3(),ZA=new THREE.Vector3(0,0,1);
@@ -12047,7 +12059,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 48';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 48.1';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -12160,4 +12172,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 48 · מכוניות אמיתיות עם פנים · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 48.1 · תא נהג אמיתי בכל רכב · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

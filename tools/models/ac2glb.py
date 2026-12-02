@@ -308,6 +308,8 @@ def read_vdrift(path, cfg, out, extras):
         k = 'wheel.' + c
         if k in S and 'position' in S[k]: W[c] = (VDX @ vec(S[k]['position'])).tolist()
     extras['wheels'] = W
+    for sec, kv in S.items():
+        if sec.startswith('camera') and kv.get('name') == 'driver' and 'position' in kv: extras['eye'] = (VDX @ vec(kv['position'])).tolist()
     wk = S.get('wheel.fl', {})
     wm = wk.get('mesh') or cfg.get('wheelmesh')
     if wm:
@@ -397,6 +399,7 @@ def build(cfg, name):
         org = np.array([0., W[:, 1].mean() - tr, (W[:, 2].max() + W[:, 2].min()) / 2]); sc = 1.0
         VEXTRA['wheels'] = {k: (np.array(v) - org).tolist() for k, v in VEXTRA['wheels'].items()}
         if 'steer' in VEXTRA: VEXTRA['steer'] = (np.array(VEXTRA['steer']) - org).tolist()
+        if 'eye' in VEXTRA: VEXTRA['eye'] = (np.array(VEXTRA['eye']) - org).tolist()
     print(' bbox', lo, hi, 'len', L0, 'scale', sc, 'origin', org)
     # pack
     texcache = {}; images = []; textures = []; materials = []; meshes = []; nodes = []; accessors = []; views = []; blob = bytearray()

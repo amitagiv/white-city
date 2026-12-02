@@ -9494,7 +9494,7 @@ const REAL=(()=>{
   const TPL={},LD={},MATS=[];let loader=null;
   const nearD=ULTRA?0:LITE?240:950,farD=nearD*1.12,loadD=LITE?420:1600;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
-    loader.load('models/'+k+'.glb',g=>{try{TPL[k]=prep(k,g.scene)}catch(e){LD[k]='err';console.warn('model',k,e)}},undefined,e=>{LD[k]='err';console.warn('model',k,e&&e.message)})}
+    loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(k,g.scene)}catch(e){LD[k]='err';console.warn('model',k,e)}},undefined,e=>{LD[k]='err';console.warn('model',k,e&&e.message)})}
   const mcache=new Map();
   function prep(k,S){const mil=!!SPEC[k].noz;const bb=new THREE.Box3(),hub={mrotor:null,trotor:null,prop:null};
     S.traverse(o=>{if(!o.isMesh)return;const part=o.name.split('_')[0];o.userData.part=part;

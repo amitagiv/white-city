@@ -22,7 +22,7 @@ const REAL=(()=>{
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
     loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(k,g.scene)}catch(e){LD[k]='err';console.warn('model',k,e)}},undefined,e=>{LD[k]='err';console.warn('model',k,e&&e.message)})}
   const mcache=new Map();
-  function prep(k,S){const mil=!!SPEC[k].noz;const bb=new THREE.Box3(),hub={mrotor:null,trotor:null,prop:null};
+  function prep(k,S){const mil=!!(SPEC[k]||SPEC[k.slice(3)]||{}).noz;const bb=new THREE.Box3(),hub={mrotor:null,trotor:null,prop:null};
     S.traverse(o=>{if(!o.isMesh)return;const part=o.name.split('_')[0];o.userData.part=part;
       let m=mcache.get(o.material);
       if(!m){m=o.material;if(part==='glass'){m.transparent=true;m.opacity=Math.min(m.opacity,.42);m.depthWrite=false;m.roughness=.06;m.metalness=.25;m.envMapIntensity=1.6;m.color.multiplyScalar(.85)}
@@ -127,9 +127,16 @@ void main(){vec2 p=vU*2.-1.;float r=length(p);if(r>1.)discard;float ring=smooths
     if(p.mrotor){if(m.mr)p.mrotor.rotation.y=m.mr.rotation.y;else p.mrotor.rotation.y+=dt*40;if(m.bl)p.mrotor.visible=m.bl.visible}
     if(p.trotor){if(m.tr)p.trotor.rotation.x=m.tr.rotation.x;else p.trotor.rotation.x+=dt*200}
     if(p.prop){if(m.pr)p.prop.rotation.z=m.pr.rotation.z;if(m.pm)p.prop.visible=m.pm.visible}}
+  // ---------------- real cockpits (FlightGear cockpit / panel / instrument models, same frame as the exterior): shown in first person
+  const CKK={c172:'ck_c172',biz:'ck_biz',f16:'ck_f16',f16g:'ck_f16',f15:'ck_f15',f22:'ck_f22',f35:'ck_f35',fa18:'ck_fa18',sr71:'ck_sr71'};
+  const EYES={"fa18":[0.007,2.979,5.871],"f35":[0.0,3.056,6.952],"sr71":[0,3.0,15.56],"f22":[0.0,2.981,7.58],"f15":[0,3.45,7.0],"biz":[0.315,1.902,4.049],"f16":[0,3.007,4.95],"c172":[0.3,1.639,1.648],"f16g":[0,3.007,4.95]};   // pilot eye in each exterior model's frame (FlightGear view offsets, or under the canopy), checked frame by frame
+  function cockpit(V,m,k){const ck=CKK[k];if(!ck||!m.real)return;const want=!!V.fpOn&&m.realOn;
+    if(want)load(ck);if(!m.ck&&want&&TPL[ck]){const C=TPL[ck].clone(true);C.userData.wcck=1;C.position.copy(m.real.R.position);m.G.add(C);m.ck=C;
+      if(EYES[k])V.fpEye=new THREE.Vector3().fromArray(EYES[k]).add(m.real.R.position)}
+    if(m.ck){m.ck.visible=want;if(want&&V.fp&&V.fp.G){for(const o of V.fp.G.children)if(o!==V.fp.hud)o.visible=false}}}
   function update(dt){camP.copy(camera.position);const t=game.time;
     for(const V of LIST){const m=V.m;if(!m||!m.G)continue;const k=V._rk!==undefined?V._rk:(V._rk=keyOf(V));m.V=V;
-      if(k){const own=player.veh===V;const d=own?0:camP.distanceTo(m.G.position);want(m,k,d,own);rotors(m,V,dt)}
+      if(k){const own=player.veh===V;const d=own?0:camP.distanceTo(m.G.position);want(m,k,d,own);rotors(m,V,dt);if(own||m.ck)cockpit(V,m,k)}
       if(m.jet&&k&&SPEC[k]&&SPEC[k].noz&&SPEC[k].noz.length&&!m.noAB){
         if(!m.abfx){m.abfx=ABX.make(SPEC[k].noz);m.G.add(m.abfx.G);if(m.fl)m.fl.layers.set(HIDE);if(m.fl2)m.fl2.layers.set(HIDE)}
         const on=V.eng&&!V.dead,ab=on?cl((V.thr-.9)/.1,0,1):0;
@@ -137,7 +144,7 @@ void main(){vec2 p=vU*2.-1.;float r=length(p);if(r>1.)discard;float ring=smooths
     for(const S of STAT){const m=S.m;if(!m.G.parent){continue}const d=camP.distanceTo(m.G.getWorldPosition(_wp));want(m,S.k,d,false);rotors(m,null,dt)}}
   const _wp=new THREE.Vector3();
   function envSync(want){for(const m of MATS)if(m.envMap!==want){m.envMap=want;m.needsUpdate=true}}
-  return{update,envSync,STAT,SPEC,TPL,load,ABX,keyOf}})();
+  return{update,envSync,STAT,SPEC,TPL,load,ABX,keyOf,EYES,CKK}})();
 // parked airliners at the gates and the animated ones at the airport get the real A320 too; police helicopters the EC135
 if(window.makeLinerStatic){const _mls=window.makeLinerStatic;window.makeLinerStatic=(li,x,z,h)=>{const m=_mls(li,x,z,h);REAL.STAT.push({m,k:'a320'});m.V=null;return m}}
 {const _hm=heliModel;heliModel=function(){const m=_hm();REAL.STAT.push({m,k:'ec135'});return m}}

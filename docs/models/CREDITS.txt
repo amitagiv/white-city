@@ -28,3 +28,13 @@ car_360.glb  Ferrari 360 model by Tyler Fric (VDrift project, github.com/VDrift/
 car_350z.glb Nissan 350Z model by Tyler Fric (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
 car_tra.glb  Trabant 601 model by Mr.G, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
 car_dsn.glb  Dacia Supernova model by Samuel Jigga, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)
+
+Cockpits (v49): the same FlightGear aircraft repositories (cockpit, panel and instrument models), GPL-2.0:
+ck_c172.glb  Cessna 172P 3D model: c172p team (github.com/c172p-team/c172p), GPL-2.0
+ck_f16.glb   F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 140 Sqn livery
+ck_f15.glb   F-15 3D model: Richard Harrison / FlightGear (github.com/Zaretto/F-15), GPL-2.0
+ck_biz.glb   Cessna Citation Bravo 3D model: FlightGear (github.com/FGMEMBERS/Citation-Bravo), GPL-2.0
+ck_fa18.glb  F/A-18C 3D model: FlightGear F-18C (github.com/SammySkycrafts/F-18C), GPL-2.0
+ck_f22.glb   F-22 3D model: FlightGear F-22 team (github.com/racerretrocoder/Flightgear-F-22A-Raptor), GPL-2.0
+ck_sr71.glb  SR-71A 3D model: FlightGear (github.com/FGMEMBERS/SR71-Blackbird), GPL-2.0
+ck_f35.glb   F-35A 3D model: FlightGear F-35 team (github.com/PaoloAmoroso/F-35A), GPL-2.0

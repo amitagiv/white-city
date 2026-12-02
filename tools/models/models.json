@@ -497,6 +497,381 @@
    "cells": 1,
    "credit": "Dacia Supernova model by Samuel Jigga, imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
    "paintmask": true
+  },
+  "ck_c172": {
+   "root": "/tmp/claude-0/dl/c172/Models",
+   "fgxml": "c172p.xml",
+   "fginc": [
+    "Interior/Panel/c172p-panel",
+    "Pedals"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "c172",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "Cessna 172P 3D model: c172p team (github.com/c172p-team/c172p), GPL-2.0",
+   "ac": "c172-common.ac",
+   "only": [
+    "interior",
+    "Panel",
+    "Seat",
+    "carpet",
+    "radi",
+    "vent",
+    "handle",
+    "glovebox",
+    "panel"
+   ]
+  },
+  "ck_f16": {
+   "root": "/tmp/claude-0/dl/f16/Models",
+   "fgxml": "F-16.xml",
+   "fginc": [
+    "Cockpit/Main/cockpit.xml"
+   ],
+   "fgexc": [
+    "mfd-ext",
+    "external",
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "f16",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "F-16 3D model: FlightGear f16 team (github.com/NikolaiVChr/f16), GPL-2.0; IAF 140 Sqn livery"
+  },
+  "ck_f15": {
+   "root": "/tmp/claude-0/dl/f15/Models",
+   "fgxml": "f15c.xml",
+   "fginc": [
+    "all-interior"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "f15",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "F-15 3D model: Richard Harrison / FlightGear (github.com/Zaretto/F-15), GPL-2.0"
+  },
+  "ck_biz": {
+   "root": "/tmp/claude-0/dl/fg-Citation-Bravo/Models",
+   "fgxml": "Bravo.xml",
+   "fginc": [
+    "cabin.xml",
+    "flightdeck.xml"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "biz",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "Cessna Citation Bravo 3D model: FlightGear (github.com/FGMEMBERS/Citation-Bravo), GPL-2.0"
+  },
+  "ck_fa18": {
+   "root": "/tmp/claude-0/dl/fa18/Models",
+   "fgxml": "FA-18C_Hornet.xml",
+   "fginc": [
+    "Interior/interior.xml"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "fa18",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "F/A-18C 3D model: FlightGear F-18C (github.com/SammySkycrafts/F-18C), GPL-2.0"
+  },
+  "ck_f22": {
+   "root": "/tmp/claude-0/dl/f22/Models",
+   "fgxml": "F-22-Raptor.xml",
+   "fginc": [
+    "Interior/Interior.xml"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "f22",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "F-22 3D model: FlightGear F-22 team (github.com/racerretrocoder/Flightgear-F-22A-Raptor), GPL-2.0"
+  },
+  "ck_sr71": {
+   "root": "/tmp/claude-0/dl/sr71/Models",
+   "fgxml": "Blackbird-SR71A.xml",
+   "fginc": [
+    "SR71-Cockpit-avant.xml"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "sr71",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "SR-71A 3D model: FlightGear (github.com/FGMEMBERS/SR71-Blackbird), GPL-2.0"
+  },
+  "ck_f35": {
+   "root": "/tmp/claude-0/dl/f35/Models",
+   "fgxml": "F-35A.xml",
+   "fginc": [
+    "Interior/mfd-pfd",
+    "Interior/ai"
+   ],
+   "fgexc": [
+    "[Pp]ilot",
+    "Effects",
+    "smoke",
+    "Smoke",
+    "contrail",
+    "damage",
+    "/lights?/",
+    "[Ll]ights?\\.xml",
+    "procedural_light"
+   ],
+   "frame": "f35",
+   "exclude": [
+    "[Pp]ilot",
+    "hotspot",
+    "HotSpot",
+    "Hotspot"
+   ],
+   "parts": {
+    "glass": [
+     "[Gg]las",
+     "[Cc]anopy[Gg]lass",
+     "windshield",
+     "Windscreen"
+    ]
+   },
+   "cells": 1,
+   "maintex": [
+    "panel",
+    "Panel",
+    "cockpit",
+    "Cockpit",
+    "interior",
+    "Interior"
+   ],
+   "credit": "F-35A 3D model: FlightGear F-35 team (github.com/PaoloAmoroso/F-35A), GPL-2.0",
+   "ac": "F-35A.ac",
+   "only": [
+    "Cockpit",
+    "Console",
+    "Panel",
+    "Pedal",
+    "Seat",
+    "Instrument",
+    "Display",
+    "Switch",
+    "Knob",
+    "EjectionSeat",
+    "CanopyFrame"
+   ]
   }
  }
 }

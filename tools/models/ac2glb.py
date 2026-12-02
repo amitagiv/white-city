@@ -330,6 +330,48 @@ def read_vdrift(path, cfg, out, extras):
         if tr: w, ar, rim = [float(x) for x in tr.split(',')]; extras['tireR'] = rim * .0254 / 2 + w / 1000 * ar / 100; extras['rimR'] = rim * .0254 / 2; extras['tireW'] = w / 1000
     except Exception: pass
 
+
+# ---------------- FlightGear model XML: collect sub-models (cockpit, panel, instruments) with their offsets
+import xml.etree.ElementTree as ET
+def fg_collect(root, xmlrel, inc, exc, base_off=(0, 0, 0), depth=0, out=None, aircraft_dirs=None):
+    out = [] if out is None else out
+    p = os.path.join(root, xmlrel)
+    if depth > 6 or not os.path.exists(p): return out
+    try: T = ET.parse(p).getroot()
+    except Exception as e: print('  xml', p, e); return out
+    here = os.path.dirname(p)
+    def resolve(path):
+        path = path.strip()
+        if path.startswith('Aircraft/'):
+            parts = path.split('/', 2)
+            for a in (aircraft_dirs or []):
+                q = os.path.join(a, parts[2]) if len(parts) > 2 else None
+                if q and os.path.exists(q): return q
+            return None
+        q = os.path.join(here, path)
+        return q if os.path.exists(q) else None
+    top = T.find('path')
+    if top is not None and top.text and top.text.strip().endswith('.ac') and depth > 0:
+        q = resolve(top.text)
+        if q: out.append((q, base_off))
+    for m in T.iter('model'):
+        pe = m.find('path')
+        if pe is None or not pe.text: continue
+        o = m.find('offsets'); off = list(base_off)
+        if o is not None:
+            for i, k in enumerate(('x-m', 'y-m', 'z-m')):
+                e = o.find(k)
+                if e is not None and e.text: off[i] += float(e.text)
+        q = resolve(pe.text); name = pe.text
+        if not q: continue
+        if any(re.search(x, name, re.I) for x in exc): continue
+        if q.endswith('.xml'):
+            if any(re.search(x, name, re.I) for x in inc) or depth > 0:
+                fg_collect(os.path.dirname(q), os.path.basename(q), inc, exc, tuple(off), depth + 1, out, aircraft_dirs)
+        elif q.endswith('.ac') and (depth > 0 or any(re.search(x, name, re.I) for x in inc)):
+            out.append((q, tuple(off)))
+    return out
+
 def load_tex(p, maxs):
     try:
         im = Image.open(p); im.load()
@@ -352,7 +394,11 @@ QS = 1024.0
 VEXTRA = {}
 def build(cfg, name):
     VEXTRA.clear()
-    root = cfg['root']; src = [cfg['ac']] + cfg.get('extra', [])
+    root = cfg['root']; src = ([cfg['ac']] if cfg.get('ac') else []) + cfg.get('extra', [])
+    if cfg.get('fgxml'):
+        L = fg_collect(root, cfg['fgxml'], cfg.get('fginc', []), cfg.get('fgexc', []), aircraft_dirs=[root, os.path.dirname(root)])
+        print('  fgxml', len(L), 'sub-models')
+        for q, off in L: src.append({'ac': os.path.relpath(q, root), 'off': list(off), 'only': None})
     # AC (x aft, y up, z left) -> out (x left, y up, z nose)
     X = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)
     if cfg.get('axes') == 'nose-x': X = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)
@@ -394,6 +440,9 @@ def build(cfg, name):
         back = low[low[:, 2] < mid + (hi[2] - lo[2]) * .1]
         mz = back[:, 2].mean() if len(back) else mid
     org = np.array([cx, gy, mz])
+    if cfg.get('frame'):   # use the exterior model's frame so the cockpit lines up with it
+        fd = open(os.path.join(cfg['_out'], cfg['frame'] + '.glb'), 'rb').read(); fj = json.loads(fd[20:20 + struct.unpack('<I', fd[12:16])[0]])
+        org = np.array(fj['extras']['org']); sc = fj['extras']['sc']
     if VEXTRA.get('wheels'):
         W = np.array(list(VEXTRA['wheels'].values())); tr = VEXTRA.get('tireR', .31)
         org = np.array([0., W[:, 1].mean() - tr, (W[:, 2].max() + W[:, 2].min()) / 2]); sc = 1.0
@@ -477,7 +526,7 @@ def build(cfg, name):
     gl = {'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'asset': {'version': '2.0', 'generator': 'white-city ac2glb', 'copyright': cfg.get('credit', '')},
           'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': materials,
           'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
-          'extras': dict({'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'credit': cfg.get('credit', '')}, **VEXTRA)}
+          'extras': dict({'org': [float(v) for v in org], 'sc': float(sc), 'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'credit': cfg.get('credit', '')}, **VEXTRA)}
     if images: gl['images'] = images; gl['textures'] = textures
     js = json.dumps(gl, separators=(',', ':')).encode()
     while len(js) % 4: js += b' '
@@ -490,7 +539,7 @@ if __name__ == '__main__':
     names = sys.argv[2:] or list(C['models'].keys())
     outdir = C.get('out', '.')
     for nm in names:
-        cfg = C['models'][nm]; print('==', nm)
+        cfg = C['models'][nm]; cfg['_out'] = outdir; print('==', nm)
         glb, tot = build(cfg, nm)
         open(os.path.join(outdir, nm + '.glb'), 'wb').write(glb)
         print('  wrote', nm, '%.2f MB' % (len(glb) / 1e6), tot, 'tris')

@@ -155,6 +155,10 @@ for nm, anim, kind in [('walk', 'Walk_Loop', 'walk'), ('walk2', 'Walk_Formal_Loo
             for i in range(len(q)):
                 x = m * (1 - k) + q[i, b] * (1 if np.dot(m, q[i, b]) >= 0 else -1) * k; q[i, b] = x / np.linalg.norm(x)
         hm = h.mean(); h = hm + (h - hm) * k; dist *= .85
+        I4 = np.array([0, 0, 0, 1.])
+        for b in (5, 8):  # forearms: straighten the elbows halfway so the arms hang instead of being held in front
+            for i in range(len(q)):
+                x = q[i, b] * .5 + I4 * (1 if q[i, b, 3] >= 0 else -1) * .5; q[i, b] = x / np.linalg.norm(x)
     print(nm, anim, 'per', round(per, 3), 'stride', round(dist, 3), 'speed', round(dist / per, 2), 'h', round(h.min(), 3), round(h.max(), 3), ' (CMU was', MO[nm]['per'], MO[nm]['dist'], ')')
     MO[nm] = {'q': enc(q), 'h': [round(float(x), 4) for x in h], 'per': round(per, 4), 'dist': round(dist, 4)}
 q, h, per, dist = loop32('Idle_Loop', 'idle', N=48, startL=False)

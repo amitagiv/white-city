@@ -43,9 +43,9 @@ const V46=(()=>{
       q('close').onclick=()=>panel(false)}
     function mark(){for(const b of CP.q('grid').children){const on=(CH.rb||LOOKS[LK.player[player.outfit|0]].rbn)===b.dataset.rb;b.style.background=on?'#2a6fdb':'#3b4a5c';b.style.outline=on?'2px solid #9cc4ff':'none'}}
     function sync(){const q=CP.q;q('k').value=CH.k;q('kv').textContent=Math.round(CH.k/1.02*178)+' ס״מ';q('st').value=CH.st;mark()}
-    if(open){if(game.mode!=='play')return;sync();CP.style.display='block';prev={d:typeof camDist!=='undefined'?camDist:null};game.mode='world';clearInput();unlock();
+    if(open){if(game.mode!=='play'&&game.mode!=='menu')return;CP.prevMode=game.mode;sync();CP.style.display='block';prev={d:typeof camDist!=='undefined'?camDist:null};game.mode='world';clearInput();unlock();
       const h=player.hum;if(h){camYaw=(h.h||0)+PI;camPitch=-.06}}
-    else{CP.style.display='none';if(game.mode==='world')game.mode='play';canvas.focus();lock()}
+    else{CP.style.display='none';if(game.mode==='world')game.mode=CP.prevMode||'play';if(game.mode==='play'){canvas.focus();lock()}}
     CP.open=open}
   // keep the player on the chosen look (new game / outfit change / multiplayer re-spawns build a new human)
   function update(){if(player.hum&&(CH.rb||CH.k!==1.02||CH.st)){const h=player.hum;if(h.look&&h.look.k!==CH.k)h.look.k=CH.k;if(CH.rb&&LOOKS[LK.player[0]].rbn!==CH.rb)applyChar();if((CH.st?1:0)!==(h.sd|0))h.sd=CH.st?1:0}

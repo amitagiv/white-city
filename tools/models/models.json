@@ -872,6 +872,696 @@
     "EjectionSeat",
     "CanopyFrame"
    ]
+  },
+  "car_3s": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/3S",
+   "ac": "3S.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car 3S: Model by Kevin Miller, Import and textures by Dick Maurer Car settings by Joe Venzon (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_att": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/ATT",
+   "ac": "ATT.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car ATT: model by ny (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_ax2": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/AX2",
+   "ac": "AX2.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car AX2: Model originally by Vincent Moyet (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_c7": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/C7",
+   "ac": "C7.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car C7: Model and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_co": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/CO",
+   "ac": "CO.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car CO: Model and settings by Dick Maurer Car settings modded by Cotharyus. This should be roughly a CSX250, or 289cid with updated suspension. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_cs": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/CS",
+   "ac": "CS.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car CS: Original model and settings by loungekid and other Racer-Xtreme contributors. Imported by Gianni Cestari and Chris Guirl, some settings by Chris. Car settings m (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_ct": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/CT",
+   "ac": "CT.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car CT: Model by www.vis-art.de Import settings and texturing by Dick Maurer Specs and tweaks by Cotharyus (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_ef": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/EF",
+   "ac": "EF.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car EF: Model by cinder1 from http://blenderartists.org/forum/showthread.php/97202-Ferrari-Enzo-free-blend-file?p=1098444#post1098444 .car settings by Tim Porter (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_f102": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/F1-02",
+   "ac": "F1-02.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car F1-02: 20080122 \"F1\" new as \"F1-02\" (2002 Version): car realistic scaled (F1-02_5.0.4.blend), F1 race tyres, realistic settings usable on all tracks... by cologne Impo (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_f40": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/F40",
+   "ac": "F40.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car F40: Model by Liviu95 Imported by asasinuxp (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_fe": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/FE",
+   "ac": "FE.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car FE: Model by www.gggraphics.co.uk import and settings by Dick Maurer Car settings modded by Cotharyus. Should be pretty close to a stock RS. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_ff": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/FF",
+   "ac": "FF.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car FF: Model by Lazytech. Import, settings and textures by Dick Maurer. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_gp34": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/G-P34",
+   "ac": "G-P34.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car G-P34: Model modified by G. MacGruer, from Racer files. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_g4": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/G4",
+   "ac": "G4.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car G4: Base Model by Christophe Guionneau (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_gt": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/GT",
+   "ac": "GT.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car GT: Model by Teemu Haapoja Car settings by Joe Venzon (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_gtv6": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/GTV6",
+   "ac": "GTV6.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car GTV6: Alfa Romeo GTV6 - 117kW street car. fudje. \"Car model and data made exclusively for VDrift, I'm happy to release under GPL.\" (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_le": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/LE",
+   "ac": "LE.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car LE: model by Ny Dedes settings adapted from xs, sound from xs as well. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_m3": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/M3",
+   "ac": "M3.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car M3: Original model and settings by FlashG Import settings and some textures by Dick Maurer. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_m7": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/M7",
+   "ac": "M7.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car M7: Base Model by Cougar, refining and settings by Dick Maurer Additional handling tweaks by Cotharyus. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_m8": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/M8",
+   "ac": "M8.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car M8: Model, settings and textures by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_ns": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/NS",
+   "ac": "NS.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car NS: Model by Zachary Import and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_rg": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/RG",
+   "ac": "RG.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car RG: Model by Grungy Harry Import, model update and Car settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_rs2": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/RS2",
+   "ac": "RS2.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car RS2: Model by www.gggraphics.co.uk import and settings by reece146 (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_sb": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/SB",
+   "ac": "SB.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car SB: Model and settings by Dick Maurer. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_t73": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/T73",
+   "ac": "T73.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car T73: Model by Vangelis Zabounoglou. Import settings and some textures by Dick Maurer. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_tc": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/TC",
+   "ac": "TC.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car TC: Model by www.gggraphics.co.uk import and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_tc6": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/TC6",
+   "ac": "TC6.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car TC6: Model by Ny settings based on Dick Maurer's work with the TC sound, collision, shadow from tc as well (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_tl": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/TL",
+   "ac": "TL.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car TL: Model and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_tl2": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/TL2",
+   "ac": "TL2.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car TL2: Model and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_xg": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/XG",
+   "ac": "XG.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car XG: Model and settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_xm": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/XM",
+   "ac": "XM.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car XM: Original model and settings by Nicolas Lafortune of racer-xtreme. Imported by Gianni Cestari, some settings by Chris. (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_xs": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/XS",
+   "ac": "XS.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car XS: Model and settings by Chris Guirl (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_z06": {
+   "root": "/tmp/claude-0/dl/vdrift-data/cars/Z06",
+   "ac": "Z06.car",
+   "axes": "glb",
+   "maintex": [
+    "body",
+    "wheel"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "VDrift car Z06: Model by Some1 Conversion by Dick Maurer Car settings by Dick Maurer (VDrift project, github.com/VDrift/vdrift-data, GPL-2.0)",
+   "paintmask": true
+  },
+  "car_sd_boxer96": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-boxer-96",
+   "ac": "sc-boxer-96.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-boxer-96.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-boxer-96 (Sports car model SC Boxer 96 (Porsche 911/ 996)). Copyright 2002 Eric Espie, Jean-Christophe Durieu Copyright 2005 Olaf Sassnick, Bernhard Wymann Copyright 2007 Bernhard Wymann (totally reworked, renamed, based on old model) Copyright 2009 Jean-Philippe Meuret (Fully re (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_cavallo360": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-cavallo-360",
+   "ac": "sc-cavallo-360.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-cavallo-360.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-cavallo-360 (﻿Supercar Cavallo 360 model). Copyright © 2002 Eric Espie, Jean-Christophe Durieu Copyright © 2006 Bernhard Wymann Copyright © 2005 Olaf Saßnick, Bernhard Wymann Copyright 2011 W.E.C (Reworked 3D model) (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_fmcgt4": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-fmc-gt4",
+   "ac": "sc-fmc-gt4.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-fmc-gt4.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-fmc-gt4 (Sports car model FMC GT4 (Ford GT)). Copyright 2006 Xentek Car Design, used with permission. Copyright 2006 Andrew Sumner Copyright 2011 W.E.C (Fully reworked 3D model) Copyright 2012 Eckhard M. Jäger (texture and mesh improvements) (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_kanagawaz35gts": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-kanagawa-z35gts",
+   "ac": "sc-kanagawa-z35gts.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-kanagawa-z35gts.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-kanagawa-z35gts (Sports car model Kanagawa Z35 (Nissan 350z)). Copyright 2012 Eckhard M. Jäger (texture and mesh improvements) (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_kongeikk8s": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-kongei-kk8s",
+   "ac": "sc-kongei-kk8s.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-kongei-kk8s.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-kongei-kk8s (Sports car model Kongei KK8S (Koenigsegg CC8S)). Copyright 2012 Eckhard M. Jäger (texture and mesh improvements, Speed Dreams adaption) (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_lynx220": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-lynx-220",
+   "ac": "sc-lynx-220.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-lynx-220.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-lynx-220 (Sports car model SC Lynx 220 (Jaguar XJ220)). Copyright 2006 Olaf Sassnick Copyright 2007 Andrew Sumner (Polycount reduction, driver model & other enhancements) Copyright 2008 Eckhard M. Jaeger (Reworked texture and various optimizations) Copyright 2009 Jean-Philipp (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_murasamansx": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-murasama-nsx",
+   "ac": "sc-murasama-nsx.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-murasama-nsx.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-murasama-nsx (Sports car model SC Murasama NSX (Acura/ Honda NSX 1991)). Copyright 2000  ViPeR (viper@mttestdriver.com) Copyright 2002 Jean-Christophe Durieu Copyright 2006 Andrew Sumner, Model and Texture substantially reworked Copyright 2009 Jean-Philippe Meuret, fully reworked sound (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_spirit300": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/sc-spirit-300",
+   "ac": "sc-spirit-300.acc",
+   "axes": "glb",
+   "maintex": [
+    "sc-spirit-300.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car sc-spirit-300 (Sports car model SC Lynx 220 (Lotus M250 Prototype)). Copyright 2007 Olaf Sassnick Copyright 2007 Andrew Sumner (Driver model, polycount reduction, setup changes) Copyright 2008 Eckhard M. Jaeger (Reworked texture and various optimizations) Copyright 2011 Eckhard M. Jaeger  (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_citruscs4": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/rs1-citrus-cs4",
+   "ac": "rs1-citrus-cs4.acc",
+   "axes": "glb",
+   "maintex": [
+    "rs1-citrus-cs4.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car rs1-citrus-cs4 (rs1-citrus-cs4).  (Speed Dreams project, speed-dreams.net, GPL-2.0+)"
+  },
+  "car_sd_fmccentre": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/rs1-fmc-centre",
+   "ac": "rs1-fmc-centre.acc",
+   "axes": "glb",
+   "maintex": [
+    "rs1-fmc-centre.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car rs1-fmc-centre (rs1-fmc-centre).  (Speed Dreams project, speed-dreams.net, GPL-2.0+)"
+  },
+  "car_sd_kenji08": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/rs1-kenji-08",
+   "ac": "rs1-kenji-08.acc",
+   "axes": "glb",
+   "maintex": [
+    "rs1-kenji-08.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car rs1-kenji-08 (rs1-kenji-08).  (Speed Dreams project, speed-dreams.net, GPL-2.0+)"
+  },
+  "car_sd_faidot": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/rs2-fai-dot",
+   "ac": "rs2-fai-dot.acc",
+   "axes": "glb",
+   "maintex": [
+    "rs2-fai-dot.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car rs2-fai-dot (rs2-fai-dot).  (Speed Dreams project, speed-dreams.net, GPL-2.0+)"
+  },
+  "car_sd_lion2m": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/rs2-lion-2m",
+   "ac": "rs2-lion-2m.acc",
+   "axes": "glb",
+   "maintex": [
+    "rs2-lion-2m.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car rs2-lion-2m (rs2-lion-2m).  (Speed Dreams project, speed-dreams.net, GPL-2.0+)"
+  },
+  "car_sd_aichiaidoru": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/gtc-aichi-aidoru",
+   "ac": "gtc-aichi-aidoru.acc",
+   "axes": "glb",
+   "maintex": [
+    "gtc-aichi-aidoru.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car gtc-aichi-aidoru (UTC Aichi Aidoru JGT).  (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_milano12c36": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/36gp-milano-12c36",
+   "ac": "36gp-milano-12c36.acc",
+   "axes": "glb",
+   "maintex": [
+    "36gp-milano-12c36.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car 36gp-milano-12c36 (Copyright 2008 Andrew Sumner). Copyright 2008 Andrew Sumner (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_silberw25b": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/36gp-silber-w25b",
+   "ac": "36gp-silber-w25b.acc",
+   "axes": "glb",
+   "maintex": [
+    "36gp-silber-w25b.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car 36gp-silber-w25b (Copyright 2008 Andrew Sumner). Copyright 2008 Andrew Sumner (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_zentekz7r": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/ls1-zentek-z7r",
+   "ac": "ls1-zentek-z7r.acc",
+   "axes": "glb",
+   "maintex": [
+    "ls1-zentek-z7r.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car ls1-zentek-z7r (ls1-s7).  (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_bavariag3gtr": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/ls2-bavaria-g3gtr",
+   "ac": "ls2-bavaria-g3gtr.acc",
+   "axes": "glb",
+   "maintex": [
+    "ls2-bavaria-g3gtr.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car ls2-bavaria-g3gtr (M3 GTR Model).  (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "car_sd_archerr9": {
+   "root": "/tmp/claude-0/dl/sd2/data/cars/models/ls1-archer-r9",
+   "ac": "ls1-archer-r9.acc",
+   "axes": "glb",
+   "maintex": [
+    "ls1-archer-r9.png"
+   ],
+   "exclude": [],
+   "parts": {},
+   "cells": 1,
+   "credit": "Speed Dreams car ls1-archer-r9 (Sports car model LS1 Archer R9 (Aston Martin DBR9 2005)).  (Speed Dreams project, speed-dreams.net, Free Art License)"
   }
  }
 }

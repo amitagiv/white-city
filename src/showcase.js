@@ -71,7 +71,9 @@ const SHOWP=(()=>{
   for(let i=0;i<5;i++)newBoat(midX+40-i*22,S.z1+9,PI/2,i);
   label('סירות מנוע','Motor boats',midX-4,S.z1-6,PI,9);
   // ---------------- cars, buses and trucks (parked entries: the city's parking system spawns them when you are near)
-  function cars(){const ids=Object.keys(CT).filter(id=>id!=='bus'&&id!=='truck');const n=ids.length+2;let cx2=midX+(n-1)*7.5/2+4;
+  function cars(){const ids=Object.keys(CT).filter(id=>id!=='bus'&&id!=='truck'&&!CT[id].real);
+    {const R=Object.keys(CT).filter(id=>CT[id].real);let rx=midX+(R.length-1)*7/2;for(const id of R){parked.push({x:rx,z:CZ+16,h:PI,id,show:1});label(CT[id].n||id,'',rx,CZ+16-5.2,PI,5);rx-=7}}
+    const n=ids.length+2;let cx2=midX+(n-1)*7.5/2+4;
     for(const id of ids){parked.push({x:cx2,z:CZ,h:PI,id,show:1});label(CT[id].n||id,id,cx2,CZ-5.2,PI,5);cx2-=7.5}
     cx2-=3;parked.push({x:cx2,z:CZ+2,h:PI,id:'bus',dress:c=>{try{dressBus(c,0)}catch(e){}},show:1});label('אוטובוס','Egged bus',cx2,CZ-7.5,PI,6);cx2-=10;
     parked.push({x:cx2,z:CZ+2,h:PI,id:'truck',col:'#1c4f8c',dress:c=>{try{dressTruck(c)}catch(e){}},show:1});label('משאית','Truck',cx2,CZ-7.5,PI,6)}

@@ -139,15 +139,20 @@ def flatten(root, mats, base_dir, cfg, xform, out, path=()):
                 hit = [a for a in alt if os.path.exists(a)]
                 if hit: tex = hit[0]; break
             if tex is None: print('  missing texture', o.tex, 'for', full)
+        if tex:
+            for tp, rx in cfg.get('texparts', {}).items():
+                if any(re.search(r, os.path.basename(tex), re.I) for r in rx) and part == 'body': part = tp
         cr = math.cos(math.radians(min(o.crease, 89.9)))
         tris = []  # (positions 3x3, uv 3x2, mat, smooth, twosided)
         for fl, mi, refs in o.surfs:
-            if fl & 0xF: continue  # lines
             if len(refs) < 3: continue
             ids = [r[0] for r in refs]
             if max(ids) >= len(V): continue
-            P = V[ids]
-            for a, b, c in earclip(P):
+            if (fl & 0xF) == 4:   # Speed Dreams .acc: triangle strip
+                tl = [(j, j + 1, j + 2) if j % 2 == 0 else (j + 1, j, j + 2) for j in range(len(ids) - 2) if len({ids[j], ids[j + 1], ids[j + 2]}) == 3]
+            elif fl & 0xF: continue  # lines
+            else: tl = earclip(V[ids])
+            for a, b, c in tl:
                 tris.append((ids[a], ids[b], ids[c], refs[a][1:], refs[b][1:], refs[c][1:], mi, bool(fl & 0x10), bool(fl & 0x20)))
         if not tris: return
         # face normals
@@ -292,7 +297,7 @@ def read_vdrift(path, cfg, out, extras):
             L.append((Vg[[a, b, c]], ns, [(u, 1 - v) for u, v in uv], [1, 1, 1, .35 if blend else 1], blend, rough))
     skip = set(cfg.get('vskip', []))
     for sec, kv in S.items():
-        if 'mesh' not in kv or sec.startswith('wheel') or sec in skip: continue
+        if 'mesh' not in kv or sec.startswith('wheel') or sec.startswith('driver') or sec in skip: continue   # [driver] = a baked-in dummy driver; the game seats its own
         part = {'body': 'body', 'interior': 'int', 'glass': 'glass', 'steering': 'steer'}.get(sec, 'brake' if sec.startswith('light-brake') else 'rev' if sec.startswith('light-rev') else 'body')
         if part == 'rev': continue
         M = rotxyz(vec(kv['rotation'])) if 'rotation' in kv else np.eye(3)
@@ -301,7 +306,8 @@ def read_vdrift(path, cfg, out, extras):
             M = rotxyz(vec(kv['rotation'])) if 'rotation' in kv else np.eye(3)
             extras['steer'] = (VDX @ t).tolist(); t = np.zeros(3)   # steering wheel kept at the origin; the game places and turns it
             extras['steerAxis'] = (VDX @ (M @ np.array([0, 0, 1.]))).tolist()
-        add(kv['mesh'], part, tex_of(sec), M, t, emis=1 if part == 'brake' else 0, blend=(kv.get('draw') == 'transparent' or part == 'glass'), rough=.35 if part == 'body' else .6)
+        scl = vec(kv['scale']) if 'scale' in kv else None
+        add(kv['mesh'], part, tex_of(sec), M, t, scl=scl, emis=1 if part == 'brake' else 0, blend=(kv.get('draw') == 'transparent' or part == 'glass'), rough=.35 if part == 'body' else .6)
     # wheels: one wheel mesh normalised to radius 1 around its hub, axle along game x; positions per corner
     W = {}
     for c in ('fl', 'fr', 'rl', 'rr'):
@@ -329,6 +335,40 @@ def read_vdrift(path, cfg, out, extras):
         tr = S.get('wheel.fl.tire', {}).get('size')
         if tr: w, ar, rim = [float(x) for x in tr.split(',')]; extras['tireR'] = rim * .0254 / 2 + w / 1000 * ar / 100; extras['rimR'] = rim * .0254 / 2; extras['tireW'] = w / 1000
     except Exception: pass
+
+
+# ---------------- Speed Dreams / TORCS cars (.acc = AC3D, x forward, y left, z up; car data in <name>.xml; GPL / Free Art License)
+def read_sd(path, cfg, out, extras):
+    d = os.path.dirname(path); mats, obj = parse(path)
+    X = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)   # .acc vertices are AC3D (x fwd, y up, z right) -> game (x left, y up, z fwd); the XML is sd (x fwd, y left, z up)
+    # baked-in driver / co-driver figures are dropped: the game seats its own people
+    sub = dict(cfg); sub['exclude'] = cfg.get('exclude', []) + ['^DRIVER', '^HEAD', 'HAND', 'SHADOW', 'HELMET', '^PILOT', '^VISAGE', '^C?DRBODY', '^FACEC?DR']
+    sub['parts'] = dict({'steer': ['(^|/)STEER', '(^|/)STWHEEL_', '(^|/)VOLANT', 'INTERIEURWH', 'INTERIERURW'],
+                         'glass': ['WINDOW', 'GLASS', 'WINDSCREEN', 'WINDSHIELD', 'VITRE', '(^|/)WI(?!PER)']}, **cfg.get('parts', {}))
+    sub['texparts'] = dict({'int': ['-int', 'interior']}, **cfg.get('texparts', {}))
+    flatten(obj, mats, d, sub, X, out)
+    xp = cfg.get('xml') or os.path.join(d, os.path.basename(d) + '.xml')
+    A = {}
+    try:
+        for sec in ET.parse(xp).getroot().iter('section'):
+            for a in sec.findall('attnum'): A[(sec.get('name'), a.get('name'))] = float(a.get('val'))
+    except Exception as e: print('  xml', e)
+    g = lambda s, n, dv: A.get((s, n), dv)
+    fx, rx = g('Front Axle', 'xpos', 1.3), g('Rear Axle', 'xpos', -1.3)
+    fy, ry = abs(g('Front Right Wheel', 'ypos', .78)), abs(g('Rear Right Wheel', 'ypos', .78))
+    rim = g('Front Right Wheel', 'rim diameter', 17) * .0254 / 2; tw = g('Front Right Wheel', 'tire width', 225) / 1000
+    tr = rim + tw * g('Front Right Wheel', 'tire height-width ratio', .45); rh = g('Front Right Wheel', 'ride height', 120) / 1000
+    allP = np.concatenate([np.array([t[0] for t in L]).reshape(-1, 3) for k, L in out.items() if k[0] == 'body'])
+    gy = cfg.get('ground', allP[:, 1].min() - rh * cfg.get('rhk', 1.0)); wy = gy + tr
+    extras['wheels'] = {'fl': [fy, wy, fx], 'fr': [-fy, wy, fx], 'rl': [ry, wy, rx], 'rr': [-ry, wy, rx]}
+    extras['tireR'] = tr; extras['rimR'] = rim; extras['tireW'] = tw
+    if ('Driver', 'xpos') in A: extras['eye'] = [g('Driver', 'ypos', .35), g('Driver', 'zpos', .9) + cfg.get('eyeup', .0), g('Driver', 'xpos', 0)]
+    st = [k for k in out if k[0] == 'steer']
+    if st:
+        P = np.concatenate([np.array([t[0] for t in out[k]]).reshape(-1, 3) for k in st]); c = (P.min(0) + P.max(0)) / 2
+        w, v = np.linalg.eigh(np.cov((P - P.mean(0)).T)); ax = v[:, 0]
+        if ax[2] > 0: ax = -ax
+        extras['steer'] = c.tolist(); extras['steerAxis'] = ax.tolist()
 
 
 # ---------------- FlightGear model XML: collect sub-models (cockpit, panel, instruments) with their offsets
@@ -414,6 +454,8 @@ def build(cfg, name):
         tmp = {}
         if p.endswith('.car'):
             read_vdrift(p, sub, tmp, VEXTRA); X = np.eye(3)
+        elif p.endswith('.acc'):
+            read_sd(p, sub, tmp, VEXTRA); X = np.eye(3)
         elif p.endswith('.glb'):
             td = '/tmp/claude-0/glbtex'; os.makedirs(td, exist_ok=True); read_glb(p, sub, X, tmp, td)
         else:
@@ -450,6 +492,7 @@ def build(cfg, name):
         if 'steer' in VEXTRA: VEXTRA['steer'] = (np.array(VEXTRA['steer']) - org).tolist()
         if 'eye' in VEXTRA: VEXTRA['eye'] = (np.array(VEXTRA['eye']) - org).tolist()
     print(' bbox', lo, hi, 'len', L0, 'scale', sc, 'origin', org)
+    _bp = np.concatenate([np.array([t[0] for t in L]).reshape(-1, 3) for k, L in out.items() if k[0] not in ('wheel', 'steer')] or [allP]); blo_hi = (_bp.min(0), _bp.max(0))
     # pack
     texcache = {}; images = []; textures = []; materials = []; meshes = []; nodes = []; accessors = []; views = []; blob = bytearray()
     def add_view(data, target=None):
@@ -526,7 +569,7 @@ def build(cfg, name):
     gl = {'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'asset': {'version': '2.0', 'generator': 'white-city ac2glb', 'copyright': cfg.get('credit', '')},
           'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': materials,
           'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
-          'extras': dict({'org': [float(v) for v in org], 'sc': float(sc), 'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'credit': cfg.get('credit', '')}, **VEXTRA)}
+          'extras': dict({'org': [float(v) for v in org], 'sc': float(sc), 'len': float((hi[2] - lo[2]) * sc), 'span': float((hi[0] - lo[0]) * sc), 'hgt': float((blo_hi[1][1] - blo_hi[0][1]) * sc), 'bb': [float(v) for v in ((blo_hi[0] - org) * sc).tolist() + ((blo_hi[1] - org) * sc).tolist()], 'credit': cfg.get('credit', '')}, **VEXTRA)}
     if images: gl['images'] = images; gl['textures'] = textures
     js = json.dumps(gl, separators=(',', ':')).encode()
     while len(js) % 4: js += b' '

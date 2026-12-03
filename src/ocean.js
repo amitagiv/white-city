@@ -126,7 +126,7 @@ void w(vec2 p,vec2 d,float L,float A,float Q,inout vec3 D,inout vec3 N){float k=
     for(let i=0;i<22;i++){cg.beginPath();for(let x=0;x<=256;x+=8){const y=(i*12+Math.sin(x*.05+t*1.3+i)*9+Math.sin(x*.11-t*.9+i*1.7)*5)%256;x?cg.lineTo(x,y):cg.moveTo(x,y)}cg.stroke()}}
   let under=false,fogS=null;
   let lastT=performance.now();
-  scene.onBeforeRender=(r,s,cam)=>{if(cam!==camera)return;if(game.mode==='menu'){try{MENU.cam(cam)}catch(e){}}{const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;try{update(dt)}catch(e){if(!window.__ocErr){window.__ocErr=1;console.warn('OCEAN',e)}}}const sy=SEA+h(cam.position.x,cam.position.z);const u=cam.position.y<sy-.05&&groundY(cam.position.x,cam.position.z)<SEA;
+  scene.onBeforeRender=(r,s,cam)=>{if(cam!==camera)return;if(game.mode==='menu'){try{MENU.cam(cam);if(typeof sky!=='undefined'&&sky)sky.position.copy(cam.position)}catch(e){}}{const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;try{update(dt)}catch(e){if(!window.__ocErr){window.__ocErr=1;console.warn('OCEAN',e)}}}const sy=SEA+h(cam.position.x,cam.position.z);const u=cam.position.y<sy-.05&&groundY(cam.position.x,cam.position.z)<SEA;
     if(u){if(!fogS)fogS={c:scene.fog.color.clone(),n:scene.fog.near,f:scene.fog.far,bg:scene.background};scene.fog.color.setRGB(.02,.22,.3);scene.fog.near=1;scene.fog.far=LITE?38:60}
     else if(fogS){scene.fog.color.copy(fogS.c);scene.fog.near=fogS.n;scene.fog.far=fogS.f;fogS=null}
     if(u!==under){under=u;ov.style.display=u?'block':'none'}};

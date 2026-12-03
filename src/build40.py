@@ -10,6 +10,9 @@ R = [
   "function place(V){V.m.G.position.copy(V.p);if(V.type==='boat'){let wp=0,wr=0;try{const w=OCEAN.hs(V.p.x,V.p.z),s=Math.sin(V.hd),c=Math.cos(V.hd);V.m.G.position.y+=w[0];wp=Math.atan(w[1]*s+w[2]*c);wr=Math.atan(w[1]*c-w[2]*s)}catch(e){}V.q.setFromEuler(_e.set(-V.pitch-wp,V.hd,V.roll+wr,'YXZ'))}"),
  ("גרסה 48.1 · תא נהג אמיתי בכל רכב · ", "גרסה 50 · גלים אמיתיים · צלילה, שוניות, דגים וכרישים · תפריט פתיחה · תאי טייס אמיתיים · "),
  ("vb.textContent='גרסה 49'", "vb.textContent='גרסה 50'"),
+ ("wet=C('#a58f68')", "wet=C('#d8c7a0')"),
+ ("const fx=game.mode==='menu'?0:focus.x,fz=game.mode==='menu'?0:focus.z", "const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z"),
+ ("set('coast_sand_01',gSand,2.6,new THREE.Color(1.28,1.2,1.06))", "set('coast_sand_01',gSand,2.6,new THREE.Color(1.8,1.68,1.45))"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

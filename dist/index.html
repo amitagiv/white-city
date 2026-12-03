@@ -1545,9 +1545,9 @@ const glowLine=new THREE.MeshBasicMaterial({vertexColors:true}),redMat=new THREE
   const set=(base,old,rep,col)=>{const ld=(k,srgb)=>new Promise(res=>L.load('tex/'+base+'_'+k+'_1k.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=an;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
     Promise.all([ld('diff',true),ld('nor_gl'),ld('rough')]).then(([d,nm,r])=>{if(!d)return;scene.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||m.map!==old.map)return;
       m.map=d;if(nm){m.normalMap=nm;m.normalScale=new THREE.Vector2(1,1)}if(r){m.roughnessMap=r;m.roughness=1}if(col)m.color.multiply(col);m.needsUpdate=true})})};
-  set('asphalt_02',gAsphalt,3,new THREE.Color(1.08,1.08,1.1));set('coast_sand_01',gSand,2.6,new THREE.Color(1.28,1.2,1.06))})();
+  set('asphalt_02',gAsphalt,3,new THREE.Color(1.08,1.08,1.1));set('coast_sand_01',gSand,2.6,new THREE.Color(1.8,1.68,1.45))})();
 
-{const S=900,n=140,g=new THREE.PlaneGeometry(S,S,n,n);g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3),dry=C("#cdc3a8"),wet=C('#a58f68');for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),d=isleD(x,z);p.setY(k,Math.max(-9,d<268?-.3:d<292?.1:.1-(d-292)*.055));uv.setXY(k,x/12,z/12);const c=dry.clone().lerp(wet,smooth(298,306,d));col.set([c.r,c.g,c.b],k*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();addMesh(g,vc({map:gSand.map,normalMap:gSand.normalMap}))}
+{const S=900,n=140,g=new THREE.PlaneGeometry(S,S,n,n);g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3),dry=C("#cdc3a8"),wet=C('#d8c7a0');for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),d=isleD(x,z);p.setY(k,Math.max(-9,d<268?-.3:d<292?.1:.1-(d-292)*.055));uv.setXY(k,x/12,z/12);const c=dry.clone().lerp(wet,smooth(298,306,d));col.set([c.r,c.g,c.b],k*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();addMesh(g,vc({map:gSand.map,normalMap:gSand.normalMap}))}
 const waterMat=new THREE.MeshStandardMaterial({color:C('#ffffff'),normalMap:waterTex,normalScale:new THREE.Vector2(.5,.5),roughness:.05,metalness:.05,transparent:true,opacity:.9,envMapIntensity:1.15});waterMat.onBeforeCompile=s=>{s.uniforms.uWT=UT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWW;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWW=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWW;uniform float uWT;').replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;','vec3 mapN = (texture2D( normalMap, vUv ).xyz*2.-1.)*.6+(texture2D( normalMap, vUv*.27+vec2(uWT*.0021,-uWT*.0017) ).xyz*2.-1.)*.55+(texture2D( normalMap, vUv*2.3+vec2(-uWT*.011,uWT*.009) ).xyz*2.-1.)*.3;').replace('#include <map_fragment>','#include <map_fragment>\n{float d1=262.+length(max(abs(vWW.xz)-262.,0.));float d2=length(vWW.xz-vec2(0.,-640.))+146.;float d3=length(max(abs(vWW.xz-vec2(318.,0.))-vec2(31.,322.),0.))+300.;float d=min(min(d1,d2),d3);float sh=1.-smoothstep(296.,360.,d);vec3 deep=vec3(.03,.23,.36),mid=vec3(.06,.42,.52),shal=vec3(.22,.72,.72);diffuseColor.rgb=mix(mix(deep,mid,smoothstep(.0,.5,sh)),shal,smoothstep(.5,1.,sh));diffuseColor.a=mix(.95,.78,sh);}')};
 {const g=new THREE.PlaneGeometry(40000,40000,160,160);g.rotateX(-PI/2);{const u=g.attributes.uv;for(let k=0;k<u.count;k++)u.setXY(k,u.getX(k)*40000/2600,u.getY(k)*40000/2600)}const m=new THREE.Mesh(g,waterMat);m.position.y=-.6;m.frustumCulled=false;scene.add(m);window.__WATER=m}
 // shoreline foam
@@ -11363,7 +11363,7 @@ function frame(dt){
   else if(live)updateCamera(dt);
   if(game.mode==='dead'){game.fadeT+=dt;const f=$('fade');f.style.opacity=smooth(.7,2,game.fadeT);f.firstChild.textContent=game.deadTitle;if(game.fadeT>3.6)respawn()}
   else{const f=$('fade');if(game.fadeFx>0){game.fadeFx-=dt*1.4;f.firstChild.textContent='';f.style.opacity=clamp(game.fadeFx,0,1)}else if(f.style.opacity!=='0')f.style.opacity=clamp((+f.style.opacity||0)-dt*1.4,0,1)}
-  sky.position.copy(camera.position);const fx=game.mode==='menu'?0:focus.x,fz=game.mode==='menu'?0:focus.z;sc.left=sc.bottom=game.mode==='menu'?-130:-75;sc.right=sc.top=-sc.left;sc.updateProjectionMatrix();
+  sky.position.copy(camera.position);const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z;sc.left=sc.bottom=game.mode==='menu'?-130:-75;sc.right=sc.top=-sc.left;sc.updateProjectionMatrix();
   updateSky(game.mode==='menu'?17.35:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
   for(const c of cars)syncCar(c,live?dt:0);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
@@ -11950,7 +11950,7 @@ const MENU=(()=>{
   function cam(c){const t=performance.now()/1000/14,n=K.length,i=Math.floor(t)%n,j=(i+1)%n,u=t-Math.floor(t),s=u*u*(3-2*u);
     p.set(K[i][0],K[i][1],K[i][2]).lerp(a.set(K[j][0],K[j][1],K[j][2]),s);q.set(K[i][3],K[i][4],K[i][5]).lerp(b.set(K[j][3],K[j][4],K[j][5]),s);
     c.position.copy(p);c.up.set(0,1,0);c.lookAt(q);c.updateMatrixWorld(true)}
-  return{cam}})();
+  return{cam,t:q}})();
 
 /* ---------- v50: living ocean ----------
    Waves: a dense 720 m patch that follows the camera, displaced by 5 Gerstner waves on the GPU (steep crests, whitecaps),
@@ -12080,7 +12080,7 @@ void w(vec2 p,vec2 d,float L,float A,float Q,inout vec3 D,inout vec3 N){float k=
     for(let i=0;i<22;i++){cg.beginPath();for(let x=0;x<=256;x+=8){const y=(i*12+Math.sin(x*.05+t*1.3+i)*9+Math.sin(x*.11-t*.9+i*1.7)*5)%256;x?cg.lineTo(x,y):cg.moveTo(x,y)}cg.stroke()}}
   let under=false,fogS=null;
   let lastT=performance.now();
-  scene.onBeforeRender=(r,s,cam)=>{if(cam!==camera)return;if(game.mode==='menu'){try{MENU.cam(cam)}catch(e){}}{const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;try{update(dt)}catch(e){if(!window.__ocErr){window.__ocErr=1;console.warn('OCEAN',e)}}}const sy=SEA+h(cam.position.x,cam.position.z);const u=cam.position.y<sy-.05&&groundY(cam.position.x,cam.position.z)<SEA;
+  scene.onBeforeRender=(r,s,cam)=>{if(cam!==camera)return;if(game.mode==='menu'){try{MENU.cam(cam)}catch(e){}}try{if(typeof sky!=='undefined'&&sky)sky.position.copy(cam.position)}catch(e){}{const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;try{update(dt)}catch(e){if(!window.__ocErr){window.__ocErr=1;console.warn('OCEAN',e)}}}const sy=SEA+h(cam.position.x,cam.position.z);const u=cam.position.y<sy-.05&&groundY(cam.position.x,cam.position.z)<SEA;
     if(u){if(!fogS)fogS={c:scene.fog.color.clone(),n:scene.fog.near,f:scene.fog.far,bg:scene.background};scene.fog.color.setRGB(.02,.22,.3);scene.fog.near=1;scene.fog.far=LITE?38:60}
     else if(fogS){scene.fog.color.copy(fogS.c);scene.fog.near=fogS.n;scene.fog.far=fogS.f;fogS=null}
     if(u!==under){under=u;ov.style.display=u?'block':'none'}};

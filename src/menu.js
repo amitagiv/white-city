@@ -28,4 +28,4 @@ const MENU=(()=>{
   function cam(c){const t=performance.now()/1000/14,n=K.length,i=Math.floor(t)%n,j=(i+1)%n,u=t-Math.floor(t),s=u*u*(3-2*u);
     p.set(K[i][0],K[i][1],K[i][2]).lerp(a.set(K[j][0],K[j][1],K[j][2]),s);q.set(K[i][3],K[i][4],K[i][5]).lerp(b.set(K[j][3],K[j][4],K[j][5]),s);
     c.position.copy(p);c.up.set(0,1,0);c.lookAt(q);c.updateMatrixWorld(true)}
-  return{cam}})();
+  return{cam,t:q}})();

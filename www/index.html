@@ -4246,18 +4246,20 @@ function skel(J){const pos=[],inv=[];BN.forEach((k,i)=>{const p=PARI[i],j=J[k];p
 const SOFTSH=k=>THREE.ShaderChunk.lights_fragment_begin.split('? getShadow( directionalShadowMap').join('? '+k.toFixed(2)+'+'+(1-k).toFixed(2)+'*getShadow( directionalShadowMap');
 const SKIN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',SOFTSH(.2)).replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );',
   '{float wr=dot(geometry.normal,directLight.direction);vec3 wv=vec3(.13,.055,.03);vec3 sss=directLight.color*clamp((vec3(wr)+wv)/(1.+wv),0.,1.);\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nsss*=PI;\n#endif\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * sss * BRDF_Diffuse_Lambert( material.diffuseColor );}'))};
+const SKINH=sh=>{SKIN(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.84)*vec3(1.,.99,1.);}')};
 function mats(P,M){
-  const sk=(o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({skinning:true,morphTargets:true,metalness:0,envMapIntensity:.3},o));m.onBeforeCompile=SKIN;m.customProgramCacheKey=()=>'rbskin2';return m};
+  const sk=(o,hd)=>{const m=new THREE.MeshStandardMaterial(Object.assign({skinning:true,morphTargets:true,metalness:0,envMapIntensity:.3},o));m.onBeforeCompile=hd?SKINH:SKIN;m.customProgramCacheKey=()=>hd?'rbskinh':'rbskin2';return m};
   return M.mats.map(k=>{
     if(k==='opacity'){const h=new THREE.MeshStandardMaterial({map:tx(P,'opacity',true),alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.15,skinning:true,morphTargets:true});h.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <lights_fragment_begin>',SOFTSH(.5))};h.customProgramCacheKey=()=>'rbhair';return h}
-    if(k==='head')return sk({map:tx(P,'head',true),normalMap:tx(P,'head_n'),normalScale:new THREE.Vector2(.7,.7),roughnessMap:tx(P,'head_r'),roughness:1});
-    if(k==='body')return sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(.75,.75),roughness:.86,envMapIntensity:.18});
+    if(k==='head')return sk({map:tx(P,'head',true),normalMap:tx(P,'head_n'),normalScale:new THREE.Vector2(P.body_r?.9:.7,P.body_r?.9:.7),roughnessMap:tx(P,'head_r'),roughness:1,envMapIntensity:P.body_r?.4:.3},true);
+    if(k==='body'){const r=tx(P,'body_r');return sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(r?.95:.75,r?.95:.75),roughness:r?1:.86,roughnessMap:r,envMapIntensity:r?.32:.18})}
     if(k==='glasses')return new THREE.MeshStandardMaterial({color:0x15181a,roughness:.08,metalness:.3,transparent:true,opacity:.75,envMapIntensity:1,skinning:true,morphTargets:true});
     const m=new THREE.MeshStandardMaterial({map:tx(P,k,true),normalMap:tx(P,k+'_n'),roughness:.55,metalness:.1,envMapIntensity:.5,skinning:true,morphTargets:true});if(!m.map)m.color.set(0x2a2d30);return m})}
+const RBHD=new Set(['Male_Adult_08','Male_Adult_04','Male_Adult_01','Business_Male_02','Male_Adult_17']);
 function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fail:false};
   fetch(BASE+n+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-    const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];
+    const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__LITE&&!window.__ULTRA&&window.__WCQ!=='low'){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';A.hd=true}
     const M=H.meta;A.geo=decode(M,u.buffer);A.sk=skel(M.J);A.mats=mats(P,M);A.h=M.pmax[1];A.ready=true})
     .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
   return A}
@@ -4276,6 +4278,9 @@ function rbSkel(o,A){const S=A?A.sk:MHSK;for(let i=0;i<18;i++)o.b[i].position.co
 function rbLook(L){if(!L.rbn)return null;const A=RBX.load(L.rbn);if(!A.ready)return null;A.used=game.time;A.off=false;return A}
 let rbSweepT=0;function rbSweep(){if(game.time<rbSweepT)return;rbSweepT=game.time+6;
   for(const n in RBX.cache){const A=RBX.cache[n];if(!A.ready||A.off||A.used===undefined||game.time-A.used<50)continue;A.off=true;A.geo.dispose();for(const m of A.mats)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].dispose()}}
+
+/* v52: max anisotropic filtering on desktop (runs after the world is built, again for streamed content) */
+if(!window.__LITE&&!window.__ULTRA&&window.__WCQ!=='low'){const AMX=Math.min(16,renderer.capabilities.getMaxAnisotropy()),K=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','bumpMap'],done=new WeakSet();const af=()=>{if(AMX<=1)return;scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of K){const t=m[k];if(!t||done.has(t))continue;done.add(t);if(t.anisotropy<AMX&&(t.image||t.isDataTexture)&&t.minFilter!==THREE.NearestFilter){t.anisotropy=AMX;t.needsUpdate=true}}})};setTimeout(af,9000);setTimeout(af,30000);setInterval(af,60000)}
 setTimeout(()=>{const seen={};for(const L of LOOKS)if(L.rbn&&!seen[L.rbn]){seen[L.rbn]=1;RBX.load(L.rbn)}},300);
 
 /* ---------- NET: free serverless multiplayer for the stand-alone app (no Claude "room" there).
@@ -11990,7 +11995,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 51 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 52 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -12316,7 +12321,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 51';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 52';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -12429,4 +12434,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 51 · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 52 · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

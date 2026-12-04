@@ -287,6 +287,19 @@ def read_vdrift(path, cfg, out, extras):
         Vg = (V @ M.T + t) @ VDX.T; Ng = N @ M.T @ VDX.T
         key = (part, tex, 'blend' if blend else 'opaque', emis); L = out.setdefault(key, [])
         flip = np.linalg.det(np.diag(scl) if scl is not None else np.eye(3)) < 0
+        # VDrift meshes come with either winding: orient each mesh outward (signed volume about its centre > 0),
+        # then make the stored normals agree with the winding, so front faces are the outside (no see-through bodies)
+        Fa = np.array([f[:3] for f in F if max(f[0], f[1], f[2]) < len(Vg)], int)
+        if len(Fa):
+            if flip: Fa = Fa[:, [0, 2, 1]]
+            cen = Vg.mean(0); A0, B0, C0 = Vg[Fa[:, 0]] - cen, Vg[Fa[:, 1]] - cen, Vg[Fa[:, 2]] - cen
+            vol = np.einsum('ij,ij->i', A0, np.cross(B0, C0)).sum()
+            if vol < 0: flip = not flip
+            Fa2 = Fa[:, [0, 2, 1]] if vol < 0 else Fa
+            cr = np.cross(Vg[Fa2[:, 1]] - Vg[Fa2[:, 0]], Vg[Fa2[:, 2]] - Vg[Fa2[:, 0]])
+            Fn = np.array([f[3] for f in F if max(f[0], f[1], f[2]) < len(Vg)], int)
+            okn = Fn < len(Ng)
+            if okn.any() and np.einsum('ij,ij->i', cr[okn], Ng[Fn[okn]]).mean() < 0: Ng = -Ng
         for f in F:
             a, b, c = (f[0], f[2], f[1]) if flip else (f[0], f[1], f[2])
             na, nb, nc = (f[3], f[5], f[4]) if flip else (f[3], f[4], f[5])
@@ -300,6 +313,13 @@ def read_vdrift(path, cfg, out, extras):
         if 'mesh' not in kv or sec.startswith('wheel') or sec.startswith('driver') or sec in skip: continue   # [driver] = a baked-in dummy driver; the game seats its own
         part = {'body': 'body', 'interior': 'int', 'glass': 'glass', 'steering': 'steer'}.get(sec, 'brake' if sec.startswith('light-brake') else 'rev' if sec.startswith('light-rev') else 'body')
         if part == 'rev': continue
+        if part == 'brake':   # an additive glow layer: keep it only when its texture is black except the lamps
+            bt = tex_of(sec)
+            try:
+                I_ = np.asarray(Image.open(bt).convert('RGBA')).astype(float) if bt else None
+                A_ = I_[..., :3].max(2) * I_[..., 3] / 255 if I_ is not None else None
+                if A_ is None or (A_ < 20).mean() < .85: print('  skip brake layer (not a glow mask)', bt); continue
+            except Exception: continue
         M = rotxyz(vec(kv['rotation'])) if 'rotation' in kv else np.eye(3)
         t = vec(kv['position']) if 'position' in kv else np.zeros(3)
         if part == 'steer':

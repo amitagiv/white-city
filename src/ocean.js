@@ -14,21 +14,32 @@ const OCEAN=(()=>{
   let AMP=1;
   const shoreD=(x,z)=>{const d1=262+Math.hypot(Math.max(Math.abs(x)-262,0),Math.max(Math.abs(z)-262,0)),d2=Math.hypot(x,z+640)+146,d3=Math.hypot(Math.max(Math.abs(x-318)-31,0),Math.max(Math.abs(z)-322,0))+300;return Math.min(d1,d2,d3)};
   const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-  function ampAt(x,z){return AMP*(.25+.75*sm(296,360,shoreD(x,z)))*(Math.hypot(x+35,z-640)<45?0:1)}
+  // waves never reach the ground: amplitude fades with water depth (total crest height <= .7 x depth), flat on land
+  function depthK(x,z,amp){const d=SEA-groundY(x,z);return d<=0?0:Math.min(1,d*.45/Math.max(.2,amp))*sm(0,.3,d)}
+  function ampAt(x,z){return AMP*(.25+.75*sm(296,360,shoreD(x,z)))*(Math.hypot(x+35,z-640)<45?0:1)*depthK(x,z,AMP)}
+  // depth map around the camera for the GPU (R = water depth / 8 m), rebuilt in slices when the camera moves on
+  const DN=window.__LITE?128:256,DS=1024,uDC={value:new THREE.Vector2(1e6,1e6)};
+  const mkD=()=>{const t=new THREE.DataTexture(new Uint8Array(DN*DN),DN,DN,THREE.LuminanceFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.LinearFilter;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.generateMipmaps=false;t.needsUpdate=true;return t};
+  const DT=[mkD(),mkD()],uDT={value:DT[0]};let dBuild=null,dCur=0;
+  function depthStep(cx,cz){
+    if(!dBuild){if(Math.hypot(cx-uDC.value.x,cz-uDC.value.y)<120)return;dBuild={x:Math.round(cx/8)*8,z:Math.round(cz/8)*8,row:0,t:DT[1-dCur]}}
+    const B=dBuild,A=B.t.image.data,first=uDC.value.x>1e5,rows=first?DN:(window.__LITE?8:16);
+    for(let r=0;r<rows&&B.row<DN;r++,B.row++){const z=B.z+((B.row+.5)/DN-.5)*DS;for(let i=0;i<DN;i++){const x=B.x+((i+.5)/DN-.5)*DS,d=SEA-groundY(x,z);A[B.row*DN+i]=d<=0?0:Math.min(255,Math.round(d/8*255))}}
+    if(B.row>=DN){B.t.needsUpdate=true;uDT.value=B.t;uDC.value.set(B.x,B.z);dCur=1-dCur;dBuild=null}}
   function h(x,z){const t=T.value,a=ampAt(x,z);let y=0;for(const[dx,dz,L,A]of WV){const k=2*PI/L,c=Math.sqrt(9.8/k);y+=A*a*Math.sin(k*(dx*x+dz*z)-c*k*t)}return y}
   function hs(x,z){const e=1.2;return[h(x,z),(h(x+e,z)-h(x-e,z))/(2*e),(h(x,z+e)-h(x,z-e))/(2*e)]}
   const GL_WAVES=WV.map(([dx,dz,L,A,Q])=>'w(p,vec2('+dx.toFixed(3)+','+dz.toFixed(3)+'),'+L.toFixed(2)+','+A.toFixed(3)+','+Q.toFixed(2)+',D,N);').join('');
   const PATCH=LITE?420:720,SEG=LITE?110:230;
   const uPC={value:new THREE.Vector2()},uPR={value:PATCH*.47},uAmp={value:1};
-  const WGL=`uniform float uAmp;uniform vec2 uPC;varying float vCrest;float wA;
+  const WGL=`uniform float uAmp;uniform vec2 uPC;uniform vec2 uDC;uniform sampler2D uDT;varying float vCrest;float wA;
 float shD(vec2 q){float d1=262.+length(max(abs(q)-262.,0.));float d2=length(q-vec2(0.,-640.))+146.;float d3=length(max(abs(q-vec2(318.,0.))-vec2(31.,322.),0.))+300.;return min(min(d1,d2),d3);}
 void w(vec2 p,vec2 d,float L,float A,float Q,inout vec3 D,inout vec3 N){float k=6.2831853/L,c=sqrt(9.8/k),f=k*(dot(d,p)-c*uWT);float a=A*uAmp*wA;
   D.x+=Q*a*d.x*cos(f);D.z+=Q*a*d.y*cos(f);D.y+=a*sin(f);N.x-=d.x*k*a*cos(f);N.z-=d.y*k*a*cos(f);N.y-=Q*k*a*sin(f);}
 `;
   function patchMat(){const m=waterMat.clone();m.side=THREE.DoubleSide;m.opacity=.9;
-    m.onBeforeCompile=s=>{waterMat.onBeforeCompile(s);s.uniforms.uPC=uPC;s.uniforms.uAmp=uAmp;
+    m.onBeforeCompile=s=>{waterMat.onBeforeCompile(s);s.uniforms.uPC=uPC;s.uniforms.uAmp=uAmp;s.uniforms.uDC=uDC;s.uniforms.uDT=uDT;
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uWT;'+WGL)
-        .replace('#include <beginnormal_vertex>','vec3 wwp=(modelMatrix*vec4(position,1.)).xyz;vec2 p=wwp.xz;wA=(.25+.75*smoothstep(296.,360.,shD(p)))*(1.-smoothstep('+(PATCH*.33).toFixed(1)+','+(PATCH*.47).toFixed(1)+',length(p-uPC)))*(length(p-vec2(-35.,640.))<45.?0.:1.);vec3 D=vec3(0.),N=vec3(0.,1.,0.);'+GL_WAVES+'vec3 objectNormal=normalize(N);vCrest=clamp(D.y/(.7*uAmp+.01),0.,1.)*wA;\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(1.,0.,0.);\n#endif')
+        .replace('#include <beginnormal_vertex>','vec3 wwp=(modelMatrix*vec4(position,1.)).xyz;vec2 p=wwp.xz;wA=(.25+.75*smoothstep(296.,360.,shD(p)))*(1.-smoothstep('+(PATCH*.33).toFixed(1)+','+(PATCH*.47).toFixed(1)+',length(p-uPC)))*(length(p-vec2(-35.,640.))<45.?0.:1.);{float dep=texture2D(uDT,(p-uDC)/1024.+.5).r*8.;wA*=min(1.,dep*.45/max(.2,uAmp))*smoothstep(0.,.3,dep);}vec3 D=vec3(0.),N=vec3(0.,1.,0.);'+GL_WAVES+'vec3 objectNormal=normalize(N);vCrest=clamp(D.y/(.7*uAmp+.01),0.,1.)*wA;\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(1.,0.,0.);\n#endif')
         .replace('#include <begin_vertex>','vec3 transformed=position+D;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vCrest;')
         .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float fo=smoothstep(.55,.95,vCrest)*(.55+.45*sin(vWW.x*.9+vWW.z*.7+uWT*1.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.96,.97),fo*.75);diffuseColor.a=mix(diffuseColor.a,1.,fo*.6);}')};
@@ -138,7 +149,7 @@ void w(vec2 p,vec2 d,float L,float A,float Q,inout vec3 D,inout vec3 N){float k=
     if(dv>.4&&!hm._dt){hm._dt=1;toast('','צלילה · C למטה · רווח למעלה',2.5)}return dv}
   // ---------------- per frame
   let lastF=null,lastR=null,lastS=null,ct=0;const cp=new THREE.Vector3();
-  function update(dt){cp.copy(camera.position);try{AMP=.75+.9*Math.min(1,(NAT.WIND&&NAT.WIND.s)||.4)}catch(e){AMP=1}uAmp.value=AMP;
+  function update(dt){cp.copy(camera.position);try{depthStep(cp.x,cp.z)}catch(e){}try{AMP=.75+.9*Math.min(1,(NAT.WIND&&NAT.WIND.s)||.4)}catch(e){AMP=1}uAmp.value=AMP;
     if(patch){const st=PATCH/SEG;patch.position.x=Math.round(cp.x/st)*st;patch.position.z=Math.round(cp.z/st)*st;uPC.value.set(patch.position.x,patch.position.z);patch.visible=cp.y<900}
     else uPR.value=0;
     const nearSea=groundY(cp.x,cp.z)<SEA||(player.hum&&player.hum.swim);

@@ -275,7 +275,10 @@ function hwyY(x,z){{const my=milY(x,z);if(my!==null)return my}if(x<850||x>1185)r
 // ---- v40: aircraft carrier (flight deck 18 m above the sea, bow towards -x) and the "Nevatim" island airbase
 const CV={x0:-1365,x1:-1035,z0:880,z1:921,y:18,ax:-1040,az:884,bx:-1250,bz:851,hw:14};
 const AB={x0:-2470,x1:-1330,z0:-1580,z1:-700,y:.5};const SHOW={x0:-1000,x1:-400,z0:-120,z1:120,y:3,rl:60,ry:.15};
-function milY(x,z){if(x>SHOW.x0-1&&x<SHOW.x1+SHOW.rl&&z>SHOW.z0-1&&z<SHOW.z1+1){if(x<=SHOW.x1)return z>=SHOW.z0&&z<=SHOW.z1?SHOW.y:null;if(Math.abs(z)<=8)return SHOW.y+(x-SHOW.x1)/SHOW.rl*(SHOW.ry-SHOW.y);return null}
+// ---- v53: LLBG's new runways stand on reclaimed land: flat concrete pads (08/26, the link to the main runway, 12/30, the remote apron)
+const RWYPADS=[[25,462,-394,-346],[285,352,-346,-322],[214,266,-1006,-394],[266,362,-640,-394]];
+function rwyY(x,z){if(x<25||x>462||z<-1006||z>-322)return null;for(const p of RWYPADS)if(x>=p[0]&&x<=p[1]&&z>=p[2]&&z<=p[3])return .13;return null}
+function milY(x,z){{const r=rwyY(x,z);if(r!==null)return r}if(x>SHOW.x0-1&&x<SHOW.x1+SHOW.rl&&z>SHOW.z0-1&&z<SHOW.z1+1){if(x<=SHOW.x1)return z>=SHOW.z0&&z<=SHOW.z1?SHOW.y:null;if(Math.abs(z)<=8)return SHOW.y+(x-SHOW.x1)/SHOW.rl*(SHOW.ry-SHOW.y);return null}
   if(x>-1400&&x<-1000&&z>820&&z<960){if(x>=CV.x0&&x<=CV.x1&&z>=CV.z0&&z<=CV.z1)return CV.y;
     const dx=CV.bx-CV.ax,dz=CV.bz-CV.az,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=x-CV.ax,pz=z-CV.az,t=px*ux+pz*uz,n=-px*uz+pz*ux;if(t>=-2&&t<=L&&Math.abs(n)<=CV.hw)return CV.y;return null}
   if(x>AB.x0-40&&x<AB.x1+40&&z>AB.z0-40&&z<AB.z1+40){const o=Math.max(AB.x0-x,x-AB.x1,AB.z0-z,z-AB.z1);if(o<=0)return AB.y;return AB.y-o*.09}
@@ -9293,7 +9296,7 @@ function planeStep(V,dt){
   const ang=V.w.length();if(ang>1e-6){_q.setFromAxisAngle(_w.copy(V.w).multiplyScalar(1/ang),ang*dt);q.multiply(_q).normalize()}
   // ground: wheels, nose gear, tail strike, crash
   const base=water?-.6:gy;let lowest=1e9,which=null;
-  for(const[k,pt]of cf.pts){if(V.gearUp&&(k==='n'||k==='l'||k==='r'))continue;const y=wp(V,pt).y-base;if(y<lowest){lowest=y;which=k}}
+  for(const[k,pt]of cf.pts){if((V.gearUp||(V.gT||0)>.6)&&(k==='n'||k==='l'||k==='r'))continue;const y=wp(V,pt).y-base;if(y<lowest){lowest=y;which=k}}
   if(lowest<0){
     const vs=vel.y;
     if(water||(which!=='n'&&which!=='l'&&which!=='r'&&which!=='t')||vs<-cf.crash||Math.abs(bank)>.62){crash(V,'ground');V.p.y-=lowest;vel.set(0,0,0);return}
@@ -9416,7 +9419,7 @@ function frame(dt){drawMapOnce();skyEnvSync();const t=game.time,night=typeof nig
       continue}
     if(V.type==='plane'&&m.jet){const c=V.ctl||{e:0,a:0,r:0};m.elev.rotation.x=lerp(m.elev.rotation.x,-c.e*.25+c.a*.15,.3);m.elev2.rotation.x=lerp(m.elev2.rotation.x,-c.e*.25-c.a*.15,.3);m.rud.rotation.y=lerp(m.rud.rotation.y,c.r*.35,.3);
       const ab=V.eng&&!V.dead&&!m.noAB?cl((V.thr-.9)/.1,0,1):0,fk=.85+Math.random()*.3;m.fl.material.opacity=ab*.75*fk;m.fl.scale.set(1,.6+ab*.6*fk,1);m.fl2.material.opacity=(V.eng&&!V.dead?.15+V.thr*.4:0)*fk;
-      m.gear.visible=!V.gearUp;const on=V.eng&&!V.dead,L=m.lights;L.navL.visible=L.navR.visible=L.navT.visible=on||!!V.ai;L.beacon.visible=on&&Math.sin(t*6.3)>.6;L.strL.visible=L.strR.visible=on&&(t*1.1%1)<.06;L.land.visible=on&&!V.gearUp&&(V.thr>.3||night>.3);
+      GEAR.step(V,m,dt);const on=V.eng&&!V.dead,L=m.lights;L.navL.visible=L.navR.visible=L.navT.visible=on||!!V.ai;L.beacon.visible=on&&Math.sin(t*6.3)>.6;L.strL.visible=L.strR.visible=on&&(t*1.1%1)<.06;L.land.visible=on&&!V.gearUp&&(V.thr>.3||night>.3);
       if(V.dead&&t-V.deadT<20&&Math.random()<dt*14)smoke(V.p.x+rnd(-1,1),V.p.y+1.5,V.p.z+rnd(-1,1),2,.1);if(V.dead&&t-V.deadT>25&&player.veh!==V){respawn(V);break}}
     else if(V.type==='plane'){m.pr.rotation.z-=V.rpm/60*2*PI*dt;const fast=V.rpm>700;m.pm.visible=!fast||V.rpm<1100;m.disc.material.opacity=cl((V.rpm-600)/900,0,1)*.85;
       const c=V.ctl||{e:0,a:0,r:0};m.S.ailL.rotation.x=lerp(m.S.ailL.rotation.x,-c.a*.35,.3);m.S.ailR.rotation.x=lerp(m.S.ailR.rotation.x,c.a*.35,.3);
@@ -9494,7 +9497,7 @@ const REAL=(()=>{
     fa18:{noz:[[.5,1.67,-5.0,.4],[-.5,1.67,-5.0,.4]]},
     sr71:{noz:[[4.14,2.56,-6.3,.7],[-4.14,2.56,-6.3,.7]]},
     f117:{noz:[]},c172:{},biz:{},a320:{},ec135:{}};
-  const keyOf=V=>V.type==='heli'?'ec135':V.type!=='plane'?null:V.mil?V.mil:V.kind==='jet'?'f16g':V.kind==='biz'?'biz':V.kind==='liner'?'a320':'c172';
+  const keyOf=V=>V.type==='heli'?'ec135':V.type!=='plane'?null:V.mil?V.mil:V.kind==='jet'?'f16g':V.kind==='biz'?'biz':V.kind==='liner'?(V.lt||'a320'):'c172';
   const zOf=(V,k)=>{if(!V)return 0;if(V.mil){try{return MIL.T[V.mil].gear[1][2]}catch(e){return 0}}return V.kind==='jet'?-1.2:V.kind==='biz'?-.6:V.kind==='liner'?0:-.55};
   const TPL={},LD={},MATS=[];let loader=null;
   const nearD=ULTRA?0:LITE?240:950,farD=nearD*1.12,loadD=LITE?420:1600;
@@ -9514,13 +9517,13 @@ const REAL=(()=>{
   // ---------------- attach / detach the real model on one procedural model m
   function isUnder(o,p){while(o){if(o===p)return true;o=o.parent}return false}
   function attach(V,m,k){const T=TPL[k],R=T.clone(true);R.userData={};const hub=T.userData.hub;
-    if(k==='ec135'){const hb=hub.mrotor||new THREE.Vector3();R.position.set(-hb.x,0,-.1-hb.z)}else R.position.set(0,0,zOf(V,k));
+    if(k==='ec135'){const hb=hub.mrotor||new THREE.Vector3();R.position.set(-hb.x,0,-.1-hb.z)}else if(m.lt&&LT[m.lt])R.position.set(0,LT[m.lt].lift,-LT[m.lt].zr);else R.position.set(0,0,zOf(V,k));
     const piv={};for(const p of['mrotor','trotor','prop'])if(hub[p]){const g=new THREE.Group();g.position.copy(hub[p]);R.add(g);piv[p]=g}
     let gh=null;if(m.gear){gh=new THREE.Group();gh.position.copy(R.position);m.gear.add(gh)}
     for(const o of R.children.slice()){const p=o.userData.part;if(piv[p]){o.position.sub(hub[p]);piv[p].add(o)}else if(p==='gear'&&gh)gh.add(o)}
     const keep=new Set();for(const n in m.lights||{})keep.add(m.lights[n]);
     const hid=[];m.G.traverse(o=>{if(!(o.isMesh||o.isSprite)||keep.has(o)||isUnder(o,R)||(gh&&isUnder(o,gh))||(m.pil&&isUnder(o,m.pil))||(m.abfx&&isUnder(o,m.abfx.G)))return;
-      if(o===m.disc||o===m.fl||o===m.fl2)return;if(V&&V.fp&&isUnder(o,V.fp.G))return;if(m._ck&&isUnder(o,m._ck))return;hid.push([o,o.layers.mask]);o.layers.set(HIDE)});
+      if(o===m.disc||o===m.fl||o===m.fl2)return;if((m.lt&&m.gear&&isUnder(o,m.gear))||o.userData.wckeep)return;if(V&&V.fp&&isUnder(o,V.fp.G))return;if(m._ck&&isUnder(o,m._ck))return;hid.push([o,o.layers.mask]);o.layers.set(HIDE)});
     if(m.disc&&m.disc.position&&(piv.mrotor||piv.prop)){const d=m.disc;m._dp=d.position.clone();const pv=piv.mrotor||piv.prop;d.position.copy(pv.position).add(R.position);if(piv.mrotor)d.position.y+=.05;else d.position.z+=.06}
     m.G.add(R);m.real={R,gh,piv,hid,k};m.realOn=true}
   function show(m,on){const r=m.real;if(!r||m.realOn===on)return;m.realOn=on;r.R.visible=on;if(r.gh)r.gh.visible=on;for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}
@@ -9715,6 +9718,288 @@ const SHOWP=(()=>{
   return{AV,midX,S,grp}})();
 
 window.__REAL=REAL;window.__SHOWP=SHOWP;
+/* ---------- v53: animated landing gear. Every retractable aircraft (airliners, business jets, fighters) folds its gear leg by leg:
+   the nose leg swings forward into its bay, the main legs fold inward under the belly, in a few seconds, instead of popping in/out.
+   Works on the procedural gear (m.gear) and on the real GLB gear (m.real.gh): the gear meshes are split once into legs (nose / left / right)
+   by triangle position in the model frame (+z nose, +x left wing), each leg hangs from a pivot at its top. */
+const GEAR=(()=>{
+  const E=new THREE.BufferGeometry();
+  const den=a=>{const A=a.array;return A instanceof Int16Array?32767:A instanceof Uint16Array?65535:A instanceof Int8Array?127:A instanceof Uint8Array?255:1};
+  const _v=new THREE.Vector3(),_m=new THREE.Matrix4();
+  // root: the Object3D whose frame the legs live in; meshes: gear meshes below it
+  function split(root,meshes){
+    const set=[];root.updateMatrixWorld(true);const rInv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+    let zmin=1e9,zmax=-1e9;
+    for(const o of meshes){const g=o.geometry,P=g&&g.attributes.position;if(!P||!P.count)continue;
+      const M=new THREE.Matrix4().multiplyMatrices(rInv,o.matrixWorld),k=P.normalized?1/den(P):1,I=g.index,n=I?I.count:P.count;
+      const V=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){_v.set(P.getX(i)*k,P.getY(i)*k,P.getZ(i)*k).applyMatrix4(M);V[i*3]=_v.x;V[i*3+1]=_v.y;V[i*3+2]=_v.z;if(_v.z<zmin)zmin=_v.z;if(_v.z>zmax)zmax=_v.z}
+      set.push({o,M,V,I,n})}
+    if(!set.length)return null;
+    const zt=(zmin+zmax)/2,box=[0,1,2].map(()=>new THREE.Box3()),tris=[];
+    for(const s of set){const L=[[],[],[]],V=s.V;
+      for(let t=0;t<s.n;t+=3){const a=s.I?s.I.getX(t):t,b=s.I?s.I.getX(t+1):t+1,c=s.I?s.I.getX(t+2):t+2;
+        const cx=(V[a*3]+V[b*3]+V[c*3])/3,cz=(V[a*3+2]+V[b*3+2]+V[c*3+2])/3,leg=zmax-zmin>1.5&&cz>zt?0:cx>=0?1:2;
+        L[leg].push(a,b,c);for(const q of[a,b,c])box[leg].expandByPoint(_v.set(V[q*3],V[q*3+1],V[q*3+2]))}
+      tris.push(L)}
+    const legs=[];
+    for(let leg=0;leg<3;leg++){if(box[leg].isEmpty())continue;const b=box[leg],pv=new THREE.Vector3((b.min.x+b.max.x)/2,b.max.y,(b.min.z+b.max.z)/2);
+      const G=new THREE.Group();G.position.copy(pv);root.add(G);
+      set.forEach((s,i)=>{const ix=tris[i][leg];if(!ix.length)return;const g=new THREE.BufferGeometry();for(const k in s.o.geometry.attributes)g.setAttribute(k,s.o.geometry.attributes[k]);
+        g.setIndex(ix);g.boundingSphere=null;g.computeBoundingSphere();const n=new THREE.Mesh(g,s.o.material);
+        _m.makeTranslation(-pv.x,-pv.y,-pv.z).multiply(s.M);_m.decompose(n.position,n.quaternion,n.scale);
+        n.castShadow=s.o.castShadow;n.receiveShadow=s.o.receiveShadow;n.layers.mask=s.o.layers.mask;n.renderOrder=s.o.renderOrder;G.add(n);G.userData.ms=(G.userData.ms||[]).concat(n)});
+      legs.push({G,leg,h:Math.max(.3,b.max.y-b.min.y)})}
+    for(const s of set){s.o.geometry=E;s.o.userData.gsplit=true}
+    return legs}
+  function meshesUnder(root,skip){const r=[];root.traverse(o=>{if(o.isMesh&&!o.userData.gsplit&&(!skip||!isIn(o,skip)))r.push(o)});return r}
+  function isIn(o,p){while(o){if(o===p)return true;o=o.parent}return false}
+  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  // t: 0 = down and locked, 1 = up in the bays. Nose leg goes first on retraction, mains a little later
+  function pose(legs,t){if(!legs)return;for(const L of legs){const u=L.leg===0?ease(t*1.25):ease(t*1.25-.25);
+      if(L.leg===0)L.G.rotation.set(-1.62*u,0,0);else if(L.leg===3)L.G.rotation.set(1.55*u,0,0);else L.G.rotation.set(0,0,(L.leg===1?-1:1)*1.5*u);L.G.visible=t<.985}}
+  function prepare(m){
+    if(!m._glegs&&m.gear&&m.gear.userData.legs)m._glegs=m.gear.userData.legs;   // modelled gear with its own legs (airliners)
+    if(!m._glegs&&m.gear){const ms=meshesUnder(m.gear,m.real&&m.real.gh);
+      if(ms.length){const legs=split(m.gear,ms)||[];m._glegs=legs;
+        // the real model hides the procedural parts by layer: keep that true for the new leg meshes
+        if(m.real&&m.real.hid){for(const L of legs)for(const n of L.G.userData.ms||[]){m.real.hid.push([n,n.layers.mask]);if(m.realOn)n.layers.set(31)}}}
+      else m._glegs=[]}
+    if(m.real&&m.real.gh&&!m.real.glegs){const ms=meshesUnder(m.real.gh);m.real.glegs=ms.length?split(m.real.gh,ms)||[]:[]}}
+  // per frame, for flyable aircraft
+  function step(V,m,dt){if(!m.gear)return;prepare(m);
+    const up=V.gearUp||(!!V.ai&&!V.onG&&(V.agl||0)>45);const dur=V.kind==='liner'?5.5:V.kind==='biz'?4:3.2;
+    if(V.gT===undefined)V.gT=up?1:0;V.gT=Math.max(0,Math.min(1,V.gT+(up?1:-1)*dt/dur));
+    m.gear.visible=true;set(m,V.gT)}
+  function set(m,t){prepare(m);pose(m._glegs,t);if(m.real)pose(m.real.glegs,t)}
+  return{step,set,split}})();
+window.__GEAR=GEAR;
+
+/* ---------- v53: passenger planes — five real airliner types (FlightGear models via FlightAirMap, GPL-2.0): Airbus A320, Boeing 787-8,
+   Airbus A350-900, Boeing 747-400 and Embraer E190. The source models have no landing gear, so every type gets its own modelled gear,
+   built to the real geometry (twin-wheel legs, four-wheel bogies, the 747's four main legs), standing the aircraft at its real height;
+   the gear folds into the belly (GEAR). Navigation lights, strobes and beacon move to each type's wingtips / tail / spine and glow. */
+const LT={   // lift: model bottom above the ground; zr: model z of the main gear (physics origin); tops are model-frame y + lift
+  a320:{n:'איירבוס A320',lift:.7,zr:-1.42,span:33.3,L:37.57,tip:[16.64,3.62,-5.23],fin:11.42,tail:-21.28,
+    nose:{z:11.22,top:1.9,r:.38,w:.24,ws:.52},mains:[{x:3.8,z:-1.42,top:3.03,r:.635,w:.38,ws:.93}]},
+  b788:{n:'בואינג 787 דרימליינר',lift:.95,zr:-3.24,span:59.6,L:56.72,tip:[29.82,6.67,-14.44],fin:14.93,tail:-31.28,
+    nose:{z:19.54,top:2.12,r:.5,w:.3,ws:.7},mains:[{x:4.9,z:-3.24,top:3.68,r:.66,w:.42,ws:1.4,bog:1.45}]},
+  a350:{n:'איירבוס A350',lift:1,zr:-5.15,span:64.5,L:66.8,tip:[32.27,8.65,-16.17],fin:16.6,tail:-36.88,
+    nose:{z:23.52,top:2.92,r:.55,w:.33,ws:.75},mains:[{x:5.3,z:-5.15,top:3.94,r:.7,w:.45,ws:1.45,bog:1.55}]},
+  b744:{n:'בואינג 747 ג׳מבו',lift:1.25,zr:.12,span:65.2,L:70.66,tip:[32.58,7.13,-17.86],fin:18.28,tail:-37.44,
+    nose:{z:25.72,top:2.67,r:.62,w:.38,ws:.85},mains:[{x:5.5,z:1.72,top:2.97,r:.62,w:.38,ws:1.3,bog:1.45},{x:1.92,z:-1.48,top:2.45,r:.62,w:.38,ws:1.3,bog:1.45,aft:1}]},
+  e190:{n:'אמבראר E190',lift:.62,zr:-1.11,span:28.5,L:36.24,tip:[14.26,4.3,-4.39],fin:10.34,tail:-19.15,
+    nose:{z:13.49,top:1.5,r:.34,w:.22,ws:.45},mains:[{x:2.97,z:-1.11,top:2.02,r:.52,w:.32,ws:.78}]}};
+const LTM=(()=>{
+  const metal=new THREE.MeshStandardMaterial({color:C('#c9ccd0'),roughness:.32,metalness:.75}),chrome=new THREE.MeshStandardMaterial({color:C('#e8eaec'),roughness:.12,metalness:.95}),
+    tyre=new THREE.MeshStandardMaterial({color:C('#1a1a1b'),roughness:.86,metalness:0}),hub=new THREE.MeshStandardMaterial({color:C('#9a9ea3'),roughness:.38,metalness:.7}),
+    door=new THREE.MeshStandardMaterial({color:C('#eeefef'),roughness:.4,metalness:.15}),dark=new THREE.MeshStandardMaterial({color:C('#3a3d40'),roughness:.6,metalness:.4});
+  try{for(const m of[metal,chrome,hub,door])XENV.push(m)}catch(e){}
+  const GC={};
+  const cyl=(r1,r2,h,s)=>new THREE.CylinderGeometry(r1,r2,h,s||14);
+  // one leg in its own frame: pivot (0,0,0) at the strut top, ground at y=-top. side: +1 left (+x), -1 right, 0 nose
+  function leg(S,side,nose){const key=JSON.stringify([S,side,nose]);if(GC[key])return GC[key];
+    const B={metal:new GB(),chrome:new GB(),tyre:new GB(),hub:new GB(),door:new GB(),dark:new GB()},W=C('#ffffff');
+    const top=S.top,r=S.r,ay=-top+r,len=top-r,rs=nose?.11:.17*Math.min(1.25,r/.6+.2);
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    // oleo strut: outer cylinder, chrome piston, gland nut
+    B.metal.add(cyl(rs,rs,len*.62),MX(0,-len*.31,0),W);B.chrome.add(cyl(rs*.68,rs*.68,len*.42),MX(0,-len*.62-len*.19+.02,0),W);
+    B.dark.add(cyl(rs*1.08,rs*1.08,.08),MX(0,-len*.62,0),W);
+    // torque links (front of the piston)
+    B.metal.add(new THREE.BoxGeometry(.06,len*.2,.05),along(V(0,-len*.6,rs+.04),V(0,-len*.72,rs+.22)),W);B.metal.add(new THREE.BoxGeometry(.06,len*.2,.05),along(V(0,-len*.72,rs+.22),V(0,ay+.2,rs+.04)),W);
+    // hydraulic lines down the strut
+    B.dark.add(cyl(.018,.018,len*.85,6),MX(rs+.01,-len*.45,-rs*.4),W);
+    if(!nose){const inb=-side;   // side brace up into the wing / well, actuator behind it
+      B.metal.add(cyl(rs*.42,rs*.42,1),along(V(0,-len*.38,0),V(inb*Math.min(1.6,top*.42),-.05,-.15)),W);
+      B.metal.add(cyl(rs*.3,rs*.3,1),along(V(0,-len*.22,-rs),V(0,-.05,-Math.min(1.3,top*.35))),W)}
+    else{B.dark.add(new THREE.BoxGeometry(.32,.14,.32),MX(0,-len*.3,0),W);   // steering collar
+      B.metal.add(cyl(.05,.05,1),along(V(0,-len*.35,0),V(0,-.05,-.9)),W)}
+    // wheels: tyre with sidewall, hub with brake/rim detail, hub cap
+    const wheel=(x,y,z)=>{B.tyre.add(cyl(r,r,S.w,30),MX(x,y,z,0,0,PI/2),W);B.tyre.add(new THREE.TorusGeometry(r*.84,r*.15,8,28),MX(x+Math.sign(x||1)*S.w*.42,y,z,0,PI/2,0),W);
+      B.hub.add(cyl(r*.6,r*.6,S.w*1.05,22),MX(x,y,z,0,0,PI/2),W);B.dark.add(cyl(r*.36,r*.36,S.w*1.08,16),MX(x,y,z,0,0,PI/2),W);
+      B.chrome.add(cyl(r*.14,r*.14,S.w*1.12,10),MX(x,y,z,0,0,PI/2),W)};
+    if(S.bog){const bl=S.bog;B.metal.add(new THREE.BoxGeometry(.22,.26,bl+.35),MX(0,ay,0),W);   // bogie beam + pitch damper
+      B.metal.add(cyl(.05,.05,1),along(V(0,ay+.12,-bl*.45),V(0,-len*.55,-.12)),W);
+      for(const z of[-bl/2,bl/2]){B.metal.add(cyl(.08,.08,S.ws+S.w*.2),MX(0,ay,z,0,0,PI/2),W);for(const s of[-1,1])wheel(s*S.ws/2,ay,z)}}
+    else{B.metal.add(cyl(.07,.07,S.ws+S.w*.3),MX(0,ay,0,0,0,PI/2),W);for(const s of[-1,1])wheel(s*S.ws/2,ay,0)}
+    // gear door on the outboard side, moves with the leg
+    if(!nose)B.door.add(new THREE.BoxGeometry(.05,len*.7,Math.max(.9,r*1.7)),MX(side*(rs+.07),-len*.36,0),W);
+    else for(const s of[-1,1])B.door.add(new THREE.BoxGeometry(.04,len*.45,.8),MX(s*(rs+.2),-len*.22,-.15),W);
+    const out={};for(const k in B)if(B[k].p.length)out[k]=B[k].geo();return GC[key]=out}
+  const MATS={metal,chrome,tyre,hub,door,dark};
+  function build(t){const T=LT[t],R=new THREE.Group(),legs=[];
+    const add=(S,side,nose,x,z,kind)=>{const G=new THREE.Group();G.position.set(x,S.top,z-T.zr);const g=leg(S,side,nose);
+      for(const k in g){const o=new THREE.Mesh(g[k],MATS[k]);o.castShadow=!window.__LITE||k==='tyre';o.receiveShadow=true;G.add(o)}R.add(G);legs.push({G,leg:kind})};
+    add(T.nose,0,true,0,T.nose.z,0);
+    for(const M of T.mains)for(const s of[1,-1])add(M,s,false,s*M.x,M.z,M.aft?3:s>0?1:2);
+    R.userData.legs=legs;return R}
+  // put lights where this type's wingtips / tail / spine are, and give them halos
+  const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+  function glow(o,col,s){if(!o||o.userData.halo)return;const m=new THREE.SpriteMaterial({map:halo,color:C(col),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.85});
+    const sp=new THREE.Sprite(m);sp.userData.wckeep=1;sp.onBeforeRender=()=>{let n=0;try{n=Math.min(1,RW.lm.emissiveIntensity/2.2)}catch(e){}m.opacity=.85*Math.max(.06,n)};sp.scale.setScalar(s);o.add(sp);o.userData.halo=sp}
+  function lights(m,t){const T=LT[t],L=m.lights;if(!L)return;const y=v=>v+T.lift,z=v=>v-T.zr;
+    L.navL.position.set(T.tip[0]-.15,y(T.tip[1]),z(T.tip[2])+.2);L.navR.position.set(-T.tip[0]+.15,y(T.tip[1]),z(T.tip[2])+.2);
+    L.strL.position.set(T.tip[0]-.1,y(T.tip[1]),z(T.tip[2])-.25);L.strR.position.set(-T.tip[0]+.1,y(T.tip[1]),z(T.tip[2])-.25);
+    L.navT.position.set(0,y(T.fin*.38),z(T.tail)+.15);L.beacon.position.set(0,y(T.fin*.43),z(T.L*.06+T.zr*0));L.land.position.set(0,T.nose.top-.35,z(T.nose.z)+.35);
+    glow(L.navL,'#ff3020',1.6);glow(L.navR,'#30ff60',1.6);glow(L.navT,'#ffffff',1.4);glow(L.beacon,'#ff2010',2.2);glow(L.strL,'#ffffff',4.5);glow(L.strR,'#ffffff',4.5);glow(L.land,'#fff4d8',3)}
+  // give a liner model its type: real model key, gear, lights
+  function setType(m,t){if(!LT[t])t='a320';m.lt=t;
+    if(m.gear&&!m._ltg){const old=m.gear;old.visible=false;old.layers.set(31);const g=build(t);m.G.add(g);m.gear=g;m._ltg=1}
+    lights(m,t);return m}
+  return{setType,build,LT}})();
+// types of the airliners already spawned (LLBG stands, Haifa, Eilat, the circling AI jumbo) and of the parked / animated ones
+(()=>{const at=(V,x,z)=>Math.abs(V.spawn.x-x)<3&&Math.abs(V.spawn.z-z)<3;
+  const PICK=[[378,190,'a320'],[378,-190,'a320'],[378,150,'e190'],[378,-150,'e190'],[1000,0,'b744'],[432,-3041,'e190'],[1030,4378,'b788'],[1076,4150,'a320'],[316,-450,'b788'],[316,-525,'a350'],[316,-600,'b744']];
+  // the big jets park on the new remote apron beside runway 12/30 (the terminal stands are too close together for their wings)
+  for(const[x,z]of[[316,-450],[316,-525],[316,-600]])newPlane(x,z,-PI/2,{kind:'liner',li:x%3|0});
+  for(const V of LIST){if(V.kind!=='liner'||!V.spawn)continue;let t='a320';for(const p of PICK)if(at(V,p[0],p[1]))t=p[2];V.lt=t;V.n=LT[t].n;V._rk=undefined;if(V.spawn.o)V.spawn.o.lt=t;LTM.setType(V.m,t)}
+  // a respawned airliner keeps its type
+  {const np=newPlane;newPlane=function(x,z,h,o){const V=np(x,z,h,o);if(V.kind==='liner'&&o&&o.lt&&LT[o.lt]){V.lt=o.lt;V.n=LT[o.lt].n;V._rk=undefined;LTM.setType(V.m,o.lt)}return V}}
+  if(window.makeLinerStatic){const prev=window.makeLinerStatic;let n=0;const SEQ=['b788','e190','a320','e190','a320','b744','a350','a320','b788'];
+    window.makeLinerStatic=(li,x,z,h,t)=>{const m=prev(li,x,z,h);t=t||SEQ[n++%SEQ.length];LTM.setType(m,t);try{for(const S of REAL.STAT)if(S.m===m)S.k=t}catch(e){}try{GEAR.set(m,0)}catch(e){}return m}}
+  // the gates were filled before this ran: retype them in place
+  try{if(typeof PARKED_LINERS!=='undefined'){let i=0;for(const m of PARKED_LINERS){const t=['b788','e190','a320','e190','a320'][i++%5];if(!m.lt){LTM.setType(m,t);for(const S of REAL.STAT)if(S.m===m)S.k=t;GEAR.set(m,0)}}}}catch(e){console.warn('lt',e)}})();
+window.__LT=LT;window.__LTM=LTM;
+
+/* ---------- v53: LLBG gets two more runways on reclaimed land north of the airport (like the real airport's three): 08/26 east-west
+   just north of the main runway's end, and 12/30 running north-south out over the sea. Concrete pads with sea walls, asphalt,
+   full markings (piano keys, numbers, touchdown zone, aiming points, centre line, edges), taxiway lines, edge and approach lights, PAPI.
+   The ground height for the pads comes from rwyY() (israel_gy, checked first in groundY). The airport's animated airliners now land on
+   12/30 and take off from 08/26, so the main runway stays free for the player. */
+const RWY2=(()=>{
+  const TOP=.13;   // a touch above the surrounding .12 land so the pads never z-fight with the terrain
+  const R=[ // runways: centre, length, width, heading axis ('x' = east-west, 'z' = north-south), number at the -end and the +end
+    {id:'0826',cx:243.5,cz:-371,L:430,W:36,ax:'x',n0:'08',n1:'26'},
+    {id:'1230',cx:240,cz:-702,L:600,W:38,ax:'z',n0:'12',n1:'30'}];
+  const conc=weather(new THREE.MeshStandardMaterial({map:gPave.map,normalMap:gPave.normalMap,roughness:.92,color:C('#d3cfc4')}),1);
+  const asph=weather(new THREE.MeshStandardMaterial({map:gAsphalt.map,normalMap:gAsphalt.normalMap,roughness:.88,color:C('#85878a')}),2);
+  const wall=new THREE.MeshStandardMaterial({color:C('#a49f93'),roughness:.95});
+  // concrete pads (rectangles of rwyY) with a sea wall face
+  for(const[x0,x1,z0,z1]of RWYPADS){const w=x1-x0,d=z1-z0;
+    const s=new THREE.Mesh(new THREE.BoxGeometry(w,4,d),wall);s.position.set((x0+x1)/2,TOP-2-.012,(z0+z1)/2);s.receiveShadow=true;scene.add(s);
+    const g=new THREE.PlaneGeometry(w,d);g.rotateX(-PI/2);{const uv=g.attributes.uv,p=g.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getX(k)+x0)/4,(p.getZ(k)+z0)/4)}
+    const o=new THREE.Mesh(g,conc);o.position.set((x0+x1)/2,TOP,(z0+z1)/2);o.receiveShadow=true;scene.add(o);
+    // rock armour along the sea wall
+    }
+  const paint=new GB(),WH=C('#f4f4ef'),YE=C('#e8b923');
+  // quad in world coords from runway-local (u along the runway, v across)
+  function frame(r){const a=r.ax==='x';return(u,v)=>a?[r.cx+u,r.cz+v]:[r.cx+v,r.cz+u]}
+  const q=(f,u0,u1,v0,v1,c)=>{const b=paint.p.length/3;const A=f(u0,v0),B=f(u1,v0),Cc=f(u1,v1),D=f(u0,v1);for(const P of[A,B,Cc,D])paint.v(P[0],0,P[1],c);
+    // keep the winding facing up whatever the axis
+    const ax=(B[0]-A[0])*(D[1]-A[1])-(B[1]-A[1])*(D[0]-A[0]);if(ax<0)paint.i.push(b,b+1,b+2,b,b+2,b+3);else paint.i.push(b,b+2,b+1,b,b+3,b+2)};
+  const lights=[],appr=[],papi=[];
+  for(const r of R){const f=frame(r),h=r.L/2,w=r.W/2;
+    const g=new THREE.PlaneGeometry(r.ax==='x'?r.L:r.W,r.ax==='x'?r.W:r.L);g.rotateX(-PI/2);{const uv=g.attributes.uv,p=g.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getX(k)+r.cx)/10,(p.getZ(k)+r.cz)/10)}
+    const o=new THREE.Mesh(g,asph);o.position.set(r.cx,TOP+.004,r.cz);o.receiveShadow=true;scene.add(o);
+    q(f,-h+3,h-3,-w+.4,-w+1.3,WH);q(f,-h+3,h-3,w-1.3,w-.4,WH);                                // edge lines
+    for(let u=-h+62;u<h-62;u+=48)q(f,u,u+28,-.45,.45,WH);                                  // centre line
+    for(const e of[-1,1]){const u0=e*(h-5);
+      for(let k=0;k<6;k++)for(const s of[1,-1]){const v=s*(2+k*2.6);q(f,Math.min(u0,u0-e*30),Math.max(u0,u0-e*30),v-.9,v+.9,WH)}   // piano keys
+      q(f,Math.min(u0,u0+e*1.5),Math.max(u0,u0+e*1.5),-w+1,w-1,WH);                       // threshold bar
+      const ua=e*(h-140);for(const s of[1,-1])q(f,Math.min(ua,ua-e*45),Math.max(ua,ua-e*45),s*4.5-3,s*4.5+3,WH);   // aiming points
+      for(let t=1;t<4;t++){const ut=e*(h-60-t*42);for(const s of[1,-1])for(let k=0;k<3-Math.floor(t/2);k++){const v=s*(4+k*1.6);q(f,Math.min(ut,ut-e*20),Math.max(ut,ut-e*20),Math.min(v,v+s*.9),Math.max(v,v+s*.9),WH)}}
+      // number, read when landing towards the other end
+      const [nx,nz]=f(e*(h-50),0),ry=r.ax==='x'?(e<0?-PI/2:PI/2):(e<0?PI:0);
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(13,15),new THREE.MeshStandardMaterial({map:textTex(e<0?r.n0:r.n1,512,512,'bold 380px Arial','#f4f4ef'),transparent:true,depthWrite:false,roughness:.7,polygonOffset:true,polygonOffsetFactor:-3}));
+      m.rotation.set(-PI/2,0,ry);m.position.set(nx,TOP+.012,nz);scene.add(m);
+      // PAPI: four boxes left of the aiming point
+      for(let k=0;k<4;k++){const[px,pz]=f(e*(h-140),-(w+8+k*3.2));papi.push([px,pz,r.ax==='x'?0:PI/2])}}
+    for(let u=-h+4;u<=h-4;u+=50)for(const s of[1,-1]){const[x,z]=f(u,s*(w+1.5));lights.push([x,z])}   // edge lights
+  }
+  // taxiway lines: 08/26 west end -> 12/30 south end, 08/26 -> the main runway's north end
+  {const tl=(pts)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),n=Math.max(1,Math.floor(L/1.2));
+      for(let k=0;k<n;k++){const x=a[0]+dx*k/n,z=a[1]+dz*k/n,nx=-dz/L*.15,nz=dx/L*.15,ex=dx/L*.5,ez=dz/L*.5;const b0=paint.p.length/3;
+        paint.v(x+nx,0,z+nz,YE);paint.v(x+nx+ex,0,z+nz+ez,YE);paint.v(x-nx+ex,0,z-nz+ez,YE);paint.v(x-nx,0,z-nz,YE);paint.i.push(b0,b0+1,b0+2,b0,b0+2,b0+3,b0,b0+2,b0+1,b0,b0+3,b0+2)}}};
+    tl([[315,-318],[315,-342],[300,-348],[280,-350]]);tl([[262,-371],[262,-385],[250,-398],[240,-410]])}
+  const pm=new THREE.Mesh(paint.geo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide}));pm.position.y=TOP+.008;pm.receiveShadow=true;scene.add(pm);
+  // edge lights share the main runway's night material
+  {const lg=new THREE.CylinderGeometry(.08,.1,.35,8),li=new THREE.InstancedMesh(lg,RW.lm,lights.length);lights.forEach(([x,z],k)=>li.setMatrixAt(k,MX(x,TOP+.17,z)));scene.add(li)}
+  // approach lights over the sea north of 12/30: poles with cross bars every 30 m
+  {const P=[],B=[];const r=R[1];for(let k=1;k<=9;k++){const z=r.cz-r.L/2-k*30;P.push(MX(r.cx,-1.2,z));B.push(MX(r.cx,2.2,z))}
+    const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.16,7,8),new THREE.MeshStandardMaterial({color:C('#e9e4d6'),roughness:.6}),P.length);P.forEach((m,i)=>pole.setMatrixAt(i,m));scene.add(pole);
+    const bar=new THREE.InstancedMesh(new THREE.BoxGeometry(9,.18,.18),RW.lm,B.length);B.forEach((m,i)=>bar.setMatrixAt(i,m));scene.add(bar)}
+  // PAPI units
+  {const pg=new THREE.BoxGeometry(1.2,.7,1),pi=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial({color:C('#e6e2d8'),emissive:C('#ff5040'),emissiveIntensity:.6,roughness:.5}),papi.length);
+    papi.forEach(([x,z,ry],k)=>pi.setMatrixAt(k,MX(x,TOP+.35,z,0,ry,0)));scene.add(pi)}
+  // a windsock at 12/30
+  try{const sk=RW.sock.clone(true);sk.position.set(264,RW.sock.position.y+.01,-410);scene.add(sk);const po=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,6,8),new THREE.MeshStandardMaterial({color:C('#d0d3d4'),roughness:.4,metalness:.6}));po.position.set(264,TOP+3,-410);scene.add(po)}catch(e){}
+  return{R,TOP}})();
+
+/* ---------- v53: aircraft collisions. Every plane and helicopter (and the parked / taxiing airliners at the gates and on the new
+   runways) is a set of spheres along its fuselage, wings and rotor, taken from the real model's dimensions or the procedural model's
+   shape. The player's aircraft (or car) is tested against all of them each frame: a hit faster than ~7 m/s is a crash for both,
+   a slow bump on the ground just stops you. Wingtips, nose and tail also hit buildings now (not only the centre of the aircraft). */
+const ACOLL_LAST={};const ACOLL=(()=>{
+  const SH=new Map(),_v=new THREE.Vector3(),_w=new THREE.Vector3(),_m=new THREE.Matrix4();
+  // sphere list [x,y,z,r] in the model's frame (G local)
+  function line(out,a,b,r0,r1){const d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(1,Math.ceil(d/(Math.min(r0,r1)*1.3)));
+    for(let i=0;i<=n;i++){const t=i/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,r0+(r1-r0)*t])}}
+  function fromLT(t){const T=LT[t],rf=T.L*.05,fy=T.lift+.9+rf,S=[];
+    line(S,[0,fy,T.tail-T.zr+rf*.8],[0,fy,T.L+T.tail-T.zr-rf*.6],rf*.85,rf);
+    for(const s of[1,-1]){const tip=[s*T.tip[0],T.tip[1]+T.lift,T.tip[2]-T.zr],root=[s*rf*.8,fy-rf*.55,T.tip[2]-T.zr+T.tip[0]*.42];line(S,root,tip,rf*.42,.35)}
+    line(S,[0,fy+rf,T.tail-T.zr+2],[0,T.fin+T.lift-1,T.tail-T.zr+1.2],rf*.45,.5);   // fin
+    return S}
+  // procedural model: bounding box + wing tips found from the vertices (cached per model kind)
+  function fromModel(m,heli){const G=m.G;G.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(G.matrixWorld).invert();
+    const bb=new THREE.Box3();let tip=null,tx=0;
+    G.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||o.isSprite)return;if(o.userData.wcck||(m.real&&isUnderR(o,m.real.R)))return;
+      const P=o.geometry.attributes.position,k=P.normalized?1/32767:1;_m.multiplyMatrices(inv,o.matrixWorld);const st=Math.max(1,Math.floor(P.count/1500));
+      for(let i=0;i<P.count;i+=st){_v.set(P.getX(i)*k,P.getY(i)*k,P.getZ(i)*k).applyMatrix4(_m);bb.expandByPoint(_v);if(Math.abs(_v.x)>tx){tx=Math.abs(_v.x);tip=_v.clone()}}});
+    if(bb.isEmpty())return[[0,1.5,0,3]];
+    const L=bb.max.z-bb.min.z,H=bb.max.y-bb.min.y,rf=Math.max(.6,Math.min(H*.28,L*.07)),fy=bb.min.y+Math.max(rf,H*.33),S=[];
+    line(S,[0,fy,bb.min.z+rf],[0,fy,bb.max.z-rf],rf,rf);
+    if(heli){const ry=bb.max.y-.2,R=Math.max(3,(Math.max(bb.max.x-bb.min.x,L))/2-.5);for(let a=0;a<12;a++){const t=a/12*PI*2;S.push([Math.sin(t)*R*.92,ry,Math.cos(t)*R*.92,.45])}}
+    else if(tip&&tx>rf*1.5){for(const s of[1,-1])line(S,[s*rf*.7,tip.y,tip.z+tx*.15],[s*(tx-.2),tip.y,tip.z],Math.min(1,rf*.6),.3)}
+    return S}
+  const isUnderR=(o,p)=>{while(o){if(o===p)return true;o=o.parent}return false};
+  function shape(m,V){if(m._acs)return m._acs;let key;
+    if(m.lt)key='lt:'+m.lt;else if(V)key=(V.type==='heli'?'heli':V.mil||V.kind||'light')+':'+(V.spawn&&V.spawn.o&&V.spawn.o.si||0);else key=null;
+    let S=key&&SH.get(key);if(!S){S=m.lt?fromLT(m.lt):fromModel(m,V&&V.type==='heli');if(key)SH.set(key,S)}
+    let R=0;for(const s of S)R=Math.max(R,Math.hypot(s[0],s[1],s[2])+s[3]);m._acs=S;m._acR=R;return S}
+  // world spheres of one body
+  function world(m,S,out){m.G.updateMatrixWorld();const M=m.G.matrixWorld;out.length=S.length;for(let i=0;i<S.length;i++){const s=S[i];_v.set(s[0],s[1],s[2]).applyMatrix4(M);out[i]=[_v.x,_v.y,_v.z,s[3]]}return out}
+  const WA=[],WB=[];
+  function bodies(){const B=[];
+    for(const V of LIST){if(!V.m||!V.m.G||!V.m.G.parent||V.type==='boat')continue;B.push({m:V.m,V,vel:V.v})}
+    try{for(const S of REAL.STAT){const m=S.m;if(!m.lt||!m.G.parent||!m.G.visible)continue;B.push({m,V:null,vel:m._vel||null})}}catch(e){}
+    return B}
+  function wreck(b,x,y,z){if(b.V){if(!b.V.dead)crash(b.V,'plane');return}const m=b.m;if(m.wrecked)return;m.wrecked=true;
+    sfx('boom',x,z);for(let i=0;i<40;i++)fire(x+rnd(-4,4),y+rnd(0,3),z+rnd(-4,4),3);for(let i=0;i<20;i++)smoke(x+rnd(-4,4),y+rnd(1,4),z+rnd(-4,4),3,.12);spark(x,y,z,30);
+    m.G.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&!o.material.isMeshBasicMaterial&&!o.isSprite){o.material=o.material.clone();o.material.color.multiplyScalar(.28)}});
+    m._burn=game.time}
+  // test body A (the player's) against every other body
+  function test(A,list,dt){const SA=shape(A.m,A.V),pa=A.m.G.getWorldPosition(new THREE.Vector3());world(A.m,SA,WA);
+    for(const b of list){if(b===A||b.m===A.m)continue;const SB=shape(b.m,b.V),pb=b.m.G.getWorldPosition(_w);
+      if(pa.distanceTo(pb)>A.m._acR+b.m._acR)continue;world(b.m,SB,WB);
+      let best=null,bo=0;
+      for(const a of WA)for(const c of WB){const dx=a[0]-c[0],dy=a[1]-c[1],dz=a[2]-c[2],rr=a[3]+c[3],d2=dx*dx+dy*dy+dz*dz;if(d2<rr*rr){const d=Math.sqrt(d2)||1e-3,o=rr-d;if(o>bo){bo=o;best=[dx/d,dy/d,dz/d,(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2]}}}
+      if(!best)continue;
+      ACOLL_LAST.t=game.time;ACOLL_LAST.o=bo;ACOLL_LAST.k=b.m.lt||(b.V&&b.V.kind);
+      const va=A.vel||_v.set(0,0,0),vb=b.vel;const rv=Math.hypot(va.x-(vb?vb.x:0),va.y-(vb?vb.y:0),va.z-(vb?vb.z:0));
+      if(rv>7){wreck(A,best[3],best[4],best[5]);wreck(b,best[3],best[4],best[5]);if(A.car)carHit(A,rv,best)}
+      else if(A.V){const V=A.V;V.p.x+=best[0]*bo;V.p.z+=best[2]*bo;const vn=V.v.x*best[0]+V.v.z*best[2];if(vn<0){V.v.x-=vn*best[0];V.v.z-=vn*best[2]}V.v.multiplyScalar(.6);V.thr=Math.min(V.thr,.2)}
+      else if(A.car)carHit(A,rv,best)}}
+  function carHit(A,rv,n){const c=A.car;c.x+=n[0]*.4;c.z+=n[2]*.4;const vn=c.vx*n[0]+c.vz*n[2];if(vn<0){c.vx-=1.4*vn*n[0];c.vz-=1.4*vn*n[2]}c.vx*=.5;c.vz*=.5;
+    try{if(rv>9)dentCar(c,c.x-n[0]*2,c.z-n[2]*2,-n[0],-n[2],Math.min(.3,rv*.012))}catch(e){}}
+  // wingtips / nose / tail against buildings
+  function buildings(V){const S=shape(V.m,V);world(V.m,S,WA);const spd=V.v.length();if(spd<2)return;
+    for(let i=0;i<WA.length;i+=2){const s=WA[i];if(s[1]<-1)continue;const r=pushOut(s[0],s[2],Math.min(s[3],1.2),s[1]);if(r.hit){if(spd>9)crash(V,'building');else{V.v.multiplyScalar(.3)}return}}}
+  let tmov=0;const carS=[[0,.8,1.3,1.1],[0,.8,-1.3,1.1],[0,.9,0,1.15]];
+  function step(dt){if(game.mode&&game.mode!=='play'&&game.mode!=='game'){}
+    const list=bodies();
+    // airliners that move without physics (the animated ones): velocity from their motion
+    for(const b of list)if(!b.V){const p=b.m.G.position;if(b.m._lp){b.m._vel=b.m._vel||new THREE.Vector3();b.m._vel.copy(p).sub(b.m._lp).divideScalar(Math.max(dt,1e-3));if(b.m._vel.length()>200)b.m._vel.set(0,0,0)}else b.m._lp=new THREE.Vector3();b.m._lp.copy(p)}
+    const V=player.veh;
+    if(V&&!V.dead&&V.type!=='boat'&&V.m){const A=list.find(b=>b.V===V)||{m:V.m,V,vel:V.v};test(A,list,dt);if(!V.dead)buildings(V)}
+    else if(player.car&&!player.car.dead){const c=player.car;const m={G:c.g||null};if(m.G){const A={m:{G:m.G,_acs:carS,_acR:3},V:null,vel:_w.set(c.vx||0,0,c.vz||0).clone(),car:c};
+        // the car body group may be scaled or offset: use its own frame
+        test(A,list.filter(b=>b.m.G.position.distanceTo(m.G.position)<90),dt)}}
+    // burning wrecks of parked airliners
+    for(const b of list)if(!b.V&&b.m.wrecked&&game.time-b.m._burn<25&&Math.random()<dt*10){const p=b.m.G.position;smoke(p.x+rnd(-6,6),p.y+rnd(1,4),p.z+rnd(-8,8),3,.1);if(Math.random()<.4)fire(p.x+rnd(-5,5),p.y+rnd(.5,2),p.z+rnd(-6,6),2.4)}}
+  return{step,shape,world}})();
+{const _ru=REAL.update;REAL.update=function(dt){_ru(dt);try{ACOLL.step(dt)}catch(e){if(!window.__acErr){window.__acErr=1;console.warn('ACOLL',e)}}}}
+window.__ACOLL=ACOLL;ACOLL.last=ACOLL_LAST;
+
 window.__veh={LIST,enter,exit,P0,J0,BZ0,H0,MAT,LN0};
 return{fpOff,blips,update,frame,control,act:vAct,camera:camera_,ghost,unghost,presence,heliModel,LIST,get near(){return nearest(3.2)}};
 })();
@@ -9810,8 +10095,9 @@ const CAR3=(()=>{
   // traffic / parking: a share of the civilian cars become one of the new real models (street cars most, race cars rare)
   const CIV={sedan:1,hatch:1,mini:1,suv:1,wagon:1,ev:1,jeep:1,minivan:1,sport:1,muscle:1,super:1};
   const tp=trafficPick,pp=parkPick;
-  trafficPick=function(){const t=tp();return CIV[t]&&Math.random()<.42?rnd():t};
-  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<.45?rnd():t};
+  const SH=window.__LITE?.5:.72;   // share of civilian traffic / parked cars that are one of the new real models
+  trafficPick=function(){const t=tp();return CIV[t]&&Math.random()<SH?rnd():t};
+  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<SH?rnd():t};
   return{IDS,MAP,rnd,LIST}})();
 window.__CAR3=CAR3;
 
@@ -11839,13 +12125,19 @@ const EXTRA=(()=>{
       const st=i===0?'עלייה למטוס':i===1?'סגירת שער':i===5&&(hr%3===0)?'מתעכב':'בזמן';g.fillStyle=i%2?'#121822':'#0d131b';g.fillRect(16,y-32,992,42);
       g.textAlign='left';g.fillStyle='#fff';g.fillText(hh+':'+mm,24,y);g.fillText(f[0],140,y);g.textAlign='right';g.fillStyle='#e8f1ff';g.font='bold 32px Arial';g.fillText(f[1],620,y);g.font='bold 30px monospace';
       g.fillStyle='#ffd54a';g.fillText(f[2],720,y);g.fillStyle=st==='מתעכב'?'#ff6b5a':st==='בזמן'?'#7ee08a':'#ffd54a';g.font='bold 28px Arial';g.fillText(st,1000,y)}board_.t.needsUpdate=true}
-  const PLN=[];if(window.makeLinerStatic){for(const k of[0,1]){const m=makeLinerStatic(k,319,0,0);if(!m.G.parent)scene.add(m.G);PLN.push({m,ph:k*.5})}}
-  function planeLife(dt){const T=70;for(const p of PLN){p.ph=(p.ph+dt/T)%1;const f=p.ph,G=p.m.G;let z,y,h=PI;
-      if(p===PLN[0]){ // landing from the north end, rolling out south, then gone
-        if(f<.35){const u=f/.35;z=-1400+u*1080;y=Math.max(.12,90*(1-u)**1.4)}else if(f<.7){const u=(f-.35)/.35;z=-320+u*(1-u*.5)*900;y=.12}else{z=9999;y=-50}h=0}
-      else{ // departing: rolls north from the south end, rotates, climbs out
-        if(f<.3){const u=f/.3;z=300-u*u*520;y=.12}else if(f<.6){const u=(f-.3)/.3;z=-220-u*1500;y=.12+u*u*160}else{z=9999;y=-50}h=PI}
-      G.position.set(319,y+groundY(319,Math.max(-320,Math.min(320,z))),z);G.rotation.set(p===PLN[1]&&f>.3&&f<.6?-.12:(p===PLN[0]&&f<.35?.05:0),h,0,'YXZ');G.visible=z<9000}}
+  const PLN=window.__PLN=[];if(window.makeLinerStatic){for(const k of[0,1]){const m=makeLinerStatic(k,319,0,0);if(!m.G.parent)scene.add(m.G);PLN.push({m,ph:k*.5})}}
+  function planeLife(dt){const T=84;for(const p of PLN){p.ph=(p.ph+dt/T)%1;const f=p.ph,G=p.m.G;let x=240,z=-440,y=0,h=0,pit=0,gt=0,vis=true,air=false;
+      if(p===PLN[0]){ // lands on 12/30 from the north over the sea, gear coming down on the approach, rolls out south
+        if(f<.4){const u=f/.4;z=-1900+u*915;y=Math.max(0,110*Math.pow(1-u,1.35));air=y>0;pit=.05+.04*Math.max(0,(u-.85)/.15);gt=u<.3?1-u/.3:0}
+        else if(f<.62){const u=(f-.4)/.22;z=-985+(1-(1-u)*(1-u))*545;pit=.09*Math.max(0,1-u*5)}
+        else{z=-440;vis=f<.72}}
+      else{ // departs from 08/26 to the east: lines up, rolls, rotates, climbs out and folds the gear
+        z=-371;h=PI/2;
+        if(f<.12){x=40;vis=f>.015}
+        else if(f<.34){const u=(f-.12)/.22;x=40+u*u*320;pit=u>.9?(u-.9)*1.2:0}
+        else if(f<.66){const u=(f-.34)/.32;x=360+u*1700;y=330*(1-Math.pow(1-u,2.2));air=true;pit=.12+.06*Math.min(1,u*6);gt=Math.min(1,Math.max(0,(u-.04)/.16))}
+        else{x=9999;vis=false}}
+      G.position.set(x,y+(air?.13:groundY(Math.min(1990,x),Math.max(-1006,z))),z);G.rotation.set(-pit,h,0,'YXZ');G.visible=vis;try{GEAR.set(p.m,gt)}catch(e){}}}
   const QUEUE=[];function queue(){for(let i=0;i<9;i++){const h=newHuman(470+i*1.1,6,{state:'stand',keep:true,h:-PI/2});QUEUE.push(h)}
     const L=[];for(let i=0;i<6;i++)L.push({g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,4.9),c:C('#b8bcc2')},{g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,7.1),c:C('#b8bcc2')});
     L.push({g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,4.9),c:C('#1f4fa0')},{g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,7.1),c:C('#1f4fa0')});const m=new THREE.Mesh(merge(L),vc({roughness:.4,metalness:.5}));scene.add(m)}
@@ -11995,7 +12287,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 52 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 53 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -12179,7 +12471,7 @@ const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
   const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
   const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
-  const nearD=ULTRA?0:LITE?55:110,farD=nearD*1.15;
+  const nearD=ULTRA?0:LITE?55:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
     loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(g)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
@@ -12321,7 +12613,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 52';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 53';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -12397,7 +12689,7 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;const L_=docu
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 52 · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 53 · מטוסי נוסעים אמיתיים · גלגלים מתקפלים · מסלולים חדשים בנתב״ג · התנגשויות מטוסים · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;

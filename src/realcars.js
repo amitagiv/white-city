@@ -6,7 +6,7 @@ const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
   const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
   const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
-  const nearD=ULTRA?0:LITE?55:110,farD=nearD*1.15;
+  const nearD=ULTRA?0:LITE?55:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
     loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(g)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}

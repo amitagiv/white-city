@@ -1562,6 +1562,50 @@
    "parts": {},
    "cells": 1,
    "credit": "Speed Dreams car ls1-archer-r9 (Sports car model LS1 Archer R9 (Aston Martin DBR9 2005)).  (Speed Dreams project, speed-dreams.net, Free Art License)"
+  },
+  "b788": {
+   "root": "/tmp/claude-0/dl/fam/b788/glTF2",
+   "ac": "B788.glb",
+   "length": 56.72,
+   "axes": "glb",
+   "roty": 0,
+   "maintex": [],
+   "exclude": [],
+   "parts": {},
+   "credit": "Boeing 787-8 3D model: FlightGear via FlightAirMap-3dmodels (github.com/Ysurac/FlightAirMap-3dmodels), GPL-2.0"
+  },
+  "a350": {
+   "root": "/tmp/claude-0/dl/fam/a350/glTF2",
+   "ac": "A350.glb",
+   "length": 66.8,
+   "axes": "glb",
+   "roty": 0,
+   "maintex": [],
+   "exclude": [],
+   "parts": {},
+   "credit": "Airbus A350-900 3D model: FlightGear via FlightAirMap-3dmodels (github.com/Ysurac/FlightAirMap-3dmodels), GPL-2.0"
+  },
+  "b744": {
+   "root": "/tmp/claude-0/dl/fam/b744/glTF2",
+   "ac": "B747.glb",
+   "length": 70.66,
+   "axes": "glb",
+   "roty": 0,
+   "maintex": [],
+   "exclude": [],
+   "parts": {},
+   "credit": "Boeing 747-400 3D model: FlightGear via FlightAirMap-3dmodels (github.com/Ysurac/FlightAirMap-3dmodels), GPL-2.0"
+  },
+  "e190": {
+   "root": "/tmp/claude-0/dl/fam/e190/glTF2",
+   "ac": "E190.glb",
+   "length": 36.24,
+   "axes": "glb",
+   "roty": 0,
+   "maintex": [],
+   "exclude": [],
+   "parts": {},
+   "credit": "Embraer E190 3D model: FlightGear via FlightAirMap-3dmodels (github.com/Ysurac/FlightAirMap-3dmodels), GPL-2.0"
   }
  }
 }

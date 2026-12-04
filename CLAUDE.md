@@ -101,6 +101,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build36.py | realair.js, showcase.js, ext/GLTFLoader.js | real aircraft GLBs (www/models), afterburner FX, showcase platform |
 | build41.py | cars3.js, ext/cars3data.js | v51: 52 real cars (see v51 notes) |
 | build42.py | www/rb/hd | v52: HD player character textures + roughness, natural skin tone, 16× anisotropic filtering |
+| build43.py | gear.js, liners2.js, runways.js, acoll.js | v53: real airliner types with modelled animated gear, gear animation on all aircraft, LLBG runways 08/26 + 12/30, aircraft collisions (see v53 notes) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -253,6 +254,13 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Converter (`tools/models/ac2glb.py`): `read_sd` for Speed Dreams (`.acc`, triangle strips, wheels/eye from the XML, baked drivers excluded); VDrift `[driver]` dummies skipped, mirrored `scale` parts, every mesh oriented outward (signed volume) with normals matched to the winding (fixed see-through bodies on most VDrift cars, old ones too), brake layers kept only when the texture is a black glow mask.
   - `realcars.js`: brake lights are additive copies of the texture shown only while braking (no z-fighting body copy); the game's procedural steering wheel is always hidden on a real body.
   - Waves (`ocean.js`): amplitude × water depth (`depthK`, and a 1 km depth texture `uDT` around the camera rebuilt 16 rows/frame) so swell dies out before the sand and never rides onto land, decks or the forest lake.
+- **v53 airliners, gear, runways, collisions (build43.py).**
+  - New FlightAirMap/FlightGear GLBs (GPL-2.0): `b788`, `a350`, `b744`, `e190` (plus `a320`). `ac2glb.py` now quantises adaptively (`qs` from the model's extent), because int16 at 1/1024 m clipped anything over ±32 m.
+  - `liners2.js` (`LTM`, table `LT`): per type `lift` (the source models have no gear), `zr` (main-gear z), span/tip/fin/tail, and modelled gear (oleo, piston, torque links, bogies, doors; `R.userData.legs`). The type is `V.lt`/`m.lt`, picked by spawn position (`PICK`); REAL `keyOf` uses it. Gate statics cycle 787/E190/A320/747/A350. Remote apron with a 787, A350 and 747 at x 316, z −450/−525/−600. Nav/strobe/landing-light halos fade in at night only.
+  - `gear.js` (`GEAR`): `split` cuts any gear (procedural or real GLB) into nose/left/right legs with pivots; `step(V,m,dt)` replaces `m.gear.visible=!V.gearUp` (state `V.gT`, 0 down → 1 up; liner 5.5 s, biz 4 s, others 3.2 s). Gear contact uses `V.gT>.6` as up.
+  - `runways.js` (`RWY2`): 08/26 (x 25–462, z −389…−353) and 12/30 (x 221–259, z −1002…−402) on reclaimed pads `RWYPADS` (`rwyY` in israel_gy, checked first in `milY`, y .13), markings, edge/approach lights, PAPI, taxi lines, windsock (264,−410). The animated airport liners (`planeLife`, `window.__PLN`) now land on 12/30 from the north and depart east from 08/26, with gear moving.
+  - `acoll.js` (`ACOLL`, `__ACOLL`): every aircraft (and the parked/animated `REAL.STAT` liners) is a set of spheres (fuselage, wings, fin; heli rotor ring). The player's aircraft or car is tested each frame (wrapped into `REAL.update`): faster than 7 m/s relative = both crash/wreck; slower = pushed apart. Aircraft sphere points also hit buildings (`pushOut`). `ACOLL.last` records the last contact.
+  - Traffic: ~72% of civilian picks (50% on phones) are the v51 real cars; real bodies swap in within 150 m.
 - **Unstuck (v39.1):** U or the button in ⚙️ settings leaves any vehicle, interior or train and puts the character on the nearest safe sidewalk from `SAFE` in extras.js (Tel Aviv curbs, airport, Jerusalem, suburbs, Haifa, Eilat, stations).
 - **v39 extras (`src/extras.js`, spliced by build29 right after chunks.js; hooks: `EXTRA.update(dt)` after WCCULL, `__EXTRA.prompt()` first in updatePrompt, `__wcTarget()` first in target(), KeyO / ⚙️ settings).**
   - Side jobs (`JOBS`, run through the normal mission system with `k:-1` so story progress is untouched): charter flight LLBG→Eilat (372,166), port escape Haifa (392,-2995), Carmel taxi (520,-2984), Eilat promenade race (596,4340). Blue cylinders mark them.
@@ -376,7 +384,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 51 (version 60). The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 53. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

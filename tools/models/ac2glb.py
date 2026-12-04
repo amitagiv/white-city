@@ -512,6 +512,8 @@ def build(cfg, name):
         if 'steer' in VEXTRA: VEXTRA['steer'] = (np.array(VEXTRA['steer']) - org).tolist()
         if 'eye' in VEXTRA: VEXTRA['eye'] = (np.array(VEXTRA['eye']) - org).tolist()
     print(' bbox', lo, hi, 'len', L0, 'scale', sc, 'origin', org)
+    mabs = float(max(np.abs((lo - org) * sc).max(), np.abs((hi - org) * sc).max()))
+    qs = QS if mabs < 31.5 else float(math.floor(32000 / mabs))   # int16 positions: big airliners need a coarser step (still ~2 mm)
     _bp = np.concatenate([np.array([t[0] for t in L]).reshape(-1, 3) for k, L in out.items() if k[0] not in ('wheel', 'steer')] or [allP]); blo_hi = (_bp.min(0), _bp.max(0))
     # pack
     texcache = {}; images = []; textures = []; materials = []; meshes = []; nodes = []; accessors = []; views = []; blob = bytearray()
@@ -573,7 +575,7 @@ def build(cfg, name):
             Nq = np.clip(np.round(Nu * 127), -127, 127).astype(np.int8)
             Nq4 = np.zeros((len(Nq), 4), np.int8); Nq4[:, :3] = Nq  # 4-byte alignment
             # KHR_mesh_quantization: int16 positions (1/1024 m, node scale undoes it), int8 normals, both padded to 4-byte strides
-            Pq = np.zeros((len(Pu), 4), np.int16); Pq[:, :3] = np.clip(np.round(Pu * QS), -32767, 32767)
+            Pq = np.zeros((len(Pu), 4), np.int16); Pq[:, :3] = np.clip(np.round(Pu * qs), -32767, 32767)
             Nq = np.zeros((len(Nu), 4), np.int8); Nq[:, :3] = np.clip(np.round(Nu * 127), -127, 127)
             vp = add_view(Pq.tobytes(), 34962); views[vp]['byteStride'] = 8
             accessors.append({'bufferView': vp, 'componentType': 5122, 'count': len(Pq), 'type': 'VEC3', 'min': Pq[:, :3].min(0).tolist(), 'max': Pq[:, :3].max(0).tolist()})
@@ -585,7 +587,7 @@ def build(cfg, name):
             idx = inv.astype(np.uint16 if len(u) < 65535 else np.uint32)
             ia = add_acc(idx, 'SCALAR', 5123 if idx.dtype == np.uint16 else 5125, 34963)
             meshes.append({'primitives': [{'attributes': attrs, 'indices': ia, 'material': mi}]})
-            nodes.append({'mesh': len(meshes) - 1, 'scale': [1 / QS] * 3, 'name': '%s_%d_%d_%d' % (part, mi, g[0], g[1])})
+            nodes.append({'mesh': len(meshes) - 1, 'scale': [1 / qs] * 3, 'name': '%s_%d_%d_%d' % (part, mi, g[0], g[1])})
     gl = {'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'asset': {'version': '2.0', 'generator': 'white-city ac2glb', 'copyright': cfg.get('credit', '')},
           'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes, 'materials': materials,
           'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],

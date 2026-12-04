@@ -37,7 +37,8 @@ const CAR3=(()=>{
   // traffic / parking: a share of the civilian cars become one of the new real models (street cars most, race cars rare)
   const CIV={sedan:1,hatch:1,mini:1,suv:1,wagon:1,ev:1,jeep:1,minivan:1,sport:1,muscle:1,super:1};
   const tp=trafficPick,pp=parkPick;
-  trafficPick=function(){const t=tp();return CIV[t]&&Math.random()<.42?rnd():t};
-  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<.45?rnd():t};
+  const SH=window.__LITE?.5:.72;   // share of civilian traffic / parked cars that are one of the new real models
+  trafficPick=function(){const t=tp();return CIV[t]&&Math.random()<SH?rnd():t};
+  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<SH?rnd():t};
   return{IDS,MAP,rnd,LIST}})();
 window.__CAR3=CAR3;

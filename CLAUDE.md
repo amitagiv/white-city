@@ -370,7 +370,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 47 (version 53). The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 51 (version 60). The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

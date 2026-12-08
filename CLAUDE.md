@@ -102,6 +102,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build41.py | cars3.js, ext/cars3data.js | v51: 52 real cars (see v51 notes) |
 | build42.py | www/rb/hd | v52: HD player character textures + roughness, natural skin tone, 16× anisotropic filtering |
 | build43.py | gear.js, liners2.js, runways.js, acoll.js | v53: real airliner types with modelled animated gear, gear animation on all aircraft, LLBG runways 08/26 + 12/30, aircraft collisions (see v53 notes) |
+| build44.py | homes.js, winrooms.js | v54: a different flat and family behind every door, lobbies/landings with lift and stairs, rooms visible through the 3D windows, AC units on facades (see v54 notes) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -261,6 +262,12 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - `runways.js` (`RWY2`): 08/26 (x 25–462, z −389…−353) and 12/30 (x 221–259, z −1002…−402) on reclaimed pads `RWYPADS` (`rwyY` in israel_gy, checked first in `milY`, y .13), markings, edge/approach lights, PAPI, taxi lines, windsock (264,−410). The animated airport liners (`planeLife`, `window.__PLN`) now land on 12/30 from the north and depart east from 08/26, with gear moving.
   - `acoll.js` (`ACOLL`, `__ACOLL`): every aircraft (and the parked/animated `REAL.STAT` liners) is a set of spheres (fuselage, wings, fin; heli rotor ring). The player's aircraft or car is tested each frame (wrapped into `REAL.update`): faster than 7 m/s relative = both crash/wreck; slower = pushed apart. Aircraft sphere points also hit buildings (`pushOut`). `ACOLL.last` records the last contact.
   - Traffic: ~72% of civilian picks (50% on phones) are the v51 real cars; real bodies swap in within 150 m.
+- **v54 homes and families (build44.py + `src/homes.js` + `src/winrooms.js`).**
+  - `HOMES` (inside the INT scope, `window.__HOMES`): `INT.enter(D,{f,a,from,by})` — f floor, a flat index (-1 = landing/lobby), by 'stairs'/'lift'. `home` buildings open on a lobby (mailboxes, ועד הבית board, lift, stairs, 2 flat doors); every floor has a landing with 2–4 doors (`aptsOn`) with name plates. `house` doors go straight to a flat.
+  - Each flat is seeded by `aptSeed(D,f,a)`: `family()` (kids/couple/old/single/students/religious, surname, members) and `flat()` (room list, widths, mirrored plan, open/closed kitchen, balcony, style from `STY`, furniture). Family NPCs sit/stand at spots by role; kids use `h.hk` (head scale) and small `look.k`.
+  - Context fields: `K.acts` (E actions within r: talk, knock, lift, stairs; nearest wins over the exit), `K.back`/`K.backT` (leave the flat to the landing), `K.noDoor`, `K.li`/`K.hemi`/`K.env` (interior lights). `window.__intDim` dims sun/hemi while inside (except bright kinds such as the terminal); AO is off indoors.
+  - Interior NPCs spawn with `y:IY` (they used to fall through before INTON was set).
+  - `winrooms.js`: FAC3 window glass is `roomGlass(lit)` — Fresnel reflections plus a parallax interior-mapped room per window (seeded, curtains/blinds, lamp at night; `ROOMU.n` = nightF). `IM.ac` instanced AC units under ~30% of punched and ~16% of ribbon windows.
 - **Unstuck (v39.1):** U or the button in ⚙️ settings leaves any vehicle, interior or train and puts the character on the nearest safe sidewalk from `SAFE` in extras.js (Tel Aviv curbs, airport, Jerusalem, suburbs, Haifa, Eilat, stations).
 - **v39 extras (`src/extras.js`, spliced by build29 right after chunks.js; hooks: `EXTRA.update(dt)` after WCCULL, `__EXTRA.prompt()` first in updatePrompt, `__wcTarget()` first in target(), KeyO / ⚙️ settings).**
   - Side jobs (`JOBS`, run through the normal mission system with `k:-1` so story progress is untouched): charter flight LLBG→Eilat (372,166), port escape Haifa (392,-2995), Carmel taxi (520,-2984), Eilat promenade race (596,4340). Blue cylinders mark them.
@@ -384,7 +391,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 53. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 54. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

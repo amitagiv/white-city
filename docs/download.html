@@ -46,17 +46,20 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
 
   <div class="card">
     <button class="btn" id="install" hidden>📲 התקנה למסך הבית</button>
-    <a class="btn" id="play" href="./">🎮 לשחק עכשיו</a>
+    <a class="btn" id="play" href="./">🎮 לשחק עכשיו בדפדפן</a>
     <p class="note" id="status"></p>
   </div>
 
   <div class="card" id="android">
-    <h2>🤖 אנדרואיד (כרום)</h2>
+    <h2>🤖 אנדרואיד: אפליקציה אמיתית</h2>
+    <a class="btn" id="apk" href="https://github.com/amitagiv/white-city/releases/latest/download/WhiteCity.apk">⬇️ הורדת האפליקציה (APK)</a>
     <ol>
-      <li>פותחים את הקישור הזה ב־<b>Chrome</b>.</li>
-      <li>לוחצים על <b>„התקנה למסך הבית”</b> למעלה. אם הכפתור לא מופיע: תפריט <kbd>⋮</kbd> ← <b>„התקנת אפליקציה”</b> (או „הוספה למסך הבית”).</li>
-      <li>האייקון של עיר לבנה יופיע במסך הבית, והמשחק נפתח במסך מלא ולרוחב.</li>
+      <li>לוחצים על <b>„הורדת האפליקציה”</b> ומחכים שההורדה תסתיים (בערך 130MB, כדאי ב־WiFi).</li>
+      <li>פותחים את הקובץ <b>WhiteCity.apk</b> מההתראה או מתיקיית ההורדות.</li>
+      <li>אם הטלפון שואל: <b>„הגדרות” ← „לאפשר ממקור זה”</b>, חוזרים ולוחצים <b>„התקנה”</b>.</li>
+      <li>האייקון של עיר לבנה מופיע במסך הבית. המשחק כולו בתוך האפליקציה ועובד גם בלי אינטרנט.</li>
     </ol>
+    <p class="note">מעדיפים בלי להוריד קובץ? פותחים את הדף ב־Chrome ← תפריט <kbd>⋮</kbd> ← <b>„התקנת אפליקציה”</b>.</p>
   </div>
 
   <div class="card" id="ios">
@@ -83,7 +86,7 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
       st=document.getElementById('status'),ib=document.getElementById('install'),dp=null;
   var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;
   if(ios){document.getElementById('android').style.display='none';document.getElementById('desk').style.display='none'}
-  else if(android){document.getElementById('ios').style.display='none';document.getElementById('desk').style.display='none'}
+  else if(android){document.getElementById('ios').style.display='none';document.getElementById('desk').style.display='none';document.getElementById('play').className='btn alt'}
   if(standalone){st.innerHTML='<span class="ok">✔ המשחק כבר מותקן אצלך.</span>'}
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false;document.getElementById('play').className='btn alt'});

@@ -1,0 +1,65 @@
+name: Android app
+# Builds עיר לבנה as an Android app (APK) from docs/ and publishes it at
+# https://github.com/amitagiv/white-city/releases/latest/download/WhiteCity.apk (linked from download.html).
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-app
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signing key present?
+        id: key
+        env:
+          KS: ${{ secrets.WC_KEYSTORE }}
+        run: |
+          if [ -z "$KS" ]; then echo "::warning::WC_KEYSTORE secret missing - skipping the app build"; echo "ok=0" >> $GITHUB_OUTPUT; else echo "ok=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == '1'
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ok == '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.key.outputs.ok == '1'
+        with:
+          gradle-version: '8.14.3'
+      - name: Bundle the game
+        if: steps.key.outputs.ok == '1'
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          rsync -a --exclude download.html --exclude qr.png --exclude sw.js --exclude '*.apk' docs/ android/app/src/main/assets/www/
+          echo "$WC_KEYSTORE" | base64 -d > android/wc.jks
+          echo "VNAME=$(grep -o 'גרסה [0-9.]*' docs/index.html | head -1 | grep -o '[0-9.]*').${{ github.run_number }}" >> $GITHUB_ENV
+        env:
+          WC_KEYSTORE: ${{ secrets.WC_KEYSTORE }}
+      - name: Build APK
+        if: steps.key.outputs.ok == '1'
+        working-directory: android
+        env:
+          WC_KS_PASS: ${{ secrets.WC_KS_PASS }}
+          VCODE: ${{ github.run_number }}
+        run: |
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../WhiteCity.apk
+          rm -f wc.jks
+          ls -la ../WhiteCity.apk
+      - name: Publish
+        if: steps.key.outputs.ok == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: עיר לבנה · אפליקציה לאנדרואיד
+          make_latest: true
+          files: WhiteCity.apk
+          body: |
+            עיר לבנה כאפליקציה לאנדרואיד. מורידים את WhiteCity.apk, פותחים, ומאשרים "התקנה ממקורות לא ידועים".
+            גרסה ${{ env.VNAME }}

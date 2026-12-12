@@ -103,6 +103,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build42.py | www/rb/hd | v52: HD player character textures + roughness, natural skin tone, 16× anisotropic filtering |
 | build43.py | gear.js, liners2.js, runways.js, acoll.js | v53: real airliner types with modelled animated gear, gear animation on all aircraft, LLBG runways 08/26 + 12/30, aircraft collisions (see v53 notes) |
 | build44.py | homes.js, winrooms.js | v54: a different flat and family behind every door, lobbies/landings with lift and stairs, rooms visible through the 3D windows, AC units on facades (see v54 notes) |
+| build45.py | followers.js | v55: שכונת העוקבים — every Instagram follower adds a building (followers.json), bridge from the showcase deck (see v55 notes) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -268,6 +269,13 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Context fields: `K.acts` (E actions within r: talk, knock, lift, stairs; nearest wins over the exit), `K.back`/`K.backT` (leave the flat to the landing), `K.noDoor`, `K.li`/`K.hemi`/`K.env` (interior lights). `window.__intDim` dims sun/hemi while inside (except bright kinds such as the terminal); AO is off indoors.
   - Interior NPCs spawn with `y:IY` (they used to fall through before INTON was set).
   - `winrooms.js`: FAC3 window glass is `roomGlass(lit)` — Fresnel reflections plus a parallax interior-mapped room per window (seeded, curtains/blinds, lamp at night; `ROOMU.n` = nightF). `IM.ac` instanced AC units under ~30% of punched and ~16% of ribbon windows.
+- **v55 followers neighbourhood (build45.py + `src/followers.js`, `FOLW` / `window.__FOLW`).**
+  - Deck `FOLP` (x −966..−510, z 236..526, y 3) in israel_gy (`folY`, checked in `milY` right after `rwyY`), joined to the showcase deck's north edge by a bridge along x −900. Zone names: שכונת העוקבים / הגשר לשכונת העוקבים.
+  - The follower count comes from `followers.json` next to the page (`www/followers.json` → app/docs by build_app; `{"count":N,"names":[...],"handle":""}`). In the artifact it is fetched from the Pages site via `__MODEL_BASE`. Fallback `FOL0` = the count at build time. `?followers=N` overrides; `?rise=K` makes the last K buildings rise (tests/video).
+  - **Updating the count:** edit `www/followers.json` and ship, or edit `docs/followers.json` straight on GitHub (live in ~1 min; build_app copies a higher docs count back into www). The service worker fetches followers.json network-first.
+  - 160 lots (8×5 blocks, 4 lots each) fill outward from the bridge; past 160, every follower adds a floor. Each building: Bauhaus facade (FAC materials, fresh Batches so FAC3 ignores them), balconies with solid parapets, solar water heaters, AC units, entrance canopy, a blue "עוקב #N" sign (name from `names[i]` if given), collision, and a `DOORS`/LIVE entry (kind `home`, so the v54 lobby/flats/families work). Next 6 empty lots get a fence and a "העוקב הבא שלנו בונה כאן" sign; the rest are lawns with trees. Billboard at the bridge shows the count.
+  - New buildings since the last visit (localStorage `wc-fol-seen`) rise out of the ground over 6 s with a toast when you come within 520 m.
+- **Phone download page (v55):** `app_src/download.html` + `qr.png` → https://amitagiv.github.io/white-city/download.html (install button via beforeinstallprompt on Android, Safari "Add to Home Screen" steps on iPhone, QR on desktop). The SW caches it under its own URL, never as index.html.
 - **Unstuck (v39.1):** U or the button in ⚙️ settings leaves any vehicle, interior or train and puts the character on the nearest safe sidewalk from `SAFE` in extras.js (Tel Aviv curbs, airport, Jerusalem, suburbs, Haifa, Eilat, stations).
 - **v39 extras (`src/extras.js`, spliced by build29 right after chunks.js; hooks: `EXTRA.update(dt)` after WCCULL, `__EXTRA.prompt()` first in updatePrompt, `__wcTarget()` first in target(), KeyO / ⚙️ settings).**
   - Side jobs (`JOBS`, run through the normal mission system with `k:-1` so story progress is untouched): charter flight LLBG→Eilat (372,166), port escape Haifa (392,-2995), Carmel taxi (520,-2984), Eilat promenade race (596,4340). Blue cylinders mark them.
@@ -391,7 +399,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 54. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 55. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

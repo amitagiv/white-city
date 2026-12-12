@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיר לבנה · הורדה לטלפון</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c2028">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="עיר לבנה">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta property="og:title" content="עיר לבנה · משחק עולם פתוח ישראלי">
+<meta property="og:description" content="תל אביב, ירושלים, חיפה ואילת · מטוסים, מכוניות ובניינים שאפשר להיכנס אליהם · בחינם">
+<meta property="og:image" content="icon-512.png">
+<style>
+:root{--bg:#0c2028;--card:#13303b;--fg:#fff;--mut:#b9d3dc;--acc:#1f9d55}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#1d4a5a 0%,var(--bg) 60%);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:24px 16px 40px;display:flex;justify-content:center}
+main{width:100%;max-width:520px}
+header{text-align:center;margin-bottom:22px}
+header img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+h1{margin:12px 0 4px;font-size:34px;line-height:1.1}
+.sub{color:var(--mut);margin:0}
+.card{background:var(--card);border-radius:18px;padding:18px 18px 20px;margin:14px 0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.card h2{margin:0 0 10px;font-size:20px}
+ol{margin:0;padding-inline-start:22px}
+li{margin:6px 0}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:15px 16px;font:700 18px system-ui,Arial,sans-serif;color:#fff;background:var(--acc);text-decoration:none;cursor:pointer}
+.btn.alt{background:#2b5a6b;margin-top:10px}
+.btn[hidden]{display:none}
+.note{color:var(--mut);font-size:14px;margin-top:10px}
+.qr{text-align:center}
+.qr img{width:200px;height:200px;border-radius:12px;background:#fff;padding:6px}
+.ok{color:#7ee2a8;font-weight:700}
+kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-192.png" alt="">
+    <h1>עיר לבנה</h1>
+    <p class="sub">משחק עולם פתוח ישראלי · בחינם · בלי חנות אפליקציות</p>
+  </header>
+
+  <div class="card">
+    <button class="btn" id="install" hidden>📲 התקנה למסך הבית</button>
+    <a class="btn" id="play" href="./">🎮 לשחק עכשיו</a>
+    <p class="note" id="status"></p>
+  </div>
+
+  <div class="card" id="android">
+    <h2>🤖 אנדרואיד (כרום)</h2>
+    <ol>
+      <li>פותחים את הקישור הזה ב־<b>Chrome</b>.</li>
+      <li>לוחצים על <b>„התקנה למסך הבית”</b> למעלה. אם הכפתור לא מופיע: תפריט <kbd>⋮</kbd> ← <b>„התקנת אפליקציה”</b> (או „הוספה למסך הבית”).</li>
+      <li>האייקון של עיר לבנה יופיע במסך הבית, והמשחק נפתח במסך מלא ולרוחב.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="ios">
+    <h2>🍎 אייפון / אייפד (ספארי)</h2>
+    <ol>
+      <li>פותחים את הקישור ב־<b>Safari</b>.</li>
+      <li>לוחצים על כפתור השיתוף <kbd>⬆️</kbd> בתחתית המסך.</li>
+      <li>גוללים ובוחרים <b>„הוספה למסך הבית”</b> ← <b>„הוסף”</b>.</li>
+      <li>פותחים מהאייקון במסך הבית: מסך מלא, ולרוחב.</li>
+    </ol>
+  </div>
+
+  <div class="card qr" id="desk">
+    <h2>💻 במחשב? סרקו עם הטלפון</h2>
+    <img src="qr.png" alt="QR לעיר לבנה">
+    <p class="note">amitagiv.github.io/white-city</p>
+  </div>
+
+  <p class="note" style="text-align:center">אחרי הפעם הראשונה המשחק נשמר בטלפון, ועדכונים מגיעים לבד.<br>עקבו באינסטגרם: כל עוקב חדש = בניין חדש בעיר 🏗️</p>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||'')),android=/Android/.test(ua),
+      st=document.getElementById('status'),ib=document.getElementById('install'),dp=null;
+  var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;
+  if(ios){document.getElementById('android').style.display='none';document.getElementById('desk').style.display='none'}
+  else if(android){document.getElementById('ios').style.display='none';document.getElementById('desk').style.display='none'}
+  if(standalone){st.innerHTML='<span class="ok">✔ המשחק כבר מותקן אצלך.</span>'}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false;document.getElementById('play').className='btn alt'});
+  ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(r){if(r.outcome==='accepted'){st.innerHTML='<span class="ok">✔ הותקן! חפשו את האייקון במסך הבית.</span>';ib.hidden=true}})};
+  addEventListener('appinstalled',function(){st.innerHTML='<span class="ok">✔ הותקן! חפשו את האייקון במסך הבית.</span>';ib.hidden=true});
+})();
+</script>
+</body>
+</html>

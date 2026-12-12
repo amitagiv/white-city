@@ -37,6 +37,14 @@ INSTALL = r"""<script>
 
 
 def main():
+    # followers.json: the live follower count (שכונת העוקבים). An edit made straight on GitHub in docs/ wins when its count is higher.
+    import json as _j
+    fw, fd = os.path.join(WWW, 'followers.json'), os.path.join(ROOT, 'docs', 'followers.json')
+    try:
+        if os.path.exists(fd) and _j.load(open(fd, encoding='utf-8')).get('count', 0) > _j.load(open(fw, encoding='utf-8')).get('count', 0):
+            shutil.copy(fd, fw)
+    except Exception as e:
+        print('followers.json sync skipped:', e)
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
@@ -47,10 +55,11 @@ def main():
     s = s.replace('<head>', '<head>' + HEAD, 1).replace('</body>', INSTALL + '</body>', 1)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
     shutil.copy(os.path.join(WWW, 'three.min.js'), OUT)
+    shutil.copy(os.path.join(WWW, 'followers.json'), OUT)
     for d in ('rb', 'env', 'tex', 'models'):
         shutil.copytree(os.path.join(WWW, d), os.path.join(OUT, d))
     for f in os.listdir(SRC):
-        if f.endswith('.png') or f.endswith('.cmd') or f.endswith('.ps1'):
+        if f.endswith('.png') or f.endswith('.cmd') or f.endswith('.ps1') or f == 'download.html':
             shutil.copy(os.path.join(SRC, f), OUT)
     ver = re.search(r'גרסה ([0-9.]+)', s)
     ver = (ver.group(1) if ver else 'x') + '-' + time.strftime('%Y%m%d%H%M%S')

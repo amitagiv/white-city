@@ -15,8 +15,8 @@ const r=await p.evaluate(()=>{
   const F=window.__FAC3;if(F&&F.arr){const h=H();for(const o of F.arr){h.add(o.x);h.add(o.y);h.add(o.z);h.add(typeof o.st==='number'?o.st:99);h.add(o.lit?1:0)}out.fac3=F.arr.length+':'+h.v}
   const g=H(),seen=new Set();let meshes=0,verts=0;
   __wc.scene.traverse(o=>{if(!o.isMesh&&!o.isLine&&!o.isPoints)return;meshes++;const G=o.geometry;if(!G||seen.has(G))return;seen.add(G);
-    const P=G.attributes&&G.attributes.position;if(P){verts+=P.count;const A=P.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i]);g.add(A.length)}
-    if(o.isInstancedMesh){g.add(o.count);const A=o.instanceMatrix.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i])}});
+    const P=G.attributes&&G.attributes.position;if(P&&P.array){verts+=P.count;const A=P.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i]);g.add(A.length)}
+    if(o.isInstancedMesh&&o.instanceMatrix.array){g.add(o.count);const A=o.instanceMatrix.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i])}});
   // laundry pose (chunks far from the camera, never live-simulated): lazy settling must give the same pose
   try{const N=window.__NAT;if(N.settleAll)N.settleAll();const cx=__wc.camera.position.x,cz=__wc.camera.position.z,h=H();let n=0;
     for(const g of N.CLOTH){if(Math.hypot(g.x-cx,g.z-cz)<400)continue;n++;for(let i=0;i<g.p.length;i+=7)h.add(g.p[i])}out.cloth=N.CLOTH.length+'/'+n+':'+h.v}catch(e){out.cloth='err '+e.message}

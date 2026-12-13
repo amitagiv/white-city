@@ -181,10 +181,11 @@ function makeBody(d,lo){
   const toOld=(x,y,z)=>[x,y-EY+.0105,z-EZ+.0765],neckY=(x,z)=>1.448-.035*sm(-.02,.07,z)+.01*sm(.03,.07,Math.abs(x));
   const col=new Float32Array(n*3),grp=new Uint8Array(n),inf=new Float32Array(n);
   const style=d.style,bald=style==='bald'||style==='hood';
+  const BROW=hairC.clone().multiplyScalar(.8),LIDC=C('#2a1d17'),EYES=[eyL,eyR],s=new THREE.Color();   // v59: hoisted out of the vertex loop (same values)
   for(let i=0;i<n;i++){
     const x=P[i*3],y=P[i*3+1],z=P[i*3+2],bn=BN[WI[i*4]];
     const foot=bn[0]==='o'||(y<.1&&(bn[0]==='s'||bn[0]==='t')),leg=bn[0]==='t'||bn[0]==='s',arm=bn[0]==='u'||bn[0]==='f'||bn[0]==='h',torso=bn==='hips'||bn==='spine'||bn==='chest';
-    if(MH.isLash[i]){col.set([.08,.06,.05],i*3);grp[i]=2;continue}
+    if(MH.isLash[i]){col[i*3]=.08;col[i*3+1]=.06;col[i*3+2]=.05;grp[i]=2;continue}
     // garment coverage (soft edges instead of jagged hems)
     let c=null,cov=0,o=0;
     if(foot){c=K;cov=1;o=-1}
@@ -195,28 +196,29 @@ function makeBody(d,lo){
     else if(arm){cov=bn[0]==='h'?0:sm(sleeveY-.012,sleeveY+.012,y);c=T;o=.008}
     if(style==='hood'&&bn==='head'&&!MH.isLash[i]){const fx=Math.abs(x)/.07,fy=(y-(EY-.03))/.095,fz=z-(EZ-.07),fc=sm(1.15,.85,Math.hypot(fx,fy))*sm(-.02,.02,fz);cov=Math.max(cov,1-fc);c=T;o=.024*(1-fc)}
     if(!lo&&c&&!foot&&!(style==='hood'&&bn==='head'))cov=0;
-    if(cov>.995){grp[i]=0;col.set([c.r,c.g,c.b],i*3);inf[i]=o;continue}
+    if(cov>.995){grp[i]=0;col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;inf[i]=o;continue}
 
     // skin: tone, lips, eye area, blush, stubble, brows, baked cavity
-    const s=skin.clone(),R=i*5,lip=sm(.62,.9,MH.reg[R]/255)*(y<EY-.04?1:0),eyeA=MH.reg[R+1]/255,chk=MH.reg[R+2]/255,jaw=MH.reg[R+3]/255;
+    s.copy(skin);const R=i*5,lip=sm(.62,.9,MH.reg[R]/255)*(y<EY-.04?1:0),eyeA=MH.reg[R+1]/255,chk=MH.reg[R+2]/255,jaw=MH.reg[R+3]/255;
     s.lerp(blush,.07*chk*(1-lip));s.multiplyScalar(1-.08*eyeA);
     if(bn==='head'){const q=toOld(x,y,z);
       if(!f&&d.stub){const st=sm(.0,.35,jaw)*(y<EY-.045?1:0)*(1-lip)+sm(.35,.7,MH.reg[R]/255)*(1-lip)*.8;s.lerp(hairC,.3*Math.min(1,st))}
-      for(const e of[eyL,eyR]){const sx=e[0]>0?1:-1,u=(x-e[0])*sx,dy=y-e[1];if(z>e[2]-.035&&u>-.026&&u<.03){const t=(u+.026)/.056,cy=.0175+.006*Math.sin(t*2.6)-.004*t,th=(f?.0032:.0045)*(1-t*.5),br=sm(th+.002,th-.0005,Math.abs(dy-cy))*sm(-.026,-.02,u)*sm(.03,.022,u);s.lerp(hairC.clone().multiplyScalar(.8),.85*br)}}
+      for(const e of EYES){const sx=e[0]>0?1:-1,u=(x-e[0])*sx,dy=y-e[1];if(z>e[2]-.035&&u>-.026&&u<.03){const t=(u+.026)/.056,cy=.0175+.006*Math.sin(t*2.6)-.004*t,th=(f?.0032:.0045)*(1-t*.5),br=sm(th+.002,th-.0005,Math.abs(dy-cy))*sm(-.026,-.02,u)*sm(.03,.022,u);s.lerp(BROW,.85*br)}}
       if(!bald){const cv=hairCov(q,f);if(cv>0)s.lerp(hairC,cv*.85)}}
-    {const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255;if(lw>.3&&y>(x>0?eyL:eyR)[1]+.002){const e=x>0?eyL:eyR,dd=Math.hypot(x-e[0],y-e[1],z-e[2]);s.lerp(C('#2a1d17'),.75*sm(.0152,.0128,dd)*sm(.3,.7,lw))}}
+    {const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255;if(lw>.3&&y>(x>0?eyL:eyR)[1]+.002){const e=x>0?eyL:eyR,dd=Math.hypot(x-e[0],y-e[1],z-e[2]);s.lerp(LIDC,.75*sm(.0152,.0128,dd)*sm(.3,.7,lw))}}
     s.lerp(lipT,lip);const a=MH.ao[i]/255*1.1;s.r*=a;s.g*=a*a*.15+a*.85;s.b*=a*a*.25+a*.75;
-    if(cov>.005){s.lerp(c,sm(.25,.75,cov));inf[i]=o*cov}grp[i]=cov>.5?0:1;col.set([s.r,s.g,s.b],i*3)}
+    if(cov>.005){s.lerp(c,sm(.25,.75,cov));inf[i]=o*cov}grp[i]=cov>.5?0:1;col[i*3]=s.r;col[i*3+1]=s.g;col[i*3+2]=s.b}
   const vids=new Uint32Array(n);
   const LR=lo?null:null;
   // positions with clothing inflation, eyelid blink morph
   const pos=new Float32Array(n*3),mor=new Float32Array(n*3);
   for(let i=0;i<n;i++){const o=inf[i];if(o===-1){const cx=P[i*3]>0?.117:-.117;pos[i*3]=cx+(P[i*3]-cx)*.72;pos[i*3+1]=.055+(P[i*3+1]-.055)*.72;pos[i*3+2]=.055+(P[i*3+2]-.055)*.72}else{pos[i*3]=P[i*3]+N[i*3]*o;pos[i*3+1]=P[i*3+1]+N[i*3+1]*o;pos[i*3+2]=P[i*3+2]+N[i*3+2]*o}
     const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255,lash=MH.isLash[i];if(lw>.02||lash){const e=P[i*3]>0?eyL:eyR,py=P[i*3+1]-e[1],pz=P[i*3+2]-e[2],up=py>0,ph=(up?.62:-.12)*(lash?1:lw),c=Math.cos(ph),sn=Math.sin(ph);mor[i*3+1]=py*c-pz*sn-py;mor[i*3+2]=py*sn+pz*c-pz}}
-  {const nk=MH.nk,kp=new Float32Array(nk*3),fl=new Float32Array(nk);for(let i=0;i<n;i++){const k=MH.nid[i];kp.set([pos[i*3],pos[i*3+1],pos[i*3+2]],k*3);const bn=BN[WI[i*4]],y=P[i*3+1];if(grp[i]===0&&inf[i]>0&&(bn==='hips'||bn==='spine'||bn==='chest'||bn[0]==='u'||(bn[0]==='t'&&y>.55)))fl[k]=(bn==='chest'&&P[i*3+2]>-.02&&y>1.12&&y<1.42)?3:(bn==='hips'||bn==='chest'||(bn[0]==='t'&&y>.75))?2:1}
+  {const nk=MH.nk,kp=new Float32Array(nk*3),fl=new Float32Array(nk);for(let i=0;i<n;i++){const k=MH.nid[i];kp[k*3]=pos[i*3];kp[k*3+1]=pos[i*3+1];kp[k*3+2]=pos[i*3+2];const bn=BN[WI[i*4]],y=P[i*3+1];if(grp[i]===0&&inf[i]>0&&(bn==='hips'||bn==='spine'||bn==='chest'||bn[0]==='u'||(bn[0]==='t'&&y>.55)))fl[k]=(bn==='chest'&&P[i*3+2]>-.02&&y>1.12&&y<1.42)?3:(bn==='hips'||bn==='chest'||(bn[0]==='t'&&y>.75))?2:1}
     for(let it=0;it<(lo?4:60);it++){const np=kp.slice();for(let k=0;k<nk;k++){if(!fl[k]||(fl[k]<2&&it>5)||(fl[k]<3&&it>21))continue;const A=MH.adj[k];let x=0,y=0,z=0;for(const q of A){x+=kp[q*3];y+=kp[q*3+1];z+=kp[q*3+2]}const m=1/A.length;np[k*3]=kp[k*3]*.45+x*m*.55;np[k*3+1]=kp[k*3+1]*.45+y*m*.55;np[k*3+2]=kp[k*3+2]*.45+z*m*.55}kp.set(np)}
     for(let i=0;i<n;i++){const k=MH.nid[i];if(fl[k]){pos[i*3]=kp[k*3];pos[i*3+1]=kp[k*3+1];pos[i*3+2]=kp[k*3+2]}}}
-  const NR=(()=>{const nk=MH.nk,acc=new Float32Array(nk*3),I=MH.idx,Pp=pos;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b2=I[t+1]*3,c=I[t+2]*3,ux=Pp[b2]-Pp[a],uy=Pp[b2+1]-Pp[a+1],uz=Pp[b2+2]-Pp[a+2],vx=Pp[c]-Pp[a],vy=Pp[c+1]-Pp[a+1],vz=Pp[c+2]-Pp[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const q of[I[t],I[t+1],I[t+2]]){const k=MH.nid[q]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz}}
+  // full-detail normals: only the high-detail body uses them (the low one averages the base normals N)
+  const NR=lo?null:(()=>{const nk=MH.nk,acc=new Float32Array(nk*3),I=MH.idx,Pp=pos;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b2=I[t+1]*3,c=I[t+2]*3,ux=Pp[b2]-Pp[a],uy=Pp[b2+1]-Pp[a+1],uz=Pp[b2+2]-Pp[a+2],vx=Pp[c]-Pp[a],vy=Pp[c+1]-Pp[a+1],vz=Pp[c+2]-Pp[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;let k=MH.nid[I[t]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz;k=MH.nid[I[t+1]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz;k=MH.nid[I[t+2]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz}
     const o=new Float32Array(n*3);for(let i=0;i<n;i++){const k=MH.nid[i]*3,l=Math.hypot(acc[k],acc[k+1],acc[k+2])||1;o[i*3]=acc[k]/l;o[i*3+1]=acc[k+1]/l;o[i*3+2]=acc[k+2]/l}return o})();
   const emit=(src)=>{const base=b.p.length/3;for(let i=0;i<src.n;i++){b.p.push(src.pos[i*3],src.pos[i*3+1],src.pos[i*3+2]);b.c.push(src.col[i*3],src.col[i*3+1],src.col[i*3+2]);b.u.push(src.uv[i*2],src.uv[i*2+1]);b.vg.push(src.grp[i]);b.mo.push(src.mor[i*3],src.mor[i*3+1],src.mor[i*3+2]);b.mo2.push(src.mor2[i*3],src.mor2[i*3+1],src.mor2[i*3+2]);for(let k=0;k<4;k++){b.si.push(src.wi[i*4+k]);b.sw.push(src.ww[i*4+k])}}
     for(let t=0;t<src.idx.length;t+=3)b.t(base+src.idx[t],base+src.idx[t+1],base+src.idx[t+2]);b.fixN.push([base,src.nrm]);return base};
@@ -290,3 +292,5 @@ function makeBody(d,lo){
     b.ball(fx,.095,-.03,.045,.048,.05,KK,fw,lo?8:12,5)}
   return b.geo();
 }
+
+window.__makeBody=makeBody;

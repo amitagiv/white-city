@@ -21,7 +21,17 @@ HEAD = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-colo
 
 INSTALL = r"""<script>
 (function(){
-  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
+  // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,
+  // mid-game -> it loads next time the app opens.
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+    var had=!!navigator.serviceWorker.controller,moved=false,reg=null;
+    var onMenu=function(){var m=document.getElementById('menu');return !m||getComputedStyle(m).display!=='none'};
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||moved)return;moved=true;if(onMenu())location.reload();else window.__wcUpd=1});
+    addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r;r.update().catch(function(){})}).catch(function(){})});
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&reg)reg.update().catch(function(){})});
+    setInterval(function(){if(reg&&document.visibilityState==='visible')reg.update().catch(function(){})},30*60*1000);
+  }
   var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;
   if(standalone)return;
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));var dp=null,bar=null;

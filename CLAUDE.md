@@ -23,6 +23,7 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
   4. Run `python build_app.py`, which refreshes `app/`, `app.zip` and `docs/`.
   5. `git commit`, then `git push`. Pages redeploys in about a minute.
   - The version string inside `sw.js` changes on every build, so installed phones pick up the update.
+- **Preview a branch without deploying:** run `python build_app.py`, commit `docs/` on the branch and push. The branch is then playable at `https://raw.githack.com/amitagiv/white-city/<branch>/docs/index.html` within seconds. Pages only serves `main`.
 - The claude.ai artifact (see Publishing) is kept as a **backup copy**. It is not the main release channel any more.
 
 ## Golden rules
@@ -107,6 +108,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build46.py | — | v56: phones get the HD skin for the player's own avatar (`wcIsPlayerRB`, 1024 px, kept out of the shrink pass via `__wcKeep`), `__TEXMAX` 1024 world textures on phones with deviceMemory ≥ 6 (else 512); app update flow in build_app/sw.js |
 | build47.py | — | v57: phones/iPads run the full PC renderer by default (`__MOB`, `__MTIER` ladder 0 full → 1 lite → 2 ultra in `wc-mtier`, one step down per load that crashed, back to full after 3 days; `?full`/`?lite`/`?ultra` and Settings quality override). `__wcNoPost()` switches on the PC colour grade as tone mapping when the governor turns POST off on touch. Test: `tests/mobilepc.js` (PC/phone/iPad same scene) |
 | build48.py | — | v58: wc-boot is cleared on pagehide/hidden, so closing, switching away or an update reload no longer counts as a crash; the tier key is now `wc-mtier2` (resets devices wrongly dropped by v57); lite tier REAL nearD 600 / loadD 900 and 72 % real cars. Test: `tests/realload.js [phone]` (counts real aircraft/cars at the showcase) |
+| build49.py | facade3d.js, nature.js, realcars.js, people2.js (in-module edits) | v59 performance pass, same game: big world meshes and real-car models drop their CPU vertex arrays after GPU upload on every device (was lite only), and a lost WebGL context saves and reloads everywhere; `FAC3.init` uses grids; laundry settles and builds its meshes lazily per 48 m chunk; `makeBody` hoists per-vertex allocations. See "Performance (v59)". |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -423,6 +425,40 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - **Poly Haven** HDRIs and textures (CC0): `www/env/*`, `www/tex/*`, bark.
 - **ez-tree** (MIT): `src/ext/ezt.js`.
 - three.js r128 (MIT).
+
+## Performance (v59) — rules for keeping the game fast
+
+Measured on the cloud box (4 CPU cores, swiftshader, so absolute numbers are ~5-10× a real PC; compare before/after only):
+
+| | v58 | v59 |
+|---|---|---|
+| page script done (`domcontentloaded`) | ~83 s | ~50 s |
+| JS heap during a tour (tests/tour.js) | 843–914 MB | 579–714 MB (about −30 %) |
+| laundry geometry | 84 MB | 11 MB |
+
+Phones on the default full tier (v57) run the desktop code path, so desktop memory is phone memory: keep it low.
+
+**Rules**
+- **No O(N·M) loops at init.** `FAC3.init` tested 61k window slots against every balcony (19 s). Bucket in a grid (`ck2(a+2048,b+2048)` keys, as `FAC3`, `pushOut` and `CELLS` do) and only test nearby cells.
+- **Build per chunk, on demand.** Anything city-wide that is only visible up close (laundry: 28k garments) should store compact data at init and build meshes the first time its chunk comes near (`chunkMesh`/`settleCh` in nature.js: settle on view, pre-settle 260–360 m away within 1.5 ms per frame). Keep the original bounding sphere so culling is unchanged.
+- **CPU vertex arrays are dropped after upload** (`onUpload` → `array=null`) for:
+  - static meshes that are direct `scene` children (≥20000 verts) or `__CHUNKS` (≥2000);
+  - real-car GLB templates (`RCAR.prep`, bounds computed first).
+  - Never read `geometry.attributes.*.array` of those after the first frame. Use `boundingBox`/`boundingSphere`, or keep your own copy, or set `usage` to `DynamicDrawUsage` on geometry you need to edit (dynamic is never dropped). Aircraft GLBs are **not** dropped: `GEAR.split`, `ACOLL.fromModel` and `skinSides` read their vertices.
+- **Textures are not freed after upload**: the desktop anisotropy pass (build42) re-uploads every texture at 9 s, 30 s and then every minute.
+- **Shader warm-up was tried and rejected.** `renderer.compile(scene,camera)` before the first frame compiled 65 extra unused variants (180 → 245 programs) and made the first frames slower.
+- **Frame time is GPU-bound, not JS.** `tests/fpsprof.js` measured game JS (cars, AI, cloth, HUD) at about 60 ms in 8 s of driving or flying. Everything else was rendering and one-off shader compiles; the `CENV` reflection cube capture compiles its own variants on its first capture. A Rust/WASM port of game logic would gain nothing measurable. FPS work means fewer draw calls or triangles, or cheaper post/CENV, and that changes visuals, so ask first and measure on a real GPU.
+- Hoist constants out of per-vertex loops (`C('#hex')` parses a string every call; `x.clone()` and `arr.set([a,b,c])` allocate).
+
+**Tools** (long browser runs take 1–3 min each under swiftshader; run them in the background and keep working)
+- `node tests/fingerprint.js [page]`: loads with a seeded `Math.random` and prints hashes of FAC3 window slots, the laundry pose and doors, plus load time and heap. Copy the old build to `www/base.html` (gitignored) and compare: an optimisation must give the same hashes. The whole-scene `geo` hash varies between runs because of async streaming.
+- `node tests/loadprof.js [query]`: startup CPU profile, by self and inclusive time.
+- `node tests/fpsprof.js drive|fly|walk [page] [secs]`: gameplay CPU profile.
+- `node tests/memscan.js [query]`: where the heap goes (static, dynamic, instanced, skinned geometry).
+- `node tests/tour.js <prefix> [query]`: Tel Aviv, Jerusalem, Haifa, Eilat, drive (and first person), fly, showcase, interior. It prints page errors other than the known `uniform3fv` one, plus heap per stop, and takes screenshots.
+- `node tests/bodybench.js [page]`: `makeBody` timing plus an output hash (`window.__makeBody`).
+- `node tests/firstframes.js [page] [query]`: time to ready, the first 60 frames, and the shader program count.
+- `tests/shots.js` takes `PAGE=base.html` to shoot the old build for before/after pairs.
 
 ## Known issues / ideas
 

@@ -128,7 +128,9 @@ const EYC=(()=>{
       const f=(a0,b0,a1,b1,nx,nz)=>{const wn=[nx*ca+nz*sa,-nx*sa+nz*ca];this.quad(P(a0,b0,y),P(a1,b1,y),P(a1,b1,y1),P(a0,b0,y1),wn[0],0,wn[1],col)};
       f(-hw,hd,hw,hd,0,1);f(hw,-hd,-hw,-hd,0,-1);f(hw,hd,hw,-hd,1,0);f(-hw,-hd,-hw,hd,-1,0);
       this.quad(P(-hw,hd,y1),P(hw,hd,y1),P(hw,-hd,y1),P(-hw,-hd,y1),0,1,0,c1)}
-    geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setIndex(this.i);return g}}
+    geo(){const g=new THREE.BufferGeometry(),nv=this.p.length/3,N=new Int8Array(nv*3),Cc=new Uint8Array(nv*3);for(let i=0;i<nv*3;i++){N[i]=Math.round(Math.max(-1,Math.min(1,this.n[i]))*127);Cc[i]=Math.round(Math.max(0,Math.min(1,this.c[i]))*255)}
+      g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,3,true));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));
+      g.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(this.i):new Uint16Array(this.i),1));this.vm=null;return g}}
   const TILES=new Map();   // key -> {name: GB}
   const tb=(x,z,name)=>{const k=tileK(x,z);let T=TILES.get(k);if(!T)TILES.set(k,T={});return T[name]||(T[name]=new GB())};
   const DET=[];             // detail meshes (hidden when far)
@@ -171,7 +173,7 @@ const EYC=(()=>{
         const hl=TH[j*TNX+Math.max(0,i-1)],hr=TH[j*TNX+Math.min(TNX-1,i+1)],hd=TH[Math.max(0,j-1)*TNX+i],hu=TH[Math.min(TNZ-1,j+1)*TNX+i];const a=hl-hr,b=2*ST,c=hd-hu,l=Math.hypot(a,b,c);n.push(a/l,b/l,c/l);u.push((x-B[0])/(B[1]-B[0]),(z-B[2])/(B[3]-B[2]))}
       for(let j=0;j<j1-j0;j++)for(let i=0;i<i1-i0;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;ix.push(a,c,b,b,c,d)}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeBoundingSphere();
-      const m=new THREE.Mesh(g,terrMat);m.receiveShadow=true;scene.add(m);TERR.push(m)}}
+      const m=new THREE.Mesh(g,terrMat);m.receiveShadow=true;m.userData.ey=1;m.name='ey_terr';scene.add(m);TERR.push(m)}}
   // ---------------------------------------------------------------- road surfaces: triangulated real outlines, split into small triangles that follow the ground
   function surface(polys,lift,name,col,uvS){
     for(const poly of polys){const ring=poly[0];if(ring.length<3)continue;
@@ -180,8 +182,8 @@ const EYC=(()=>{
       const pts=cont.concat(...holes),L=7;
       const emit=(a,b,c,dep)=>{const l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(b[0]-c[0],b[1]-c[1]),l3=Math.hypot(c[0]-a[0],c[1]-a[1]),mx=Math.max(l1,l2,l3);
         if(mx>L&&dep<9){if(mx===l1){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];emit(a,m,c,dep+1);emit(m,b,c,dep+1)}else if(mx===l2){const m=[(b[0]+c[0])/2,(b[1]+c[1])/2];emit(a,b,m,dep+1);emit(a,m,c,dep+1)}else{const m=[(c[0]+a[0])/2,(c[1]+a[1])/2];emit(a,b,m,dep+1);emit(m,b,c,dep+1)}return}
-        const cx=(a[0]+b[0]+c[0])/3,cz=(a[1]+b[1]+c[1])/3,G=tb(cx,cz,name),k=G.p.length/3;
-        for(const q of[a,c,b]){G.v(q[0],meshY(q[0],q[1])+lift,q[1],0,1,0,col,q[0]/uvS,q[1]/uvS)}G.tri(k,k+1,k+2)};
+        const cx=(a[0]+b[0]+c[0])/3,cz=(a[1]+b[1]+c[1])/3,G=tb(cx,cz,name),vm=G.vm||(G.vm=new Map()),ix=[];
+        for(const q of[a,c,b]){const key=Math.round(q[0]*40)*1e7+Math.round(q[1]*40);let k=vm.get(key);if(k===undefined){k=G.v(q[0],meshY(q[0],q[1])+lift,q[1],0,1,0,col,q[0]/uvS,q[1]/uvS);vm.set(key,k)}ix.push(k)}if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])G.tri(ix[0],ix[1],ix[2])};
       for(const t of tris){const a=pts[t[0]],b=pts[t[1]],c=pts[t[2]];emit([a.x,a.y],[b.x,b.y],[c.x,c.y],0)}}}
   surface(RA,.07,'asph',WHITE,7);surface(RDp,.05,'dirt',WHITE,6);surface(RPp,.11,'paver',WHITE,4);surface(SWp,.17,'walk',WHITE,2);
   // curbs on every sidewalk edge: grey, red-white near junctions (no parking), blue-white in the centre
@@ -444,7 +446,7 @@ const EYC=(()=>{
   for(const k of FK)MATS['w_'+k]=wallMat[k];
   const DETK=new Set(['det','wall','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
-      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS';m.castShadow=sh&&name!=='curb';m.receiveShadow=true;m.geometry.computeBoundingSphere();scene.add(m);if(DETK.has(name))DET.push(m)}}
+      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS';m.castShadow=sh&&name!=='curb';m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.ey=1;m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}
   console.log('EY built',Math.round(performance.now()-t0),'ms, buildings',BL.length,'obb',OBB.length,'tris',Math.round(tris/1000)+'k','trees',TREES.length,'palms',PALMS.length,'signs',SIGNS.length);
@@ -496,6 +498,9 @@ const EYC=(()=>{
     mg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(m,0,0,W,H);g.globalCompositeOperation='source-atop';mapDraw(g,B[0],B[2],R);g.globalCompositeOperation='source-over';
     MIMG={c,x:B[0],z:B[2],w:W*R,h:H*R};return MIMG}
   setTimeout(()=>{try{mapImg()}catch(e){}},2500);
+  // free the CPU copies of the town's static geometry once it is on the GPU (about 300 MB less memory); a lost GL context then reloads the page
+  function dropCPU(){try{const drop=function(){this.array=null};let n=0;scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!(o.userData.ey||(o.parent&&o.parent.userData&&o.parent.userData.ey)))return;const G=o.geometry,A=G.attributes;if(!A.position||!A.position.array)return;
+      if(!G.boundingSphere)G.computeBoundingSphere();for(const k in A)A[k].onUpload(drop);if(G.index)G.index.onUpload(drop);n++});window.__EYDROP=n}catch(e){}}
   // ray vs oriented boxes (third-person camera)
   function ray(ox,oy,oz,dx,dy,dz,best){const seen=new Set(),st=CELL/2;for(let s=0;s<=best+st;s+=st){const x=ox+dx*Math.min(s,best),z=oz+dz*Math.min(s,best),c=cells.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)));if(!c||!c.o)continue;
       for(const q of c.o){if(seen.has(q))continue;seen.add(q);const rx=ox-q.cx,rz=oz-q.cz,lx=rx*q.ca+rz*q.sa,lz=-rx*q.sa+rz*q.ca,ux=dx*q.ca+dz*q.sa,uz=-dx*q.sa+dz*q.ca;let t0=0,t1=best,a,b;
@@ -510,6 +515,6 @@ const EYC=(()=>{
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420,-700,0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
   try{window.__WLAB=(window.__WLAB||[]).concat(lab)}catch(e){}
-  return{mapImg,MIMG:()=>MIMG,groundC,update,park,lanes,name,mapDraw,ray,inBox,inEY,meshY,BL,ROADS,SIGNS,LIVE_ADD,OBB,TILES,DET,routes:()=>ELN,nearRoad}
+  return{dropCPU,mapImg,MIMG:()=>MIMG,groundC,update,park,lanes,name,mapDraw,ray,inBox,inEY,meshY,BL,ROADS,SIGNS,LIVE_ADD,OBB,NTILES,DET,routes:()=>ELN,nearRoad}
 })();
 window.__EYC=EYC;

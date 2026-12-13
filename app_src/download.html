@@ -51,15 +51,15 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
   </div>
 
   <div class="card" id="android">
-    <h2>🤖 אנדרואיד: אפליקציה אמיתית</h2>
-    <a class="btn" id="apk" href="https://github.com/amitagiv/white-city/releases/latest/download/WhiteCity.apk">⬇️ הורדת האפליקציה (APK)</a>
-    <ol>
+    <h2 id="apkh">🤖 אנדרואיד (כרום)</h2>
+    <a class="btn" id="apk" hidden href="https://github.com/amitagiv/white-city/releases/latest/download/WhiteCity.apk">⬇️ הורדת האפליקציה (APK)</a>
+    <ol id="apksteps" hidden>
       <li>לוחצים על <b>„הורדת האפליקציה”</b> ומחכים שההורדה תסתיים (בערך 130MB, כדאי ב־WiFi).</li>
       <li>פותחים את הקובץ <b>WhiteCity.apk</b> מההתראה או מתיקיית ההורדות.</li>
       <li>אם הטלפון שואל: <b>„הגדרות” ← „לאפשר ממקור זה”</b>, חוזרים ולוחצים <b>„התקנה”</b>.</li>
       <li>האייקון של עיר לבנה מופיע במסך הבית. המשחק כולו בתוך האפליקציה ועובד גם בלי אינטרנט.</li>
     </ol>
-    <p class="note">מעדיפים בלי להוריד קובץ? פותחים את הדף ב־Chrome ← תפריט <kbd>⋮</kbd> ← <b>„התקנת אפליקציה”</b>.</p>
+    <p class="note">התקנה ישר מהדפדפן: לוחצים <b>„התקנה למסך הבית”</b> למעלה, או בכרום: תפריט <kbd>⋮</kbd> ← <b>„התקנת אפליקציה”</b>. האייקון מופיע במסך הבית והמשחק נפתח במסך מלא.</p>
   </div>
 
   <div class="card" id="ios">
@@ -90,6 +90,9 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
   if(standalone){st.innerHTML='<span class="ok">✔ המשחק כבר מותקן אצלך.</span>'}
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false;document.getElementById('play').className='btn alt'});
+  // The APK button appears only once GitHub has built the app file.
+  try{fetch('https://api.github.com/repos/amitagiv/white-city/releases/tags/app').then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(j&&(j.assets||[]).some(function(x){return x.name==='WhiteCity.apk'})){document.getElementById('apk').hidden=false;document.getElementById('apksteps').hidden=false;document.getElementById('apkh').textContent='🤖 אנדרואיד: אפליקציה אמיתית'}}).catch(function(){})}catch(e){}
   ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(r){if(r.outcome==='accepted'){st.innerHTML='<span class="ok">✔ הותקן! חפשו את האייקון במסך הבית.</span>';ib.hidden=true}})};
   addEventListener('appinstalled',function(){st.innerHTML='<span class="ok">✔ הותקן! חפשו את האייקון במסך הבית.</span>';ib.hidden=true});
 })();

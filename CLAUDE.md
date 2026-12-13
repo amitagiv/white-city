@@ -24,7 +24,7 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
   5. `git commit`, then `git push`. Pages redeploys in about a minute.
   - The version string inside `sw.js` changes on every build, so installed phones pick up the update.
 - **Preview a branch without deploying:** run `python build_app.py`, commit `docs/` on the branch and push. The branch is then playable at `https://raw.githack.com/amitagiv/white-city/<branch>/docs/index.html` within seconds. Pages only serves `main`.
-- The claude.ai artifact (see Publishing) is kept as a **backup copy**. It is not the main release channel any more.
+  - Or run it locally (always works; `www/index.html` is committed, so no build is needed): `git clone -b <branch> https://github.com/amitagiv/white-city`, then `cd white-city`, then `python serve.py`, then open http://localhost:8080/index.html.
 
 ## Golden rules
 
@@ -403,18 +403,9 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
   - `shdbg.js`: finds shader compile errors.
 - Caveat: when you call `step` without `frame`, the animation doesn't advance, so strips look frozen. Use both.
 
-## Publishing (backup copy on claude.ai)
+## Multiplayer note
 
-- A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
-  - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
-  - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 58. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
-- Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
-  - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
-    - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.
-    - Pass `slug` and `base_version` (get it with `get_artifact`). Assets that haven't changed can be omitted, because publish is a patch.
-  - Or host `dist/` + `www/{rb,env,tex}` anywhere static (GitHub Pages, Netlify). Everything works except multiplayer.
-- Multiplayer (`mp.js`) uses `window.claude.use('room')`. It only exists inside the artifact. The artifact declares the capability `{room:{topics:{hit:"interact"}}}`. Locally, MP silently stays off.
+- `mp.js` uses `window.claude.use('room')` when the page runs inside a claude.ai artifact, otherwise the serverless `NET` (WebTorrent trackers). On GitHub Pages and in the app it is always `NET`.
 
 ## Assets and licences (keep it free)
 
@@ -476,7 +467,6 @@ Phones on the default full tier (v57) run the desktop code path, so desktop memo
 ## Working style for this project
 
 - End every message to Amit with the game link: https://amitagiv.github.io/white-city/
-- At the end of every session/conversation, republish the latest build to the White City artifact (see Publishing: dist/index.html + the `__MODEL_BASE` line) and open it in Amit's side panel (Artifact tool, action `open`).
 - Amit asked to always work on `main`: commit and push straight to main (Pages deploys from it).
 
 - Make the change, build, take screenshots, look at them, iterate, then report briefly. The user wants results, not explanations.

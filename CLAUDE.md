@@ -106,6 +106,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build45.py | followers.js | v55: שכונת העוקבים — every Instagram follower adds a building (followers.json), bridge from the showcase deck (see v55 notes) |
 | build46.py | — | v56: phones get the HD skin for the player's own avatar (`wcIsPlayerRB`, 1024 px, kept out of the shrink pass via `__wcKeep`), `__TEXMAX` 1024 world textures on phones with deviceMemory ≥ 6 (else 512); app update flow in build_app/sw.js |
 | build47.py | — | v57: phones/iPads run the full PC renderer by default (`__MOB`, `__MTIER` ladder 0 full → 1 lite → 2 ultra in `wc-mtier`, one step down per load that crashed, back to full after 3 days; `?full`/`?lite`/`?ultra` and Settings quality override). `__wcNoPost()` switches on the PC colour grade as tone mapping when the governor turns POST off on touch. Test: `tests/mobilepc.js` (PC/phone/iPad same scene) |
+| build48.py | — | v58: wc-boot is cleared on pagehide/hidden, so closing, switching away or an update reload no longer counts as a crash; the tier key is now `wc-mtier2` (resets devices wrongly dropped by v57); lite tier REAL nearD 600 / loadD 900 and 72 % real cars. Test: `tests/realload.js [phone]` (counts real aircraft/cars at the showcase) |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
@@ -405,7 +406,7 @@ node tests/v24.js          # screenshots into shots/ (create the folder first: m
 - A backup copy of the game is a claude.ai artifact. GitHub Pages is the main home (see the top of this file).
   - Slug: `2eb6ba3d-9209-4f32-9970-a7848f595c70`
   - URL: https://claude.ai/artifact/6mZxJcE8TVEfWYxFHa6iuD
-  - Last published: גרסה 57. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
+  - Last published: גרסה 58. The page is `dist/index.html` with `<script>window.__MODEL_BASE="https://amitagiv.github.io/white-city/models/"</script>` added after `<head>`, because artifacts don't serve .glb files. Amit plays it in the Claude app's side panel, so republish it (Artifact tool, same URL) with every release. (see git log; always fetch the live `version` with `get_artifact` before publishing).
 - Publishing uses the claude.ai Artifacts tools (`publish_files`), which exist in Claude (Cowork / claude.ai) sessions and probably **not** in Claude Code. Two paths:
   - **Recommended:** develop and test here, then in a Cowork session say "publish C:\Development\white_city to my White City artifact".
     - Files: `dist/index.html` as `index.html`, plus `www/rb/*`, `www/env/*`, `www/tex/*` at the same relative paths.

@@ -8,3 +8,4 @@ __pycache__/
 app/
 app.zip
 www/nettest.html
+www/base.html

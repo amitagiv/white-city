@@ -763,14 +763,24 @@ const _m=new THREE.Matrix4(),_b1=new THREE.Vector3(),_b2=new THREE.Vector3(0,1,0
 function mat(o,ox,oy,sx,sy){_b1.set(o.rx,0,o.rz);_b3.set(o.nx,0,o.nz);_m.makeBasis(_b1,_b2,_b3);_m.scale(_s.set(sx||1,sy||1,1));_m.setPosition(o.x+o.rx*(ox||0),o.y+(oy||0),o.z+o.rz*(ox||0));return _m.elements.slice()}
 function init(){if(LITE3){window.__FAC3={SL:0,IM:{},arr:[]};return}
   const keep=[];
+  // balconies bucketed in an 8 m grid (was: every window tested against every balcony, ~19 s of startup)
+  const BG=new Map(),BC=8;let bR=0;
+  for(const B of BAL){const k=ck2(Math.floor(B[0]/BC)+2048,Math.floor(B[2]/BC)+2048);let c=BG.get(k);if(!c)BG.set(k,c=[]);c.push(B);bR=Math.max(bR,B[5]/2+1.7+.6)}
   for(const o of SL){if(o.st!=='s'){const px=o.x+o.nx*.35,pz=o.z+o.nz*.35;if(pushOut(px,pz,.12,o.y-.4).hit)continue;
-      let bad=false;for(const[bx,by,bz,nx,nz,len]of BAL){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break}}if(bad)continue}
+      let bad=false;const a0=Math.floor((o.x-bR)/BC),a1=Math.floor((o.x+bR)/BC),b0=Math.floor((o.z-bR)/BC),b1=Math.floor((o.z+bR)/BC);
+      chk:for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=BG.get(ck2(a+2048,b+2048));if(!c)continue;
+        for(const[bx,by,bz,nx,nz,len]of c){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break chk}}}
+      if(bad)continue}
     keep.push(o)}
   SL.length=0;SL.push(...keep);
-  // thermometer stairwells above apartment-block entrances
-  for(const D of INT.LIVE()){if(D.k!=='home'||D.ent||!D.nx&&!D.nz||D.floors<3||D.style===2)continue;const rx=D.nz,rz=-D.nx;
-    for(let i=SL.length-1;i>=0;i--){const o=SL[i];if(o.nx!==D.nx||o.nz!==D.nz||o.st==='s')continue;const along=(o.x-D.fx)*rx+(o.z-D.fz)*rz,off=(o.x-D.fx)*D.nx+(o.z-D.fz)*D.nz;if(Math.abs(off)<.3&&Math.abs(along)<(o.st===0?2.7:2.2))SL.splice(i,1)}
-    for(let k=1;k<D.floors;k++)SL.push({x:D.fx,y:D.y+k*3.2+1.6,z:D.fz,nx:D.nx,nz:D.nz,rx,rz,st:9})}
+  // thermometer stairwells above apartment-block entrances (slots looked up in a 4 m grid, removed by flag; same result and order as the old splice loop)
+  {const SG=new Map(),SC=4,add=o=>{const k=ck2(Math.floor(o.x/SC)+2048,Math.floor(o.z/SC)+2048);let c=SG.get(k);if(!c)SG.set(k,c=[]);c.push(o)};
+    for(const o of SL)add(o);let rm=false;
+    for(const D of INT.LIVE()){if(D.k!=='home'||D.ent||!D.nx&&!D.nz||D.floors<3||D.style===2)continue;const rx=D.nz,rz=-D.nx;
+      for(let a=Math.floor((D.fx-2.8)/SC);a<=Math.floor((D.fx+2.8)/SC);a++)for(let b=Math.floor((D.fz-2.8)/SC);b<=Math.floor((D.fz+2.8)/SC);b++){const c=SG.get(ck2(a+2048,b+2048));if(!c)continue;
+        for(const o of c){if(o._rm||o.nx!==D.nx||o.nz!==D.nz||o.st==='s')continue;const along=(o.x-D.fx)*rx+(o.z-D.fz)*rz,off=(o.x-D.fx)*D.nx+(o.z-D.fz)*D.nz;if(Math.abs(off)<.3&&Math.abs(along)<(o.st===0?2.7:2.2)){o._rm=1;rm=true}}}
+      for(let k=1;k<D.floors;k++){const o={x:D.fx,y:D.y+k*3.2+1.6,z:D.fz,nx:D.nx,nz:D.nz,rx,rz,st:9};SL.push(o);add(o)}}
+    if(rm){let j=0;for(let i=0;i<SL.length;i++)if(!SL[i]._rm)SL[j++]=SL[i];SL.length=j}}
   // per-slot matrices and choices
   for(const o of SL){const h=hs(o.x,o.y,o.z);o.lit=h<.38;o.sh=o.st===1?(h*7%1<.3?0:.18+(h*13%1)*.8):o.st===0?((h*5%1)<.45?(h*17%1)*.9:0):0;o.shx=(h*23%1)<.5?-1:1;
     o.M=mat(o);if(o.st===1)o.G=mat(o,0,-.08,1.62,1.72);else if(o.st===4)o.G=mat(o,0,0,2.16,2.0);else if(o.st===0)o.G=mat(o,0,0,3.2,1.18);else if(o.st===9)o.G=mat(o,0,0,.88,3.2);else o.G=mat(o,0,1.42,o.w,2.6);

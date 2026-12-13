@@ -487,6 +487,15 @@ const EYC=(()=>{
       for(const l of LU){const col={park:'#7fb069',garden:'#7fb069',forest:'#4f7d43',wood:'#4f7d43',playground:'#e2c06a',pitch:'#5aa04f',school:'#d9caa3',farmland:'#cdbf86',meadow:'#b9c27a',cemetery:'#a3ab95'}[l.c];if(col)fp(l.polys,col)}
       fp(SWp,'#c9c4b8');fp(RA,'#5d6166');fp(RDp,'#9a7b55');g.fillStyle='#b8664c';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
       for(const w of WAT)fp(w.polys,'#3ea3ae')}catch(e){console.error('EY map',e)}}
+  // a crisp map image of the whole town (land, fields, roads, every building) for the world map and the minimap
+  let MIMG=null;
+  function mapImg(){if(MIMG)return MIMG;const R=LITE?6:3,W=Math.ceil((B[1]-B[0])/R),H=Math.ceil((B[3]-B[2])/R),c=cvs(W,H),g=c.getContext('2d');
+    const s=12,w=Math.ceil((B[1]-B[0])/s),h=Math.ceil((B[3]-B[2])/s),m=cvs(w,h),mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const y=EYG.y(B[0]+(i+.5)*s,B[2]+(j+.5)*s);if(y===null||!(y>.2))continue;const k=(j*w+i)*4,t=Math.max(0,Math.min(1,y/70));
+      d[k]=176+30*t;d[k+1]=186+20*t;d[k+2]=124+14*t;d[k+3]=255}
+    mg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(m,0,0,W,H);g.globalCompositeOperation='source-atop';mapDraw(g,B[0],B[2],R);g.globalCompositeOperation='source-over';
+    MIMG={c,x:B[0],z:B[2],w:W*R,h:H*R};return MIMG}
+  setTimeout(()=>{try{mapImg()}catch(e){}},2500);
   // ray vs oriented boxes (third-person camera)
   function ray(ox,oy,oz,dx,dy,dz,best){const seen=new Set(),st=CELL/2;for(let s=0;s<=best+st;s+=st){const x=ox+dx*Math.min(s,best),z=oz+dz*Math.min(s,best),c=cells.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)));if(!c||!c.o)continue;
       for(const q of c.o){if(seen.has(q))continue;seen.add(q);const rx=ox-q.cx,rz=oz-q.cz,lx=rx*q.ca+rz*q.sa,lz=-rx*q.sa+rz*q.ca,ux=dx*q.ca+dz*q.sa,uz=-dx*q.sa+dz*q.ca;let t0=0,t1=best,a,b;
@@ -501,6 +510,6 @@ const EYC=(()=>{
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420,-700,0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
   try{window.__WLAB=(window.__WLAB||[]).concat(lab)}catch(e){}
-  return{groundC,update,park,lanes,name,mapDraw,ray,inBox,inEY,meshY,BL,ROADS,SIGNS,LIVE_ADD,OBB,TILES,DET,routes:()=>ELN,nearRoad}
+  return{mapImg,MIMG:()=>MIMG,groundC,update,park,lanes,name,mapDraw,ray,inBox,inEY,meshY,BL,ROADS,SIGNS,LIVE_ADD,OBB,TILES,DET,routes:()=>ELN,nearRoad}
 })();
 window.__EYC=EYC;

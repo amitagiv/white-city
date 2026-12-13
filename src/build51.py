@@ -28,9 +28,14 @@ R = [
  ("[1170,2002],[1066,-1500]);", "[1170,2002],[1066,-1500],[3423,-699],[3761,-1273],[3243,0],[3940,311],[2997,-2005]);"),
  # version label
  ("גרסה 60 · ארץ חיה: יבשה בכל המפה, כפרים, חיות, אנשים, שדות וכבישים · ",
-  "גרסה 61 · אבן יהודה: העיר האמיתית — כל בית, רחוב, בית ספר וגן משחקים · "),
- ("textContent='גרסה 60 · עולם פתוח", "textContent='גרסה 61 · עולם פתוח"),
- ("vb.textContent='גרסה 60'", "vb.textContent='גרסה 61'"),
+  "גרסה 61.1 · אבן יהודה על המפה: העיר האמיתית — כל בית, רחוב, בית ספר וגן משחקים · "),
+ ("textContent='גרסה 60 · עולם פתוח", "textContent='גרסה 61.1 · עולם פתוח"),
+ ("vb.textContent='גרסה 60'", "vb.textContent='גרסה 61.1'"),
+ ("q.imageSmoothingEnabled=true;q.drawImage(cv,X0,Z0,W*R,H*R);", "q.imageSmoothingEnabled=true;q.drawImage(cv,X0,Z0,W*R,H*R);try{const E=window.__EYC&&__EYC.mapImg();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}"),
+ ("mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R)}", "mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R);try{const E=window.__EYC&&__EYC.MIMG();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}}"),
+ ("['איפה אני',()=>", "['אבן יהודה',()=>{V.s=Math.max(V.s,.32);V.cx=3330;V.cz=-760;clampV();redraw()}],['איפה אני',()=>"),
+ ("const br=Math.max(4,Math.min(9,s*14));", "if(s<.35){const x=SX(3420),y=SZ(-700);q.fillStyle='#d23b3b';q.strokeStyle='#fff';q.lineWidth=2.5;q.beginPath();q.arc(x,y-22,11,PI,0);q.lineTo(x,y);q.closePath();q.fill();q.stroke();q.fillStyle='#fff';q.beginPath();q.arc(x,y-22,4,0,7);q.fill()}const br=Math.max(4,Math.min(9,s*14));"),
+
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

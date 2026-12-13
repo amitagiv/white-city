@@ -287,9 +287,18 @@ function clothStep(dt){
   for(let k=0;k<n;k++){const g=simSet[k];simCloth(g,h);writeCloth(g);g.ch.dirty=true}
   for(const c of CH.values())if(c.dirty){c.dirty=false;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
 }
-function clothCull(){const cx=camera.position.x,cz=camera.position.z;for(const c of CH.values()){const s=c.G.boundingSphere;c.m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)<260}}
-// settle all garments once so even distant laundry hangs naturally
-function preSettle(){const w=WIND.v;WIND.v=0;for(const g of CLOTH){for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g)}WIND.v=w;for(const c of CH.values())c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function clothCull(){const cx=camera.position.x,cz=camera.position.z;let t0=0;
+  for(const c of CH.values()){const s=c.G.boundingSphere,d=Math.hypot(s.center.x-cx,s.center.z-cz),v=d<260;
+    if(c.ns){if(v)settleCh(c);else if(d<360){if(!t0)t0=performance.now();if(t0>0&&performance.now()-t0<1.5)settleCh(c,t0);else t0=-1}}
+    c.m.visible=v}}
+// settle garments once so even distant laundry hangs naturally. Done lazily: a chunk is settled the moment it comes into view
+// (clothCull runs before every render), and chunks 260-360 m away are pre-settled within a 1.5 ms/frame budget so that rarely
+// happens on screen. Wind is off while settling, so the pose is exactly the same as settling everything at load.
+function settleCh(c,t0){const w=WIND.v;WIND.v=0;let left=false;
+  for(const g of c.list){if(g.st)continue;if(t0&&performance.now()-t0>1.5){left=true;break}for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g);g.st=1}
+  WIND.v=w;c.ns=left;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function preSettle(){for(const c of CH.values()){c.ns=true;c.m.visible=false}}
+function settleAll(){for(const c of CH.values())if(c.ns)settleCh(c)}
 
 /* ---------- rigid props (bins, cardboard boxes) ---------- */
 const BODIES=[],GRID=new Map(),GK=(x,z)=>Math.floor(x/6)*4096+Math.floor(z/6);
@@ -375,7 +384,7 @@ return{
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},
   update(dt){NT=game.time;updateWind(game.time);leavesStep(dt);propsStep(dt);treeContacts(dt)},
   frame(dt){updateWind(game.time);treesFrame();leavesFrame();clothCull();if(dt>0)clothStep(dt)},
-  hit,blast,spawnLeaf,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
+  hit,blast,spawnLeaf,settleAll,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
 };
 })();
 window.__NAT=NAT;

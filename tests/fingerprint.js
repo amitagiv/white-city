@@ -17,6 +17,9 @@ const r=await p.evaluate(()=>{
   __wc.scene.traverse(o=>{if(!o.isMesh&&!o.isLine&&!o.isPoints)return;meshes++;const G=o.geometry;if(!G||seen.has(G))return;seen.add(G);
     const P=G.attributes&&G.attributes.position;if(P){verts+=P.count;const A=P.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i]);g.add(A.length)}
     if(o.isInstancedMesh){g.add(o.count);const A=o.instanceMatrix.array,st=Math.max(1,Math.floor(A.length/2000));for(let i=0;i<A.length;i+=st)g.add(A[i])}});
+  // laundry pose (chunks far from the camera, never live-simulated): lazy settling must give the same pose
+  try{const N=window.__NAT;if(N.settleAll)N.settleAll();const cx=__wc.camera.position.x,cz=__wc.camera.position.z,h=H();let n=0;
+    for(const g of N.CLOTH){if(Math.hypot(g.x-cx,g.z-cz)<400)continue;n++;for(let i=0;i<g.p.length;i+=7)h.add(g.p[i])}out.cloth=N.CLOTH.length+'/'+n+':'+h.v}catch(e){out.cloth='err '+e.message}
   out.meshes=meshes;out.verts=verts;out.geo=g.v;
   try{const L=window.__INT&&__INT.LIVE?__INT.LIVE():[];const h=H();for(const D of L){h.add(D.fx||D.x||0);h.add(D.fz||D.z||0)}out.doors=L.length+':'+h.v}catch(e){out.doors='err'}
   gc();gc();out.heapMB=Math.round(performance.memory.usedJSHeapSize/1e6);out.tex=__wc.renderer.info.memory.textures;out.geos=__wc.renderer.info.memory.geometries;return out});

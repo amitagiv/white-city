@@ -281,17 +281,27 @@ const EYC=(()=>{
     tri(c1,c2,r2);tri(c1,r2,r1);tri(c3,c4,r1);tri(c3,r1,r2);tri(c4,c1,r1);tri(c2,c3,r2);
     // soffit
     const k=G.p.length/3,SC=C('#d9d4ca');for(const q of[c1,c2,c3,c4])G.v(q[0],q[1]-.02,q[2],0,-1,0,SC,0,0);G.i.push(k,k+1,k+2,k,k+2,k+3,k,k+2,k+1,k,k+3,k+2)}
+  function polyRoof(G,P,A,y,col){const n=P.length,O=inset(P,-.45);let d=Math.max(1.4,Math.min(3.4,Math.sqrt(A)*.2)),I=inset(P,d);for(let t=0;t<5&&I.some(q=>!pip(P,q[0],q[1]));t++){d*=.7;I=inset(P,d)}const rh=(d+.45)*.55;col=col||WHITE;
+    const tri=(A_,Bp,Cp)=>{const ux=Bp[0]-A_[0],uy=Bp[1]-A_[1],uz=Bp[2]-A_[2],vx=Cp[0]-A_[0],vy=Cp[1]-A_[1],vz=Cp[2]-A_[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;let Q=[A_,Bp,Cp];if(ny<0){Q=[A_,Cp,Bp];nx=-nx;ny=-ny;nz=-nz}const l=Math.hypot(nx,ny,nz)||1;
+      const k=G.p.length/3,ex=-nz,ez=nx,el=Math.hypot(ex,ez)||1;for(const q of Q)G.v(q[0],q[1],q[2],nx/l,ny/l,nz/l,col,(q[0]*ex+q[2]*ez)/el/1.1,(q[1]-y)/1.1*1.6);G.i.push(k,k+1,k+2)};
+    for(let i=0;i<n;i++){const j=(i+1)%n,a=[O[i][0],y,O[i][1]],c=[O[j][0],y,O[j][1]],e=[I[j][0],y+rh,I[j][1]],f=[I[i][0],y+rh,I[i][1]];tri(a,c,e);tri(a,e,f)}
+    cap(G,I,y+rh,col,1.1)}
   const PLINTH=C('#b8b0a0'),PARA=C('#efece5');
   const SIGNQ=[];
   for(const b of BL){if(b.k!=='greenhouse'&&b.k!=='shed'&&b.k!=='industrial'){const S=schOf(b);if(S&&(b.k==='school'||b.k==='public'||b.k==='sports'||b.k==='house'||b.k==='commercial'))b.sch=S}}
   const AISB=BL.filter(b=>b.sch&&b.sch.ais);
   for(const b of BL){const P=b.P,n=P.length;let gnd=1e9,flo=-1e9;for(const q of P){const y=meshY(q[0],q[1]);gnd=Math.min(gnd,y);flo=Math.max(flo,y)}
-    const fk=facOf(b),base=flo+(b.k==='greenhouse'||b.k==='shed'?.05:.3),top=base+b.h,wc=C(pk(WALLC[fk]||WALLC.res));b.gnd=gnd;b.base=base;b.top=top;b.fk=fk;
-    {const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
+    const RF=typeof EYRF!=='undefined'?EYRF[b.i]:0;let fk=facOf(b);
+    // v72: the real roof (aerial reference): red tiles keep a tiled style, flat roofs a flat one
+    if(RF&&b.k==='house'&&!b.sch){if(RF[0]===1&&(fk==='mod'||fk==='modw'))fk='res2';else if(RF[0]!==1&&fk==='tus')fk='stone'}
+    const base=flo+(b.k==='greenhouse'||b.k==='shed'?.05:.3),top=base+b.h,wc=C(pk(WALLC[fk]||WALLC.res));b.gnd=gnd;b.base=base;b.top=top;b.fk=fk;
+    if(RF&&fk!=='ais'){if(RF[0]===1){const r=minRect(P);if(b.A/r.A>.84&&Math.min(r.w,r.d)<26){b.roof=1;b.rect=[r.cx,r.cz,r.w,r.d,r.ang]}else b.roof=4}else b.roof=0}
+    else{const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
       if((fk==='mod'||fk==='modw')&&b.roof===1)b.roof=0}
+    const rfC=RF?C(RF[0]===2?RF[7]:RF[0]===3?0x34404f:RF[1]):null,rtC=RF&&(RF[0]===1||RF[0]===2)?C(RF[1]):null;
     const aisCap=fk==='ais'&&b.roof!==1&&b.i!==66;
-    const flat=b.roof!==1,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
+    const flat=b.roof!==1&&b.roof!==4,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
     const shopGF=b.k==='commercial'||(b.k==='public'&&b.A>500&&hs(b.cx,1)<.4);
     let maxL=0;if(fk==='mod')for(let i=0;i<n;i++)maxL=Math.max(maxL,Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1]));
     for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;const[nx,nz]=outN(a,c);
@@ -308,13 +318,15 @@ const EYC=(()=>{
       if(para){const G=tb(b.cx,b.cz,'w_plain');G.quad([a[0],top,a[1]],[c[0],top,c[1]],[c[0],top+para,c[1]],[a[0],top+para,a[1]],nx,0,nz,wc,[0,.15,L/3.4,.15,L/3.4,.6,0,.6])}}
     if(para){const I=inset(P,.22),G=tb(b.cx,b.cz,'w_plain');for(let i=0;i<n;i++){const a=I[i],c=I[(i+1)%n],[nx,nz]=outN(a,c);G.quad([c[0],top,c[1]],[a[0],top,a[1]],[a[0],top+para,a[1]],[c[0],top+para,c[1]],-nx,0,-nz,wc,[0,.2,.1,.2,.1,.5,0,.5]);
         const o=P[i],o2=P[(i+1)%n];G.quad([a[0],top+para,a[1]],[c[0],top+para,c[1]],[o2[0],top+para,o2[1]],[o[0],top+para,o[1]],0,1,0,PARA,[0,.3,.01,.3,.01,.31,0,.31])}
-      cap(tb(b.cx,b.cz,'roofF'),I,top+.02,C(pk(['#d8d5cd','#cfcac0','#e2dfd8','#bdb8ad'])),4)}
+      {const pc=C(pk(['#d8d5cd','#cfcac0','#e2dfd8','#bdb8ad']));cap(tb(b.cx,b.cz,'roofF'),I,top+.02,rfC||pc,4)}
+      if(RF&&RF[0]===2){const ca=Math.cos(RF[6]),sa=Math.sin(RF[6]);hipRoof(tb(b.cx,b.cz,'roofT'),[b.cx+RF[2],b.cz+RF[3],RF[4],RF[5],RF[6]],top+.02,rtC,.3)}}
     else if(aisCap){const O=inset(P,-1.4),G=tb(b.cx,b.cz,'roofF'),tc=C(pk(['#d6c4a0','#cfbd98','#dacaa8']));cap(G,O,top+.35,tc,3);const k0=G.p.length/3;
       for(let i=0;i<n;i++){const a=O[i],c=O[(i+1)%n],[nx,nz]=outN(a,c);tb(b.cx,b.cz,'det').quad([a[0],top+.05,a[1]],[c[0],top+.05,c[1]],[c[0],top+.4,c[1]],[a[0],top+.4,a[1]],nx,0,nz,C('#6b4a2e'))}
       {const Gd=tb(b.cx,b.cz,'det'),v=O.map(q=>new THREE.Vector2(q[0],q[1]));let t=[];try{t=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){}const k=Gd.p.length/3,SC=C('#8a6a4a');
         for(const q of O)Gd.v(q[0],top+.04,q[1],0,-1,0,SC,0,0);for(const f of t){const p_=Gd.p,ax=p_[(k+f[0])*3],az=p_[(k+f[0])*3+2],cy=(p_[(k+f[1])*3+2]-az)*(p_[(k+f[2])*3]-ax)-(p_[(k+f[1])*3]-ax)*(p_[(k+f[2])*3+2]-az);if(cy>=0)Gd.i.push(k+f[0],k+f[2],k+f[1]);else Gd.i.push(k+f[0],k+f[1],k+f[2])}}}
-    else if(flat)cap(tb(b.cx,b.cz,b.k==='greenhouse'?'w_gh':'roofF'),P,top,b.k==='greenhouse'?WHITE:C(pk(['#c9c6be','#b6b2a9','#d4d1c9'])),4);
-    else{cap(tb(b.cx,b.cz,'roofF'),P,top,C('#9a958b'),4);hipRoof(tb(b.cx,b.cz,fk==='ais'?'roofF':'roofT'),b.rect,top,fk==='ais'?C(pk(['#d6c4a0','#cfbd98','#dacaa8'])):fk==='old'?C(pk(['#f4e0d4','#e9d0c0','#ffffff'])):C(pk(['#ffffff','#f1e2db','#e8dccf','#f6ece6','#d9c7c0'])),fk==='ais'?1.6:fk==='tus'?.75:.5)}
+    else if(b.roof===4){cap(tb(b.cx,b.cz,'roofF'),P,top,C('#9a958b'),4);polyRoof(tb(b.cx,b.cz,'roofT'),P,b.A,top,rtC)}
+    else if(flat){const pc=C(pk(['#c9c6be','#b6b2a9','#d4d1c9']));cap(tb(b.cx,b.cz,b.k==='greenhouse'?'w_gh':'roofF'),P,top,b.k==='greenhouse'?WHITE:rfC||pc,4);if(RF&&RF[0]===2)hipRoof(tb(b.cx,b.cz,'roofT'),[b.cx+RF[2],b.cz+RF[3],RF[4],RF[5],RF[6]],top+.02,rtC,.3)}
+    else{cap(tb(b.cx,b.cz,'roofF'),P,top,C('#9a958b'),4);hipRoof(tb(b.cx,b.cz,fk==='ais'?'roofF':'roofT'),b.rect,top,fk==='ais'?C(pk(['#d6c4a0','#cfbd98','#dacaa8'])):fk==='old'?C(pk(['#f4e0d4','#e9d0c0','#ffffff'])):(c=>rtC||c)(C(pk(['#ffffff','#f1e2db','#e8dccf','#f6ece6','#d9c7c0']))),fk==='ais'?1.6:fk==='tus'?.75:.5)}
     // roof gear: Israeli solar water heaters (דוד שמש), black water tanks, AC compressors on the walls
     if(flat&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')){const ns=b.k==='apartments'?Math.min(8,Math.round(b.A/90)):1+(hs(b.cx,b.cz*.3)<.3?1:0);
       for(let s=0;s<ns;s++){const t=(s+.5)/ns,q=P[Math.floor(t*n)%n],x=b.cx+(q[0]-b.cx)*.45,z=b.cz+(q[1]-b.cz)*.45;SOL.push([x,top+.02,z])}
@@ -333,7 +345,7 @@ const EYC=(()=>{
           const k=kind==='house'||kind==='kindergarten'?'house':kind==='apartments'?'home':'office';
           LIVE_ADD.push({x:b.cx,z:b.cz,w:b.rect?b.rect[2]:Math.sqrt(b.A),d:b.rect?b.rect[3]:Math.sqrt(b.A),y:GY(dx+nx*1.1,dz+nz*1.1),floors:Math.max(1,Math.round(b.h/3.05)),style:k==='office'?4:1,kind:k,k,
             nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,seed:Math.floor(hs(b.cx,b.cz)*1e6),ent:true,name:b.n||undefined,ey:1})}}}
-    collide(b,top+para+(b.roof===1?3:0),gnd)}
+    collide(b,top+para+(b.roof===1||b.roof===4?3:0),gnd)}
   // shop / institution signs on the facade facing the street (real names)
   const SIGNS=[];{const seen=new Set();for(const s of D.S){const b=BL[s[0]];if(!b||b.de===undefined)continue;const key=s[0]+'|'+s[1];if(seen.has(key))continue;seen.add(key);SIGNS.push({b,t:NM[s[1]],cat:s[2]||''})}
     for(const b of BL)if(b.n&&(b.k==='school'||b.k==='public'||b.k==='commercial'||b.k==='sports')&&!SIGNS.some(q=>q.b===b))SIGNS.push({b,t:b.n,cat:b.k})}

@@ -72,11 +72,12 @@ function cafe(K,R,sh){const W=10,D=11,H=3.7,dark=sh.v==='landwer';room(K,sh,W,D,
   person(K,-2.6,8.8,Math.PI);person(K,1.9,8.8,Math.PI);person(K,0,6.6,0);person(K,-W/2+.75,2.6,P2,true);person(K,2.6,3.6,Math.PI,true);person(K,1.75,5.4,P2,true);walkNPC(K,-1,2,1,5)}
 function rest(K,R,sh){const W=11,D=13,H=3.9,fast=sh.v==='fast';room(K,sh,W,D,H,{floor:fast?TX.tile:TX.parquet,rep:fast?1.1:1.8,fcol:fast?'#ffffff':'#9c7b5c',wc:fast?'#fff4dc':'#d9cbb5',ceil:fast?'#f7f3ea':'#2b2a28'});
   if(fast){SB(K,6,1.05,.8,0,.525,8.6,sh.bg);B(K,6.1,.05,.9,0,1.07,8.6,'#f1f1f1');for(const x of[-2,0,2])till(K,x,1.09,8.6,Math.PI);
-    for(let i=0;i<3;i++){screen(K,-2.6+i*2.6,2.05,D-.2,2.3,1.05,Math.PI,'#2a1a0a');sign(K,['שניצל בלאפה ₪42\nקציצות של אמא ₪46','המבורגר ₪49\nצ\'יפס ₪18','שתייה ₪10\nמילקשייק ₪22'][i],'#3a1d00','#ffd166',2.2,1.0,-2.6+i*2.6,2.05,D-.25,Math.PI)}
+    for(let i=0;i<3;i++){screen(K,-2.6+i*2.6,2.05,D-.2,2.3,1.05,Math.PI,'#2a1a0a');sign(K,(sh.name.includes('פלאפל')?['פלאפל בפיתה ₪18\nפלאפל בלאפה ₪24','סביח ₪28\nצ\'יפס ₪14','שתייה ₪8\nלימונענע ₪12']:sh.name.includes('Starving')?['סמאש בורגר ₪54\nדאבל ₪68','צ\'יפס ₪18\nטבעות בצל ₪22','שתייה ₪10\nמילקשייק ₪24']:['שניצל ופירה ₪52\nקציצות של אמא ₪48','מרק עוף ₪28\nאורז ושעועית ₪16','שתייה ₪10\nעוגה של אמא ₪18'])[i],'#3a1d00','#ffd166',2.2,1.0,-2.6+i*2.6,2.05,D-.25,Math.PI)}
     B(K,6,.05,.8,0,.95,10.6,'#c9ccd0');glowBox(K,5.6,.05,.4,0,1.85,10.6,'#ffb347');for(let i=0;i<8;i++)B(K,.4,.12,.3,-2.4+i*.7,1.0,10.6,pk(R,['#d9a066','#7b3f20','#f3d9a4','#5c8a3a']));
     for(const[x,z]of[[-3.6,2.4],[-3.6,4.6],[3.6,2.4],[3.6,4.6],[-1.8,6],[1.8,6]])set4(K,x,z,'#f5f5f5',sh.bg,true);
     person(K,-2,9.4,Math.PI);person(K,0,9.4,Math.PI);person(K,0,11.2,0);person(K,-.4,7.4,0);person(K,.4,6.8,0);person(K,-3.6,3.2,Math.PI,true);person(K,3.6,1.6,0,true)}
-  else{SB(K,.8,1.1,6.5,-W/2+1.6,.55,6.5,'#3b2a20');B(K,.95,.05,6.6,-W/2+1.6,1.12,6.5,'#1b1b1b');for(let i=0;i<6;i++)stool(K,-W/2+2.45,4+i*1.0,'#8a6a4a');
+  else{if(sh.v==='sushi'){SB(K,.7,1.0,6.5,-W/2+2.9,.5,6.5,'#1b1b1b');glowBox(K,.5,.3,6.2,-W/2+2.9,1.18,6.5,'#eaf6ff');glassM(K,.55,.35,6.3,-W/2+2.9,1.2,6.5);for(let i=0;i<24;i++){const z=3.6+i*.25;CY(K,.05,.05,.05,-W/2+2.85,1.08,z,pk(R,['#f08a5d','#ffffff','#e63946','#2b2b2b']),10)}sign(K,'סושי · רולים · ראמן','#111','#e63946',2.4,.42,-W/2+.12,2.8,6.5,P2)}
+    SB(K,.8,1.1,6.5,-W/2+1.6,.55,6.5,'#3b2a20');B(K,.95,.05,6.6,-W/2+1.6,1.12,6.5,'#1b1b1b');for(let i=0;i<6;i++)stool(K,-W/2+2.45,4+i*1.0,'#8a6a4a');
     for(let i=0;i<4;i++){B(K,.3,.03,6.5,-W/2+.25,1.3+i*.45,6.5,'#5a3c24');for(let k=0;k<26;k++)CY(K,.04,.045,.26+R()*.1,-W/2+.25,1.45+i*.45,3.4+k*.24,pk(R,['#2d6a4f','#7b2d26','#d4a373','#1b263b','#e9edc9','#6d597a']),8)}
     glowBox(K,.04,1.9,6.5,-W/2+.12,2.1,6.5,'#ffcf8a');for(const z of[4,6.5,9])pend(K,-W/2+1.6,z,H,'#b08d57',.9);
     B(K,5,1.1,.3,2.0,.55,D-2.6,'#5a5753');B(K,5,.05,.6,2.0,1.12,D-2.6,'#c9ccd0');glowBox(K,4.6,.08,.3,2.0,2.1,D-2.6,'#ff8c42');for(let i=0;i<5;i++)K.L.push({g:new THREE.CylinderGeometry(.22,.22,.03,16),m:T_(.2+i*.9,1.16,D-2.6),c:C('#f4f1ea')});
@@ -199,6 +200,28 @@ function clinic(K,R,sh){const W=8,D=11,H=3.3;room(K,sh,W,D,H,{floor:TX.terr,rep:
   B(K,.6,.04,.4,-.9,1.0,z+.2,'#f4f4f4');CY(K,.04,.04,.9,-.9,.5,z+.2,'#9aa1a7',6);SB(K,3,.9,.6,0,.45,D-.35,'#ffffff');B(K,3.1,.04,.7,0,.92,D-.35,'#cfe3e8');B(K,3,.7,.35,0,2.1,D-.25,'#f4f8f8');
   glowBox(K,.8,.6,.04,-2.8,1.8,D-.15,'#e8f4ff');person(K,.9,z-.3,-P2);person(K,0,z,Math.PI,true);
   for(const x of[-2,2])for(const z_ of[2,4.5,8,10])lamp(K,x,H-.01,z_);K.lights=[[0,H-.4,3],[0,H-.4,8.4]]}
+function pharm(K,R,sh){const W=10,D=13,H=3.6;room(K,sh,W,D,H,{floor:TX.terr,rep:3,fcol:'#f4f4f2',wc:'#f7f7f5',ceil:'#f2f2f0'});const PP=['#ffffff','#f9a8d4','#93c5fd','#fde68a','#d1131f','#a7f3d0','#e5e7eb','#c4b5fd'];
+  for(const x of[-2.4,0,2.4])for(const s of[-1,1])shelves(K,R,x+s*.24,6.2,4.6,s>0?P2:-P2,{lv:5,d:.42,h:1.7,pal:PP});
+  for(let k=0;k<3;k++)shelves(K,R,-W/2+.3,3+k*2.4,2.3,P2,{lv:6,d:.35,h:2.2,pal:PP});glowBox(K,.04,.08,7.2,-W/2+.12,2.35,5.4,'#ffffff');
+  SB(K,4,1.05,.8,1.5,.525,D-1.6,'#ffffff');B(K,4.1,.05,.9,1.5,1.07,D-1.6,sh.fg);for(let k=0;k<3;k++)shelves(K,R,.2+k*1.3,D-.3,1.25,Math.PI,{lv:6,d:.3,h:2.3,pal:['#ffffff','#e5e7eb','#bfdbfe']});
+  glowBox(K,.5,.5,.06,-1.4,2.6,D-.15,'#16a34a');sign(K,'מרשמים',sh.fg,'#ffffff',1.4,.4,1.5,2.7,D-1.25,Math.PI);till(K,1.0,1.09,D-1.6,Math.PI);till(K,2.2,1.09,D-1.6,Math.PI);person(K,1.0,D-1.0,Math.PI);person(K,2.2,D-1.0,Math.PI);
+  SB(K,1.8,.95,.7,3.6,.475,1.6,sh.fg);till(K,3.6,.97,1.6,-P2);person(K,4.3,1.6,-P2);walkNPC(K,-1.2,3,-1.2,9);walkNPC(K,1.2,3,1.2,9);person(K,1.5,D-2.4,0);
+  for(const x of[-3,0,3])for(const z of[2.5,6,9.5])lamp(K,x,H-.01,z)}
+function gym(K,R,sh){const W=16,D=20,H=4.6;room(K,sh,W,D,H,{floor:TX.carpet,rep:1,fcol:'#3a3d40',wc:'#e8e8e6',ceil:'#232528',noWin:true});for(const s of[-1,1])win(K,'z0',0,s*4.5,1.7,5.5,2.6);
+  B(K,.04,2.2,D-6,W/2-.12,1.3,D/2+2,'#8fa4ad');B(K,W-.4,.5,.04,0,H-.35,D-.13,sh.fg);
+  for(let k=0;k<6;k++){const x=-6+k*1.6,z=4.2;B(K,.8,.25,1.9,x,.12,z,'#1b1b1b');B(K,.6,.03,1.6,x,.26,z,'#333');for(const s of[-1,1])B(K,.05,1.2,.05,x+s*.36,.8,z-.85,'#9aa1a7');B(K,.8,.35,.12,x,1.4,z-.9,'#1b1b1b');B(K,.5,.25,.02,x,1.45,z-.83,'#3a78c2',K.G);solid(K,x-.4,x+.4,z-1,z+1,1.5);if(k%2==0)person(K,x,z,PI);}
+  for(let k=0;k<2;k++){const x=-5+k*3.2,z=10;for(const s of[-1,1])B(K,.1,2.4,.1,x+s*.6,1.2,z,'#c6ff00');B(K,1.9,.05,.05,x,1.5,z-.1,'#c0c0c0');for(const s of[-1,1])CY(K,.22,.22,.05,x+s*.85,1.5,z-.1,'#111',14);B(K,1.6,.04,1.6,x,.02,z,'#2b2b2b');solid(K,x-.7,x+.7,z-.2,z+.2,2.4)}
+  B(K,3.6,.7,.5,4,.35,D-1,'#2b2e31');for(let k=0;k<10;k++)for(const y of[.45,.82])CY(K,.07,.07,.32,2.4+k*.35,y,D-1,'#1b1b1b',10);solid(K,2.2,5.8,D-1.3,D-.7,1);
+  for(let k=0;k<3;k++){const x=2.5+k*1.6,z=8.5;B(K,.7,.35,2.3,x,.18,z,'#d8d2c8');B(K,.6,.1,.6,x,.4,z-.3,'#1b1b1b');B(K,.6,.04,.04,x,.9,z+1.05,'#9aa1a7');solid(K,x-.35,x+.35,z-1.15,z+1.15,.45)}
+  sign(K,'בר רפורמר · פילאטיס · יוגה','#0d0d0d',sh.fg,2.8,.4,4,2.6,6.9,0);
+  SB(K,3,1.05,.7,-5.5,.525,D-1.3,'#2b2e31');B(K,3.1,.05,.8,-5.5,1.07,D-1.3,sh.fg);B(K,.6,.4,.4,-6.4,1.3,D-1.3,'#c0c4c8');for(const x of[-6.4,-5.2,-4.2])stool(K,x,D-2.3,'#c6ff00');sign(K,'LIFT CAFE · שייקים · קפה','#0d0d0d',sh.fg,2.6,.4,-5.5,2.4,D-.16,Math.PI);person(K,-5.5,D-.7,Math.PI);person(K,-5.2,D-2.3,PI,true);
+  walkNPC(K,-6,13,4,15);person(K,-5,10.6,PI);person(K,4.1,8.2,0);for(let x=-6;x<=6;x+=3)for(let z=3;z<=18;z+=5)lamp(K,x,H-.01,z);K.lights=[[0,H-.5,5],[0,H-.5,13],[-5,H-.5,D-2]];K.bright=true}
+function laundry(K,R,sh){const W=7,D=10,H=3.3;room(K,sh,W,D,H,{floor:TX.btile,rep:.8,fcol:'#e8eef0',wc:'#f3f7f9',ceil:'#f2f5f6'});
+  for(let k=0;k<6;k++){const z=2.2+k*1.05;for(const st of[0,1]){const y=.45+st*.95;B(K,.85,.9,.95,-W/2+.5,y,z,'#f4f6f7');K.L.push({g:new THREE.CylinderGeometry(.3,.3,.05,20),m:TR(-W/2+.95,y+.05,z,0,0,P2),c:C('#9aa1a7')});K.L.push({g:new THREE.CylinderGeometry(.24,.24,.06,20),m:TR(-W/2+.96,y+.05,z,0,0,P2),c:C('#2b3a44')});glowBox(K,.02,.06,.16,-W/2+.94,y+.38,z+.25,'#68e06f')}solid(K,-W/2,-W/2+.95,z-.5,z+.5,1.9)}
+  sqtable(K,1.8,4.5,1.2,2.4,'#e8e4da');for(let i=0;i<6;i++)B(K,.4,.08,.35,1.6+(i%2)*.4,.8+Math.floor(i/2)*.08,3.8+i*.25,pk(R,PC));
+  B(K,1.6,.45,.45,W/2-.5,.23,7.6,'#3d4b5c');for(let k=0;k<2;k++)person(K,W/2-.5,7.3+k*.6,-P2,true);
+  SB(K,2,1.0,.7,1.2,.5,D-1,'#ffffff');till(K,1.5,1.02,D-1,Math.PI);person(K,1.2,D-.4,Math.PI);for(let k=0;k<8;k++)B(K,.5,1.2,.05,W/2-.4,1.6,4.4+k*.3,pk(R,['#1d3557','#e5e7eb','#9ca3af','#111']));B(K,.04,.04,2.6,W/2-.4,2.25,5.45,'#9aa1a7');solid(K,W/2-.7,W/2,4.2,6.8,2.3);
+  for(const x of[-1.5,1.5])for(const z of[2.5,5.5,8.5])lamp(K,x,H-.01,z);person(K,-1,3,PI)}
 function ESHOP(K,R,D){const sh=D.sh||{cat:'office',name:D.name||'חנות',bg:'#333',fg:'#fff'};
-  const f={pizza,cafe,rest,fish,deli,fashion,barber,bank,office,florist,super:superm,cinema,books,clinic}[sh.cat]||office;f(K,R,sh)}
+  const f={pizza,cafe,rest,fish,deli,fashion,barber,bank,office,florist,super:superm,cinema,books,clinic,pharm,gym,laundry}[sh.cat]||office;f(K,R,sh)}
 return ESHOP})();

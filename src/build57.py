@@ -12,9 +12,9 @@ R = [
  ("for(const b of BL)if(b.n&&(b.k==='school'||", "for(const b of BL)if(b.n&&b.i!==1115&&b.i!==1267&&(b.k==='school'||"),
  ("if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5", "if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1"),
  ("גרסה 66 · מרכז קרסו כמו בתמונות: קומות מעוגלות, גלריה עם מעקה זכוכית וגג \"צלחת\" לבן · כיפת בית הספר האמריקאי · הכיכר בדרך רבין · ",
-  "גרסה 67 · החנויות האמיתיות של מרכז קרסו וקניון אבן יהודה: שלטים, דלתות ופנים מלא לכל חנות · "),
- ("textContent='גרסה 66 · עולם פתוח", "textContent='גרסה 67 · עולם פתוח"),
- ("vb.textContent='גרסה 66'", "vb.textContent='גרסה 67'"),
+  "גרסה 68 · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · "),
+ ("textContent='גרסה 66 · עולם פתוח", "textContent='גרסה 68 · עולם פתוח"),
+ ("vb.textContent='גרסה 66'", "vb.textContent='גרסה 68'"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

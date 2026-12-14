@@ -1,0 +1,6 @@
+[["ey66_karaso","__go(9);__wc.exitCar(true);__wc.game.hour=11;const g=__wc.groundY,h=__wc.player.hum;const b=__EYC.BL[1115];const x=b.door[0]+b.dn[0]*30,z=b.door[1]+b.dn[1]*30;h.x=x;h.z=z;h.y=g(x,z)+1;window.__cam=T=>[new T.Vector3(x+b.dn[1]*14,g(x,z)+3,z-b.dn[0]*14),new T.Vector3(b.cx,g(b.cx,b.cz)+5,b.cz),60]",50000],
+ ["ey66_karaso2","const g=__wc.groundY;const b=__EYC.BL[1115];const x=b.cx+38,z=b.cz-30;window.__cam=T=>[new T.Vector3(x,g(x,z)+9,z),new T.Vector3(b.cx,g(b.cx,b.cz)+5,b.cz),60]",15000],
+ ["ey66_karaso_eve","__wc.game.hour=19.3;const g=__wc.groundY;const b=__EYC.BL[1115];const x=b.door[0]+b.dn[0]*30,z=b.door[1]+b.dn[1]*30;window.__cam=T=>[new T.Vector3(x-b.dn[1]*12,g(x,z)+3,z+b.dn[0]*12),new T.Vector3(b.cx,g(b.cx,b.cz)+5,b.cz),60]",15000],
+ ["ey66_ais","__wc.game.hour=11;const g=__wc.groundY,h=__wc.player.hum;h.x=3119;h.z=-300;h.y=g(h.x,h.z)+1;window.__cam=T=>[new T.Vector3(3060,g(3060,-470)+75,-470),new T.Vector3(3080,g(3080,-350),-350),62]",40000],
+ ["ey66_dome","const g=__wc.groundY;window.__cam=T=>[new T.Vector3(3150,g(3150,-295)+6,-295),new T.Vector3(3119,g(3119,-342)+6,-342),62]",10000],
+ ["ey66_round","const g=__wc.groundY,h=__wc.player.hum;h.x=3257;h.z=-470;h.y=g(h.x,h.z)+1;window.__cam=T=>[new T.Vector3(3200,g(3200,-500)+40,-500),new T.Vector3(3257,g(3257,-422),-422),60]",30000]]

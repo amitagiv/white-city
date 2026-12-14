@@ -1,0 +1,99 @@
+  // ---------------------------------------------------------------- v67: the real shops of המרכז של קרסו (B1115) and קניון אבן יהודה (B1267).
+  // Each shop (names from OpenStreetMap / Overture, positions projected from the POI onto the shop glass and spread along it) gets
+  // its own glass door, a lit brand fascia sign, a hanging blade sign under the gallery, category street furniture (parasols in the
+  // brand colour, barber pole, ATM, flower buckets, trolleys, film posters) and a walk-in interior (ESHOP in the INT scope).
+  {const T0=performance.now(),P2=Math.PI/2;
+    const SH=[
+      [1115,'סטופמרקט','super','#d71920','#ffffff','סופרמרקט','stop',30.0,0.0],
+      [1115,'סופר-פארם','pharm','#ffffff','#d1131f','פארם','sp',26.6,13.9],
+      [1115,'מכבי שירותי בריאות','clinic','#00539b','#ffffff','מרפאה','maccabi',17.0,24.7],
+      [1115,'קפה שטמפפר במושבה','cafe','#3b2a20','#f1e4c8','בית קפה','stamp',3.6,29.8],
+      [1115,'בוטיק סנטרל','rest','#1f1f1f','#e8d6a8','מסעדה ובר','',-10.6,28.1],
+      [1115,'בוקה','cafe','#f2e3c6','#7a3b1e','בית קפה ומאפה','',-22.5,19.9],
+      [1115,'סימאקי סושי','rest','#111111','#e63946','סושי בר','sushi',-29.1,7.2],
+      [1115,'שוק הרצל','deli','#2e7d32','#fff8e1','מעדנייה ושוק','',-29.1,-7.2],
+      [1115,'הקולה בעיר','deli','#7b1e1e','#fff3df','מעדנייה','',-22.5,-19.9],
+      [1115,'האחות הקטנה','pizza','#c62828','#ffffff','פיצרייה','',-10.6,-28.1],
+      [1115,'פלאפל בריבוע','rest','#2e7d32','#ffd54f','פלאפל','fast',3.6,-29.8],
+      [1115,'Starving','rest','#1a1a1a','#ffb300','המבורגר','fast',17.0,-24.7],
+      [1115,'אמא אלופה','rest','#f4b400','#3a1d00','אוכל ביתי','fast',26.6,-13.9],
+      [1267,'קולנוע לב','cinema','#141414','#e2231a','קולנוע · 3 אולמות','',30.0,0.0],
+      [1267,'LIFT','gym','#0d0d0d','#c6ff00','חדר כושר · סטודיו · בית קפה','',23.0,19.3],
+      [1267,'בית מרקחת','pharm','#0f766e','#ffffff','בית מרקחת','',5.2,29.5],
+      [1267,'מכבסה','laundry','#1e88e5','#ffffff','מכבסה וניקוי יבש','',-15.0,26.0],
+      [1267,'מרכז דיאליזה','clinic','#e0f2f1','#00796b','מרפאה','',-28.2,10.3],
+      [1267,'מרפאת שיניים ד"ר ביאדסה','clinic','#e0f2f1','#00796b','מרפאת שיניים','',-28.2,-10.3],
+      [1267,'The Barber Club','barber','#1b1b1b','#d4af37','מספרה','',-15.0,-26.0],
+      [1267,'תולעת ספרים','books','#f2e8cf','#6a3e1f','חנות ספרים','',5.2,-29.5],
+      [1267,'צמרות פרדסיה','office','#5d4037','#f5e6c8','נדל"ן','estate',23.0,-19.3]];
+    const chk=(P,it)=>{let Q=P;for(let k=0;k<it;k++){const o=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q=o}return Q};
+    const cum=Q=>{const c=[0];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];c.push(c[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return c};
+    const proj=(Q,c,x,z)=>{let bd=1e9,bs=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/L2)),px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(px-x,pz-z);if(d<bd){bd=d;bs=c[i]+t*(c[i+1]-c[i])}}return bs};
+    const at=(Q,c,s)=>{const Lp=c[c.length-1];s=((s%Lp)+Lp)%Lp;let i=0;while(i<Q.length-1&&c[i+1]<s)i++;const a=Q[i],b=Q[(i+1)%Q.length],L=c[i+1]-c[i]||1,t=(s-c[i])/L,[nx,nz]=outN(a,b);
+      // smooth the normal over neighbouring segments (chaikin corners)
+      return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,nx,nz,(b[0]-a[0])/L,(b[1]-a[1])/L]};
+    const cd=(a,b,Lp)=>{let d=((b-a)%Lp+Lp)%Lp;if(d>Lp/2)d-=Lp;return d};
+    // sign atlas
+    const CW=512,CH=112,COLS=4,ROWS=Math.ceil(SH.length/COLS),atl=document.createElement('canvas');atl.width=CW*COLS;atl.height=CH*ROWS;const g=atl.getContext('2d');
+    SH.forEach((S,i)=>{const x=(i%COLS)*CW,y=Math.floor(i/COLS)*CH,[,name,,bg,fg,sub]=S;g.fillStyle=bg;g.fillRect(x,y,CW,CH);g.strokeStyle=fg;g.globalAlpha=.55;g.lineWidth=3;g.strokeRect(x+6,y+6,CW-12,CH-12);g.globalAlpha=1;
+      g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let fs=58;g.font=`bold ${fs}px Arial, sans-serif`;let mw=g.measureText(name).width;if(mw>CW*.88){fs=Math.floor(fs*CW*.88/mw);g.font=`bold ${fs}px Arial, sans-serif`}g.fillText(name,x+CW/2,y+CH*.43);
+      g.globalAlpha=.8;g.font='bold 22px Arial, sans-serif';g.fillText(sub,x+CW/2,y+CH*.8);g.globalAlpha=1});
+    const tex=new THREE.CanvasTexture(atl);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+    const sMat=new THREE.MeshStandardMaterial({map:tex,emissive:C('#ffffff'),emissiveMap:tex,emissiveIntensity:.3,roughness:.45,metalness:0});N3.k_sign=sMat;
+    const SP=[],SU=[],SN=[],SI=[];
+    const quad=(i,cx,cy,cz,mx,mz,w,h)=>{const rx=mz,rz=-mx,k=SP.length/3,u0=(i%COLS)/COLS,u1=u0+1/COLS,v1=1-Math.floor(i/COLS)/ROWS,v0=v1-1/ROWS;
+      for(const[a,b,u,v]of[[-1,-1,u0,v0],[1,-1,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]){SP.push(cx+rx*a*w/2,cy+b*h/2,cz+rz*a*w/2);SN.push(mx,0,mz);SU.push(u,v)}SI.push(k,k+1,k+2,k,k+2,k+3)};
+    const EXT=[],GLW=[],POS=[];const xb=(w,h,d,x,y,z,ry,c,L)=>(L||EXT).push({g:new THREE.BoxGeometry(w,h,d),m:TR(x,y+h/2,z,0,ry,0),c:C(c)});
+    const xc=(rt,rb,h,x,y,z,c,seg,L)=>(L||EXT).push({g:new THREE.CylinderGeometry(rt,rb,h,seg||10),m:T_(x,y+h/2,z),c:C(c)});
+    const MET=C('#2f3236');let nS=0;
+    for(const bi of[1115,1267]){const b=BL[bi];if(!b||b.de===undefined)continue;const kar=bi===1115&&b.cust;
+      const Q=kar?chk(inset(chk(b.P,2),1.2),1):b.P,c=cum(Q),Lp=c[c.length-1],y=b.base;
+      const list=SH.map((S,i)=>[S,i]).filter(q=>q[0][0]===bi);
+      const ban=[proj(Q,c,b.door[0],b.door[1])];
+      if(kar){let best=-1,bl=0;const P=b.P;for(let i=0;i<P.length;i++){if(i===b.de)continue;const a=P[i],q=P[(i+1)%P.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);if(L>bl){bl=L;best=i}}
+        if(best>=0){const a=P[best],q=P[(best+1)%P.length];ban.push(proj(Q,c,(a[0]+q[0])/2,(a[1]+q[1])/2))}}
+      // short building edges (< 3.5 m) carry no shop glass on the mall
+      const okS=s=>{if(kar)return true;const p=at(Q,c,s);let i=0;while(i<Q.length-1&&c[i+1]<((s%Lp)+Lp)%Lp)i++;return c[i+1]-c[i]>4.2};
+      let S_=list.map(([S])=>proj(Q,c,b.cx+S[7],b.cz+S[8]));const gap=kar?6.4:6.0;
+      {const ord=S_.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(q=>q[1]);let u=ord.map(i=>S_[i]);
+        for(let it=0;it<300;it++){for(let k=0;k<u.length;k++){const nx_=k+1<u.length?u[k+1]:u[0]+Lp,d=nx_-u[k];if(d<gap&&u.length>1){const m=(gap-d)/2;u[k]-=m;if(k+1<u.length)u[k+1]+=m;else u[0]+=m}}
+          for(let k=0;k<u.length;k++){for(const sb of ban){const d=cd(sb,u[k],Lp);if(Math.abs(d)<3.4)u[k]+=(d>=0?1:-1)*.3}if(!okS(u[k]))u[k]+=.3}}
+        ord.forEach((i,k)=>S_[i]=u[k])}
+      list.forEach(([S,si],j)=>{const[px,pz,nx,nz,tx_,tz_]=at(Q,c,S_[j]),ry=Math.atan2(nx,nz),[,name,cat,bg,fg,sub,v]=S;nS++;
+        const G=tb(px,pz,'det'),Gg=tb(px,pz,'k_glass');
+        // door: frame, two glass leaves with steel pull bars and a brand-colour band
+        G.box(px+nx*.06,y,pz+nz*.06,2.05,2.85,.12,ry,MET);Gg.box(px+nx*.13,y+.04,pz+nz*.13,1.86,2.72,.03,ry,WHITE);G.box(px+nx*.135,y+2.72,pz+nz*.135,1.9,.1,.04,ry,MET);G.box(px+nx*.135,y,pz+nz*.135,.06,2.75,.05,ry,MET);
+        for(const s of[-1,1]){G.box(px+nx*.18+tx_*s*.16,y+.7,pz+nz*.18+tz_*s*.16,.03,1.2,.03,ry,C('#c9ced2'));G.box(px+nx*.15+tx_*s*.5,y+1.18,pz+nz*.15+tz_*s*.5,.8,.09,.035,ry,C(bg))}
+        // fascia sign + light box
+        const sy=kar?y+4.2:y+3.35,sw=kar?3.9:3.3,shh=kar?.5:.44,so=kar?.18:.17;G.box(px+nx*(so-.06),sy-shh/2-.05,pz+nz*(so-.06),sw+.12,shh+.1,.08,ry,C(bg));quad(si,px+nx*so,sy,pz+nz*so,nx,nz,sw,shh);
+        // blade sign hanging from the gallery slab (Karaso) / from the wall (mall)
+        {const bo=kar?2.3:.75,by=kar?y+3.85:y+2.65,bx=px+nx*bo+tx_*1.2,bz=pz+nz*bo+tz_*1.2;quad(si,bx+tx_*.025,by,bz+tz_*.025,tx_,tz_,.95,.42);quad(si,bx-tx_*.025,by,bz-tz_*.025,-tx_,-tz_,.95,.42);
+          xb(.04,.5,.98,bx,by-.25,bz,ry,bg);if(kar){for(const s of[-1,1])xb(.02,y+4.5-(by+.21),.02,bx+nx*s*.4,by+.21,bz+nz*s*.4,ry,'#2f3236')}else xb(.04,.04,.8,px+nx*.4+tx_*1.2,by+.23,pz+nz*.4+tz_*1.2,ry,'#2f3236')}
+        const out=(o,t)=>[px+nx*o+tx_*t,pz+nz*o+tz_*t];const fo=kar?1.5:.5;
+        if(cat==='cafe'||cat==='rest'||cat==='pizza'){for(const t of[-1.9,1.9]){const[x,z]=out(kar?4.4:3.0,t);if(mask(x,z)&5)continue;const gy=meshY(x,z);
+            xc(.38,.38,.04,x,gy+.72,z,'#e8e4da',16);xc(.03,.03,.72,x,gy,z,'#2c2f31',6);for(const s of[-1,1]){const cx=x+tx_*s*.7,cz=z+tz_*s*.7;xb(.42,.05,.42,cx,gy+.44,cz,ry,'#3d3a36');xb(.05,.45,.42,cx+tx_*s*.2,gy+.46,cz+tz_*s*.2,ry+P2,'#3d3a36')}
+            xc(.025,.025,2.3,x,gy,z,'#d9d9d9',6);EXT.push({g:new THREE.CylinderGeometry(.08,1.35,.42,8),m:T_(x,gy+2.36,z),c:C(bg==='#1f1f1f'||bg==='#2b2b2b'?'#efe6d2':bg)})}}
+        if(cat==='barber'){const[x,z]=out(fo-.3,1.35);for(let i=0;i<9;i++)xc(.08,.08,.09,x,y+1.4+i*.09,z,['#c1121f','#ffffff','#1d4ed8'][i%3],12);xc(.1,.1,.06,x,y+1.34,z,'#c0c0c0',12);xc(.1,.1,.06,x,y+2.21,z,'#c0c0c0',12);xb(.06,.06,.3,x-nx*.15,y+1.8,z-nz*.15,ry,'#c0c0c0')}
+        if(cat==='bank'){const[x,z]=out(.2,-1.55);xb(.85,2.2,.3,x,y,z,ry,'#d9dcdf');xb(.5,.36,.03,x+nx*.16,y+1.3,z+nz*.16,ry,'#3a78c2',GLW);xb(.6,.1,.2,x+nx*.2,y+1.0,z+nz*.2,ry,'#2b2e31');xb(.85,.18,.32,x,y+2.2,z,ry,bg);
+          const[x2,z2]=out(.2,-2.5);xb(.85,2.2,.3,x2,y,z2,ry,'#d9dcdf');xb(.5,.36,.03,x2+nx*.16,y+1.3,z2+nz*.16,ry,'#3a78c2',GLW);xb(.6,.1,.2,x2+nx*.2,y+1.0,z2+nz*.2,ry,'#2b2e31');xb(.85,.18,.32,x2,y+2.2,z2,ry,bg)}
+        if(cat==='pharm'||cat==='clinic'&&v==='maccabi'){const[x,z]=out(.9,-1.3),cc=cat==='pharm'?'#16a34a':'#00539b';xb(.05,.05,.6,px+nx*.3+tx_*-1.3,y+3.0,pz+nz*.3+tz_*-1.3,ry,'#2f3236');xb(.12,.6,.2,x,y+2.6,z,ry,cc,GLW);xb(.12,.2,.6,x,y+2.8,z,ry,cc,GLW)}
+        if(cat==='florist'){const FL=['#e63946','#ffafcc','#ffb703','#ffffff','#c77dff','#fb8500'];for(let k=0;k<6;k++){const[x,z]=out(fo,(k<3?-1:1)*(1.3+(k%3)*.45));xc(.16,.13,.3,x,y-.02,z,'#9aa1a7',10);
+            for(let q=0;q<7;q++){const a=q/7*6.28;EXT.push({g:new THREE.SphereGeometry(.07,6,4),m:T_(x+Math.cos(a)*.1,y+.5+(q%2)*.08,z+Math.sin(a)*.1),c:C(FL[(k+q)%FL.length])})}xc(.1,.12,.25,x,y+.26,z,'#3f7a3a',8)}}
+        if(cat==='super'){for(let k=0;k<6;k++){const[x,z]=out(fo+.2,2.2+k*.28);xb(.55,.42,.85,x,y+.5,z,ry+P2,'#b8bec4');xb(.55,.03,.03,x,y+.95,z,ry,bg);for(const s of[-1,1])xc(.05,.05,.5,x+tx_*s*.3,y,z+tz_*s*.3,'#555',6)}
+          for(let k=0;k<3;k++){const[x,z]=out(fo+.4,-1.8-k*.8),cc=['#e63946','#ffb703','#8ac926'][k];xb(.6,.35,.45,x,y,z,ry,'#8a6a4a');for(let q=0;q<8;q++)EXT.push({g:new THREE.SphereGeometry(.07,6,4),m:T_(x+tx_*(-.2+(q%4)*.13),y+.4,z+tz_*(-.2+(q%4)*.13)+(q>3?.1:-.1)*nz),c:C(cc)})}}
+        if(cat==='cinema')for(const s of[-1,1]){const[x,z]=out(.12,s*1.9);xb(1.1,1.62,.1,x,y+.7,z,ry,'#c0a878');POS.push([x+nx*.06,y+1.51,z+nz*.06,nx,nz,s>0?0:1])}
+        if(cat==='fashion'){const[x,z]=out(fo,-1.6);xc(.2,.2,.03,x,y,z,'#d8d8d8',14);xc(.02,.02,.9,x,y,z,'#9aa1a7',6);EXT.push({g:new THREE.CylinderGeometry(.17,.13,.7,12),m:TR(x,y+1.25,z,0,ry,0,1,1,.7),c:C(v==='sport'?'#f97316':'#c9ada7')});EXT.push({g:new THREE.SphereGeometry(.11,12,10),m:T_(x,y+1.73,z),c:C('#f1ede6')})}
+        const tx=px+nx*(kar?2.15:1.0),tz=pz+nz*(kar?2.15:1.0);
+        LIVE_ADD.push({kind:'eshop',k:'eshop',x:b.cx,z:b.cz,w:10,d:10,y:GY(tx,tz),floors:1,style:1,nx,nz,fx:px,fz:pz,tx,tz,seed:Math.floor(hs(px,pz)*1e6),ent:true,ey:1,name,sh:{cat,name,bg,fg,sub,v}})})}
+    if(SI.length){const g_=new THREE.BufferGeometry();g_.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));g_.setAttribute('normal',new THREE.Float32BufferAttribute(SN,3));g_.setAttribute('uv',new THREE.Float32BufferAttribute(SU,2));g_.setIndex(SI);g_.computeBoundingSphere();
+      const m=new THREE.Mesh(g_,sMat);m.userData.ey=1;scene.add(m)}
+    if(EXT.length){const m=new THREE.Mesh(merge(EXT),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}));m.castShadow=true;m.receiveShadow=true;m.userData.ey=1;scene.add(m)}
+    if(GLW.length){const m=new THREE.Mesh(merge(GLW),new THREE.MeshBasicMaterial({vertexColors:true}));m.userData.ey=1;scene.add(m)}
+    if(POS.length){const pc=document.createElement('canvas');pc.width=512;pc.height=384;const q=pc.getContext('2d');
+      [['הים הלבן','#0b3d91','#f8f4e3'],['קיץ במושבה','#d9822b','#2b1d0e']].forEach(([t,bg,fg],k)=>{const x=k*256;const gr=q.createLinearGradient(0,0,0,384);gr.addColorStop(0,bg);gr.addColorStop(1,'#000');q.fillStyle=gr;q.fillRect(x,0,256,384);
+        q.fillStyle=fg;q.globalAlpha=.85;q.beginPath();q.arc(x+128,150,62,0,6.283);q.fill();q.globalAlpha=1;q.fillStyle='#111';q.fillRect(x+60,190,136,40);q.fillStyle=fg;q.textAlign='center';q.font='bold 34px Arial';q.fillText(t,x+128,290);q.font='bold 18px Arial';q.fillText('עכשיו בקולנוע לב',x+128,330)});
+      const pt=new THREE.CanvasTexture(pc);pt.encoding=THREE.sRGBEncoding;const P_=[],U_=[],N_=[],I_=[];
+      for(const[x,y,z,nx,nz,k]of POS){const rx=nz,rz=-nx,b0=P_.length/3,u0=k*.5,u1=u0+.5;for(const[a,bb,u,v]of[[-1,-1,u0,0],[1,-1,u1,0],[1,1,u1,1],[-1,1,u0,1]]){P_.push(x+rx*a*.48,y+bb*.72,z+rz*a*.48);N_.push(nx,0,nz);U_.push(u,v)}I_.push(b0,b0+1,b0+2,b0,b0+2,b0+3)}
+      const g_=new THREE.BufferGeometry();g_.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g_.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g_.setAttribute('uv',new THREE.Float32BufferAttribute(U_,2));g_.setIndex(I_);
+      const m=new THREE.Mesh(g_,new THREE.MeshBasicMaterial({map:pt}));m.userData.ey=1;scene.add(m)}
+    console.log('EY shops',nS,'signs',SI.length/6,Math.round(performance.now()-T0),'ms')}

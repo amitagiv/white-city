@@ -956,14 +956,24 @@ const _m=new THREE.Matrix4(),_b1=new THREE.Vector3(),_b2=new THREE.Vector3(0,1,0
 function mat(o,ox,oy,sx,sy){_b1.set(o.rx,0,o.rz);_b3.set(o.nx,0,o.nz);_m.makeBasis(_b1,_b2,_b3);_m.scale(_s.set(sx||1,sy||1,1));_m.setPosition(o.x+o.rx*(ox||0),o.y+(oy||0),o.z+o.rz*(ox||0));return _m.elements.slice()}
 function init(){if(LITE3){window.__FAC3={SL:0,IM:{},arr:[]};return}
   const keep=[];
+  // balconies bucketed in an 8 m grid (was: every window tested against every balcony, ~19 s of startup)
+  const BG=new Map(),BC=8;let bR=0;
+  for(const B of BAL){const k=ck2(Math.floor(B[0]/BC)+2048,Math.floor(B[2]/BC)+2048);let c=BG.get(k);if(!c)BG.set(k,c=[]);c.push(B);bR=Math.max(bR,B[5]/2+1.7+.6)}
   for(const o of SL){if(o.st!=='s'){const px=o.x+o.nx*.35,pz=o.z+o.nz*.35;if(pushOut(px,pz,.12,o.y-.4).hit)continue;
-      let bad=false;for(const[bx,by,bz,nx,nz,len]of BAL){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break}}if(bad)continue}
+      let bad=false;const a0=Math.floor((o.x-bR)/BC),a1=Math.floor((o.x+bR)/BC),b0=Math.floor((o.z-bR)/BC),b1=Math.floor((o.z+bR)/BC);
+      chk:for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=BG.get(ck2(a+2048,b+2048));if(!c)continue;
+        for(const[bx,by,bz,nx,nz,len]of c){if(nx!==o.nx||nz!==o.nz)continue;const along=(o.x-bx)*o.rx+(o.z-bz)*o.rz,off=(o.x-bx)*nx+(o.z-bz)*nz;if(Math.abs(off)<.6&&Math.abs(along)<len/2+1.7&&o.y-by>-.5&&o.y-by<3.4){bad=true;break chk}}}
+      if(bad)continue}
     keep.push(o)}
   SL.length=0;SL.push(...keep);
-  // thermometer stairwells above apartment-block entrances
-  for(const D of INT.LIVE()){if(D.k!=='home'||D.ent||!D.nx&&!D.nz||D.floors<3||D.style===2)continue;const rx=D.nz,rz=-D.nx;
-    for(let i=SL.length-1;i>=0;i--){const o=SL[i];if(o.nx!==D.nx||o.nz!==D.nz||o.st==='s')continue;const along=(o.x-D.fx)*rx+(o.z-D.fz)*rz,off=(o.x-D.fx)*D.nx+(o.z-D.fz)*D.nz;if(Math.abs(off)<.3&&Math.abs(along)<(o.st===0?2.7:2.2))SL.splice(i,1)}
-    for(let k=1;k<D.floors;k++)SL.push({x:D.fx,y:D.y+k*3.2+1.6,z:D.fz,nx:D.nx,nz:D.nz,rx,rz,st:9})}
+  // thermometer stairwells above apartment-block entrances (slots looked up in a 4 m grid, removed by flag; same result and order as the old splice loop)
+  {const SG=new Map(),SC=4,add=o=>{const k=ck2(Math.floor(o.x/SC)+2048,Math.floor(o.z/SC)+2048);let c=SG.get(k);if(!c)SG.set(k,c=[]);c.push(o)};
+    for(const o of SL)add(o);let rm=false;
+    for(const D of INT.LIVE()){if(D.k!=='home'||D.ent||!D.nx&&!D.nz||D.floors<3||D.style===2)continue;const rx=D.nz,rz=-D.nx;
+      for(let a=Math.floor((D.fx-2.8)/SC);a<=Math.floor((D.fx+2.8)/SC);a++)for(let b=Math.floor((D.fz-2.8)/SC);b<=Math.floor((D.fz+2.8)/SC);b++){const c=SG.get(ck2(a+2048,b+2048));if(!c)continue;
+        for(const o of c){if(o._rm||o.nx!==D.nx||o.nz!==D.nz||o.st==='s')continue;const along=(o.x-D.fx)*rx+(o.z-D.fz)*rz,off=(o.x-D.fx)*D.nx+(o.z-D.fz)*D.nz;if(Math.abs(off)<.3&&Math.abs(along)<(o.st===0?2.7:2.2)){o._rm=1;rm=true}}}
+      for(let k=1;k<D.floors;k++){const o={x:D.fx,y:D.y+k*3.2+1.6,z:D.fz,nx:D.nx,nz:D.nz,rx,rz,st:9};SL.push(o);add(o)}}
+    if(rm){let j=0;for(let i=0;i<SL.length;i++)if(!SL[i]._rm)SL[j++]=SL[i];SL.length=j}}
   // per-slot matrices and choices
   for(const o of SL){const h=hs(o.x,o.y,o.z);o.lit=h<.38;o.sh=o.st===1?(h*7%1<.3?0:.18+(h*13%1)*.8):o.st===0?((h*5%1)<.45?(h*17%1)*.9:0):0;o.shx=(h*23%1)<.5?-1:1;
     o.M=mat(o);if(o.st===1)o.G=mat(o,0,-.08,1.62,1.72);else if(o.st===4)o.G=mat(o,0,0,2.16,2.0);else if(o.st===0)o.G=mat(o,0,0,3.2,1.18);else if(o.st===9)o.G=mat(o,0,0,.88,3.2);else o.G=mat(o,0,1.42,o.w,2.6);
@@ -3623,11 +3633,11 @@ function addLine(A,B,sag,o){ // o: {wall:[nx,nz,px,pz], fill:0..1}
   while(u<L-.3){if(rr()>(o.fill||.8)){u+=rb(.2,.5);continue}
     const ti=rr()<.42?0:rr()<.35?1:rr()<.5?2:3,T=GT[ti],sc=rb(.85,1.08),w=T.w*sc;if(u+w>L-.05)break;
     const col=o.cols&&rr()<.5?C(rp(o.cols)):CLC[Math.floor(rr()*CLC.length)];
-    const g={T,ti,w,h:T.h*sc,p:new Float32Array(NP*3),q:new Float32Array(NP*3),pin:new Uint8Array(NP),pp:new Float32Array(NP*3),col,wall:o.wall,dx:w/(NX-1),dy:T.h*sc/(NY-1),x:0,z:0,y:0,ph:rr()*6,k:T.k*rb(.85,1.15),last:0,flip:rr()<.5};
+    const g={T,ti,w,h:T.h*sc,p:new Float32Array(NP*3),q:null,pin:new Uint8Array(NP),pp:null,col,wall:o.wall,dx:w/(NX-1),dy:T.h*sc/(NY-1),x:0,z:0,y:0,ph:rr()*6,k:T.k*rb(.85,1.15),last:0,flip:rr()<.5};
     for(let i=0;i<NX;i++){const t0=(u+w*i/(NX-1))/L,top=at(t0);
       for(let j=0;j<NY;j++){const k=(j*NX+i)*3;g.p[k]=top[0];g.p[k+1]=top[1]-j*g.dy-.01;g.p[k+2]=top[2]}}
-    g.p.forEach((v,k)=>g.q[k]=v);
-    for(const pi of T.pins){g.pin[pi]=1;const k=pi*3;g.pp[k]=g.p[k];g.pp[k+1]=g.p[k+1];g.pp[k+2]=g.p[k+2];
+    // g.q (= p) and g.pp (= p at the pins) are made in settleCh: nothing moves g.p before that, so the values are the same
+    for(const pi of T.pins){g.pin[pi]=1;const k=pi*3;
       const pc=PINC[Math.floor(rr()*4)];prism([g.p[k],g.p[k+1]+.035,g.p[k+2]],[g.p[k],g.p[k+1]-.045,g.p[k+2]],.008,pc)}
     g.x=(A[0]+B[0])/2;g.z=(A[2]+B[2])/2;g.y=A[1];
     CLOTH.push(g);u+=w+rb(.05,.16);
@@ -3662,16 +3672,21 @@ function buildLaundry(){
     const m=new THREE.Mesh(g,vc({roughness:.6,metalness:.2}));m.castShadow=true;m.receiveShadow=true;scene.add(m);lineB.p=[];lineB.n=[];lineB.c=[]}
   // garments -> spatial chunks
   for(const g of CLOTH){const key=Math.floor(g.x/48)+','+Math.floor(g.z/48);let c=CH.get(key);if(!c)CH.set(key,c={list:[]});g.ch=c;g.off=c.list.length*NP;c.list.push(g)}
-  const cm=new THREE.MeshStandardMaterial({map:atlas,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.92,envMapIntensity:.25});
-  const cd=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:atlas,alphaTest:.5,side:THREE.DoubleSide});
-  for(const c of CH.values()){const n=c.list.length,pos=new Float32Array(n*NP*3),nor=new Float32Array(n*NP*3),uv=new Float32Array(n*NP*2),col=new Float32Array(n*NP*3),idx=[];
+  CM_=new THREE.MeshStandardMaterial({map:atlas,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.92,envMapIntensity:.25});
+  CD_=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:atlas,alphaTest:.5,side:THREE.DoubleSide});
+  // v59: a chunk's mesh is only built when it comes within 360 m (chunkMesh). Its bounding sphere is computed now, from the same
+  // positions the mesh would get, so culling is unchanged. 28k garments city-wide were ~100 MB of mostly never-seen geometry.
+  for(const c of CH.values()){const n=c.list.length,pos=new Float32Array(n*NP*3);c.list.forEach((g,gi)=>pos.set(g.p,gi*NP*3));
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.computeBoundingSphere();c.bs=G.boundingSphere;c.bs.radius+=1.5;c.m=null}
+}
+let CM_=null,CD_=null;
+function chunkMesh(c){const n=c.list.length,pos=new Float32Array(n*NP*3),nor=new Float32Array(n*NP*3),uv=new Float32Array(n*NP*2),col=new Float32Array(n*NP*3),idx=[];
     c.list.forEach((g,gi)=>{const o=gi*NP,cu=(g.ti%2)*.5,cv=Math.floor(g.ti/2)*.5;
       for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=o+j*NX+i,ii=g.flip&&g.ti===1?NX-1-i:i;uv[k*2]=cu+(ii/(NX-1))*.5*.98+.005;uv[k*2+1]=cv+(j/(NY-1))*.5*.98+.005;col[k*3]=g.col.r;col[k*3+1]=g.col.g;col[k*3+2]=g.col.b}
       for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){const a=o+j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}});
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));G.setAttribute('normal',new THREE.BufferAttribute(nor,3).setUsage(THREE.DynamicDrawUsage));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setAttribute('color',new THREE.BufferAttribute(col,3));G.setIndex(idx);
-    c.G=G;c.list.forEach(writeCloth);G.computeBoundingSphere();G.boundingSphere.radius+=1.5;
-    const m=new THREE.Mesh(G,cm);m.castShadow=true;m.receiveShadow=true;m.customDepthMaterial=cd;scene.add(m);c.m=m}
-}
+    c.G=G;c.list.forEach(writeCloth);G.boundingSphere=c.bs;
+    const m=new THREE.Mesh(G,CM_);m.castShadow=true;m.receiveShadow=true;m.customDepthMaterial=CD_;m.visible=false;scene.add(m);c.m=m}
 function writeCloth(g){const P=g.ch.G.attributes.position.array,N=g.ch.G.attributes.normal.array,o=g.off*3,p=g.p;
   P.set(p,o);
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3,l=(j*NX+Math.max(0,i-1))*3,r=(j*NX+Math.min(NX-1,i+1))*3,u=(Math.max(0,j-1)*NX+i)*3,d=(Math.min(NY-1,j+1)*NX+i)*3;
@@ -3703,14 +3718,25 @@ let clothAcc=0,NT=0;const simSet=[];
 function clothStep(dt){
   if(!CLOTH.length)return;clothAcc+=dt;if(clothAcc<1/40)return;const h=Math.min(clothAcc,1/20);clothAcc=0;
   const cx=camera.position.x,cz=camera.position.z;simSet.length=0;
-  for(const c of CH.values()){if(!c.m.visible)continue;for(const g of c.list){const d=Math.abs(g.x-cx)+Math.abs(g.z-cz);if(d<70){g.dd=d;simSet.push(g)}}}
+  for(const c of CH.values()){if(!c.m||!c.m.visible)continue;for(const g of c.list){const d=Math.abs(g.x-cx)+Math.abs(g.z-cz);if(d<70){g.dd=d;simSet.push(g)}}}
   simSet.sort((a,b)=>a.dd-b.dd);const n=Math.min(simSet.length,56);
   for(let k=0;k<n;k++){const g=simSet[k];simCloth(g,h);writeCloth(g);g.ch.dirty=true}
   for(const c of CH.values())if(c.dirty){c.dirty=false;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
 }
-function clothCull(){const cx=camera.position.x,cz=camera.position.z;for(const c of CH.values()){const s=c.G.boundingSphere;c.m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)<260}}
-// settle all garments once so even distant laundry hangs naturally
-function preSettle(){const w=WIND.v;WIND.v=0;for(const g of CLOTH){for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g)}WIND.v=w;for(const c of CH.values())c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function clothCull(){const cx=camera.position.x,cz=camera.position.z;let t0=0;
+  for(const c of CH.values()){const s=c.bs,d=Math.hypot(s.center.x-cx,s.center.z-cz),v=d<260;
+    if(c.ns){if(v)settleCh(c);else if(d<360){if(!t0)t0=performance.now();if(t0>0&&performance.now()-t0<1.5)settleCh(c,t0);else t0=-1}}
+    if(c.m)c.m.visible=v}}
+// settle garments once so even distant laundry hangs naturally. Done lazily: a chunk is settled the moment it comes into view
+// (clothCull runs before every render), and chunks 260-360 m away are pre-settled within a 1.5 ms/frame budget so that rarely
+// happens on screen. Wind is off while settling, so the pose is exactly the same as settling everything at load.
+function settleCh(c,t0){if(!c.m)chunkMesh(c);const w=WIND.v;WIND.v=0;let left=false;
+  for(const g of c.list){if(g.st)continue;if(t0&&performance.now()-t0>1.5){left=true;break}
+    g.q=Float32Array.from(g.p);g.pp=new Float32Array(NP*3);for(const pi of g.T.pins){const k=pi*3;g.pp[k]=g.p[k];g.pp[k+1]=g.p[k+1];g.pp[k+2]=g.p[k+2]}
+    for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g);g.st=1}
+  WIND.v=w;c.ns=left;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function preSettle(){for(const c of CH.values())c.ns=true}
+function settleAll(){for(const c of CH.values())if(c.ns)settleCh(c)}
 
 /* ---------- rigid props (bins, cardboard boxes) ---------- */
 const BODIES=[],GRID=new Map(),GK=(x,z)=>Math.floor(x/6)*4096+Math.floor(z/6);
@@ -3796,7 +3822,7 @@ return{
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},
   update(dt){NT=game.time;updateWind(game.time);leavesStep(dt);propsStep(dt);treeContacts(dt)},
   frame(dt){updateWind(game.time);treesFrame();leavesFrame();clothCull();if(dt>0)clothStep(dt)},
-  hit,blast,spawnLeaf,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
+  hit,blast,spawnLeaf,settleAll,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
 };
 })();
 window.__NAT=NAT;
@@ -5713,10 +5739,11 @@ function makeBody(d,lo){
   const toOld=(x,y,z)=>[x,y-EY+.0105,z-EZ+.0765],neckY=(x,z)=>1.448-.035*sm(-.02,.07,z)+.01*sm(.03,.07,Math.abs(x));
   const col=new Float32Array(n*3),grp=new Uint8Array(n),inf=new Float32Array(n);
   const style=d.style,bald=style==='bald'||style==='hood';
+  const BROW=hairC.clone().multiplyScalar(.8),LIDC=C('#2a1d17'),EYES=[eyL,eyR],s=new THREE.Color();   // v59: hoisted out of the vertex loop (same values)
   for(let i=0;i<n;i++){
     const x=P[i*3],y=P[i*3+1],z=P[i*3+2],bn=BN[WI[i*4]];
     const foot=bn[0]==='o'||(y<.1&&(bn[0]==='s'||bn[0]==='t')),leg=bn[0]==='t'||bn[0]==='s',arm=bn[0]==='u'||bn[0]==='f'||bn[0]==='h',torso=bn==='hips'||bn==='spine'||bn==='chest';
-    if(MH.isLash[i]){col.set([.08,.06,.05],i*3);grp[i]=2;continue}
+    if(MH.isLash[i]){col[i*3]=.08;col[i*3+1]=.06;col[i*3+2]=.05;grp[i]=2;continue}
     // garment coverage (soft edges instead of jagged hems)
     let c=null,cov=0,o=0;
     if(foot){c=K;cov=1;o=-1}
@@ -5727,28 +5754,29 @@ function makeBody(d,lo){
     else if(arm){cov=bn[0]==='h'?0:sm(sleeveY-.012,sleeveY+.012,y);c=T;o=.008}
     if(style==='hood'&&bn==='head'&&!MH.isLash[i]){const fx=Math.abs(x)/.07,fy=(y-(EY-.03))/.095,fz=z-(EZ-.07),fc=sm(1.15,.85,Math.hypot(fx,fy))*sm(-.02,.02,fz);cov=Math.max(cov,1-fc);c=T;o=.024*(1-fc)}
     if(!lo&&c&&!foot&&!(style==='hood'&&bn==='head'))cov=0;
-    if(cov>.995){grp[i]=0;col.set([c.r,c.g,c.b],i*3);inf[i]=o;continue}
+    if(cov>.995){grp[i]=0;col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;inf[i]=o;continue}
 
     // skin: tone, lips, eye area, blush, stubble, brows, baked cavity
-    const s=skin.clone(),R=i*5,lip=sm(.62,.9,MH.reg[R]/255)*(y<EY-.04?1:0),eyeA=MH.reg[R+1]/255,chk=MH.reg[R+2]/255,jaw=MH.reg[R+3]/255;
+    s.copy(skin);const R=i*5,lip=sm(.62,.9,MH.reg[R]/255)*(y<EY-.04?1:0),eyeA=MH.reg[R+1]/255,chk=MH.reg[R+2]/255,jaw=MH.reg[R+3]/255;
     s.lerp(blush,.07*chk*(1-lip));s.multiplyScalar(1-.08*eyeA);
     if(bn==='head'){const q=toOld(x,y,z);
       if(!f&&d.stub){const st=sm(.0,.35,jaw)*(y<EY-.045?1:0)*(1-lip)+sm(.35,.7,MH.reg[R]/255)*(1-lip)*.8;s.lerp(hairC,.3*Math.min(1,st))}
-      for(const e of[eyL,eyR]){const sx=e[0]>0?1:-1,u=(x-e[0])*sx,dy=y-e[1];if(z>e[2]-.035&&u>-.026&&u<.03){const t=(u+.026)/.056,cy=.0175+.006*Math.sin(t*2.6)-.004*t,th=(f?.0032:.0045)*(1-t*.5),br=sm(th+.002,th-.0005,Math.abs(dy-cy))*sm(-.026,-.02,u)*sm(.03,.022,u);s.lerp(hairC.clone().multiplyScalar(.8),.85*br)}}
+      for(const e of EYES){const sx=e[0]>0?1:-1,u=(x-e[0])*sx,dy=y-e[1];if(z>e[2]-.035&&u>-.026&&u<.03){const t=(u+.026)/.056,cy=.0175+.006*Math.sin(t*2.6)-.004*t,th=(f?.0032:.0045)*(1-t*.5),br=sm(th+.002,th-.0005,Math.abs(dy-cy))*sm(-.026,-.02,u)*sm(.03,.022,u);s.lerp(BROW,.85*br)}}
       if(!bald){const cv=hairCov(q,f);if(cv>0)s.lerp(hairC,cv*.85)}}
-    {const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255;if(lw>.3&&y>(x>0?eyL:eyR)[1]+.002){const e=x>0?eyL:eyR,dd=Math.hypot(x-e[0],y-e[1],z-e[2]);s.lerp(C('#2a1d17'),.75*sm(.0152,.0128,dd)*sm(.3,.7,lw))}}
+    {const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255;if(lw>.3&&y>(x>0?eyL:eyR)[1]+.002){const e=x>0?eyL:eyR,dd=Math.hypot(x-e[0],y-e[1],z-e[2]);s.lerp(LIDC,.75*sm(.0152,.0128,dd)*sm(.3,.7,lw))}}
     s.lerp(lipT,lip);const a=MH.ao[i]/255*1.1;s.r*=a;s.g*=a*a*.15+a*.85;s.b*=a*a*.25+a*.75;
-    if(cov>.005){s.lerp(c,sm(.25,.75,cov));inf[i]=o*cov}grp[i]=cov>.5?0:1;col.set([s.r,s.g,s.b],i*3)}
+    if(cov>.005){s.lerp(c,sm(.25,.75,cov));inf[i]=o*cov}grp[i]=cov>.5?0:1;col[i*3]=s.r;col[i*3+1]=s.g;col[i*3+2]=s.b}
   const vids=new Uint32Array(n);
   const LR=lo?null:null;
   // positions with clothing inflation, eyelid blink morph
   const pos=new Float32Array(n*3),mor=new Float32Array(n*3);
   for(let i=0;i<n;i++){const o=inf[i];if(o===-1){const cx=P[i*3]>0?.117:-.117;pos[i*3]=cx+(P[i*3]-cx)*.72;pos[i*3+1]=.055+(P[i*3+1]-.055)*.72;pos[i*3+2]=.055+(P[i*3+2]-.055)*.72}else{pos[i*3]=P[i*3]+N[i*3]*o;pos[i*3+1]=P[i*3+1]+N[i*3+1]*o;pos[i*3+2]=P[i*3+2]+N[i*3+2]*o}
     const lw=Math.max(MH.lid[i*2],MH.lid[i*2+1])/255,lash=MH.isLash[i];if(lw>.02||lash){const e=P[i*3]>0?eyL:eyR,py=P[i*3+1]-e[1],pz=P[i*3+2]-e[2],up=py>0,ph=(up?.62:-.12)*(lash?1:lw),c=Math.cos(ph),sn=Math.sin(ph);mor[i*3+1]=py*c-pz*sn-py;mor[i*3+2]=py*sn+pz*c-pz}}
-  {const nk=MH.nk,kp=new Float32Array(nk*3),fl=new Float32Array(nk);for(let i=0;i<n;i++){const k=MH.nid[i];kp.set([pos[i*3],pos[i*3+1],pos[i*3+2]],k*3);const bn=BN[WI[i*4]],y=P[i*3+1];if(grp[i]===0&&inf[i]>0&&(bn==='hips'||bn==='spine'||bn==='chest'||bn[0]==='u'||(bn[0]==='t'&&y>.55)))fl[k]=(bn==='chest'&&P[i*3+2]>-.02&&y>1.12&&y<1.42)?3:(bn==='hips'||bn==='chest'||(bn[0]==='t'&&y>.75))?2:1}
+  {const nk=MH.nk,kp=new Float32Array(nk*3),fl=new Float32Array(nk);for(let i=0;i<n;i++){const k=MH.nid[i];kp[k*3]=pos[i*3];kp[k*3+1]=pos[i*3+1];kp[k*3+2]=pos[i*3+2];const bn=BN[WI[i*4]],y=P[i*3+1];if(grp[i]===0&&inf[i]>0&&(bn==='hips'||bn==='spine'||bn==='chest'||bn[0]==='u'||(bn[0]==='t'&&y>.55)))fl[k]=(bn==='chest'&&P[i*3+2]>-.02&&y>1.12&&y<1.42)?3:(bn==='hips'||bn==='chest'||(bn[0]==='t'&&y>.75))?2:1}
     for(let it=0;it<(lo?4:60);it++){const np=kp.slice();for(let k=0;k<nk;k++){if(!fl[k]||(fl[k]<2&&it>5)||(fl[k]<3&&it>21))continue;const A=MH.adj[k];let x=0,y=0,z=0;for(const q of A){x+=kp[q*3];y+=kp[q*3+1];z+=kp[q*3+2]}const m=1/A.length;np[k*3]=kp[k*3]*.45+x*m*.55;np[k*3+1]=kp[k*3+1]*.45+y*m*.55;np[k*3+2]=kp[k*3+2]*.45+z*m*.55}kp.set(np)}
     for(let i=0;i<n;i++){const k=MH.nid[i];if(fl[k]){pos[i*3]=kp[k*3];pos[i*3+1]=kp[k*3+1];pos[i*3+2]=kp[k*3+2]}}}
-  const NR=(()=>{const nk=MH.nk,acc=new Float32Array(nk*3),I=MH.idx,Pp=pos;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b2=I[t+1]*3,c=I[t+2]*3,ux=Pp[b2]-Pp[a],uy=Pp[b2+1]-Pp[a+1],uz=Pp[b2+2]-Pp[a+2],vx=Pp[c]-Pp[a],vy=Pp[c+1]-Pp[a+1],vz=Pp[c+2]-Pp[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(const q of[I[t],I[t+1],I[t+2]]){const k=MH.nid[q]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz}}
+  // full-detail normals: only the high-detail body uses them (the low one averages the base normals N)
+  const NR=lo?null:(()=>{const nk=MH.nk,acc=new Float32Array(nk*3),I=MH.idx,Pp=pos;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b2=I[t+1]*3,c=I[t+2]*3,ux=Pp[b2]-Pp[a],uy=Pp[b2+1]-Pp[a+1],uz=Pp[b2+2]-Pp[a+2],vx=Pp[c]-Pp[a],vy=Pp[c+1]-Pp[a+1],vz=Pp[c+2]-Pp[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;let k=MH.nid[I[t]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz;k=MH.nid[I[t+1]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz;k=MH.nid[I[t+2]]*3;acc[k]+=nx;acc[k+1]+=ny;acc[k+2]+=nz}
     const o=new Float32Array(n*3);for(let i=0;i<n;i++){const k=MH.nid[i]*3,l=Math.hypot(acc[k],acc[k+1],acc[k+2])||1;o[i*3]=acc[k]/l;o[i*3+1]=acc[k+1]/l;o[i*3+2]=acc[k+2]/l}return o})();
   const emit=(src)=>{const base=b.p.length/3;for(let i=0;i<src.n;i++){b.p.push(src.pos[i*3],src.pos[i*3+1],src.pos[i*3+2]);b.c.push(src.col[i*3],src.col[i*3+1],src.col[i*3+2]);b.u.push(src.uv[i*2],src.uv[i*2+1]);b.vg.push(src.grp[i]);b.mo.push(src.mor[i*3],src.mor[i*3+1],src.mor[i*3+2]);b.mo2.push(src.mor2[i*3],src.mor2[i*3+1],src.mor2[i*3+2]);for(let k=0;k<4;k++){b.si.push(src.wi[i*4+k]);b.sw.push(src.ww[i*4+k])}}
     for(let t=0;t<src.idx.length;t+=3)b.t(base+src.idx[t],base+src.idx[t+1],base+src.idx[t+2]);b.fixN.push([base,src.nrm]);return base};
@@ -5822,6 +5850,8 @@ function makeBody(d,lo){
     b.ball(fx,.095,-.03,.045,.048,.05,KK,fw,lo?8:12,5)}
   return b.geo();
 }
+
+window.__makeBody=makeBody;
 
 /* --- motion capture locomotion (CMU mocap, retargeted) layered under the procedural poses --- */
 const MC=(()=>{const o={};for(const k in MOCAP){const c=MOCAP[k],b=atob(c.q),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const q=new Int16Array(u.buffer),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767;o[k]={q:f,h:c.h,n:c.h.length,per:c.per,dist:c.dist}}
@@ -14725,7 +14755,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 69 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 70 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -14925,6 +14955,9 @@ const RCAR=(()=>{
     // fit data: track, wheelbase, rim radius relative to the tyre
     const W=E.wheels||{},xs=Object.values(W).map(w=>Math.abs(w[0])),zs=Object.values(W).map(w=>w[2]);
     const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6;
+    // v59: the template's vertex arrays are dropped once on the GPU (clones share them); bounds are what the fitting code reads later
+    {const drop=function(){this.array=null};S.traverse(o=>{if(!o.isMesh||!o.geometry)return;const G=o.geometry;G.computeBoundingBox();G.computeBoundingSphere();
+      for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
     return{S,E,parts,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();
@@ -15051,7 +15084,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 69';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 70';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -15117,17 +15150,17 @@ const EXTRA2=(()=>{
 })();
 
 
-try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;const Q=Object.keys(R.SPEC).concat(['b788','a350','b744','e190']);Object.keys(R.SPEC).forEach(k=>{if(k!=='a320'&&k!=='ec135'&&k!=='f117'&&k!=='f16g')Q.push('ck_'+k)});const CQ=C?[].concat.apply([],Object.values(C.MAP)):[];let i=0,j=0,t0=Date.now();(function nx(){if(i<Q.length){const k=Q[i];R.load(k);if(R.TPL[k]||Date.now()-t0>20000){i++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}if(C&&j<CQ.length){const k=CQ[j];C.load(k);if(C.TPL[k]||Date.now()-t0>20000){j++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}window.__WCPRE=1;console.log('LOG preload done',i,j)})()})()}catch(e){}if(window.__LITE){const drop=function(){this.__dv=this.version;this.array=null};for(const o of [...scene.children,...__CHUNKS]){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)continue;const G=o.geometry,A=G.attributes;if(!A.position||A.position.count<(o.parent===scene?20000:2000))continue;let ok=true;for(const k in A)if(A[k].usage!==THREE.StaticDrawUsage||A[k].isInterleavedBufferAttribute)ok=false;if(!ok)continue;G.computeBoundingSphere();G.computeBoundingBox();for(const k in A)A[k].onUpload(drop);if(G.index)G.index.onUpload(drop)}}
+try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;const Q=Object.keys(R.SPEC).concat(['b788','a350','b744','e190']);Object.keys(R.SPEC).forEach(k=>{if(k!=='a320'&&k!=='ec135'&&k!=='f117'&&k!=='f16g')Q.push('ck_'+k)});const CQ=C?[].concat.apply([],Object.values(C.MAP)):[];let i=0,j=0,t0=Date.now();(function nx(){if(i<Q.length){const k=Q[i];R.load(k);if(R.TPL[k]||Date.now()-t0>20000){i++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}if(C&&j<CQ.length){const k=CQ[j];C.load(k);if(C.TPL[k]||Date.now()-t0>20000){j++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}window.__WCPRE=1;console.log('LOG preload done',i,j)})()})()}catch(e){}{const drop=function(){this.__dv=this.version;this.array=null};for(const o of [...scene.children,...__CHUNKS]){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)continue;const G=o.geometry,A=G.attributes;if(!A.position||A.position.count<(o.parent===scene?20000:2000))continue;let ok=true;for(const k in A)if(A[k].usage!==THREE.StaticDrawUsage||A[k].isInterleavedBufferAttribute)ok=false;if(!ok)continue;G.computeBoundingSphere();G.computeBoundingBox();for(const k in A)A[k].onUpload(drop);if(G.index)G.index.onUpload(drop)}}
 player.hum=newHuman(0,0,{kind:'player',hide:true});game.hour=17.3;syncFocus();updateParked();game.warm=true;
 for(let k=0;k<30;k++){spawnTraffic();spawnPed()}
 updateSignals(0);
 if(location.hostname==='localhost'&&location.hash==='#test'){window.__test=true;window.__wc={THREE,SHOPS,OUTFITS,LOOKS,startRob,openShop,closeShop,consume,doAct,startEnter,startExit,roomOf,navTo,humansList:humans,POST,updatePrompt,get prompt(){return prompt},get pool(){return pool},scene,camera,game,player,cars,humans,inp,step,frame,startGame,startMission,MISSIONS,enterCar,exitCar,act,focus,picks,heli,SPOT,curb,groundY,pushOut,get mission(){return mission},get taxi(){return taxi},crime,setStars,clearStars,newCar,newHuman,explode,hurtPlayer,syncFocus,nearestCar,renderer,boxes,RACE,blockC,roadC,giveWeapon,setCam(y,p){camYaw=y;camPitch=p},follow,los,parked,startTaxi,load,save,target,fireGun,shootRay}}
-requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;const L_=document.getElementById('wcload');if(L_)L_.style.display='none';setTimeout(()=>{try{localStorage.removeItem('wc-boot')}catch(e){}},25000)});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('LOG webgl context lost');try{save()}catch(x){}const L_=document.getElementById('wcload');if(L_){L_.style.display='flex';L_.children[1].textContent='המסך הגרפי אופס, טוענים מחדש…'}});canvas.addEventListener('webglcontextrestored',()=>{console.warn('LOG webgl context restored');if(window.__LITE||window.__EYDROP)location.reload();else{const L_=document.getElementById('wcload');if(L_)L_.style.display='none'}});
+requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;const L_=document.getElementById('wcload');if(L_)L_.style.display='none';setTimeout(()=>{try{localStorage.removeItem('wc-boot')}catch(e){}},25000)});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();console.warn('LOG webgl context lost');try{save()}catch(x){}const L_=document.getElementById('wcload');if(L_){L_.style.display='flex';L_.children[1].textContent='המסך הגרפי אופס, טוענים מחדש…'}});canvas.addEventListener('webglcontextrestored',()=>{console.warn('LOG webgl context restored');location.reload();if(0){const L_=document.getElementById('wcload');if(L_)L_.style.display='none'}});
 
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 69 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 70 · טעינה מהירה יותר ופחות זיכרון · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
   // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,

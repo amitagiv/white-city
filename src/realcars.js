@@ -22,6 +22,9 @@ const RCAR=(()=>{
     // fit data: track, wheelbase, rim radius relative to the tyre
     const W=E.wheels||{},xs=Object.values(W).map(w=>Math.abs(w[0])),zs=Object.values(W).map(w=>w[2]);
     const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6;
+    // v59: the template's vertex arrays are dropped once on the GPU (clones share them); bounds are what the fitting code reads later
+    {const drop=function(){this.array=null};S.traverse(o=>{if(!o.isMesh||!o.geometry)return;const G=o.geometry;G.computeBoundingBox();G.computeBoundingSphere();
+      for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
     return{S,E,parts,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();

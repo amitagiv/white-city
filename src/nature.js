@@ -202,11 +202,11 @@ function addLine(A,B,sag,o){ // o: {wall:[nx,nz,px,pz], fill:0..1}
   while(u<L-.3){if(rr()>(o.fill||.8)){u+=rb(.2,.5);continue}
     const ti=rr()<.42?0:rr()<.35?1:rr()<.5?2:3,T=GT[ti],sc=rb(.85,1.08),w=T.w*sc;if(u+w>L-.05)break;
     const col=o.cols&&rr()<.5?C(rp(o.cols)):CLC[Math.floor(rr()*CLC.length)];
-    const g={T,ti,w,h:T.h*sc,p:new Float32Array(NP*3),q:new Float32Array(NP*3),pin:new Uint8Array(NP),pp:new Float32Array(NP*3),col,wall:o.wall,dx:w/(NX-1),dy:T.h*sc/(NY-1),x:0,z:0,y:0,ph:rr()*6,k:T.k*rb(.85,1.15),last:0,flip:rr()<.5};
+    const g={T,ti,w,h:T.h*sc,p:new Float32Array(NP*3),q:null,pin:new Uint8Array(NP),pp:null,col,wall:o.wall,dx:w/(NX-1),dy:T.h*sc/(NY-1),x:0,z:0,y:0,ph:rr()*6,k:T.k*rb(.85,1.15),last:0,flip:rr()<.5};
     for(let i=0;i<NX;i++){const t0=(u+w*i/(NX-1))/L,top=at(t0);
       for(let j=0;j<NY;j++){const k=(j*NX+i)*3;g.p[k]=top[0];g.p[k+1]=top[1]-j*g.dy-.01;g.p[k+2]=top[2]}}
-    g.p.forEach((v,k)=>g.q[k]=v);
-    for(const pi of T.pins){g.pin[pi]=1;const k=pi*3;g.pp[k]=g.p[k];g.pp[k+1]=g.p[k+1];g.pp[k+2]=g.p[k+2];
+    // g.q (= p) and g.pp (= p at the pins) are made in settleCh: nothing moves g.p before that, so the values are the same
+    for(const pi of T.pins){g.pin[pi]=1;const k=pi*3;
       const pc=PINC[Math.floor(rr()*4)];prism([g.p[k],g.p[k+1]+.035,g.p[k+2]],[g.p[k],g.p[k+1]-.045,g.p[k+2]],.008,pc)}
     g.x=(A[0]+B[0])/2;g.z=(A[2]+B[2])/2;g.y=A[1];
     CLOTH.push(g);u+=w+rb(.05,.16);
@@ -241,16 +241,21 @@ function buildLaundry(){
     const m=new THREE.Mesh(g,vc({roughness:.6,metalness:.2}));m.castShadow=true;m.receiveShadow=true;scene.add(m)}
   // garments -> spatial chunks
   for(const g of CLOTH){const key=Math.floor(g.x/48)+','+Math.floor(g.z/48);let c=CH.get(key);if(!c)CH.set(key,c={list:[]});g.ch=c;g.off=c.list.length*NP;c.list.push(g)}
-  const cm=new THREE.MeshStandardMaterial({map:atlas,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.92,envMapIntensity:.25});
-  const cd=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:atlas,alphaTest:.5,side:THREE.DoubleSide});
-  for(const c of CH.values()){const n=c.list.length,pos=new Float32Array(n*NP*3),nor=new Float32Array(n*NP*3),uv=new Float32Array(n*NP*2),col=new Float32Array(n*NP*3),idx=[];
+  CM_=new THREE.MeshStandardMaterial({map:atlas,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.92,envMapIntensity:.25});
+  CD_=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:atlas,alphaTest:.5,side:THREE.DoubleSide});
+  // v59: a chunk's mesh is only built when it comes within 360 m (chunkMesh). Its bounding sphere is computed now, from the same
+  // positions the mesh would get, so culling is unchanged. 28k garments city-wide were ~100 MB of mostly never-seen geometry.
+  for(const c of CH.values()){const n=c.list.length,pos=new Float32Array(n*NP*3);c.list.forEach((g,gi)=>pos.set(g.p,gi*NP*3));
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.computeBoundingSphere();c.bs=G.boundingSphere;c.bs.radius+=1.5;c.m=null}
+}
+let CM_=null,CD_=null;
+function chunkMesh(c){const n=c.list.length,pos=new Float32Array(n*NP*3),nor=new Float32Array(n*NP*3),uv=new Float32Array(n*NP*2),col=new Float32Array(n*NP*3),idx=[];
     c.list.forEach((g,gi)=>{const o=gi*NP,cu=(g.ti%2)*.5,cv=Math.floor(g.ti/2)*.5;
       for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=o+j*NX+i,ii=g.flip&&g.ti===1?NX-1-i:i;uv[k*2]=cu+(ii/(NX-1))*.5*.98+.005;uv[k*2+1]=cv+(j/(NY-1))*.5*.98+.005;col[k*3]=g.col.r;col[k*3+1]=g.col.g;col[k*3+2]=g.col.b}
       for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){const a=o+j*NX+i;idx.push(a,a+NX,a+1,a+1,a+NX,a+NX+1)}});
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));G.setAttribute('normal',new THREE.BufferAttribute(nor,3).setUsage(THREE.DynamicDrawUsage));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.setAttribute('color',new THREE.BufferAttribute(col,3));G.setIndex(idx);
-    c.G=G;c.list.forEach(writeCloth);G.computeBoundingSphere();G.boundingSphere.radius+=1.5;
-    const m=new THREE.Mesh(G,cm);m.castShadow=true;m.receiveShadow=true;m.customDepthMaterial=cd;scene.add(m);c.m=m}
-}
+    c.G=G;c.list.forEach(writeCloth);G.boundingSphere=c.bs;
+    const m=new THREE.Mesh(G,CM_);m.castShadow=true;m.receiveShadow=true;m.customDepthMaterial=CD_;m.visible=false;scene.add(m);c.m=m}
 function writeCloth(g){const P=g.ch.G.attributes.position.array,N=g.ch.G.attributes.normal.array,o=g.off*3,p=g.p;
   P.set(p,o);
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3,l=(j*NX+Math.max(0,i-1))*3,r=(j*NX+Math.min(NX-1,i+1))*3,u=(Math.max(0,j-1)*NX+i)*3,d=(Math.min(NY-1,j+1)*NX+i)*3;
@@ -282,14 +287,25 @@ let clothAcc=0,NT=0;const simSet=[];
 function clothStep(dt){
   if(!CLOTH.length)return;clothAcc+=dt;if(clothAcc<1/40)return;const h=Math.min(clothAcc,1/20);clothAcc=0;
   const cx=camera.position.x,cz=camera.position.z;simSet.length=0;
-  for(const c of CH.values()){if(!c.m.visible)continue;for(const g of c.list){const d=Math.abs(g.x-cx)+Math.abs(g.z-cz);if(d<70){g.dd=d;simSet.push(g)}}}
+  for(const c of CH.values()){if(!c.m||!c.m.visible)continue;for(const g of c.list){const d=Math.abs(g.x-cx)+Math.abs(g.z-cz);if(d<70){g.dd=d;simSet.push(g)}}}
   simSet.sort((a,b)=>a.dd-b.dd);const n=Math.min(simSet.length,56);
   for(let k=0;k<n;k++){const g=simSet[k];simCloth(g,h);writeCloth(g);g.ch.dirty=true}
   for(const c of CH.values())if(c.dirty){c.dirty=false;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
 }
-function clothCull(){const cx=camera.position.x,cz=camera.position.z;for(const c of CH.values()){const s=c.G.boundingSphere;c.m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)<260}}
-// settle all garments once so even distant laundry hangs naturally
-function preSettle(){const w=WIND.v;WIND.v=0;for(const g of CLOTH){for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g)}WIND.v=w;for(const c of CH.values())c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function clothCull(){const cx=camera.position.x,cz=camera.position.z;let t0=0;
+  for(const c of CH.values()){const s=c.bs,d=Math.hypot(s.center.x-cx,s.center.z-cz),v=d<260;
+    if(c.ns){if(v)settleCh(c);else if(d<360){if(!t0)t0=performance.now();if(t0>0&&performance.now()-t0<1.5)settleCh(c,t0);else t0=-1}}
+    if(c.m)c.m.visible=v}}
+// settle garments once so even distant laundry hangs naturally. Done lazily: a chunk is settled the moment it comes into view
+// (clothCull runs before every render), and chunks 260-360 m away are pre-settled within a 1.5 ms/frame budget so that rarely
+// happens on screen. Wind is off while settling, so the pose is exactly the same as settling everything at load.
+function settleCh(c,t0){if(!c.m)chunkMesh(c);const w=WIND.v;WIND.v=0;let left=false;
+  for(const g of c.list){if(g.st)continue;if(t0&&performance.now()-t0>1.5){left=true;break}
+    g.q=Float32Array.from(g.p);g.pp=new Float32Array(NP*3);for(const pi of g.T.pins){const k=pi*3;g.pp[k]=g.p[k];g.pp[k+1]=g.p[k+1];g.pp[k+2]=g.p[k+2]}
+    for(let k=0;k<10;k++)simCloth(g,1/20);g.q.set(g.p);writeCloth(g);g.st=1}
+  WIND.v=w;c.ns=left;c.G.attributes.position.needsUpdate=c.G.attributes.normal.needsUpdate=true}
+function preSettle(){for(const c of CH.values())c.ns=true}
+function settleAll(){for(const c of CH.values())if(c.ns)settleCh(c)}
 
 /* ---------- rigid props (bins, cardboard boxes) ---------- */
 const BODIES=[],GRID=new Map(),GK=(x,z)=>Math.floor(x/6)*4096+Math.floor(z/6);
@@ -375,7 +391,7 @@ return{
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},
   update(dt){NT=game.time;updateWind(game.time);leavesStep(dt);propsStep(dt);treeContacts(dt)},
   frame(dt){updateWind(game.time);treesFrame();leavesFrame();clothCull();if(dt>0)clothStep(dt)},
-  hit,blast,spawnLeaf,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
+  hit,blast,spawnLeaf,settleAll,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
 };
 })();
 window.__NAT=NAT;

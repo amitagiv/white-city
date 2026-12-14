@@ -4625,7 +4625,7 @@ const EYC=(()=>{
           G.quad([x-hx-ax,y,z-hz-az],[x+hx-ax,y,z+hz-az],[x+hx+ax,y,z+hz+az],[x-hx+ax,y,z-hz+az],0,1,0,W_)}}}}
   // ---------------------------------------------------------------- buildings
   const WALLC={res:['#f4f1ea','#efe9dc','#f6efe2','#ebe3d2','#fbf9f4','#eadfc8','#e8e4dc','#f3ead8','#ece6e0'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
-    sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#ffffff','#f7f7f5','#efefec','#e6e7e5','#f4f2ee','#dcdedd'],modw:['#ffffff'],tus:['#f6e7c8','#f1dcb6','#f7ecd6','#eed6ac','#f3e2c2','#f8efdc'],old:['#f7f5ef','#f1ece1','#ece6d8','#f4efe4'],sch2:['#ffffff','#f7f4ec'],ais:['#ffffff','#f7efe4'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#d9dcdd','#c7cdd1','#e4e1d9','#b9c3c8'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
+    sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#ffffff','#f7f7f5','#efefec','#e6e7e5','#f4f2ee','#dcdedd'],modw:['#ffffff'],tus:['#f6e7c8','#f1dcb6','#f7ecd6','#eed6ac','#f3e2c2','#f8efdc'],old:['#f7f5ef','#f1ece1','#ece6d8','#f4efe4'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#d9dcdd','#c7cdd1','#e4e1d9','#b9c3c8'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
   const CORE=[3800,-900];
   const SCH=[];for(const l of LU)if(l.c==='school')for(const p of l.polys)if(p[0].length>2)SCH.push({n:l.n,P:p[0],ais:l.n==='בית הספר האמריקאי'});
   const schOf=b=>{for(const S of SCH)if(pip(S.P,b.cx,b.cz))return S;return null};
@@ -4670,12 +4670,12 @@ const EYC=(()=>{
   const SIGNQ=[];
   for(const b of BL)if(b.k==='sports'&&b.n&&/קניון/.test(b.n))b.k='commercial';for(const b of BL){if(b.k!=='greenhouse'&&b.k!=='shed'&&b.k!=='industrial'){const S=schOf(b);if(S&&(b.k==='school'||b.k==='public'||b.k==='sports'||b.k==='house'||b.k==='commercial'))b.sch=S}}
   const AISB=BL.filter(b=>b.sch&&b.sch.ais);
-  for(const b of BL){const P=b.P,n=P.length;let gnd=1e9,flo=-1e9;for(const q of P){const y=meshY(q[0],q[1]);gnd=Math.min(gnd,y);flo=Math.max(flo,y)}
+  for(const b of BL){const P=b.P,n=P.length;let gnd=1e9,flo=-1e9;for(const q of P){const y=meshY(q[0],q[1]);gnd=Math.min(gnd,y);flo=Math.max(flo,y)}if(b.i===1115){b.cust=1;b.fk='cust';b.gnd=gnd;b.base=flo+.3;b.top=b.base+9.7;b.wc=WHITE;b.sgf=0;{const dx=b.door[0],dz=b.door[1];let best=null,bd=1e9;for(let i=0;i<n;i++){const q=segD(dx,dz,P[i],P[(i+1)%n]);if(q[0]<bd){bd=q[0];best=i}}if(best!==null){const a=P[best],c=P[(best+1)%n],[nx,nz]=outN(a,c);b.dn=[nx,nz];b.de=best;LIVE_ADD.push({x:b.cx,z:b.cz,w:b.rect?b.rect[2]:Math.sqrt(b.A),d:b.rect?b.rect[3]:Math.sqrt(b.A),y:GY(dx+nx*1.1,dz+nz*1.1),floors:2,style:4,kind:'office',k:'office',nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,seed:Math.floor(hs(b.cx,b.cz)*1e6),ent:true,name:'המרכז של קרסו',ey:1})}}collide(b,b.top,gnd);continue}
     const fk=facOf(b),base=flo+(b.k==='greenhouse'||b.k==='shed'?.05:.3),top=base+b.h,wc=C(pk(WALLC[fk]||WALLC.res));b.gnd=gnd;b.base=base;b.top=top;b.fk=fk;b.wc=wc;
-    {const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
+    {const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
       if((fk==='mod'||fk==='modw')&&b.roof===1)b.roof=0}
-    const aisCap=fk==='ais'&&b.roof!==1;
+    const aisCap=fk==='ais'&&b.roof!==1&&b.i!==66;
     const flat=b.roof!==1,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
     const shopGF=b.k==='commercial'||(b.k==='public'&&b.A>500&&hs(b.cx,1)<.4);b.sgf=shopGF;
     let maxL=0;if(fk==='mod')for(let i=0;i<n;i++)maxL=Math.max(maxL,Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1]));
@@ -4694,12 +4694,12 @@ const EYC=(()=>{
     if(para){const I=inset(P,.22),G=tb(b.cx,b.cz,'w_plain');for(let i=0;i<n;i++){const a=I[i],c=I[(i+1)%n],[nx,nz]=outN(a,c);G.quad([c[0],top,c[1]],[a[0],top,a[1]],[a[0],top+para,a[1]],[c[0],top+para,c[1]],-nx,0,-nz,wc,[0,.2,.1,.2,.1,.5,0,.5]);
         const o=P[i],o2=P[(i+1)%n];G.quad([a[0],top+para,a[1]],[c[0],top+para,c[1]],[o2[0],top+para,o2[1]],[o[0],top+para,o[1]],0,1,0,PARA,[0,.3,.01,.3,.01,.31,0,.31])}
       cap(tb(b.cx,b.cz,'roofF'),I,top+.02,C(pk(['#d8d5cd','#cfcac0','#e2dfd8','#bdb8ad'])),4)}
-    else if(aisCap){const O=inset(P,-1.4),G=tb(b.cx,b.cz,'roofT'),tc=C(pk(['#a58474','#97796a','#a98a78']));cap(G,O,top+.35,tc,3);const k0=G.p.length/3;
+    else if(aisCap){const O=inset(P,-1.4),G=tb(b.cx,b.cz,'roofF'),tc=C(pk(['#d6c4a0','#cfbd98','#dacaa8']));cap(G,O,top+.35,tc,3);const k0=G.p.length/3;
       for(let i=0;i<n;i++){const a=O[i],c=O[(i+1)%n],[nx,nz]=outN(a,c);tb(b.cx,b.cz,'det').quad([a[0],top+.05,a[1]],[c[0],top+.05,c[1]],[c[0],top+.4,c[1]],[a[0],top+.4,a[1]],nx,0,nz,C('#6b4a2e'))}
       {const Gd=tb(b.cx,b.cz,'det'),v=O.map(q=>new THREE.Vector2(q[0],q[1]));let t=[];try{t=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){}const k=Gd.p.length/3,SC=C('#8a6a4a');
         for(const q of O)Gd.v(q[0],top+.04,q[1],0,-1,0,SC,0,0);for(const f of t){const p_=Gd.p,ax=p_[(k+f[0])*3],az=p_[(k+f[0])*3+2],cy=(p_[(k+f[1])*3+2]-az)*(p_[(k+f[2])*3]-ax)-(p_[(k+f[1])*3]-ax)*(p_[(k+f[2])*3+2]-az);if(cy>=0)Gd.i.push(k+f[0],k+f[2],k+f[1]);else Gd.i.push(k+f[0],k+f[1],k+f[2])}}}
     else if(flat)cap(tb(b.cx,b.cz,b.k==='greenhouse'?'w_gh':'roofF'),P,top,b.k==='greenhouse'?WHITE:C(pk(['#c9c6be','#b6b2a9','#d4d1c9'])),4);
-    else{cap(tb(b.cx,b.cz,'roofF'),P,top,C('#9a958b'),4);hipRoof(tb(b.cx,b.cz,'roofT'),b.rect,top,fk==='ais'?C(pk(['#a58474','#97796a','#a98a78'])):fk==='old'?C(pk(['#f4e0d4','#e9d0c0','#ffffff'])):C(pk(['#ffffff','#f1e2db','#e8dccf','#f6ece6','#d9c7c0'])),fk==='ais'?1.6:fk==='tus'?.75:.5)}
+    else{cap(tb(b.cx,b.cz,'roofF'),P,top,C('#9a958b'),4);hipRoof(tb(b.cx,b.cz,fk==='ais'?'roofF':'roofT'),b.rect,top,fk==='ais'?C(pk(['#d6c4a0','#cfbd98','#dacaa8'])):fk==='old'?C(pk(['#f4e0d4','#e9d0c0','#ffffff'])):C(pk(['#ffffff','#f1e2db','#e8dccf','#f6ece6','#d9c7c0'])),fk==='ais'?1.6:fk==='tus'?.75:.5)}
     // roof gear: Israeli solar water heaters (דוד שמש), black water tanks, AC compressors on the walls
     if(flat&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')){const ns=b.k==='apartments'?Math.min(8,Math.round(b.A/90)):1+(hs(b.cx,b.cz*.3)<.3?1:0);
       for(let s=0;s<ns;s++){const t=(s+.5)/ns,q=P[Math.floor(t*n)%n],x=b.cx+(q[0]-b.cx)*.45,z=b.cz+(q[1]-b.cz)*.45;SOL.push([x,top+.02,z])}
@@ -5058,6 +5058,99 @@ const EYC=(()=>{
         {g:new THREE.IcosahedronGeometry(.95,1),m:TR(0,2.6,0,0,0,0,1,.75,1),c:C('#7d8a5e')},{g:new THREE.BoxGeometry(1.8,.08,.45),m:T_(0,.45,1.05),c:C('#8a6a4a')},{g:new THREE.BoxGeometry(.08,.42,.4),m:T_(-.8,.22,1.05),c:C('#2c2f31')},{g:new THREE.BoxGeometry(.08,.42,.4),m:T_(.8,.22,1.05),c:C('#2c2f31')}]);
       const im=inst(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),PLANT,o=>TR(o[0],o[1],o[2],0,o[3],0),true);im.userData.ey=1}
     console.log('EY plaza sets',CAFE.length,'planters',PLANT.length)}
+  // ---------------------------------------------------------------- v66: landmarks rebuilt from photos.
+  //  * המרכז של קרסו (כיכר המייסדים, B1115): two curved storeys of shop glass between wood-clad piers, a white first-floor slab with a glass-railed
+  //    gallery, the upper shops set back behind it, round wood columns, and the big floating white "saucer" roof that overhangs everything,
+  //    with downlights in its soffit; an outdoor stair up to the gallery.
+  //  * בית הספר האמריקאי: the round hall (B66) gets its shallow sand-coloured dome with a skylight ring and a dark glazed band under the eaves.
+  //  * the roundabout on דרך רבין by the school: red-white curb, grass, rings of mulch, shrubs and red flowers, a mound and a steel sculpture.
+  {const T0=performance.now();
+    const chaikin=(P,it)=>{let Q=P;for(let k=0;k<it;k++){const o=[];for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q=o}return Q};
+    const perim=Q=>{let L=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];L+=Math.hypot(b[0]-a[0],b[1]-a[1])}return L};
+    // points every `step` metres along a closed polygon -> [x,z,nx,nz]
+    const along=(Q,step,off)=>{const o=[];let acc=off||0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;const[nx,nz]=outN(a,b);
+        while(acc<=L){const t=acc/L;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,nx,nz]);acc+=step}acc-=L}return o};
+    const ring=(G,Q,y0,y1,col,Q1,uvS)=>{Q1=Q1||Q;let u=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],a1=Q1[i],b1=Q1[(i+1)%Q.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;
+        const[nx,nz]=outN(a,b),s=uvS||4;G.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b1[0],y1,b1[1]],[a1[0],y1,a1[1]],nx,0,nz,col,[u/s,y0/s,(u+L)/s,y0/s,(u+L)/s,y1/s,u/s,y1/s]);u+=L}};
+    const capDown=(G,Q,y,col)=>{const v=Q.map(q=>new THREE.Vector2(q[0],q[1]));let t=[];try{t=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){return}const k=G.p.length/3;
+      for(const q of Q)G.v(q[0],y,q[1],0,-1,0,col,q[0]/4,q[1]/4);const p=G.p;for(const f of t){const ax=p[(k+f[0])*3],az=p[(k+f[0])*3+2],cy=(p[(k+f[1])*3+2]-az)*(p[(k+f[2])*3]-ax)-(p[(k+f[1])*3]-ax)*(p[(k+f[2])*3+2]-az);if(cy>=0)G.i.push(k+f[0],k+f[2],k+f[1]);else G.i.push(k+f[0],k+f[1],k+f[2])}};
+    const shopGlass=new THREE.MeshStandardMaterial({color:C('#27313a'),roughness:.05,metalness:.55,envMapIntensity:1.6,emissive:C('#ffd7a0'),emissiveIntensity:.12});try{XENV.push(shopGlass)}catch(e){}
+    const railGlass=new THREE.MeshStandardMaterial({color:C('#bcd3da'),roughness:.05,metalness:.2,transparent:true,opacity:.32,side:THREE.DoubleSide,envMapIntensity:1.4,depthWrite:false});try{XENV.push(railGlass)}catch(e){}
+    const lidMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.05,envMapIntensity:.8});
+    N3.k_glass=shopGlass;N3.k_rail=railGlass;N3.k_lid=lidMat;
+    // ---------- Karaso centre
+    {const b=BL[1115];if(b&&b.cust){const P=b.P,y=b.base,G=tb(b.cx,b.cz,'det'),Gg=tb(b.cx,b.cz,'k_glass'),Gr=tb(b.cx,b.cz,'k_rail'),Gl=tb(b.cx,b.cz,'k_lid');
+        const S=chaikin(P,2),off=d=>chaikin(inset(S,d),1);
+        const WOOD=C('#8b5a36'),WOOD2=C('#6f4429'),WHITE2=C('#f4f3ef'),SOFF=C('#e9e7e1'),MET=C('#3b3f43'),STONE=C('#d9d2c3');
+        const H1=4.5,S1=.55,H2=8.7,LID=1.0;
+        // ground floor: shop glass set back 1.2 m, mullions, wood piers, stone base
+        const g0=off(1.2);ring(Gg,g0,y,y+H1,WHITE);ring(G,g0,y-.4,y+.25,STONE);ring(G,off(1.15),y+H1-.6,y+H1,C('#2f3236'));
+        for(const q of along(g0,1.9,.6))G.box(q[0]+q[2]*.04,y,q[1]+q[3]*.04,.07,H1,.08,Math.atan2(q[2],q[3]),MET);
+        for(const q of along(g0,6.2,2))G.box(q[0]+q[2]*.25,y,q[1]+q[3]*.25,.9,H1,.5,Math.atan2(q[2],q[3]),WOOD);
+        // first-floor slab (white edge band, soffit, floor) + glass balustrade with steel handrail
+        const f1=off(-1.7);ring(Gl,f1,y+H1,y+H1+S1,WHITE2);capDown(Gl,f1,y+H1,SOFF);cap(Gl,f1,y+H1+S1,C('#cfc8ba'),3);
+        const f1r=off(-1.6);ring(Gr,f1r,y+H1+S1,y+H1+S1+1.1,WHITE);ring(G,f1r,y+H1+S1+1.08,y+H1+S1+1.16,MET);
+        for(const q of along(f1r,1.5,.3))G.box(q[0],y+H1+S1,q[1],.05,1.12,.05,0,MET);
+        // upper floor: shop glass set back 1.8 m, wood piers, dark fascia
+        const g1=off(1.8),y1=y+H1+S1;ring(Gg,g1,y1,y+H2,WHITE);ring(G,off(1.75),y+H2-.55,y+H2,C('#2f3236'));
+        for(const q of along(g1,1.9,.4))G.box(q[0]+q[2]*.04,y1,q[1]+q[3]*.04,.07,H2-H1-S1,.08,Math.atan2(q[2],q[3]),MET);
+        for(const q of along(g1,7.5,3))G.box(q[0]+q[2]*.25,y1,q[1]+q[3]*.25,1.1,H2-H1-S1,.5,Math.atan2(q[2],q[3]),WOOD2);
+        // round wood columns carrying the roof, standing in front of the slab edge
+        const cols=along(off(-1.0),7.2,3).map(q=>[q[0],q[1]]);
+        // the saucer roof: thick lens-shaped white edge, soffit, top
+        const l0=off(-3.4),lm=off(-3.85),lt=off(-3.3);ring(Gl,l0,y+H2,y+H2+LID*.5,WHITE2,lm);ring(Gl,lm,y+H2+LID*.5,y+H2+LID,WHITE2,lt);
+        capDown(Gl,l0,y+H2,SOFF);cap(Gl,lt,y+H2+LID,C('#dedad2'),4);
+        // lid top: low parapet and rooftop plant
+        const lp=off(-3.0);ring(Gl,lp,y+H2+LID,y+H2+LID+.35,WHITE2);
+        {const r=minRect(P),ca=Math.cos(r.ang),sa=Math.sin(r.ang);for(const[u,v]of[[-.2,-.15],[.15,.1],[0,.25]]){const x=r.cx+u*r.w*ca-v*r.d*sa,z=r.cz+u*r.w*sa+v*r.d*ca;G.box(x,y+H2+LID,z,3.2,1.4,2,-r.ang,C('#b9bcbe'))}}
+        // downlights in the soffits
+        const DL=[];for(const q of along(chaikin(inset(S,-2.3),1),2.4,0))DL.push([q[0],y+H2-.03,q[1]]);for(const q of along(chaikin(inset(S,-.6),1),2.6,1))DL.push([q[0],y+H1-.03,q[1]]);
+        // outdoor stair to the gallery on the longest edge that is not the entrance
+        let best=-1,bl=0;for(let i=0;i<P.length;i++){if(i===b.de)continue;const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>bl){bl=L;best=i}}
+        if(best>=0&&bl>12){const a=P[best],c=P[(best+1)%P.length],dx=(c[0]-a[0])/bl,dz=(c[1]-a[1])/bl,[nx,nz]=outN(a,c),ry=Math.atan2(dx,dz),n=Math.round((H1+S1)/.17),run=n*.28,w=2.2,
+            t0=bl*.5-run/2,ox=a[0]+nx*(2.9),oz=a[1]+nz*(2.9);
+          for(let k=0;k<n;k++){const t=t0+k*.28,x=ox+dx*t,z=oz+dz*t,yy=y-.1+k*.17;G.box(x,yy,z,w,.2,.3,ry+PI/2,C('#cfc8bb'))}
+          for(const s of[-1,1]){const sx=s*(w/2+.03)*nx,sz=s*(w/2+.03)*nz;for(let k=0;k<n;k+=2){const t=t0+k*.28+.14,x=ox+dx*t+sx,z=oz+dz*t+sz;Gr.box(x,y+k*.17,z,.56,1.0,.03,ry,WHITE)}}
+          const xe=ox+dx*(t0+run),ze=oz+dz*(t0+run);G.box(xe+dx*1,y,ze+dz*1,w,H1+S1-.05,2,ry+PI/2,C('#e9e6df'))}
+        // collision-free decoration done; columns + downlights instanced
+        const colG=merge([{g:new THREE.CylinderGeometry(.28,.28,H2-.02,14),m:T_(0,(H2-.02)/2,0),c:C('#8b5a36')},{g:new THREE.CylinderGeometry(.36,.36,.25,14),m:T_(0,.12,0),c:C('#d9d2c3')}]);
+        const ci=inst(colG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),cols,o=>T_(o[0],y,o[1]),true);ci.userData.ey=1;
+        const dl=new THREE.CylinderGeometry(.12,.12,.04,8);const di=inst(dl,new THREE.MeshStandardMaterial({color:C('#fff2d8'),emissive:C('#fff0d0'),emissiveIntensity:1.6,roughness:.4}),DL,o=>T_(o[0],o[1],o[2]),false);di.userData.ey=1;N3.k_dl=di.material;
+        console.log('EY karaso centre: columns',cols.length,'downlights',DL.length)}}
+    // ---------- American school: round hall dome + sand roofs
+    {const b=BL[66];if(b&&b.top){const R=b.P.reduce((m,q)=>Math.max(m,Math.hypot(q[0]-b.cx,q[1]-b.cz)),0),RE=R+2.2,rise=Math.max(4,R*.22),y=b.top,G=tb(b.cx,b.cz,'roofF'),Gd=tb(b.cx,b.cz,'det');
+        const SAND=C('#d7c6a3'),NS=48,NR=9,r0=2.4,k0=G.p.length/3;
+        for(let j=0;j<=NR;j++){const t=j/NR,r=RE+(r0-RE)*t,h=rise*(1-Math.pow(r/RE,1.7))+.1;
+          for(let i=0;i<=NS;i++){const a=i/NS*PI*2,ca=Math.cos(a),sa=Math.sin(a),sl=rise*1.7*Math.pow(r/RE,.7)/RE;const nl=Math.hypot(sl,1);G.v(b.cx+ca*r,y+h,b.cz+sa*r,ca*sl/nl,1/nl,sa*sl/nl,SAND,a*RE/3,(RE-r)/2.2)}}
+        for(let j=0;j<NR;j++)for(let i=0;i<NS;i++){const A=k0+j*(NS+1)+i,Bq=A+1,Cq=A+NS+1,Dq=Cq+1;G.i.push(A,Cq,Bq,Bq,Cq,Dq)}
+        // check winding: up-facing normal must face the camera from above
+        {const p=G.p,ax=p[k0*3],az=p[k0*3+2],bx=p[(k0+NS+1)*3],bz=p[(k0+NS+1)*3+2],cx_=p[(k0+1)*3],cz_=p[(k0+1)*3+2];if((bz-az)*(cx_-ax)-(bx-ax)*(cz_-az)<0){const n=G.i.length;for(let q=n-NR*NS*6;q<n;q+=3){const t=G.i[q+1];G.i[q+1]=G.i[q+2];G.i[q+2]=t}}}
+        const yt=y+rise*(1-Math.pow(r0/RE,1.7))+.1;
+        {const Q=[];for(let i=0;i<NS;i++){const a=i/NS*PI*2;Q.push([b.cx+Math.cos(a)*r0,b.cz+Math.sin(a)*r0])}ring(Gd,Q,yt,yt+.7,C('#e8e1d0'));cap(tb(b.cx,b.cz,'k_glass'),Q,yt+.7,WHITE,4);
+          const Qe=[];for(let i=0;i<NS;i++){const a=i/NS*PI*2;Qe.push([b.cx+Math.cos(a)*RE,b.cz+Math.sin(a)*RE])}ring(Gd,Qe,y-.05,y+.12,C('#c9b893'));capDown(Gd,Qe,y-.04,C('#e6dccb'));
+          const Qw=[];for(let i=0;i<NS;i++){const a=i/NS*PI*2;Qw.push([b.cx+Math.cos(a)*(R+.05),b.cz+Math.sin(a)*(R+.05)])}ring(tb(b.cx,b.cz,'k_glass'),Qw,y-1.7,y-.15,WHITE)}
+        console.log('EY AIS dome R',R.toFixed(1),'rise',rise.toFixed(1))}}
+    // ---------- roundabout on דרך רבין by the American school
+    {const cx=3257.5,cz=-422.5;let rmin=1e9;for(const R_ of ROADS){if(!DRIVE.has(R_.cls))continue;for(const q of R_.P){const d=Math.hypot(q[0]-cx,q[1]-cz);if(d<45)rmin=Math.min(rmin,d-R_.w/2)}}
+      if(rmin>6&&rmin<40){const ri=rmin-.6,y=meshY(cx,cz)+.12,G=tb(cx,cz,'det'),N=64,circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
+        const ann=(r0,r1,yy,col)=>{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,c=Math.cos(a),s=Math.sin(a);G.v(cx+c*r0,yy,cz+s*r0,0,1,0,col);G.v(cx+c*r1,yy,cz+s*r1,0,1,0,col)}for(let i=0;i<N;i++){const A=k+i*2;G.tri(A,A+1,A+2);G.tri(A+1,A+3,A+2)}};
+        // curb: alternating red / white blocks
+        for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*ri,y-.25,cz+Math.sin(a)*ri,2*PI*ri/N+.02,.42,.3,-a+PI/2,i%2?C('#c8302a'):C('#f1efe9'))}
+        const GR=C('#6d8f3c'),GR2=C('#7b9b45'),MUL=C('#7a4a30'),MUL2=C('#5e3a26');
+        ann(0,ri-.15,y+.02,GR);ann(ri*.78,ri*.88,y+.05,MUL);ann(ri*.52,ri*.62,y+.06,MUL2);ann(ri*.3,ri*.38,y+.07,MUL);
+        // mound in the centre
+        {const k=G.p.length/3,M=6,mr=ri*.28,mh=1.1;for(let j=0;j<=M;j++){const t=j/M,r=mr*(1-t),h=mh*Math.sin(t*PI/2);for(let i=0;i<=N;i++){const a=i/N*PI*2;G.v(cx+Math.cos(a)*r,y+.08+h,cz+Math.sin(a)*r,Math.cos(a)*.5,1,Math.sin(a)*.5,j%2?GR:GR2)}}
+          for(let j=0;j<M;j++)for(let i=0;i<N;i++){const A=k+j*(N+1)+i;G.tri(A,A+N+1,A+1);G.tri(A+1,A+N+1,A+N+2)}}
+        // sculpture: stone plinth and three tilted steel blades
+        G.box(cx,y+.9,cz,2.4,.6,2.4,PI/4,C('#d3cab8'));const ST=C('#c9ced2');for(let k=0;k<3;k++){const a=k*PI*2/3;G.box(cx+Math.cos(a)*.35,y+1.45,cz+Math.sin(a)*.35,.18,4.2-k*.7,.9,-a,ST)}
+        // the real island has no palms or trees: clear the generic ones
+        for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const q=L[i];if(Math.hypot(q[0]-cx,q[1]-cz)<ri+.5)L.splice(i,1)}
+        // shrubs and flower rings
+        for(let i=0;i<40;i++){const a=i/40*PI*2;bushes.push([cx+Math.cos(a)*ri*.83,y+.3,cz+Math.sin(a)*ri*.83,.55+hs(i,3)*.2])}
+        for(let i=0;i<30;i++){const a=(i+.5)/30*PI*2;bushes.push([cx+Math.cos(a)*ri*.57,y+.25,cz+Math.sin(a)*ri*.57,.4])}
+        for(let i=0;i<44;i++){const a=i/44*PI*2;FLOW.push([cx+Math.cos(a)*ri*.34,y+.05,cz+Math.sin(a)*ri*.34,.55])}
+        console.log('EY roundabout r',ri.toFixed(1))}}
+    console.log('EY landmarks v66',Math.round(performance.now()-T0),'ms')}
   const IMS=[];const im=(g,m,list,fn,cast)=>{if(!list.length)return null;const o=inst(g,m,list,fn,cast);IMS.push(o);return o};
   {const L=[];const b=(w,h,d,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:T_(x,y,z),c:C(c)});b(.12,2.3,.14,-.62,1.15,.05,'#3b3530');b(.12,2.3,.14,.62,1.15,.05,'#3b3530');b(1.36,.12,.14,0,2.3,.05,'#3b3530');b(1.12,2.2,.06,0,1.1,.03,'#6b4a2e');
     for(const yy of[.55,1.5])b(.9,.6,.02,0,yy,.065,'#5a3c24');b(.05,.2,.05,.4,1.05,.09,'#d6c27a');b(1.9,.1,1.1,0,2.55,.55,'#e2ded6');b(1.7,.14,.7,0,-.05,.3,'#bdb7aa');b(.22,.12,.02,0,2.05,.07,'#1f4f8a');
@@ -5177,7 +5270,7 @@ const EYC=(()=>{
   function update(dt){acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
     {const nd=LITE?190:340,hi=cy>260,nr=new Set();if(!hi&&N3TILE){const ks=new Set(N3TILE.keys());for(const m of NEARM)ks.add(m.userData.tk);for(const k of ks){const ix=Math.floor(k/100),iz=k-ix*100,x0=B[0]+ix*TS,z0=B[2]+iz*TS,ddx=Math.max(x0-cx,0,cx-x0-TS),ddz=Math.max(z0-cz,0,cz-z0-TS);if(Math.hypot(ddx,ddz)<nd)nr.add(k)}}
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
-      try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25)}catch(e){}}
+      try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5}catch(e){}}
     for(const m of DET){const s=m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420,-700,0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
@@ -14301,7 +14394,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 65 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 66 · עולם פתוח · תל אביב, ירושלים, חיפה ואילת';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -14627,7 +14720,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 65';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 66';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -14740,4 +14833,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 65 · אבן יהודה בתלת־ממד אמיתי: חלונות, תריסים, אדני חלון וחזיתות חנויות מפוסלים, מרכז קרסו וקניון ההדרים · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 66 · מרכז קרסו כמו בתמונות: קומות מעוגלות, גלריה עם מעקה זכוכית וגג "צלחת" לבן · כיפת בית הספר האמריקאי · הכיכר בדרך רבין · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

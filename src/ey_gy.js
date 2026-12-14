@@ -1,22 +1,30 @@
 /* ---------- v61 אבן יהודה: terrain of the real town (1:1, north up). EYD (src/ext/eydata.js) holds the real map: OpenStreetMap /
-   Overture buildings, roads, land use and places, and elevation from AWS Terrain Tiles on a 20 m grid. The patch sits east of the open land
-   (x 1650..5150, z -3950..2450); its west edge blends into השרון / הרי המזרח, the other sides fall to the sea. ---------- */
+   Overture buildings, roads, land use and places, and elevation from AWS Terrain Tiles on a 20 m grid.
+   v71: the whole real map is moved by EYSH (north of Tel Aviv, the centre of the new map): box x 150..3650, z -8750..-2350.
+   Every coordinate decoded from EYD is relative to the box, so moving the box moves the town. The edges blend over 300 m into the
+   surrounding Sharon land (WLG regions). ---------- */
+const EYSH=[-1500,-4800];
 const EYG=(()=>{
-  const D=EYD,B=D.box,dm=D.dem,S=dm.s,NX=dm.nx,NZ=dm.nz,X0=1600,XS=1900;
+  const D=EYD;D.box=[D.box[0]+EYSH[0],D.box[1]+EYSH[0],D.box[2]+EYSH[1],D.box[3]+EYSH[1]];
+  const B=D.box,dm=D.dem,S=dm.s,NX=dm.nx,NZ=dm.nz;
   const raw=atob(dm.d),H=new Float32Array(raw.length);for(let i=0;i<raw.length;i++)H[i]=dm.h0+raw.charCodeAt(i)*dm.q;
   const sm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
   const g=(i,j)=>H[(j<0?0:j>=NZ?NZ-1:j)*NX+(i<0?0:i>=NX?NX-1:i)];
   const cr=(p0,p1,p2,p3,t)=>p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)));
   function dem(x,z){const fi=(x-B[0])/S,fj=(z-B[2])/S,i=Math.floor(fi),j=Math.floor(fj),tx=fi-i,tz=fj-j;
     const r=k=>cr(g(i-1,j+k),g(i,j+k),g(i+1,j+k),g(i+2,j+k),tx);return cr(r(-1),r(0),r(1),r(2),tz)}
-  // distance inside the east / north / south coast, with a wavy shoreline
-  const coast=(x,z)=>Math.min(B[1]-x,z-B[2],B[3]-z)+Math.sin(x*.0047+1)*28+Math.sin(z*.0061)*22+Math.sin((x+z)*.013)*9;
-  const nbC=new Map();
-  function nb(z){const k=Math.round(z/4);let v=nbC.get(k);if(v===undefined){let w=null;try{w=wildY(X0,k*4)}catch(e){}v=w===null?-99:w;nbC.set(k,v)}return v}
-  function y(x,z){if(x<X0||x>B[1]+80||z<B[2]-80||z>B[3]+80)return null;
-    let h=dem(x,z),f=sm(-10,260,coast(x,z));
-    if(x<XS){const n=nb(z);if(n>.5){h=n+(h-n)*sm(X0,XS,x)}else f=Math.min(f,sm(X0-10,XS,x))}
-    return -4+(h+4)*f}
+  // no sea inside the box any more (kept for the land-use texture's beach pass)
+  const coast=()=>1e9;
+  // the land just outside each edge (sampled every 6 m, cached)
+  const EC=new Map(),BL=300;
+  function edge(e,t){const k=e*1e6+Math.round(t/6);let v=EC.get(k);if(v===undefined){const q=Math.round(t/6)*6;let w=null;
+      try{w=e===0?wildY(B[0]-8,q):e===1?wildY(B[1]+8,q):e===2?wildY(q,B[2]-8):wildY(q,B[3]+8)}catch(x){}
+      v=w===null?NaN:w;EC.set(k,v)}return v}
+  const eAt=(e,t)=>{const a=Math.floor(t/6)*6,f=(t-a)/6,v0=edge(e,a),v1=edge(e,a+6);return v0!==v0?v1:v1!==v1?v0:v0+(v1-v0)*f};
+  function y(x,z){if(x<B[0]||x>B[1]||z<B[2]||z>B[3])return null;
+    let h=dem(x,z);const d=[x-B[0],B[1]-x,z-B[2],B[3]-z];
+    for(let e=0;e<4;e++){if(d[e]>=BL)continue;const t=eAt(e,e<2?z:x);if(t!==t)continue;h+=(t-h)*(1-sm(0,BL,d[e]))}
+    return h}
   const inBox=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3];
   return{y,dem,coast,inBox,B}
 })();

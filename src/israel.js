@@ -26,7 +26,7 @@ function geoN(b){const g=b.geo();g.computeVertexNormals();return g}
 function plate(x0,x1,z0,z1,y,map,col,uvS,po){const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-PI/2);const uv=g.attributes.uv,p=g.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getX(k)+(x0+x1)/2)/uvS,(p.getZ(k)+(z0+z1)/2)/uvS);
   const m=new THREE.Mesh(g,weather(new THREE.MeshStandardMaterial({map:map.map,normalMap:map.normalMap,roughness:.9,color:C(col),polygonOffset:!!po,polygonOffsetFactor:po?-1:0,polygonOffsetUnits:po?-1:0}),1));m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
 // ---------------------------------------------------------------- terrain
-const MASK=[[350,412,-208,208],[412,536,-150,150],[JX0,JX1,-JZ,JZ]];
+const MASK=[[350,412,-208,208],[412,536,-150,150]];
 const masked=(x,z)=>MASK.some(m=>x>m[0]+1.5&&x<m[1]-1.5&&z>m[2]+1.5&&z<m[3]-1.5);
 function terrain(X0,X1,Z0,Z1,st,own){const nx=Math.round((X1-X0)/st),nz=Math.round((Z1-Z0)/st),g=new THREE.PlaneGeometry(X1-X0,Z1-Z0,nx,nz);g.rotateX(-PI/2);
   const p=g.attributes.position,col=new Float32Array(p.count*3),uv=g.attributes.uv;
@@ -34,7 +34,7 @@ function terrain(X0,X1,Z0,Z1,st,own){const nx=Math.round((X1-X0)/st),nz=Math.rou
   for(let k=0;k<p.count;k++){const x=p.getX(k)+(X0+X1)/2,z=p.getZ(k)+(Z0+Z1)/2;let y=eastY(x,z);if(y===null)y=-3.5;if(!own(x,z))y=Math.min(y,-.8);if(masked(x,z))y-=.35;p.setXYZ(k,x,Math.max(y,-9),z);uv.setXY(k,x/8,z/8);
     const o=eOut(x,z),n1=Math.sin(x*.05)*Math.cos(z*.043)+.5*Math.sin(x*.13+z*.07);let c=dry.clone().lerp(dry2,smo(-.4,.8,n1));
     if(x>540&&Math.abs(z)<398){const hh=y-r1Y(Math.min(x,640));const rk=smo(.2,1.1,Math.sin(x*.09+z*.05)*.6+Math.cos(z*.12-x*.03)*.5+hh*.03);c=pine.clone().lerp(rock,rk*.75).lerp(dry,x>JX1+10?.3:0)}
-    if(x>=JX0&&x<=JX1&&Math.abs(z)<=JZ)c=pave.clone();
+    
     if(o>-10)c=sand.clone();if(o>0)c=sand.clone().lerp(wet,Math.min(1,o/8));col.set([c.r,c.g,c.b],k*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,weather(vc({map:gSand.map,normalMap:gGrass.normalMap,roughness:.95}),3));m.receiveShadow=true;scene.add(m);return m}
@@ -42,7 +42,7 @@ terrain(350,930,-410,430,2.5,()=>true);terrain(350,930,-810,-410,2.5,()=>true);t
 terrain(240,352,262,430,2,(x,z)=>!((x>286&&x<350&&z<322)||(x<272&&z<272)));
 plate(350,412,-208,208,.126,gPave,'#a9a8a2',4);                       // apron
 plate(412,536,-150,150,.126,gPave,'#bdbab2',3);                       // landside paving around the terminal
-plate(JX0,JX1,-JZ,JZ,JH+.126,gPave,'#d9cfb8',2.5);                    // Jerusalem stone pavement
+                    // Jerusalem stone pavement
 // ---------------------------------------------------------------- roads
 const road=new GB(),paint=new GB(),WH=C('#f2f2ec'),YL=C('#e8b923'),DK=C('#2c2e30');
 function dens(P,step){const o=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/step));for(let k=0;k<n;k++){const t=k/n;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}o.push(P[P.length-1].slice());return o}
@@ -56,9 +56,7 @@ const CONN=[[256,262],[256,326],[260,338],[270,345],[462,345],[472,341],[476,331
 strip(CONN,10,.05);line(CONN,0,.14,WH,3,6);line(CONN,4.6,.14,WH);line(CONN,-4.6,.14,WH);
 const R1=[[481,0],[642,0]],JAF=[[640,0],[770,0]];
 strip(R1,14,.05);line(R1,0,.15,WH,3,6);line(R1,6.4,.15,WH);line(R1,-6.4,.15,WH);
-strip(JAF,16,.05);line(JAF,7.4,.14,WH);line(JAF,-7.4,.14,WH);line(JAF,2.0,.14,YL);line(JAF,-2.0,.14,YL);
-line(JAF,0,2.8,C('#9d9a93'),0,0,.07);for(const s of[-.72,.72])line(JAF,s,.09,C('#55575a'),0,0,.09);       // embedded tram track
-const XS=[680,715,750],ZS=[-115,115];
+const XS=[],ZS=[];   // v71: Jerusalem's streets are gone (the map is the Sharon now)
 for(const x of XS)for(const[z0,z1]of[[-233,-121],[-109,-8],[8,109],[121,233]]){const P=[[x,z0],[x,z1]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const z of ZS)for(const[x0,x1]of[[642,674],[686,709],[721,744],[756,833]]){const P=[[x0,z],[x1,z]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const x of XS)for(const z of[0,-115,115])for(const s of[-1,1]){const zz=z+s*(z?7.5:9.5);for(let q=0;q<6;q++){const xx=x-4.4+q*1.75;line([[xx,zz-1.4],[xx,zz+1.4]],0,.85,WH,0,0,.08)}}
@@ -97,7 +95,7 @@ const W1=C('#eceeef'),W2=C('#d9dcdf'),ST=C('#5d6166'),G0=.12;
   // green Route 1 gantries (Israeli intercity style)
   const gantry=(x,z,dir,lines)=>{const b=new GB();const y0=SG(x,z);for(const s of[-1,1])boxW(b,x-.2,x+.2,y0,y0+7.4,z+s*8.6-.2,z+s*8.6+.2,C('#8a8f94'));boxW(b,x-.25,x+.25,y0+6.4,y0+7,z-8.8,z+8.8,C('#8a8f94'));mesh(geoN(b),whiteMat);
     sgn(lines,9,3.2,x+dir*.3,y0+8.1,z,dir>0?PI/2:-PI/2,'bold 250px Arial, sans-serif','#ffffff','#0b6b3a');solidCirc(x,z-8.6,.3,y0+8);solidCirc(x,z+8.6,.3,y0+8)};
-  gantry(520,0,-1,'ירושלים  1  Jerusalem\nמבשרת · שער הגיא');gantry(500,0,1,'נתב״ג  ·  תל אביב\nBen Gurion · Tel Aviv');
+  gantry(520,0,-1,'ראש העין  444  Rosh HaAyin\nכפר סירקין · הוד השרון');gantry(500,0,1,'נתב״ג  ·  תל אביב\nBen Gurion · Tel Aviv');
   {const x=256,z=300,y0=SG(x,z),b=new GB();for(const s of[-1,1])boxW(b,x+s*6.2-.2,x+s*6.2+.2,y0,y0+7.4,z-.2,z+.2,C('#8a8f94'));boxW(b,x-6.4,x+6.4,y0+6.4,y0+7,z-.25,z+.25,C('#8a8f94'));mesh(geoN(b),whiteMat);
    sgn('נמל התעופה בן גוריון ✈  ·  ירושלים 1\nBen Gurion Airport · Jerusalem',11,3.2,x,y0+8.1,z-.3,PI,'bold 200px Arial, sans-serif','#ffffff','#0b6b3a');solidCirc(x-6.2,z,.3,8);solidCirc(x+6.2,z,.3,8)}
   ISR_SIGN=sgn}
@@ -120,7 +118,7 @@ for(const[x0,x1,z0,z1]of LOTS){plate(x0,x1,z0,z1,.132,gAsphalt,'#6a6d70',6,1);fo
 const flagTex=tex(300,220,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.fillStyle='#0038b8';g.fillRect(0,h*.1,w,h*.15);g.fillRect(0,h*.75,w,h*.15);g.strokeStyle='#0038b8';g.lineWidth=w*.03;const cx=w/2,cy=h/2,r=h*.2;
   for(const a0 of[-PI/2,PI/2]){g.beginPath();for(let k=0;k<3;k++){const a=a0+k*2*PI/3;g[k?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.stroke()}});
 const flagMat=new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:.8});const FLAGS=[];
-for(const[x,z]of[[486,-10],[492,-10],[498,-10],[486,10],[492,10],[498,10],[700,-12],[740,-12],[762,26],[762,-26]]){const y0=SG(x,z);mesh(new THREE.CylinderGeometry(.06,.08,9,8).translate(x,y0+4.5,z),new THREE.MeshStandardMaterial({color:C('#d0d3d4'),metalness:.7,roughness:.3}));
+for(const[x,z]of[[486,-10],[492,-10],[498,-10],[486,10],[492,10],[498,10],]){const y0=SG(x,z);mesh(new THREE.CylinderGeometry(.06,.08,9,8).translate(x,y0+4.5,z),new THREE.MeshStandardMaterial({color:C('#d0d3d4'),metalness:.7,roughness:.3}));
   const g=new THREE.PlaneGeometry(2.6,1.9,8,1);g.translate(1.3,0,0);const f=new THREE.Mesh(g,flagMat);f.position.set(x,y0+8,z);f.castShadow=true;scene.add(f);FLAGS.push(f);solidCirc(x,z,.12,9)}
 // airliners parked at the gates (static), plus ground carts
 const PARKED_LINERS=[];function liners(){for(const[k,zg]of[[0,-88],[1,-44],[2,0],[0,44],[1,88]]){const xp=382,zp=zg+1.95;PARKED_LINERS.push(makeLinerStatic(k,xp,zp,PI/2))}}
@@ -131,7 +129,7 @@ for(const[k,zg]of[[0,-88],[1,-44],[2,0],[0,44],[1,88]]){const xp=382,zp=zg+1.95;
 // ---------------------------------------------------------------- Route 1: pines on the hills, the Chords Bridge at the city entrance
 {let placed=0;for(let k=0;k<9000&&placed<1500;k++){const x=548+sr()*330,z=-345+sr()*720,az=Math.abs(z);if(x>=JX0-4&&az<=JZ+6)continue;if(x<662&&az<17)continue;if(eOut(x,z)>-14)continue;
   const y=eastY(x,z);if(y===null||y<1.2)continue;if(Math.abs(x-628)<6&&az<46)continue;const dn=.5+.5*Math.sin(x*.05+1)*Math.cos(z*.04);if(sr()>dn+.3)continue;trees.push([x,z,srr(.8,1.3)]);placed++}}
-{const xd=628,yd=r1Y(xd)+8.6,b=new GB(),cab=new GB(),W=C('#f4f4f2');
+if(0){const xd=628,yd=r1Y(xd)+8.6,b=new GB(),cab=new GB(),W=C('#f4f4f2');
   for(let z=-46;z<46;z+=2)boxW(b,xd-1.8,xd+1.8,yd-.8,yd,z,z+2,W);for(let z=-46;z<46;z+=2)for(const s of[-1,1])boxW(b,xd+s*1.75-.03,xd+s*1.75+.03,yd,yd+1.1,z,z+2,C('#c9cfd3'));
   for(const s of[-1,1]){const z=s*46,y0=SG(xd,z);if(y0<yd-1)boxW(b,xd-2,xd+2,Math.min(y0,yd)-.5,yd-.8,z-(s>0?2:0),z+(s>0?0:2),W);}
   const pb=V3(636,SG(636,-14),-14),pt=V3(631,pb.y+62,-14);b.add(new THREE.BoxGeometry(2.6,1,2.6),along(pb,pt),W);
@@ -143,14 +141,14 @@ function fillBlock(x0,x1,z0,z1,o){o=o||{};const fl=o.fl||[3,6];const put=(cx,cz,
   const W=x1-x0,D=z1-z0;if(W<9||D<9)return;const dd=Math.min(13,Math.max(9,Math.min(W,D)/2-1));
   for(const side of(D<2*dd+2?[0]:[0,1])){let x=x0;while(x<x1-8){const w=Math.min(x1-x,srr(11,16));if(w<8)break;const d=Math.min(dd,srr(10,13),D);put(x+w/2,side?z1-d/2:z0+d/2,w-.4,d);x+=w}}
   if(D>2*dd+9)for(const side of[0,1]){let z=z0+dd+.5;while(z<z1-dd-8){const w=Math.min(z1-dd-.5-z,srr(11,15));if(w<8)break;const d=Math.min(dd,srr(10,13),W/2);put(side?x1-d/2:x0+d/2,z+w/2,d,w-.4);z+=w}}}
-const XB=[[646,671],[689,706],[724,741],[759,832]],ZB=[[-232,-124],[-106,-11],[11,106],[124,232]];
+const XB=[],ZB=[];
 const MKT={x0:689,x1:706,z0:-106,z1:-11};
 for(const[x0,x1]of XB)for(const[z0,z1]of ZB){
   if(x0===689&&z0===-106){fillBlock(x0,x1,z0,z0+13,{fl:[4,6]});continue}                                       // market below
   if(x0===759&&Math.abs(z0)<110){const a=z0<0?[z0,OLDC.z0-5]:[OLDC.z1+5,z1];fillBlock(759,832,a[0],a[1],{fl:[3,5]});continue}
   fillBlock(x0,x1,z0,z1,{fl:Math.abs(z0)<20||Math.abs(z1)<20?[4,7]:[3,6]})}
 // Mahane Yehuda: two rows of stalls under a canopy
-{const L=[],cols=['#c0392b','#e0a526','#2e7d4a','#d35400','#8e44ad','#2c6fb3'],fr=['#d6452b','#f2b134','#7cb342','#ef7d22','#a0303a','#f4d03f'],y=JH+.12;
+if(0){const L=[],cols=['#c0392b','#e0a526','#2e7d4a','#d35400','#8e44ad','#2c6fb3'],fr=['#d6452b','#f2b134','#7cb342','#ef7d22','#a0303a','#f4d03f'],y=JH+.12;
  for(let z=MKT.z0+15;z<MKT.z1-2;z+=3.6)for(const s of[-1,1]){const x=697.5+s*4.6,c=C(spick(cols));L.push({g:new THREE.BoxGeometry(3.4,.9,3.2),m:T_(x,y+.45,z),c:C('#7a5a3c')},{g:new THREE.BoxGeometry(3.4,.08,3.3),m:TR(x-s*.4,y+2.5,z,0,0,s*.25),c},
    {g:new THREE.BoxGeometry(.08,2.4,.08),m:T_(x-s*1.6,y+1.2,z-1.5),c:C('#555')},{g:new THREE.BoxGeometry(.08,2.4,.08),m:T_(x-s*1.6,y+1.2,z+1.5),c:C('#555')});
    for(let k=0;k<6;k++)L.push({g:new THREE.SphereGeometry(.28,8,6),m:T_(x-s*.9+(k%2)*.6*-s,y+1.05,z-1.2+k*.48),c:C(spick(fr))});solidBox(x,z,3.4,3.2,1.2)}
@@ -159,7 +157,7 @@ for(const[x0,x1]of XB)for(const[z0,z1]of ZB){
  mesh(merge(L),vc({roughness:.7}));
  ISR_SIGN('שוק מחנה יהודה',12,1.6,697.5,JH+5.2,MKT.z1+.2,0,'bold 220px Arial, sans-serif','#f4e2b0','#5a2a1c')}
 // ---------------------------------------------------------------- the Old City: walls, Jaffa Gate, Tower of David, a warren of stone houses
-{const b=new GB(),y0=JH+.12,H=12,T=3.2,S=C('#f3ece0'),S2=C('#e6dccb'),{x0,x1,z0,z1}=OLDC;
+if(0){const b=new GB(),y0=JH+.12,H=12,T=3.2,S=C('#f3ece0'),S2=C('#e6dccb'),{x0,x1,z0,z1}=OLDC;
   const wall=(ax0,ax1,az0,az1,yb,yt)=>{boxW(b,ax0,ax1,yb,yt,az0,az1,S,4)};
   wall(x0,x0+T,z0,-4,y0,y0+H);wall(x0,x0+T,4,z1,y0,y0+H);wall(x0,x0+T,-4,4,y0+6.6,y0+H);
   wall(x1-T,x1,z0,z1,y0,y0+H);wall(x0,x1,z0,z0+T,y0,y0+H);wall(x0,x1,z1-T,z1,y0,y0+H);
@@ -181,10 +179,10 @@ for(const[x0,x1]of XB)for(const[z0,z1]of ZB){
     building(cx,cz,srr(6.4,7.6),srr(6.4,7.6),2+Math.floor(sr()*2),3,stoneT(),{square:true,base:JB})}
   ISR_SIGN('שער יפו',5,1.1,x0-1.3,y0+8.4,0,-PI/2,'bold 260px Arial, sans-serif','#f4e9cf','#2f5d4a')}
 // olive trees in the plaza in front of the walls and on the wider sidewalks
-for(const[x,z]of[[763,-40],[763,40],[763,-50],[763,50],[766,-45],[766,45]])trees.push([x,z,srr(.75,.95)]);
+
 // ---------------------------------------------------------------- the light rail on Jaffa Road
 const TRAM={x:660,v:0,dir:1,wait:0,stops:[697.5,742],g:null};
-{const G=new THREE.Group(),L=[],y=.42,SIL=C('#c8ced3'),DKG=C('#1b2530'),RED=C('#c8102e'),GR=C('#6d7378');
+if(0){const G=new THREE.Group(),L=[],y=.42,SIL=C('#c8ced3'),DKG=C('#1b2530'),RED=C('#c8102e'),GR=C('#6d7378');
  for(let k=0;k<3;k++){const zc=(k-1)*10.3;L.push({g:new THREE.BoxGeometry(2.65,2.6,10),m:T_(0,y+1.6,zc),c:SIL},{g:new THREE.BoxGeometry(2.67,1.15,9.4),m:T_(0,y+2.15,zc),c:DKG},{g:new THREE.BoxGeometry(2.68,.14,9.8),m:T_(0,y+1.3,zc),c:RED},
    {g:new THREE.BoxGeometry(2.4,.35,3),m:T_(0,y+3.05,zc),c:GR},{g:new THREE.BoxGeometry(2.3,.5,9.6),m:T_(0,y+.25,zc),c:C('#3a3d40')});
    for(const s of[-1,1])for(const dz of[-2.5,2.5])L.push({g:new THREE.BoxGeometry(.04,2.0,1.3),m:T_(s*1.345,y+1.35,zc+dz),c:C('#8d959b')})}
@@ -205,10 +203,10 @@ function tramStep(dt){const T=TRAM;if(!T.g)return;const lo=662,hi=752;
 // ---------------------------------------------------------------- pedestrians: sidewalk segments people walk along
 const SEG=HSEG.slice();const seg=(x0,z0,x1,z1,w)=>SEG.push({s:[x0,z0,x1,z1],w:w||1,L:Math.hypot(x1-x0,z1-z0)});
 seg(468.2,-66,468.2,66,3);
-for(const[x0,x1]of[[646,671],[689,706],[724,741],[759,768]])for(const s of[-1,1])seg(x0,s*9.6,x1,s*9.6,1.6);
+
 for(const x of XS)for(const s of[-1,1])for(const[z0,z1]of ZB)seg(x+s*7.5,z0,x+s*7.5,z1);
 for(const z of ZS)for(const s of[-1,1])for(const[x0,x1]of XB)seg(x0,z+s*7.5,x1,z+s*7.5);
-seg(697.5,MKT.z0+15,697.5,MKT.z1-1,4);seg(OLDC.x0+4,0,OLDC.x1-5,0,3);seg(800,OLDC.z0+5,800,OLDC.z1-5,2);seg(763,-32,763,32,1.5);
+
 function spawnZonePed(){const near=SEG.filter(q=>{const[a,b,c,d]=q.s;const t=Math.max(0,Math.min(1,((focus.x-a)*(c-a)+(focus.z-b)*(d-b))/(q.L*q.L||1)));return Math.hypot(a+(c-a)*t-focus.x,b+(d-b)*t-focus.z)<120});
   if(!near.length)return false;let tot=0;for(const q of near)tot+=q.L*q.w;
   for(let tr=0;tr<10;tr++){let r=Math.random()*tot,q=near[0];for(const o of near){r-=o.L*o.w;if(r<=0){q=o;break}}const t=Math.random(),[a,b,c,d]=q.s,x=a+(c-a)*t+rnd(-.5,.5),z=b+(d-b)*t+rnd(-.5,.5),dd=Math.hypot(x-focus.x,z-focus.z);
@@ -221,8 +219,8 @@ function lanes(P,oFn){P=dens(P,4);const mk=Q=>{const o=[];let s=0;for(let i=0;i<
     for(let i=0;i<o.length;i++){const a=o[Math.max(0,i-2)],b=o[Math.min(o.length-1,i+2)];o[i].hd=Math.atan2(b.x-a.x,b.z-a.z)}return o};
   return[mk(P),mk(P.slice().reverse())]}
 const laneOff=(x,z)=>x<478.5?2.6:x<640?3.6:4.6;
-const LANES=[];{const[a,b]=lanes([[256,262],[256,326],[260,338],[270,345],[462,345],[472,341],[476,331],[476,14],[479,5],[488,0],[770,0]],laneOff);a.join=false;b.join=true;LANES.push(a,b);
-  const[c,d]=lanes([[476,-146],[476,-14],[479,-5],[488,0],[770,0]],laneOff);LANES.push(c,d);
+const LANES=[];{const[a,b]=lanes([[256,262],[256,326],[260,338],[270,345],[462,345],[472,341],[476,331],[476,14],[479,5],[488,0],[642,0]],laneOff);a.join=false;b.join=true;LANES.push(a,b);
+  const[c,d]=lanes([[476,-146],[476,-14],[479,-5],[488,0],[642,0]],laneOff);LANES.push(c,d);
   for(const P of[[[476,-152],[476,-512],[480,-518],[488,-520],[862,-520]],[[476,-152],[476,-730]],[[476,352],[476,512],[480,518],[488,520],[862,520]],[[476,352],[476,730]],[[384,-600],[862,-600]],[[384,600],[862,600]]]){const[e,f]=lanes(P,()=>2.6);LANES.push(e,f)}}
 const spd=(x,z)=>Math.abs(z||0)>352?12.5:x<478?11:x<545?16:x<640?21:11;
 function laneAt(L,k){return L[Math.max(0,Math.min(L.length-1,k))]}
@@ -249,24 +247,24 @@ function update(dt){tramStep(dt);spT-=dt;if(spT<=0){spT=.5;if(near())spawnRoad()
 function park(){liners();for(const p of HPARK)parked.push({x:p.x,z:p.z,h:p.h,id:parkPick(sr()),col:spick(carCols)});for(const[x0,x1,z0,z1]of LOTS)for(let z=z0+6;z<z1-4;z+=13)for(const s of[-1,1])for(let x=x0+3.4;x<=x1-3;x+=2.8)if(sr()<.3)parked.push({x,z:z+s*3.4,h:s>0?PI:0,id:parkPick(sr()),col:spick(carCols)});
   for(const x of XS)for(const s of[-1,1])for(const[z0,z1]of ZB)for(let z=z0+5;z<z1-4;z+=7.4)if(sr()<.28)parked.push({x:x+s*4.6,z,h:s<0?0:PI,id:parkPick(sr()),col:spick(carCols)});
   for(const z of ZS)for(const s of[-1,1])for(const[x0,x1]of XB)for(let x=x0+5;x<x1-4;x+=7.4)if(sr()<.25)parked.push({x,z:z+s*4.6,h:s<0?-PI/2:PI/2,id:parkPick(sr()),col:spick(carCols)});
-  parked.push({x:489.4,z:-25.6,h:PI,id:'taxi'},{x:492.2,z:-25.6,h:PI,id:'taxi'},{x:495,z:-25.6,h:PI,id:'taxi'},{x:497.8,z:25.6,h:0,id:'minivan',col:'#f4f4ee'},{x:700,z:-118.6,h:PI/2,id:'super',col:'#f2c230'},{x:505,z:-150,h:PI/2,id:'jeep',col:'#3d4b35'})}
+  parked.push({x:489.4,z:-25.6,h:PI,id:'taxi'},{x:492.2,z:-25.6,h:PI,id:'taxi'},{x:495,z:-25.6,h:PI,id:'taxi'},{x:497.8,z:25.6,h:0,id:'minivan',col:'#f4f4ee'},{x:505,z:-150,h:PI/2,id:'jeep',col:'#3d4b35'})}
 // ---------------------------------------------------------------- names, map
-function zone(x,z){{const cn=cityName(x,z);if(cn)return cn}{const my=milY(x,z);if(my!==null&&my>0)return x>-1500?'נושאת המטוסים':'בסיס נבטים'}if(hwyY(x,z)!==null)return x>1066&&x<1082||x>1158&&x<1172?'מסילת הרכבת':(z<0?'כביש 2 · לחיפה':'כביש 90 · לאילת');if(Math.abs(z)>1000||x>1200)return z>3000?'מפרץ אילת · ים סוף':z<-2000?'מפרץ חיפה':'הים התיכון';if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;{const hn=hoodName(x,z);if(hn)return hn}if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1 · שער הגיא';
+function zone(x,z){{const cn=cityName(x,z);if(cn)return cn}{const my=milY(x,z);if(my!==null&&my>0)return x>-1500?'נושאת המטוסים':'בסיס נבטים'}if(hwyY(x,z)!==null)return x>1066&&x<1082||x>1158&&x<1172?'מסילת הרכבת':(z<0?'כביש 2 · לחיפה':'כביש 90 · לאילת');if(Math.abs(z)>1000||x>1200)return z>3000?'הים התיכון':'הים התיכון';if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;{const hn=hoodName(x,z);if(hn)return hn}if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1';return'יער בן שמן'}
+function zoneJ(x,z){
   if(x>OLDC.x0&&x<OLDC.x1&&z>OLDC.z0&&z<OLDC.z1)return'העיר העתיקה · ירושלים';if(x>MKT.x0-2&&x<MKT.x1+2&&z>MKT.z0&&z<MKT.z1)return'שוק מחנה יהודה';if(Math.abs(z)<10&&x<OLDC.x0)return'רחוב יפו · ירושלים';
   if(Math.abs(z)>JZ||x>JX1)return'הרי ירושלים';return'ירושלים'}
 window.drawIsraelMap=(g,k,X)=>{const P=[[350,-322],[350,-350]];for(let z=-350;z>=-745;z-=10)P.push([eCoastW(z),z]);for(let x=eCoastW(-750);x<=eCoastX(-750);x+=10)P.push([x,eCoastN(x)]);for(let z=-750;z<=750;z+=10)P.push([eCoastX(z),z]);for(let x=eCoastX(750);x>=eCoastW(750);x-=10)P.push([x,eCoastS(x)]);for(let z=745;z>=395;z-=10)P.push([eCoastW(z),z]);P.push([352,388]);for(let x=350;x>=248;x-=10)P.push([x,eCoastS(x)]);P.push([248,284],[286,284],[286,322]);
   g.fillStyle='#d6cc9f';g.beginPath();P.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.closePath();g.fill();
-  g.fillStyle='#8a9a5c';g.fillRect(X(548),X(-330),92*k,660*k);g.fillRect(X(JX0),X(-330),(JX1-JX0+40)*k,(330-JZ)*k);g.fillRect(X(JX0),X(JZ),(JX1-JX0+40)*k,(370-JZ)*k);
-  g.fillStyle='#e8dfc6';g.fillRect(X(JX0),X(-JZ),(JX1-JX0)*k,2*JZ*k);g.fillStyle='#c9b78f';for(const[x0,x1]of XB)for(const[z0,z1]of ZB)g.fillRect(X(x0+1),X(z0+1),(x1-x0-2)*k,(z1-z0-2)*k);
-  g.fillStyle='#e8dfc6';g.fillRect(X(OLDC.x0-12),X(OLDC.z0-4),(OLDC.x1-OLDC.x0+16)*k,(OLDC.z1-OLDC.z0+8)*k);g.fillStyle='#b9a173';g.fillRect(X(OLDC.x0),X(OLDC.z0),(OLDC.x1-OLDC.x0)*k,(OLDC.z1-OLDC.z0)*k);g.fillStyle='#d8c8a0';g.fillRect(X(OLDC.x0+3),X(OLDC.z0+3),(OLDC.x1-OLDC.x0-6)*k,(OLDC.z1-OLDC.z0-6)*k);
+  g.fillStyle='#8a9a5c';g.fillRect(X(548),X(-330),92*k,660*k);g.fillRect(X(640),X(-330),250*k,660*k);
+  g.fillStyle='#c9b78f';for(const[x0,x1]of XB)for(const[z0,z1]of ZB)g.fillRect(X(x0+1),X(z0+1),(x1-x0-2)*k,(z1-z0-2)*k);
   g.fillStyle='#cfcbc1';g.fillRect(X(350),X(-208),62*k,416*k);g.fillStyle='#eef0f1';g.fillRect(X(412),X(-128),14*k,256*k);g.fillRect(X(428),X(-80),38*k,160*k);g.fillStyle='#6a6d70';for(const[x0,x1,z0,z1]of LOTS)g.fillRect(X(x0),X(z0),(x1-x0)*k,(z1-z0)*k);
   g.strokeStyle='#5d6166';g.lineCap='round';const st=(Q,w)=>{g.lineWidth=w*k;g.beginPath();Q.forEach(([x,z],i)=>i?g.lineTo(X(x),X(z)):g.moveTo(X(x),X(z)));g.stroke()};
-  st(CONN,10);st([[476,0],[770,0]],14);for(const x of XS)st([[x,-233],[x,233]],12);for(const z of ZS)st([[642,z],[833,z]],12);
+  st(CONN,10);st([[476,0],[642,0]],14);for(const x of XS)st([[x,-233],[x,233]],12);for(const z of ZS)st([[642,z],[833,z]],12);
   g.fillStyle='#ffffff';for(const zg of[-88,-44,0,44,88]){g.fillRect(X(372),X(zg),20*k,4*k)}
   for(const b of HBLK){g.fillStyle=b.name==='סביון'?'#e7c9a9':b.name==='מודיעין'?'#e2cdb5':b.name==='רמת גן'?'#d4d7da':'#dcd8cc';g.fillRect(X(b.x0),X(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k)}
   for(const z of[...HZN,...HZS])st([[380,z],[878,z]],10);for(const x of HX){st([[x,-735],[x,-440]],10);st([[x,440],[x,735]],10)}st([[476,-150],[476,-440]],10);st([[476,350],[476,440]],10);
   g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';for(const[n,x,z]of[['רמת גן',540,-560],['פתח תקווה',750,-560],['סביון',540,560],['מודיעין',750,560]])g.fillText(n,X(x),X(z));
-  g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';g.fillText('ירושלים',X(740),X(-170));g.fillText('נתב״ג',X(470),X(-185));g.font=`bold ${Math.round(11*k)}px Arial`;g.fillText('העיר העתיקה',X(800),X(72));g.fillText('שער הגיא',X(592),X(-40))};
+  g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';g.fillText('יער בן שמן',X(760),X(-170));g.fillText('נתב״ג',X(470),X(-185))};
 return{update,drive,park,ped:()=>{if(Math.abs(focus.z)<1000&&focus.x<300&&!(focus.z>260&&focus.x>200))return false;return spawnZonePed()},zone,land:(x,z)=>{const cy=cityY(x,z);if(cy!==null)return cy>.05;const y=eastY(x,z);return y!==null&&eOut(x,z)<0},TRAM,LANES,SEG,PARKED_LINERS};
 })();
 window.__ISR=ISR;

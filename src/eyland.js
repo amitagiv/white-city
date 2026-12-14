@@ -71,7 +71,7 @@
           const Qw=[];for(let i=0;i<NS;i++){const a=i/NS*PI*2;Qw.push([b.cx+Math.cos(a)*(R+.05),b.cz+Math.sin(a)*(R+.05)])}ring(tb(b.cx,b.cz,'k_glass'),Qw,y-1.7,y-.15,WHITE)}
         console.log('EY AIS dome R',R.toFixed(1),'rise',rise.toFixed(1))}}
     // ---------- roundabout on דרך רבין by the American school
-    {const cx=3257.5,cz=-422.5;let rmin=1e9;for(const R_ of ROADS){if(!DRIVE.has(R_.cls))continue;for(const q of R_.P){const d=Math.hypot(q[0]-cx,q[1]-cz);if(d<45)rmin=Math.min(rmin,d-R_.w/2)}}
+    {const cx=3257.5+EYSH[0],cz=-422.5+EYSH[1];let rmin=1e9;for(const R_ of ROADS){if(!DRIVE.has(R_.cls))continue;for(const q of R_.P){const d=Math.hypot(q[0]-cx,q[1]-cz);if(d<45)rmin=Math.min(rmin,d-R_.w/2)}}
       if(rmin>6&&rmin<40){const ri=rmin-.6,y=meshY(cx,cz)+.12,G=tb(cx,cz,'det'),N=64,circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
         const ann=(r0,r1,yy,col)=>{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,c=Math.cos(a),s=Math.sin(a);G.v(cx+c*r0,yy,cz+s*r0,0,1,0,col);G.v(cx+c*r1,yy,cz+s*r1,0,1,0,col)}for(let i=0;i<N;i++){const A=k+i*2;G.tri(A,A+1,A+2);G.tri(A+1,A+3,A+2)}};
         // curb: alternating red / white blocks

@@ -17,8 +17,8 @@ function eastY(x,z){
   if(x<248||z>810||z<-810||x>930)return null;if(x<350&&z<262)return null;
   const o=eOut(x,z);if(o>45)return null;
   let h;
-  if(x<350)h=.12;
-  else{h=r1Y(x)+eHills(x,z);
+  h=.12;      // v71: no Judean hills or Jerusalem plateau: flat coastal plain east of the airport
+  if(0){h=r1Y(x)+eHills(x,z);
     const az=Math.abs(z);if(x>545&&x<660)h=r1Y(x)+(h-r1Y(x))*smo(9,38,az);    // the Route 1 cut through the hills
     if(x>=JX0&&x<=JX1&&az<=JZ)h=.12+JH;
     if(az>355)h=h+(.12-h)*smo(355,398,az)}                                // north and south of the hills: the flat coastal plain                                   // the city itself is flat
@@ -28,7 +28,7 @@ function eastY(x,z){
 const HF={x0:120,x1:1020,z0:-3200,z1:-2300},EL={x0:300,x1:1120,z0:3680,z1:4620};
 const hfCoastN=x=>-3110+22*Math.sin(x*.008),hfCoastW=z=>165+18*Math.sin(z*.011);
 const elCoastS=x=>4420+16*Math.sin(x*.011+1);
-function cityY(x,z){
+function cityY(x,z){return null;   // v71: Haifa and Eilat are gone (the map is the Sharon around Even Yehuda)
   if(x>HF.x0-60&&x<HF.x1+60&&z>HF.z0-60&&z<HF.z1+60){const o=Math.max(hfCoastN(x)-z,hfCoastW(z)-x,x-1000,z+2330);if(o>45)return null;
     let h=.12+100*smo(-2962,-2700,z);if(z>-2955&&z<-2705)h+=2*Math.sin(x*.05)*Math.sin(z*.07)*smo(-2955,-2930,z)*smo(-2705,-2730,z);
     const f=smo(0,30,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;return h}
@@ -39,7 +39,7 @@ function cityY(x,z){
     const f=smo(0,30,-o);h=.12+(h-.12)*f;if(o>0)h=.12-o*.07;return h}
   return null}
 // ---- v39: causeway highways (and the railway beside them) from the inland suburbs to Haifa (north) and Eilat (south): axis-aligned deck rectangles at y .15
-const HWYR=[[855,1068,-608,-592],[1052,1081,-2998,-592],[940,1068,-2998,-2982],[1052,1090,-690,-600],[1052,1090,-3000,-2935],
+const HWYR=[],HWYR0=[[855,1068,-608,-592],[1052,1081,-2998,-592],[940,1068,-2998,-2982],[1052,1090,-690,-600],[1052,1090,-3000,-2935],
             [855,1158,592,608],[1142,1171,592,3858],[952,1158,3842,3858],[952,968,3842,3910],[1142,1180,600,690],[1142,1180,3780,3858]];
 function hwyY(x,z){{const my=milY(x,z);if(my!==null)return my}if(x<850||x>1185)return null;for(const r of HWYR)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return .15;return null}
 // ---- v40: aircraft carrier (flight deck 18 m above the sea, bow towards -x) and the "Nevatim" island airbase

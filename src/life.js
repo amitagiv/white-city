@@ -174,7 +174,7 @@ const LIFE=(()=>{
       const y=GY(x,z);B.push({g:new THREE.CylinderGeometry(3.6,3.6,L,14,1,true,0,PI).rotateZ(PI/2).rotateY(alongX?0:PI/2),m:T_(x,y,z),c:C('#ffffff')});solidBox(x,z,alongX?L:7.2,alongX?7.2:L,y+3.6)}}
     if(B.length){const m=new THREE.Mesh(merge(B),new THREE.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.55,roughness:.35,metalness:0,side:THREE.DoubleSide,depthWrite:false}));m.renderOrder=3;scene.add(m)}}
   // junction signs at the highway exits
-  for(const[x,z,ry,t1,t2]of[[1132,1990,PI/2,'כפר האלונים →','← ארץ הנחלים'],[1040,-1512,-PI/2,'כפר השרון ←','נווה ההרים →'],[1188,628,PI*.25,'כפר הגפן ↑','כביש 6'],[470,-742,PI,'כפר השרון ↑','חיפה דרך הכרמל'],[566,-2380,0,'מעלה הכרמל','עין הכרמל · אגם השרון']]){
+  for(const[x,z,ry,t1,t2]of[[470,-760,PI,'הרצליה · נתניה ↑','כביש 2'],[905,-915,PI/2,'רעננה · כפר סבא →','כביש 4'],[2330,-2330,0,'אבן יהודה ↑','כביש 4'],[3640,-4420,-PI/2,'תל מונד · הרי השומרון →','דרך תל מונד'],[3640,-7230,-PI/2,'קדימה · צורן →','רחוב הרצל']]){
     const M=sign(t1,t2,'#1d6b3a','#ffffff',4.6,2.3);placeSign(M,x,GY(x,z)+2.8,z,ry);const B=[];bx(B,x,GY(x,z),z,.14,2.8,.14,'#9aa0a3');scene.add(new THREE.Mesh(merge(B),wallMat))}
   // ================================================================ animals
   const SP={
@@ -313,7 +313,7 @@ const LIFE=(()=>{
       T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
     for(const F of FIELDS){g.fillStyle=['','#cdb062','#6d8f45','#7a5e42','#4f6d35','#7d7350','#c94a4a','#93a85c'][F.t];g.globalAlpha=.75;g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R);g.globalAlpha=1}
     for(const R_ of REG)for(const Rv of R_.RIV){g.strokeStyle='#3ea3ae';g.lineWidth=Math.max(1,10/R);g.beginPath();Rv.pts.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
-  window.__WLAB=[['ארץ הנחלים',300,2300,0],['השרון והכרמל',300,-1500,0],['הרי המזרח',1450,1000,0],...VILS.map(V=>[V.n,V.x,V.z+V.R+30,.12]),...REG.filter(R=>R.LK).map(R=>[R.LK.n,R.LK.x,R.LK.z,.2]),...REG.flatMap(R=>R.PL.map(P=>[P.n,P.x,P.z,.2]))];
+  window.__WLAB=[['השרון',1500,-700,0],['חוף השרון',-500,-5400,0],['הרי השומרון',4750,-6900,0],['נחל אלכסנדר',1600,-9150,.2],...VILS.map(V=>[V.n,V.x,V.z+V.R+30,.12]),...REG.filter(R=>R.LK).map(R=>[R.LK.n,R.LK.x,R.LK.z,.2]),...REG.flatMap(R=>R.PL.map(P=>[P.n,P.x,P.z,.2]))];
   function update(dt){try{stepAnimals(Math.min(dt,.1));stepBirds(dt);sounds(dt)}catch(e){if(!update.e){update.e=1;console.error('life',e)}}}
   return{update,park,lanes,mapDraw,HERDS,HOUSES,SPD,FLOCKS,WLG,WLN:()=>WLN}
 })();

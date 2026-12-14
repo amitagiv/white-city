@@ -56,12 +56,12 @@ const WILD=(()=>{
     let d=Math.max(1-sm(2.2,5,TD[k]),.55*sm(.6,.82,n3),RD[k]<RW[k]+7?.45:0);
     r=r;s=s*(1-r*.7);d=d*(1-r)*(1-s);const g=Math.max(0,1-r-s-d);
     SPL[k*4]=g*255;SPL[k*4+1]=d*255;SPL[k*4+2]=r*255;SPL[k*4+3]=s*255}
-  const isS=W===REG[0],st=isS?(LITE?2:1):(LITE||MOB?2:1),MX=isS?Math.floor((1140-X0)/S):NX-1,cols=Math.floor(MX/st)+2,rows=Math.floor((NZ-1)/st)+1,nv=cols*rows;
+  const isS=W.isS,st=isS?(LITE?2:1):(LITE||MOB?2:1),MX=isS?Math.floor((1140-X0)/S):NX-1,cols=Math.floor(MX/st)+2,rows=Math.floor((NZ-1)/st)+1,nv=cols*rows;
   const nanV=new Uint8Array(nv),pos=new Float32Array(nv*3),uvA=new Float32Array(nv*2),col=new Float32Array(nv*3),spl=new Uint8Array(nv*4);
   const lush=C('#dfe6cf'),dry=C('#f4e4bc'),rockT=C('#f4efe6'),wetT=C('#c5c8c0');
   for(let b=0;b<rows;b++)for(let a=0;a<cols;a++){const v=b*cols+a,i=a===cols-1?MX:Math.min(MX,a*st),j=Math.min(NZ-1,b*st),k=j*NX+i;let x=X0+i*S;const z=Z0+j*S;if(isS&&a===cols-1)x=1142.2;
     let y=groundY(x,z);const wy=H[k];
-    if(wy!==wy){y=-9;nanV[v]=1}else if(isS&&a===cols-1)y=Math.min(y,.125);else if(hwyY(x,z)!==null)y=.02;else if(WLG.mg(x,z)){let m=-1e9;for(const f of[eastY,forestY,cityY]){const q=f(x,z);if(q!==null&&q>m)m=q}if(m>=wy-.02)y=m-.4}
+    if(wy!==wy){y=-9;nanV[v]=1}else if(isS&&a===cols-1)y=Math.min(y,.125);else if(WLG.inB(x,z)>.5)y=wy;else if(hwyY(x,z)!==null)y=.02;else if(WLG.mg(x,z)){let m=-1e9;for(const f of[eastY,forestY,cityY]){const q=f(x,z);if(q!==null&&q>m)m=q}if(m>=wy-.02)y=m-.4}
     pos[v*3]=x;pos[v*3+1]=Math.max(y,-9);pos[v*3+2]=z;uvA[v*2]=x/4;uvA[v*2+1]=z/4;
     for(let c=0;c<4;c++)spl[v*4+c]=SPL[k*4+c];
     const h=wy===wy?wy:0,wet=RD[k]<1e8?1-sm(4,60,RD[k]-RW[k]):0,alt=sm(25,95,h),nn=.5+.5*Math.sin(x*.013+z*.009)*Math.cos(z*.011-x*.006);
@@ -153,10 +153,10 @@ const WILD=(()=>{
       const base=p.length/3;for(const sd of[-1,1]){const x=prof[i].x-dz*2.5*sd,z=prof[i].z+dx*2.5*sd;p.push(x,groundY(x,z)+.04,z);u.push(sd<0?0:1,s/5)}if(i)ix.push(base-2,base-1,base,base-1,base+1,base)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,trkMat);m.receiveShadow=true;m.renderOrder=1;scene.add(m)}
   // ---------------------------------------------------------------- forests, bushes, boulders, river stones
-  const AREA=W=>(W.X1-W.X0)*(W.Z1-W.Z0)/(1850*2820)*(W===REG[0]?1:W===REG[2]?.62:.8);
+  const AREA=W=>(W.X1-W.X0)*(W.Z1-W.Z0)/(1850*2820)*.5;
   const otherLand=(x,z)=>WLG.mg(x,z)&&(eastY(x,z)!==null&&eastY(x,z)>.3||forestY(x,z)!==null&&forestY(x,z)>.3||cityY(x,z)!==null&&cityY(x,z)>.3);
   for(const W of REG){const{X0,X1,Z0,Z1,H,TD,PV,RD,RW,LV,VM,FM,LK,RL,cell,SPL}=W,ar=AREA(W),NT=Math.round((ULTRA?300:LITE?900:MOB?1800:2600)*ar),NB=Math.round((ULTRA?200:LITE?800:2400)*ar);let t=0,b=0;
-    for(let n=0;n<70000*ar&&(t<NT||b<NB);n++){const x=wrr(X0+20,Math.min(X1-10,W===REG[0]?1120:X1)),z=wrr(Z0+20,Z1-20),k=cell(x,z);if(k<0)continue;const h=H[k];if(h!==h||h<.7)continue;
+    for(let n=0;n<70000*ar&&(t<NT||b<NB);n++){const x=wrr(X0+20,Math.min(X1-10,W.isS?1120:X1)),z=wrr(Z0+20,Z1-20),k=cell(x,z);if(k<0)continue;const h=H[k];if(h!==h||h<.7)continue;
       if(SPL[k*4]<150||TD[k]<(PV[k]?10:7)||RD[k]<RW[k]+5||LV[k]===LV[k]||VM[k]||FM[k])continue;
       if(LK){const dl=Math.hypot(x-LK.x,z-LK.z);if(dl<RL(Math.atan2(z-LK.z,x-LK.x))+8)continue}if(otherLand(x,z)||hwyY(x,z)!==null||WLG.regAt(x,z)!==W)continue;
       const fo=.5+.5*Math.sin(x*.0093+1.1)*Math.cos(z*.0071-.4)+.25*Math.sin(x*.027+z*.019),wet=RD[k]<1e8?1-sm(10,70,RD[k]-RW[k]):0,dens=Math.max(0,fo-.25)*1.4+wet*.6;
@@ -165,17 +165,18 @@ const WILD=(()=>{
     for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k);const n=1+.22*Math.sin(x*2.3+ph[0])*Math.cos(y*2.1+ph[1])+.12*Math.sin(z*4.7+ph[2]+x*3)+.06*Math.sin(y*9+z*7);p.setXYZ(k,x*n*1.15,Math.max(-.35,y*n*.68),z*n)}
     g.computeVertexNormals();return g};
   const rMat=new THREE.MeshStandardMaterial({map:srgb(cR),normalMap:nRock,roughness:.92,metalness:0,envMapIntensity:.35,color:C('#e6e0d4')});
-  {const L=[[],[],[]];for(const W of REG){const{X0,X1,Z0,Z1,H,TD,PV,RD,RW,cell,SPL}=W,NR=Math.round((ULTRA?250:LITE?900:2600)*AREA(W));let n=0;
-    for(let tries=0;tries<90000*AREA(W)&&n<NR;tries++){const x=wrr(X0+10,W===REG[0]?1130:X1-10),z=wrr(Z0+10,Z1-10),k=cell(x,z);if(k<0)continue;const h=H[k];if(h!==h||h<.25||TD[k]<(PV[k]?8:4.5)||W.VM[k]||W.FM[k]||hwyY(x,z)!==null||WLG.regAt(x,z)!==W)continue;
+  {const L=[[],[],[]];for(const W of REG){const{X0,X1,Z0,Z1,H,TD,PV,RD,RW,cell,SPL}=W,NR=Math.round((ULTRA?250:LITE?900:2600)*AREA(W)*.4);let n=0;
+    for(let tries=0;tries<90000*AREA(W)&&n<NR;tries++){const x=wrr(X0+10,W.isS?1130:X1-10),z=wrr(Z0+10,Z1-10),k=cell(x,z);if(k<0)continue;const h=H[k];if(h!==h||h<.25||TD[k]<(PV[k]?8:4.5)||W.VM[k]||W.FM[k]||hwyY(x,z)!==null||WLG.regAt(x,z)!==W)continue;
       const rk=SPL[k*4+2]/255,bank=RD[k]<1e8&&RD[k]>RW[k]-.5&&RD[k]<RW[k]+3.5,lav=wr();
       if(bank&&lav<.5||rk>.35&&lav<.35+rk*.4||lav<.03){const s=bank?wrr(.25,.9):rk>.35?wrr(.6,2.6):wrr(.3,1.2);const y=groundY(x,z)-.18*s;L[n%3].push([x,y,z,s,wr()*6.3,wrr(-.25,.25)]);if(s>1.1)solidCirc(x,z,s*.95,y+s*.7);n++}}}
     for(const F of FALLS)for(let k=0;k<16;k++){const a=wr()*6.3,r=F.w*wrr(1.9,3.2),x=F.x+Math.cos(a)*r,z=F.z+Math.sin(a)*r,s=wrr(.9,2.4),y=groundY(x,z)-.2*s;L[k%3].push([x,y,z,s,wr()*6.3,0]);if(s>1.1)solidCirc(x,z,s*.95,y+s*.7)}
     L.forEach((list,i)=>{const im=inst(rockGeo(777+i*31),rMat,list,o=>TR(o[0],o[1],o[2],o[5],o[4],0,o[3],o[3]*wrr(.8,1.15),o[3]),!LITE)})}
   // ---------------------------------------------------------------- trail signs, lookouts and picnic tables
   const wood=mk('#7a5636',{roughness:.85}),SIGNS=[
-    [1126,2016,Math.PI/2,'ארץ הנחלים','← דרך עפר · אגם הצבאים · מפל הנשרים'],[484,768,Math.PI,'ארץ הנחלים','↓ דרך עפר לאגם הצבאים'],[724,768,Math.PI,'ארץ הנחלים','↓ דרך עפר להרים'],
-    [508,1792,Math.PI*.8,'אגם הצבאים','מקום מנוחה · אסור לשחות'],[744,2712,-Math.PI*.7,'מפל הנשרים','תצפית · גובה המפל '+Math.round((FALLS[0]&&FALLS[0].top-FALLS[0].y)||40)+' מ׳'],
-    [-252,2596,-Math.PI*.3,'הר העופרים','תצפית אל מפל העופרים'],[610,2152,Math.PI*.6,'צומת הנחלים','→ הרים ←  אגם ↑'],[10,812,0,'ארץ הנחלים','↓ דרך החוף']];
+    [4890,-5540,-Math.PI*.75,'פסגת השומרון','תצפית · כל השרון מתחת לרגליים'],[4240,-4420,Math.PI/2,'דרך הפסגה','↑ פסגת השומרון · נוף לים'],
+    [600,-9255,0,'נחל אלכסנדר','שמורת טבע · צבי ים בשפך'],[3470,-8930,Math.PI*.6,'צומת כפר יונה','← כביש 2 · נתניה   כביש 4 · אבן יהודה ↓'],
+    [500,-915,Math.PI,'צומת גלילות','↑ כביש 2 · הרצליה · נתניה   ↗ כביש 4 · רעננה · אבן יהודה'],[2360,-2420,0,'מחלף אבן יהודה','↑ אבן יהודה · קדימה   ↓ רעננה · כפר סבא'],
+    [-160,-4250,0,'מחלף אבן יהודה מערב','→ כביש 553 · אבן יהודה'],[-110,-7580,0,'מחלף נתניה','← נתניה מרכז · החוף   → אבן יהודה']];
   for(const[x,z,r,t1,t2]of SIGNS){const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#6b4a2c';g.fillRect(0,0,512,192);
     for(let i=0;i<14;i++){g.fillStyle='rgba('+(wr()<.5?'40,24,10':'180,140,90')+','+wr()*.15+')';g.fillRect(0,wr()*192,512,2+wr()*6)}g.strokeStyle='#f1e6cf';g.lineWidth=6;g.strokeRect(10,10,492,172);
     g.fillStyle='#f6ecd6';g.textAlign='center';g.direction='rtl';g.font='bold 62px Arial, sans-serif';g.fillText(t1,256,86);g.font='34px Arial, sans-serif';g.fillText(t2,256,146);
@@ -186,7 +187,7 @@ const WILD=(()=>{
   {const B=[];const bench=(x,z,r)=>{const y=groundY(x,z);B.push({g:new THREE.BoxGeometry(1.9,.07,.42),m:TR(x,y+.46,z,0,r,0),c:C('#8a6440')},{g:new THREE.BoxGeometry(1.9,.3,.06),m:new THREE.Matrix4().makeTranslation(0,0,0).premultiply(TR(x,y+.72,z,-.15,r,0)).multiply(T_(0,0,-.2)),c:C('#8a6440')});
       for(const s of[-.8,.8])B.push({g:new THREE.BoxGeometry(.08,.46,.42),m:TR(x,y+.23,z,0,r,0).multiply(T_(s,0,0)),c:C('#3d3a36')})};
     const table=(x,z,r)=>{const y=groundY(x,z);B.push({g:new THREE.BoxGeometry(2,.08,.85),m:TR(x,y+.76,z,0,r,0),c:C('#8a6440')});for(const s of[-1,1])B.push({g:new THREE.BoxGeometry(2,.06,.3),m:TR(x,y+.45,z,0,r,0).multiply(T_(0,0,s*.65)),c:C('#7d5a3a')});for(const s of[-.8,.8])B.push({g:new THREE.BoxGeometry(.1,.76,1.5),m:TR(x,y+.38,z,0,r,0).multiply(T_(s,0,0)),c:C('#6a4c30')});solidBox(x,z,2,2,.8)};
-    bench(738,2706,-Math.PI*.7);bench(-258,2590,-Math.PI*.3);bench(512,1786,Math.PI*.8);for(const[a,b,r]of[[520,1770,.4],[528,1755,1.1],[515,1740,.2]])table(a,b,r);
+    bench(4885,-5548,-Math.PI*.75);bench(4895,-5552,-Math.PI*.6);bench(610,-9262,0);for(const[a,b,r]of[[4870,-5560,.4],[4860,-5552,1.1],[630,-9250,.2]])table(a,b,r);
     if(B.length){const m=new THREE.Mesh(merge(B),vc({roughness:.85}));m.castShadow=m.receiveShadow=true;scene.add(m)}}
   // ---------------------------------------------------------------- 3D grass + wildflowers, streamed in 8 m cells around the camera
   const bladeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
@@ -250,7 +251,7 @@ const WILD=(()=>{
     return W.n}
   function wet(x,z,y){const W=WLG.regAt(x,z);if(!W)return false;const L=W.LV[W.cell(x,z)];return L===L&&y<L-.3}
   const inLand=(x,z)=>{const W=WLG.regAt(x,z);return!!W&&W.out(x,z)<-2&&hwyY(x,z)===null};
-  function park(){try{for(const[x,z,h,id,c]of[[482,782,0,'jeep','#56603f'],[488,790,0,'suv','#8a8f86'],[722,782,0,'jeep','#b48c4e'],[1118,2010,-Math.PI/2,'jeep','#3f4c3a'],[742,2696,.6,'jeep','#8b2d20'],[-240,2598,2,'jeep','#d8d4c6'],[526,1796,1.2,'suv','#2d3f56']])parked.push({x,z,h,id,col:c})}catch(e){}}
+  function park(){try{for(const[x,z,h,id,c]of[[4880,-5530,.6,'jeep','#56603f'],[4872,-5524,.9,'suv','#8a8f86'],[580,-9240,0,'jeep','#b48c4e'],[4520,-4870,1.2,'jeep','#3f4c3a']])parked.push({x,z,h,id,col:c})}catch(e){}}
   function update(dt){try{grass();falls(dt)}catch(e){if(!update.e){update.e=1;console.error('wild',e)}}}
   return{update,name,wet,park,inLand,FALLS,SPL:REG[0].SPL,mesh:tMesh,meshes:tMeshes,trkTex,trkMat,nDirt,tG,tD,cD,cG,fbmT,grayC,normalFrom,wr,wrr,wpick,srgb,lin,cardGeo,grassMat,flowerTex,rockGeo,rMat,wood}
 })();

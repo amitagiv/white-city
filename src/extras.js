@@ -3,7 +3,7 @@ const EXTRA=(()=>{
   const EXTRA_P={};
   const V3=(x,y,z)=>new THREE.Vector3(x,y,z);const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   // ---------------------------------------------------------------- highway + railway decks (ground comes from hwyY in groundY)
-  {const deck=[],top=[],bal=[],mk=[];const CON=C('#b9b4a8'),SAND=C('#8f8574'),WH=C('#f4f4ef');
+  if(0){const deck=[],top=[],bal=[],mk=[];const CON=C('#b9b4a8'),SAND=C('#8f8574'),WH=C('#f4f4ef');
     const box=(L,x0,x1,y0,y1,z0,z1,c)=>L.push({g:new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m:T_((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),c});
     for(const r of HWYR)box(deck,r[0],r[1],-6,.13,r[2],r[3],CON);
     function GB(){this.p=[];this.c=[];this.u=[];this.i=[]}GB.prototype.v=function(x,y,z,c,u,v){this.p.push(x,y,z);this.c.push(c.r,c.g,c.b);this.u.push(u||0,v||0)};
@@ -42,7 +42,7 @@ const EXTRA=(()=>{
       for(const s of[-1,1])L.push({g:new THREE.BoxGeometry(3.18,2.1,1.3),m:T_(0,1.95,z+s*8.5),c:C('#e2b23a')})}
     L.push({g:new THREE.BoxGeometry(3.0,1.6,2),m:T_(0,3.4,-13.2),c:G});
     const m=new THREE.Mesh(merge(L),vc({roughness:.45,metalness:.15}));m.castShadow=true;return m}
-  const TR=[{x:1074,z0:-2965,z1:-650,s:0,dir:1,wait:12,v:0,name:['חיפה','מרכז']},{x:1164,z0:650,z1:3815,s:0,dir:1,wait:20,v:0,name:['מרכז','אילת']}];
+  const TR=[];   // v71: the Haifa and Eilat lines are gone
   for(const t of TR){t.L=t.z1-t.z0;t.m=trainModel();scene.add(t.m);t.s=0}
   let ride=null;
   function trainStep(t,dt){const VMAX=42,A=1.4;if(t.wait>0){t.wait-=dt;t.v=0}else{const left=t.dir>0?t.L-t.s:t.s,brake=Math.sqrt(2*A*Math.max(0,left-1));t.v=Math.min(VMAX,t.v+A*dt,brake);
@@ -73,24 +73,17 @@ const EXTRA=(()=>{
     const L=[];for(let i=0;i<6;i++)L.push({g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,4.9),c:C('#b8bcc2')},{g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,7.1),c:C('#b8bcc2')});
     L.push({g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,4.9),c:C('#1f4fa0')},{g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,7.1),c:C('#1f4fa0')});const m=new THREE.Mesh(merge(L),vc({roughness:.4,metalness:.5}));scene.add(m)}
   // ---------------------------------------------------------------- side jobs (Haifa, Eilat, the airport)
+  // v71 side jobs on the new map: a delivery from the airport to מרכז קרסו, and a race round the Route 2 / Route 4 loop
+  const KAR=()=>{const b=window.__EYC&&__EYC.BL[1115];return b?{x:b.door[0]+b.dn[0]*14,z:b.door[1]+b.dn[1]*14}:{x:2600,z:-5770}};
   const JOBS=[
-    {t:'טיסת שכר לאילת',who:'יעל, מגדל הפיקוח',pos:{x:372,z:166},pay:6000,intro:[['יעל','יש לי מטוס מלא נוסעים ואין טייס. המטוס בעמדה שלידך.'],['יעל','תנחיתו אותו בשדה של אילת. המצפן למעלה מראה את הדרך.']],
-      st:[{o:'היכנסו למטוס הנוסעים',tg:()=>({x:378,z:150}),done:()=>player.veh&&player.veh.kind==='liner',en:m=>{m.timer=600}},
-          {o:'נחתו בשדה התעופה של אילת',tg:()=>({x:1030,z:4130}),r:30,done:()=>player.veh&&player.veh.kind==='liner'&&player.veh.onG&&Math.hypot(player.veh.p.x-1030,player.veh.p.z-4130)<260&&(player.veh.spd||0)<12}],
-      fin:[['יעל','נחיתה חלקה! הנוסעים מוחאים כפיים.']]},
-    {t:'בריחה מהנמל',who:'שמעון',pos:{x:392,z:-2995},pay:3000,intro:[['שמעון','מכולה אחת "נפלה" מהמנוף. המשטרה כבר בדרך.'],['שמעון','קחו את האופנוע… טוב, את הספורט האדום, ועלו לכרמל.']],
-      st:[{o:'היכנסו לרכב האדום',en:m=>{m.car=newCar('sport',404,-2990,PI/2,{col:'#c8102e',keep:true})},tg:m=>m.car,done:m=>player.car===m.car,car:1},
-          {o:'ברחו לחניון בכרמל',en:m=>{m.timer=150;setStars(2)},tg:()=>({x:640,z:-2580}),r:8,done:m=>player.car===m.car&&near({x:640,z:-2580},9),car:1}],
-      fin:[['שמעון','נעלמתם להם. אף אחד לא ראה כלום.']],pass:()=>setStars(0)},
-    {t:'מונית בכרמל',who:'סמי',pos:{x:520,z:-2984},pay:1500,intro:[['סמי','נהג המונית שלי חולה. נוסעת מחכה בעיר התחתונה ורוצה לעלות לכרמל.']],
-      st:[{o:'היכנסו למונית',en:m=>{m.car=newCar('taxi',532,-2990,PI/2,{keep:true})},tg:m=>m.car,done:m=>player.car===m.car,car:1},
-          {o:'אספו את הנוסעת',en:m=>{m.timer=150;m.p=newHuman(760,-2996,{state:'stand',keep:true,h:0})},tg:()=>({x:760,z:-2990}),r:4,done:m=>player.car===m.car&&near({x:760,z:-2990},7)&&Math.abs(player.car.vf)<1.5,car:1},
-          {o:'הסיעו אותה למרכז הכרמל',en:m=>{m.p.hide=true;m.p.x=0;m.p.z=-9999;toast('','הנוסעת עלתה',1.6)},tg:()=>({x:480,z:-2500}),r:5,done:m=>player.car===m.car&&near({x:480,z:-2500},7)&&Math.abs(player.car.vf)<1.5,car:1}],
-      fin:[['הנוסעת','תודה! נהיגה מעולה בעלייה הזאת.']]},
-    {t:'מרוץ הטיילת באילת',who:'דנה',pos:{x:596,z:4340},pay:2000,intro:[['דנה','סיבוב אחד ברחובות אילת, 8 נקודות ביקורת. השעון כבר רץ.']],
-      st:[{o:'היכנסו לרכב המרוץ',en:m=>{m.car=newCar('super',604,4346,PI/2,{col:'#ffb000',keep:true})},tg:m=>m.car,done:m=>player.car===m.car,car:1}]
-        .concat([[640,4346],[880,4346],[880,4100],[640,4100],[640,3940],[960,3940],[960,4260],[600,4346]].map((p,i)=>({o:'נקודת ביקורת '+(i+1)+' מתוך 8',en:i===0?(m=>{m.timer=170}):null,tg:()=>({x:p[0],z:p[1]}),r:7,done:m=>player.car===m.car&&near({x:p[0],z:p[1]},10),car:1}))),
-      fin:[['דנה','זמן מצוין! אתם מלכי הטיילת.']]}];
+    {t:'משלוח למרכז קרסו',who:'אבי, שליחויות',pos:{x:486,z:-30},pay:2500,intro:[['אבי','יש ארגז פרחים לחנות במרכז קרסו באבן יהודה. הטנדר מחכה ליד הטרמינל.'],['אבי','כביש 4 צפונה, ואל תשברו כלום.']],
+      st:[{o:'היכנסו לטנדר',en:m=>{m.car=newCar('van',490,-40,0,{col:'#f2c230',keep:true})},tg:m=>m.car,done:m=>player.car===m.car,car:1},
+          {o:'סעו למרכז קרסו באבן יהודה',en:m=>{m.timer=420},tg:()=>KAR(),r:6,done:m=>player.car===m.car&&near(KAR(),12)&&Math.abs(player.car.vf)<2,car:1}],
+      fin:[['אבי','הפרחים הגיעו שלמים. החנות מרוצה!']]},
+    {t:'מרוץ הטבעת של השרון',who:'דנה',pos:{x:500,z:-940},pay:4000,intro:[['דנה','כביש 2 עד נתניה, מסביב לצפון, ובחזרה בכביש 4 דרך אבן יהודה. 8 נקודות ביקורת.']],
+      st:[{o:'היכנסו לרכב המרוץ',en:m=>{m.car=newCar('super',492,-950,PI,{col:'#ffb000',keep:true})},tg:m=>m.car,done:m=>player.car===m.car,car:1}]
+        .concat([[-235,-2000],[-170,-4216],[-120,-7000],[700,-9290],[3580,-8722],[2368,-2382],[1400,-900],[480,-900]].map((p,i)=>({o:'נקודת ביקורת '+(i+1)+' מתוך 8',en:i===0?(m=>{m.timer=420}):null,tg:()=>({x:p[0],z:p[1]}),r:10,done:m=>player.car===m.car&&near({x:p[0],z:p[1]},16),car:1}))),
+      fin:[['דנה','זמן מצוין! אתם מלכי השרון.']]}];
   const JMK=[];for(const j of JOBS){const m=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,9,24,1,true),new THREE.MeshBasicMaterial({color:0x3fd0ff,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));m.position.set(j.pos.x,groundY(j.pos.x,j.pos.z)+4.5,j.pos.z);scene.add(m);JMK.push(m)}
   function startJob(d){if(mission||taxi)return;mission={d,k:-1,s:-1,timer:0,txt:''};game.sub.length=0;d.intro.forEach(l=>subtitle(l[0],l[1]));toast(d.t,'עבודה צדדית · ₪'+d.pay.toLocaleString('en-US'),3);nextStage();
     const D=d;const chk=setInterval(()=>{if(mission&&mission.d===D)return;clearInterval(chk);if(D.pass&&player.stars)D.pass()},500)}

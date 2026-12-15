@@ -253,6 +253,6 @@ const WILD=(()=>{
   const inLand=(x,z)=>{const W=WLG.regAt(x,z);return!!W&&W.out(x,z)<-2&&hwyY(x,z)===null};
   function park(){try{for(const[x,z,h,id,c]of[[4880,-5530,.6,'jeep','#56603f'],[4872,-5524,.9,'suv','#8a8f86'],[580,-9240,0,'jeep','#b48c4e'],[4520,-4870,1.2,'jeep','#3f4c3a']])parked.push({x,z,h,id,col:c})}catch(e){}}
   function update(dt){try{grass();falls(dt)}catch(e){if(!update.e){update.e=1;console.error('wild',e)}}}
-  return{update,name,wet,park,inLand,FALLS,SPL:REG[0].SPL,mesh:tMesh,meshes:tMeshes,trkTex,trkMat,nDirt,tG,tD,cD,cG,fbmT,grayC,normalFrom,wr,wrr,wpick,srgb,lin,cardGeo,grassMat,flowerTex,rockGeo,rMat,wood}
+  return{update,name,wet,park,inLand,FALLS,SPL:REG[0].SPL,mesh:tMesh,meshes:tMeshes,trkTex,trkMat,nDirt,tG,tD,cD,cG,fbmT,grayC,normalFrom,wr,wrr,wpick,srgb,lin,cardGeo,grassMat,flowerTex,bladeTex,rockGeo,rMat,wood}
 })();
 window.__WILD=WILD;

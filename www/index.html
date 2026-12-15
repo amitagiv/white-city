@@ -482,9 +482,9 @@ const EYRF=[[0,16777215],[0,16777201],[0,8287329],0,0,0,0,[0,16777215],[0,167772
 // the first time it is drawn, so every part of the map you had not looked at yet kept ~370 MB of vertex arrays in the page's memory
 // (iPad/iPhone kill the page near ~1.4 GB). After start this pushes the pending meshes to the GPU a few MB per frame by drawing them into a
 // 1x1 target with one plain material (no shadows, no scene callbacks); their arrays are then freed as usual.
-window.__wcPreUp=(function(){let Q=null,wait=0,done=false,rt=null,cam=null,mat=null,nUp=0;const BUDGET=window.__MOB?3e6:6e6;
+window.__wcPreUp=(function(){let Q=null,t0=0,done=false,rt=null,cam=null,mat=null,nUp=0;const BUDGET=window.__MOB?3e6:6e6;
   const sz=G=>{let s=0;for(const k in G.attributes){const a=G.attributes[k];if(a.array)s+=a.array.byteLength}if(G.index&&G.index.array)s+=G.index.array.byteLength;return s};
-  return function(R,S){if(done)return;if(++wait<180)return;
+  return function(R,S){if(done)return;const now=performance.now();if(!t0)t0=now;if(now-t0<5000)return;
     try{if(!Q){Q=[];const def=THREE.BufferAttribute.prototype.onUploadCallback,seen=new Set();S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||!o.geometry||seen.has(o.geometry))return;const p=o.geometry.attributes.position;if(p&&p.array&&p.onUploadCallback!==def){seen.add(o.geometry);Q.push(o)}});
         rt=new THREE.WebGLRenderTarget(1,1);cam=new THREE.OrthographicCamera(-1e6,1e6,1e6,-1e6,-1e6,1e6);cam.layers.set(30);mat=new THREE.MeshBasicMaterial({vertexColors:false})}
       const B=[];let b=0;while(Q.length&&b<BUDGET){const o=Q.pop(),p=o.geometry.attributes.position;if(!p.array||!o.parent)continue;b+=sz(o.geometry);B.push(o)}
@@ -494,7 +494,7 @@ window.__wcPreUp=(function(){let Q=null,wait=0,done=false,rt=null,cam=null,mat=n
       S.overrideMaterial=mat;S.onBeforeRender=function(){};R.shadowMap.autoUpdate=false;S.background=null;
       try{R.setRenderTarget(rt);R.render(S,cam)}finally{R.setRenderTarget(prt);S.overrideMaterial=ov;S.onBeforeRender=obr;R.shadowMap.autoUpdate=sa;S.background=bg;
         for(const[o,f]of sv){if(f==='v')o.visible=false;else{o.frustumCulled=f;o.layers.disable(30)}}}
-      nUp+=B.length}catch(e){done=true;window.__PREUPERR=String(e)}}})();
+      nUp+=B.length;window.__PREUPN=nUp;window.__PREUPQ=Q.length}catch(e){done=true;window.__PREUPERR=String(e)}}})();
 
 function groundY(x,z){
   if(INTON&&x>2900)return INTB.y;
@@ -4113,7 +4113,7 @@ const WILD=(()=>{
   const inLand=(x,z)=>{const W=WLG.regAt(x,z);return!!W&&W.out(x,z)<-2&&hwyY(x,z)===null};
   function park(){try{for(const[x,z,h,id,c]of[[4880,-5530,.6,'jeep','#56603f'],[4872,-5524,.9,'suv','#8a8f86'],[580,-9240,0,'jeep','#b48c4e'],[4520,-4870,1.2,'jeep','#3f4c3a']])parked.push({x,z,h,id,col:c})}catch(e){}}
   function update(dt){try{grass();falls(dt)}catch(e){if(!update.e){update.e=1;console.error('wild',e)}}}
-  return{update,name,wet,park,inLand,FALLS,SPL:REG[0].SPL,mesh:tMesh,meshes:tMeshes,trkTex,trkMat,nDirt,tG,tD,cD,cG,fbmT,grayC,normalFrom,wr,wrr,wpick,srgb,lin,cardGeo,grassMat,flowerTex,rockGeo,rMat,wood}
+  return{update,name,wet,park,inLand,FALLS,SPL:REG[0].SPL,mesh:tMesh,meshes:tMeshes,trkTex,trkMat,nDirt,tG,tD,cD,cG,fbmT,grayC,normalFrom,wr,wrr,wpick,srgb,lin,cardGeo,grassMat,flowerTex,bladeTex,rockGeo,rMat,wood}
 })();
 window.__WILD=WILD;
 /* ---------- v60 ארץ חיה: life on the open land. Paved country roads with markings, moshav villages (houses with tiled roofs, gardens,
@@ -5488,7 +5488,25 @@ const T=EYTR.t;{let w=0;for(const t of TREES)if(!inEY(t[0],t[1]))TREES[w++]=t;TR
         if(t0<best)best=t0}}return best}
   // ---------------------------------------------------------------- per-frame: hide far detail, light the lamps at night
   let acc=0,bulbIM=null,glow=null;
-  function update(dt){acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
+  // v73: real 3D grass on every lawn, park and verge of the town (streamed in 8 m cells around the camera, like the wild lands). A blade grows
+  // only where the painted ground is green and nothing else is there (roads, sidewalks, buildings, water), so no patch of ground is bare.
+  const EYGR=(()=>{try{if(window.__ULTRA||!WILD.bladeTex)return null;const GPX=groundC.getContext('2d').getImageData(0,0,GW,GH).data;
+    const green=(x,z)=>{const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
+    const CAP=LITE?9000:window.__MOB?16000:30000,PER=LITE?28:window.__MOB?40:56,CS=8,R=LITE?26:window.__MOB?34:44;
+    const IM=new THREE.InstancedMesh(WILD.cardGeo(1.0,.5),WILD.grassMat(WILD.bladeTex,'eyg'),CAP);IM.count=0;IM.frustumCulled=false;IM.receiveShadow=true;IM.castShadow=false;
+    IM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);IM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);IM.instanceColor.setUsage(THREE.DynamicDrawUsage);IM.name='ey_grass';scene.add(IM);
+    const COL=[[.72,.86,.5],[.64,.8,.44],[.8,.88,.56],[.86,.84,.56],[.6,.74,.42]];const cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
+    function cell(ci,cj){const key=ci*100003+cj;let D=cache.get(key);if(D)return D;let sd=(ci*73856093^cj*19349663)>>>0||1;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const M=[],Cc=[];
+      for(let n=0;n<PER;n++){const x=(ci+r())*CS,z=(cj+r())*CS,r2=r(),r3=r(),r4=r();if(!inBox(x,z)||mask(x,z)&15||!green(x,z))continue;
+        _e.set((r4-.5)*.25,r2*6.28,(r3-.5)*.25);_q.setFromEuler(_e);_p.set(x,meshY(x,z)-.02,z);const sc=.55+r3*.6;_s.set(sc,sc*(.7+r4*.5),sc);_m.compose(_p,_q,_s);M.push(..._m.elements);
+        const c=COL[Math.floor(r4*COL.length)],dk=.85+.3*r3;Cc.push(c[0]*dk,c[1]*dk,c[2]*dk)}
+      D={m:new Float32Array(M),c:new Float32Array(Cc)};cache.set(key,D);if(cache.size>2400)cache.delete(cache.keys().next().value);return D}
+    let lx=1e9,lz=1e9;return function(){const cx=camera.position.x,cz=camera.position.z;if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>90||(typeof INTON!=='undefined'&&INTON)){IM.count=0;lx=1e9;return}
+      if(Math.hypot(cx-lx,cz-lz)<3)return;lx=cx;lz=cz;let n=0;const A=IM.instanceMatrix.array,AC=IM.instanceColor.array;
+      const i0=Math.floor((cx-R)/CS),i1=Math.floor((cx+R)/CS),j0=Math.floor((cz-R)/CS),j1=Math.floor((cz+R)/CS);
+      for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const dx=(i+.5)*CS-cx,dz=(j+.5)*CS-cz;if(dx*dx+dz*dz>(R+6)*(R+6))continue;const D=cell(i,j),k=D.m.length/16;if(k&&n+k<=CAP){A.set(D.m,n*16);AC.set(D.c,n*3);n+=k}}
+      IM.count=n;IM.instanceMatrix.needsUpdate=IM.instanceColor.needsUpdate=true}}catch(e){console.error('eygrass',e);return null}})();
+  function update(dt){try{EYGR&&EYGR()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
     {const nd=LITE?190:340,hi=cy>260,nr=new Set();if(!hi&&N3TILE){const ks=new Set(N3TILE.keys());for(const m of NEARM)ks.add(m.userData.tk);for(const k of ks){const ix=Math.floor(k/100),iz=k-ix*100,x0=B[0]+ix*TS,z0=B[2]+iz*TS,ddx=Math.max(x0-cx,0,cx-x0-TS),ddz=Math.max(z0-cz,0,cz-z0-TS);if(Math.hypot(ddx,ddz)<nd)nr.add(k)}}
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1}catch(e){}}

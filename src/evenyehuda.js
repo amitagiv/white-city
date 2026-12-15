@@ -688,7 +688,25 @@ const EYC=(()=>{
         if(t0<best)best=t0}}return best}
   // ---------------------------------------------------------------- per-frame: hide far detail, light the lamps at night
   let acc=0,bulbIM=null,glow=null;
-  function update(dt){acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
+  // v73: real 3D grass on every lawn, park and verge of the town (streamed in 8 m cells around the camera, like the wild lands). A blade grows
+  // only where the painted ground is green and nothing else is there (roads, sidewalks, buildings, water), so no patch of ground is bare.
+  const EYGR=(()=>{try{if(window.__ULTRA||!WILD.bladeTex)return null;const GPX=groundC.getContext('2d').getImageData(0,0,GW,GH).data;
+    const green=(x,z)=>{const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
+    const CAP=LITE?9000:window.__MOB?16000:30000,PER=LITE?28:window.__MOB?40:56,CS=8,R=LITE?26:window.__MOB?34:44;
+    const IM=new THREE.InstancedMesh(WILD.cardGeo(1.0,.5),WILD.grassMat(WILD.bladeTex,'eyg'),CAP);IM.count=0;IM.frustumCulled=false;IM.receiveShadow=true;IM.castShadow=false;
+    IM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);IM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);IM.instanceColor.setUsage(THREE.DynamicDrawUsage);IM.name='ey_grass';scene.add(IM);
+    const COL=[[.72,.86,.5],[.64,.8,.44],[.8,.88,.56],[.86,.84,.56],[.6,.74,.42]];const cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
+    function cell(ci,cj){const key=ci*100003+cj;let D=cache.get(key);if(D)return D;let sd=(ci*73856093^cj*19349663)>>>0||1;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const M=[],Cc=[];
+      for(let n=0;n<PER;n++){const x=(ci+r())*CS,z=(cj+r())*CS,r2=r(),r3=r(),r4=r();if(!inBox(x,z)||mask(x,z)&15||!green(x,z))continue;
+        _e.set((r4-.5)*.25,r2*6.28,(r3-.5)*.25);_q.setFromEuler(_e);_p.set(x,meshY(x,z)-.02,z);const sc=.55+r3*.6;_s.set(sc,sc*(.7+r4*.5),sc);_m.compose(_p,_q,_s);M.push(..._m.elements);
+        const c=COL[Math.floor(r4*COL.length)],dk=.85+.3*r3;Cc.push(c[0]*dk,c[1]*dk,c[2]*dk)}
+      D={m:new Float32Array(M),c:new Float32Array(Cc)};cache.set(key,D);if(cache.size>2400)cache.delete(cache.keys().next().value);return D}
+    let lx=1e9,lz=1e9;return function(){const cx=camera.position.x,cz=camera.position.z;if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>90||(typeof INTON!=='undefined'&&INTON)){IM.count=0;lx=1e9;return}
+      if(Math.hypot(cx-lx,cz-lz)<3)return;lx=cx;lz=cz;let n=0;const A=IM.instanceMatrix.array,AC=IM.instanceColor.array;
+      const i0=Math.floor((cx-R)/CS),i1=Math.floor((cx+R)/CS),j0=Math.floor((cz-R)/CS),j1=Math.floor((cz+R)/CS);
+      for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const dx=(i+.5)*CS-cx,dz=(j+.5)*CS-cz;if(dx*dx+dz*dz>(R+6)*(R+6))continue;const D=cell(i,j),k=D.m.length/16;if(k&&n+k<=CAP){A.set(D.m,n*16);AC.set(D.c,n*3);n+=k}}
+      IM.count=n;IM.instanceMatrix.needsUpdate=IM.instanceColor.needsUpdate=true}}catch(e){console.error('eygrass',e);return null}})();
+  function update(dt){try{EYGR&&EYGR()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
     for(const m of DET){const s=m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420+EYSH[0],-700+EYSH[1],0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];

@@ -702,7 +702,8 @@ const EYC=(()=>{
   // v73: real 3D grass on every lawn, park and verge of the town (streamed in 8 m cells around the camera, like the wild lands). A blade grows
   // only where the painted ground is green and nothing else is there (roads, sidewalks, buildings, water), so no patch of ground is bare.
   const EYGR=(()=>{try{if(window.__ULTRA||!WILD.bladeTex)return null;const GPX=groundC.getContext('2d').getImageData(0,0,GW,GH).data;
-    const green=(x,z)=>{const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
+    const PLZ=[1115,1267].map(bi=>BL[bi]&&minRect(BL[bi].P)).filter(Boolean),inPlz=(x,z)=>PLZ.some(r=>{const ca=Math.cos(r.ang),sa=Math.sin(r.ang),dx=x-r.cx,dz=z-r.cz;return Math.abs(dx*ca+dz*sa)<r.w/2+8.5&&Math.abs(-dx*sa+dz*ca)<r.d/2+8.5});
+    const green=(x,z)=>{if(inPlz(x,z))return 0;const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
     const CAP=LITE?9000:window.__MOB?16000:30000,PER=LITE?34:window.__MOB?48:72,CS=8,R=LITE?26:window.__MOB?34:44;
     const IM=new THREE.InstancedMesh(WILD.cardGeo(1.0,.5),WILD.grassMat(WILD.bladeTex,'eyg'),CAP);IM.count=0;IM.frustumCulled=false;IM.receiveShadow=true;IM.castShadow=false;
     IM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);IM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);IM.instanceColor.setUsage(THREE.DynamicDrawUsage);IM.name='ey_grass';scene.add(IM);

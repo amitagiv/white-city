@@ -493,6 +493,9 @@ window.__wcPreUp=(function(){let Q=null,t0=0,done=false,rt=null,cam=null,mat=nul
       if(!window.__PUS){window.__PUS=new THREE.Scene();__PUS.autoUpdate=false}const PS=__PUS;for(const o of B){const m=new THREE.Mesh(o.geometry,mat);m.frustumCulled=false;m.matrixAutoUpdate=false;PS.add(m)}
       const sa=R.shadowMap.autoUpdate,prt=R.getRenderTarget(),ac=R.autoClear;R.shadowMap.autoUpdate=false;
       try{R.setRenderTarget(rt);R.render(PS,cam)}finally{R.setRenderTarget(prt);R.shadowMap.autoUpdate=sa;R.autoClear=ac;while(PS.children.length)PS.remove(PS.children[0])}
+      // geometries that were already on the GPU before their drop callback was set (e.g. drawn by the start menu camera) never call it: they
+      // now have a GPU buffer for sure (just drawn), so free their CPU copies here
+      {const def=THREE.BufferAttribute.prototype.onUploadCallback;for(const o of B){const G=o.geometry,A=G.attributes;for(const k in A){const a=A[k];if(a.array&&a.onUploadCallback!==def)a.onUploadCallback()}if(G.index&&G.index.array&&G.index.onUploadCallback!==def)G.index.onUploadCallback()}}
       nUp+=B.length;window.__PREUPN=nUp;window.__PREUPQ=Q.length}catch(e){done=true;window.__PREUPERR=String(e)}}})();
 
 function groundY(x,z){

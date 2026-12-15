@@ -13,6 +13,7 @@ R = [
  ("localStorage.setItem('wc-mtier4',", "localStorage.setItem('wc-mtier5',"),
  ("if(c>=2){t=Math.min(2,t+1)", "if(c>=1){t=Math.min(2,t+1)"),
  ("else if((c=0)||(t>0&&Date.now()-ts>3*864e5)){t=0;ts=0}if(0){}else if(t>0&&Date.now()-ts>3*864e5){t=0;ts=0}", "else if((c=0)||(t>+window.__MT0&&Date.now()-ts>3*864e5)){t=+window.__MT0;ts=0}"),
+ ("const R=window.__REAL,C=window.__RCAR;if(!R)return;", "const R=window.__REAL,C=window.__RCAR;if(!R||window.__LITE)return;"),
  ("גרסה 73 · אבן יהודה כמו", "גרסה 74 · האייפד לא קורס: זיהוי קריסות בכל רגע, ירידת איכות אחרי קריסה אחת · אבן יהודה כמו"),
  ("textContent='גרסה 73 · עולם פתוח", "textContent='גרסה 74 · עולם פתוח"),
  ("vb.textContent='גרסה 73'", "vb.textContent='גרסה 74'"),

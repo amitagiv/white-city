@@ -692,13 +692,13 @@ const EYC=(()=>{
   // only where the painted ground is green and nothing else is there (roads, sidewalks, buildings, water), so no patch of ground is bare.
   const EYGR=(()=>{try{if(window.__ULTRA||!WILD.bladeTex)return null;const GPX=groundC.getContext('2d').getImageData(0,0,GW,GH).data;
     const green=(x,z)=>{const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
-    const CAP=LITE?9000:window.__MOB?16000:30000,PER=LITE?28:window.__MOB?40:56,CS=8,R=LITE?26:window.__MOB?34:44;
+    const CAP=LITE?9000:window.__MOB?16000:30000,PER=LITE?34:window.__MOB?48:72,CS=8,R=LITE?26:window.__MOB?34:44;
     const IM=new THREE.InstancedMesh(WILD.cardGeo(1.0,.5),WILD.grassMat(WILD.bladeTex,'eyg'),CAP);IM.count=0;IM.frustumCulled=false;IM.receiveShadow=true;IM.castShadow=false;
     IM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);IM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);IM.instanceColor.setUsage(THREE.DynamicDrawUsage);IM.name='ey_grass';scene.add(IM);
-    const COL=[[.72,.86,.5],[.64,.8,.44],[.8,.88,.56],[.86,.84,.56],[.6,.74,.42]];const cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
+    const COL=[[.5,.66,.36],[.44,.6,.32],[.56,.68,.38],[.62,.66,.4],[.4,.54,.3]];const cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
     function cell(ci,cj){const key=ci*100003+cj;let D=cache.get(key);if(D)return D;let sd=(ci*73856093^cj*19349663)>>>0||1;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const M=[],Cc=[];
       for(let n=0;n<PER;n++){const x=(ci+r())*CS,z=(cj+r())*CS,r2=r(),r3=r(),r4=r();if(!inBox(x,z)||mask(x,z)&15||!green(x,z))continue;
-        _e.set((r4-.5)*.25,r2*6.28,(r3-.5)*.25);_q.setFromEuler(_e);_p.set(x,meshY(x,z)-.02,z);const sc=.55+r3*.6;_s.set(sc,sc*(.7+r4*.5),sc);_m.compose(_p,_q,_s);M.push(..._m.elements);
+        _e.set((r4-.5)*.25,r2*6.28,(r3-.5)*.25);_q.setFromEuler(_e);_p.set(x,meshY(x,z)-.02,z);const sc=.42+r3*.42;_s.set(sc,sc*(.7+r4*.5),sc);_m.compose(_p,_q,_s);M.push(..._m.elements);
         const c=COL[Math.floor(r4*COL.length)],dk=.85+.3*r3;Cc.push(c[0]*dk,c[1]*dk,c[2]*dk)}
       D={m:new Float32Array(M),c:new Float32Array(Cc)};cache.set(key,D);if(cache.size>2400)cache.delete(cache.keys().next().value);return D}
     let lx=1e9,lz=1e9;return function(){const cx=camera.position.x,cz=camera.position.z;if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>90||(typeof INTON!=='undefined'&&INTON)){IM.count=0;lx=1e9;return}

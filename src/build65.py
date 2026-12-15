@@ -12,9 +12,10 @@ R = [
  ("CENV.t-=dt;if(CENV.t>0)return;CENV.t=.5;", "CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:.5;"),
  ("if(slow>(isTouch()?1.4:2.5))", "if(slow>(isTouch()||window.__MAC?1.4:2.5))"),
  ("else if(POST&&POST.on&&isTouch()){", "else if(POST&&POST.on&&(isTouch()||window.__MAC)){"),
- ("גרסה 75 · אייפד: עולם קל יותר בזיכרון (חצי), ממשיכים ישר למשחק השמור", "גרסה 76 · מק רץ חלק יותר, כבישים ומדרכות אמיתיים, גדר חיה מצמחים · אייפד: עולם קל יותר"),
- ("textContent='גרסה 75 · עולם פתוח", "textContent='גרסה 76 · עולם פתוח"),
- ("vb.textContent='גרסה 75'", "vb.textContent='גרסה 76'"),
+ ("for(const q of BUSH)bushes.push(q);", "for(const q of BUSH)bushes.push(q);for(const q of HQW)bushes.push(q);window.__HQW=HQW;"),  # hedges after the v69 in-town bush filter (build58)
+ ("גרסה 75 · אייפד: עולם קל יותר בזיכרון (חצי), ממשיכים ישר למשחק השמור", "גרסה 76.1 · מק רץ חלק יותר, כבישים ומדרכות אמיתיים, גדר חיה מצמחים · אייפד: עולם קל יותר"),
+ ("textContent='גרסה 75 · עולם פתוח", "textContent='גרסה 76.1 · עולם פתוח"),
+ ("vb.textContent='גרסה 75'", "vb.textContent='גרסה 76.1'"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

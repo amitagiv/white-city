@@ -483,7 +483,6 @@ const EYC=(()=>{
       if(hs(a[0]*.7+sg,a[1]*.9)>.42)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg,off=R.w/2+2.3+1.1;
       for(let t=1;t<L-1;t+=1.5){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;if(!inTown(x,z)||mask(x,z)&13||mask(x-nx*.9,z-nz*.9)&9||nearB(x,z,2.5))continue;
         HQW.push([x,meshY(x,z)+.35,z,rr(.85,1.35)]);nH++}}}}}
-  for(const q of HQW)BUSH.push(q);window.__HQW=HQW;// v76: hedges are added after the v69 filter that drops random bushes inside the town (it dropped every hedge)
   for(const t of TREES)trees.push(t);for(const p of PALMS)palms.push(p);for(const q of BUSH)bushes.push(q);for(const q of SOL)solar.push(q);for(const q of ACS)acs.push(q);for(const q of TANKS)tanks.push(q);
   for(const q of BENCH)benches.push(q);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs

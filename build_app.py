@@ -102,9 +102,21 @@ def main():
                 zf.write(p, os.path.join('white-city', os.path.relpath(p, OUT)))
     # GitHub Pages serves the repo's docs/ folder: keep it an exact copy of app/
     docs = os.path.join(ROOT, 'docs')
+    # docs/permits/ and docs/sources.md are hand-written records (data sources, permits): kept across rebuilds
+    keep = {}
+    for k in ('permits', 'sources.md'):
+        kp = os.path.join(docs, k)
+        if os.path.isdir(kp): keep[k] = ('d', {os.path.relpath(os.path.join(r, f), kp): open(os.path.join(r, f), 'rb').read() for r, _, fs in os.walk(kp) for f in fs})
+        elif os.path.isfile(kp): keep[k] = ('f', open(kp, 'rb').read())
     if os.path.isdir(docs):
         shutil.rmtree(docs)
     shutil.copytree(OUT, docs)
+    for k, (t, v) in keep.items():
+        kp = os.path.join(docs, k)
+        if t == 'f': open(kp, 'wb').write(v)
+        else:
+            for rel, data in v.items():
+                os.makedirs(os.path.dirname(os.path.join(kp, rel)), exist_ok=True); open(os.path.join(kp, rel), 'wb').write(data)
     open(os.path.join(docs, '.nojekyll'), 'w').close()
     n = sum(len(f) for _, _, f in os.walk(OUT))
     print('APP OK -> app/ (%d files), app.zip (%d MB), version %s' % (n, os.path.getsize(z) // 2**20, ver))

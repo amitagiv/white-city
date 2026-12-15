@@ -562,9 +562,15 @@ const EYC=(()=>{
       nb.sort((u,v)=>u[0]-v[0]);let ang=null;for(const[d,j]of nb.slice(0,2)){const q=PL[j],a_=Math.atan2(q[0]-p[0],q[2]-p[2]);if(ang===null)ang=a_;const k=i<j?i*1e6+j:j*1e6+i;if(seen.has(k))continue;seen.add(k);SP.push([i,j])}p[3]=ang===null?p[0]:ang});
     const W=[],seg=12;for(const[i,j]of SP){const a=PL[i],b=PL[j],aa=a[3]+PI/2,ab=b[3]+PI/2;for(const[o,dy]of arms){const ax=a[0]+Math.sin(aa)*o,az=a[2]+Math.cos(aa)*o,bx=b[0]+Math.sin(ab)*o,bz=b[2]+Math.cos(ab)*o,ya=a[1]+hy+dy,yb=b[1]+hy+dy,L=Math.hypot(bx-ax,bz-az),sag=sagK*L;
         for(let k=0;k<seg;k++){const t0=k/seg,t1=(k+1)/seg;W.push(ax+(bx-ax)*t0,ya+(yb-ya)*t0-sag*4*t0*(1-t0),az+(bz-az)*t0,ax+(bx-ax)*t1,ya+(yb-ya)*t1-sag*4*t1*(1-t1),az+(bz-az)*t1)}}}
-    if(W.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(W,3));g.computeBoundingSphere();const ln=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.85}));ln.name=nm;ln.userData.ey=1;scene.add(ln)}}
+    // each wire segment is a thin cross of two quads (lines are 1 px and vanish under the post pipeline)
+    if(W.length){const n=W.length/6,pos=new Float32Array(n*8*3),idx=[];const r=nm==='ey_hv'?.035:.022;
+      for(let k=0;k<n;k++){const ax=W[k*6],ay=W[k*6+1],az=W[k*6+2],bx=W[k*6+3],by=W[k*6+4],bz=W[k*6+5],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||1,px=-dz/l*r,pz=dx/l*r,o=k*8;
+        const v=[[ax,ay+r,az],[bx,by+r,bz],[bx,by-r,bz],[ax,ay-r,az],[ax+px,ay,az+pz],[bx+px,by,bz+pz],[bx-px,by,bz-pz],[ax-px,ay,az-pz]];v.forEach((q,j)=>pos.set(q,(o+j)*3));
+        idx.push(o,o+1,o+2,o,o+2,o+3,o+4,o+5,o+6,o+4,o+6,o+7)}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+      const ln=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));ln.name=nm;ln.userData.ey=1;scene.add(ln)}}
   // v73: wires run pole to pole (each pole joins its nearest neighbours), poles and pylons turn to face along the line
-  wires(POLE,75,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
+  wires(POLE,140,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
   {const L=[],c=C('#8f969a'),bar=(x0,y0,z0,x1,y1,z1,r)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r,r,l,4);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));
       L.push({g,m:new THREE.Matrix4().compose(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),q,new THREE.Vector3(1,1,1)),c})};
     const w=y=>3.2-2.2*Math.min(1,y/24);for(const sx of[-1,1])for(const sz of[-1,1])bar(sx*3.2,0,sz*3.2,sx*1,24,sz*1,.09);

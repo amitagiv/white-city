@@ -65,9 +65,9 @@ const EYC=(()=>{
     g.putImageData(im,0,0);return c};
   // v73: worn Israeli asphalt: grey binder with visible gravel, sealed crack lines, darker repair patches, oil drops and sun-bleached spots
   const asphC=(()=>{const N=LITE?256:512,c=noiseC(N,['#3e4042','#47494b','#525456','#5d5e5e','#686866'],7,6,22),g=c.getContext('2d'),K=N/256;
-    for(let i=0;i<N*N/28;i++){const v=Math.random();g.fillStyle=v<.5?`rgba(${150+Math.random()*60|0},${145+Math.random()*55|0},${135+Math.random()*50|0},${.18+Math.random()*.3})`:`rgba(18,18,20,${.2+Math.random()*.35})`;const r=(.5+Math.random()*1.3)*K;g.fillRect(Math.random()*N,Math.random()*N,r,r)}
-    for(let i=0;i<5;i++){g.fillStyle=`rgba(${Math.random()<.5?28:52},${Math.random()<.5?29:52},30,.32)`;const w=(20+Math.random()*60)*K,h=(14+Math.random()*40)*K;g.fillRect(Math.random()*(N-w),Math.random()*(N-h),w,h)}
-    for(let i=0;i<12;i++){g.strokeStyle='rgba(12,12,13,.55)';g.lineWidth=(1+Math.random()*1.5)*K;g.beginPath();let x=Math.random()*N,y=Math.random()*N;g.moveTo(x,y);for(let k=0;k<8;k++){x+=(Math.random()-.5)*26*K;y+=(Math.random()-.5)*26*K;g.lineTo(x,y)}g.stroke()}
+    for(let i=0;i<N*N/28;i++){const v=Math.random();g.fillStyle=v<.5?`rgba(${150+Math.random()*60|0},${145+Math.random()*55|0},${135+Math.random()*50|0},${.08+Math.random()*.16})`:`rgba(18,18,20,${.12+Math.random()*.22})`;const r=(.4+Math.random()*.7)*K;g.fillRect(Math.random()*N,Math.random()*N,r,r)}
+    for(let i=0;i<3;i++){g.fillStyle=`rgba(${Math.random()<.5?34:52},${Math.random()<.5?35:52},36,.18)`;const w=(20+Math.random()*60)*K,h=(14+Math.random()*40)*K;g.fillRect(Math.random()*(N-w),Math.random()*(N-h),w,h)}
+    for(let i=0;i<7;i++){g.strokeStyle='rgba(16,16,17,.38)';g.lineWidth=(.5+Math.random()*.6)*K;g.beginPath();let x=Math.random()*N,y=Math.random()*N,a=Math.random()*6.28;g.moveTo(x,y);for(let k=0;k<14;k++){a+=(Math.random()-.5)*1.1;x+=Math.cos(a)*5*K;y+=Math.sin(a)*5*K;g.lineTo(x,y)}g.stroke()}
     for(let i=0;i<10;i++){const x=Math.random()*N,y=Math.random()*N,r=(3+Math.random()*9)*K,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(10,10,12,.4)');gr.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
     for(let i=0;i<4;i++){const x=Math.random()*N,y=Math.random()*N,r=(20+Math.random()*40)*K,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(200,198,190,.10)');gr.addColorStop(1,'rgba(200,198,190,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
     return c})();
@@ -76,8 +76,8 @@ const EYC=(()=>{
     for(let a=0;a<5;a++)for(let b=0;b<5;b++){g.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?250:60},240,${Math.random()*.08})`;g.fillRect(a*51.2+1,b*51.2+1,49,49)}return c})();
   const paverT=ctex(paverC,true);
   // v73: sidewalks are red-brown interlocking pavers (אבן משתלבת) like in the street photos, a few grey stones mixed in
-  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#6d4a40';g.fillRect(0,0,256,256);const R=['#9a6152','#a56a5a','#93594b','#a86f60','#8c5547','#9e6656'];
-    for(let y=0;y<256;y+=16)for(let x=-(y/16%2)*16;x<256;x+=32){const gr=Math.random()<.07;g.fillStyle=gr?['#9a958c','#8b867e'][Math.random()*2|0]:R[Math.random()*R.length|0];g.fillRect(x+1,y+1,30,14);
+  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#5f4c46';g.fillRect(0,0,256,256);const R=['#8a6458','#93695d','#86604f','#9a7366','#80594c','#8e6a5e'];
+    for(let y=0;y<256;y+=16)for(let x=-(y/16%2)*16;x<256;x+=32){const gr=Math.random()<.12;g.fillStyle=gr?['#9a958c','#8b867e'][Math.random()*2|0]:R[Math.random()*R.length|0];g.fillRect(x+1,y+1,30,14);
       g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(x+1+Math.random()*20,y+1+Math.random()*8,4+Math.random()*8,3+Math.random()*5)}
     const n=noiseC(256,['#000000','#202020','#404040'],6,4,10);g.globalAlpha=.12;g.globalCompositeOperation='multiply';g.drawImage(n,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';return c})();
   const walkT=ctex(walkC,true);
@@ -385,6 +385,7 @@ const EYC=(()=>{
       tb(mx,mz,'det').box(mx-nx*.04,y-.06,mz-nz*.04,w+.16,h+.12,.1,Math.atan2(nx,nz),C('#3a3d40'))}
     GS.forEach((G,a)=>{if(!G.p.length)return;const m=new THREE.Mesh(G.geo(),mats[a]);m.castShadow=false;m.receiveShadow=true;scene.add(m);DET.push(m)})}
   // ---------------------------------------------------------------- garden walls, hedges and gates along the sidewalks
+  const HQW=[];// v76: hedges are real bushes (leafy instanced shrubs), not flat green boxes
   {const DG=new Map(),dk=(x,z)=>Math.floor(x/10)*100000+Math.floor(z/10);for(const b of BL){const k=dk(b.door[0],b.door[1]);if(!DG.has(k))DG.set(k,[]);DG.get(k).push(b)}
     const nearDoor=(x,z,r)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=DG.get(dk(x+a*10,z+c*10));if(L)for(const b of L){if(b.k==='house'||b.k==='kindergarten'||b.k==='apartments'){const dx=b.door[0]-x,dz=b.door[1]-z;if(dx*dx+dz*dz<r*r)return b}}}return null};
     const TYP=[[C('#f2eee6'),1.15,null],[C('#d6c7a4'),.95,C('#4c6b32')],[C('#4f6f33'),1.45,null],[C('#e9e3d5'),.6,C('#3b3d3c')],[C('#cbb994'),1.25,null],[C('#f4f1ea'),.8,C('#5a7a3a')]];
@@ -401,8 +402,9 @@ const EYC=(()=>{
             if(!ok){run=-1;continue}
             if(run<0){run=1;typ=Math.floor(hs(Math.round(x/7),Math.round(z/7))*TYP.length)}
             const[col,h,top]=TYP[typ],G=tb(x,z,'wall'),y=meshY(x,z)+.15,ry=Math.atan2(nx,nz);
-            G.box(x,y-.3,z,STEP+.05,h+.3,.24,ry,col,typ===2?C('#5a7d3b'):C('#d8d3c8'));
-            if(top){if(typ===3)G.box(x,y+h,z,STEP+.05,.7,.05,ry,top);else G.box(x-nx*.15,y+h,z-nz*.15,STEP+.05,.55,.55,ry,top)}nW++}}}}
+            const HB=window.__MT0!=='1';
+            if(typ===2&&HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else G.box(x,y-.3,z,STEP+.05,h+.3,.24,ry,col,typ===2?C('#5a7d3b'):C('#d8d3c8'));
+            if(top){if(typ===3)G.box(x,y+h,z,STEP+.05,.7,.05,ry,top);else if(HB)HQW.push([x-nx*.2,y+h+.22,z-nz*.2,.55+hs(x,z+1)*.22]);else G.box(x-nx*.15,y+h,z-nz*.15,STEP+.05,.55,.55,ry,top)}nW++}}}}
     console.log('EY walls',nW)}
   // ---------------------------------------------------------------- schools, parks, playgrounds, courts, pools, cemetery, forests
   const TREES=[],PALMS=[],BUSH=[],BENCH=[],LAMPS=[],ORCH=[],STONES=[],FLOW=[];
@@ -480,7 +482,8 @@ const EYC=(()=>{
   {let nH=0;const capH=LITE?6000:26000;for(const R of ROADS){if(!SIDEW.has(R.cls)||nH>capH)continue;for(const sg of[-1,1]){for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4)continue;
       if(hs(a[0]*.7+sg,a[1]*.9)>.42)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg,off=R.w/2+2.3+1.1;
       for(let t=1;t<L-1;t+=1.5){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;if(!inTown(x,z)||mask(x,z)&13||mask(x-nx*.9,z-nz*.9)&9||nearB(x,z,2.5))continue;
-        BUSH.push([x,meshY(x,z)+.35,z,rr(.85,1.35)]);nH++}}}}}
+        HQW.push([x,meshY(x,z)+.35,z,rr(.85,1.35)]);nH++}}}}}
+  for(const q of HQW)BUSH.push(q);window.__HQW=HQW;// v76: hedges are added after the v69 filter that drops random bushes inside the town (it dropped every hedge)
   for(const t of TREES)trees.push(t);for(const p of PALMS)palms.push(p);for(const q of BUSH)bushes.push(q);for(const q of SOL)solar.push(q);for(const q of ACS)acs.push(q);for(const q of TANKS)tanks.push(q);
   for(const q of BENCH)benches.push(q);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs

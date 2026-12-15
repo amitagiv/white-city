@@ -19,9 +19,9 @@ R = [
  # v74.2: procedural car templates (37 types x ~4.2 MB) drop their CPU copies after upload on lite (iPad/iPhone); dents need them, so no dents there
  ("g.setIndex(b.i);g.computeBoundingSphere();return g}", "g.setIndex(b.i);g.computeBoundingSphere();if(window.__LITE){g.computeBoundingBox();const dr=function(){this.array=null};for(const k in g.attributes)g.attributes[k].onUpload(dr);if(g.index)g.index.onUpload(dr)}return g}"),
  ("function dentCar(c,px,pz,nx,nz,amt){if(!c||c.dead||c.gone||amt<.015||c.custom)return;", "function dentCar(c,px,pz,nx,nz,amt){if(!c||c.dead||c.gone||amt<.015||c.custom)return;if(!c.dmg&&c.mB&&!c.mB.geometry.attributes.position.array)return;"),
- ("גרסה 73 · אבן יהודה כמו", "גרסה 74.1 · האייפד לא קורס: פחות זיכרון, זיהוי קריסות בכל רגע, ירידת איכות אחרי קריסה אחת · אבן יהודה כמו"),
- ("textContent='גרסה 73 · עולם פתוח", "textContent='גרסה 74.1 · עולם פתוח"),
- ("vb.textContent='גרסה 73'", "vb.textContent='גרסה 74.1'"),
+ ("גרסה 73 · אבן יהודה כמו", "גרסה 74.2 · האייפד לא קורס: פחות זיכרון גרפי ומכוניות קלות, ממשיכים ישר למשחק השמור · אבן יהודה כמו"),
+ ("textContent='גרסה 73 · עולם פתוח", "textContent='גרסה 74.2 · עולם פתוח"),
+ ("vb.textContent='גרסה 73'", "vb.textContent='גרסה 74.2'"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

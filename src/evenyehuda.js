@@ -225,7 +225,7 @@ const EYC=(()=>{
     for(const poly of SWp)for(const r of poly){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/1));
         for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2;
           if(!(mask(mx+(z1-z0)/L*1.2,mz-(x1-x0)/L*1.2)&1)&&!(mask(mx-(z1-z0)/L*1.2,mz+(x1-x0)/L*1.2)&1))continue;   // only edges that face a road
-          const st=Math.floor((Math.hypot(mx,mz))*1)%2,col=nearJ(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
+          const st=Math.floor((Math.hypot(mx,mz))*1)%2,col=nearJ(mx,mz)||nearRoad(mx,mz,14,R=>R.w>=8.5&&DRIVE.has(R.cls))?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
           let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(mask(mx+nx*1.2,mz+nz*1.2)&1){}else{nx=-nx;nz=-nz}
           G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col)}}}}
   // centre dashes on the main streets, zebra crossings at junctions
@@ -239,9 +239,10 @@ const EYC=(()=>{
         for(let s=-w/2+.3;s<w/2-.2;s+=1){const x=cx-dz*s,z=cz+dx*s;if(!(mask(x,z)&1))continue;const G=tb(x,z,'mark'),y=meshY(x,z)+.1,hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5;
           G.quad([x-hx-ax,y,z-hz-az],[x+hx-ax,y,z+hz-az],[x+hx+ax,y,z+hz+az],[x-hx+ax,y,z-hz+az],0,1,0,W_)}}}}
   // ---------------------------------------------------------------- buildings
-  const WALLC={res:['#f4f1ea','#efe9dc','#f6efe2','#ebe3d2','#fbf9f4','#eadfc8','#e8e4dc','#f3ead8','#ece6e0'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
-    sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#ffffff','#f7f7f5','#efefec','#e6e7e5','#f4f2ee','#dcdedd'],modw:['#ffffff'],tus:['#f6e7c8','#f1dcb6','#f7ecd6','#eed6ac','#f3e2c2','#f8efdc'],old:['#f7f5ef','#f1ece1','#ece6d8','#f4efe4'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#d9dcdd','#c7cdd1','#e4e1d9','#b9c3c8'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
+  const WALLC={res:['#ebe6dc','#e4dccb','#eee5d4','#ddd4c2','#f1eee7','#dfd2b9','#d9d5cc','#e8dcc5','#d7d3cd','#cfccc4','#e6d8bd'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
+    sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#f6f6f3','#eeeeea','#e6e6e2','#dcdedc','#ecebe6','#d2d5d4','#c9cccc'],modw:['#ffffff'],tus:['#eedfbf','#e8d3ad','#efe2c9','#e4cca2','#ead8b6','#f1e6cf'],old:['#f1eee6','#e9e2d3','#e3dbc9','#ece5d6'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#c9ced1','#b8bfc4','#d8d6d0','#a9b3b9','#e1e3e2','#9ea7ad'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
   const CORE=[3800+EYSH[0],-900+EYSH[1]];
+  const muteT=c=>{const h={};c.getHSL(h);return c.setHSL(h.h,h.s*.72,h.l*.86)};
   const SCH=[];for(const l of LU)if(l.c==='school')for(const p of l.polys)if(p[0].length>2)SCH.push({n:l.n,P:p[0],ais:l.n==='בית הספר האמריקאי'});
   const schOf=b=>{for(const S of SCH)if(pip(S.P,b.cx,b.cz))return S;return null};
   const houseStyle=b=>{const h=hs(b.cx*1.37,b.cz*.71),dc=Math.hypot(b.cx-CORE[0],(b.cz-CORE[1])*1.6),core=dc<430;
@@ -299,7 +300,7 @@ const EYC=(()=>{
     else{const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
       if((fk==='mod'||fk==='modw')&&b.roof===1)b.roof=0}
-    const rfC=RF?C(RF[0]===2?RF[7]:RF[0]===3?0x34404f:RF[1]):null,rtC=RF&&(RF[0]===1||RF[0]===2)?C(RF[1]):null;
+    const rfC=RF?C(RF[0]===2?RF[7]:RF[0]===3?0x34404f:RF[1]):null,rtC=RF&&(RF[0]===1||RF[0]===2)?muteT(C(RF[1])):null;
     const aisCap=fk==='ais'&&b.roof!==1&&b.i!==66;
     const flat=b.roof!==1&&b.roof!==4,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
     const shopGF=b.k==='commercial'||(b.k==='public'&&b.A>500&&hs(b.cx,1)<.4);
@@ -538,18 +539,41 @@ const EYC=(()=>{
   {const bg=[],FC=['#b8327f','#d04a96','#9c2c6e','#c2407f','#4f7a35','#3f6a2e'];let sd=7;const rq=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let k=0;k<26;k++){const a=rq()*6.28,r=.15+rq()*.75,y=.35+rq()*1.9*(1-r*.4);const s=.22+rq()*.26;bg.push({g:new THREE.IcosahedronGeometry(s,1),m:TR(Math.cos(a)*r,y,Math.sin(a)*r,rq(),rq(),0,1,.7+rq()*.4,1),c:C(FC[k%6])})}bg.push({g:new THREE.CylinderGeometry(.04,.07,1.2,5),m:T_(0,.6,0),c:C('#5a4532')});
     im(merge(bg),vcm({roughness:.8}),FLOW,o=>TR(o[0],o[1],o[2],0,o[0],0,o[3],o[3],o[3]),true)}
   // lamps (own ground heights)
-  const lampG=merge([{g:new THREE.CylinderGeometry(.06,.1,6,8),m:T_(0,3,0),c:C('#4a5458')},{g:new THREE.CylinderGeometry(.03,.04,1.4,6),m:TR(0,5.95,.65,PI/2),c:C('#4a5458')},{g:new THREE.BoxGeometry(.3,.12,.6),m:T_(0,5.95,1.3),c:C('#4a5458')}]);
-  im(lampG,vcm({roughness:.5,metalness:.3}),LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+  const tubeG=(pts,r)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],q[1],q[2]))),12,r,6,false);
+  const lampM=merge([{g:new THREE.CylinderGeometry(.055,.09,4.6,8),m:T_(0,2.3,0),c:C('#8d9396')},{g:tubeG([[0,4.55,0],[0,5.55,.12],[0,6.05,.62],[0,5.98,1.2]],.05),m:T_(0,0,0),c:C('#8d9396')},
+    {g:new THREE.BoxGeometry(.26,.1,.62),m:T_(0,5.95,1.3),c:C('#6f7579')}]);
+  const lampO=merge([{g:new THREE.CylinderGeometry(.13,.17,.9,10),m:T_(0,.45,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.06,.09,5.2,8),m:T_(0,3.4,0),c:C('#2e4a3a')},{g:new THREE.SphereGeometry(.09,8,6),m:T_(0,6.05,0),c:C('#2e4a3a')},
+    {g:tubeG([[0,5.2,0],[0,5.9,.35],[0,6.25,.9],[0,6.2,1.3]],.035),m:T_(0,0,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.05,.05,.12,6),m:T_(0,6.12,1.3),c:C('#2e4a3a')},
+    {g:new THREE.CylinderGeometry(.08,.24,.3,10),m:T_(0,5.95,1.3),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.16,.12,.2,10),m:T_(0,5.72,1.3),c:C('#efe9d6')}]);
+  {const LO=[],LM=[];for(const o of LAMPS)(Math.hypot(o[0]-CORE[0],(o[1]-CORE[1])*1.6)<430?LO:LM).push(o);
+    im(lampM,vcm({roughness:.45,metalness:.4}),LM,o=>TR(o[0],o[2],o[1],0,o[3],0),true);im(lampO,vcm({roughness:.5,metalness:.3}),LO,o=>TR(o[0],o[2],o[1],0,o[3],0),true)}
   // bus stops (real positions), traffic lights, power poles
-  const BUS=[],SIG=[],POLE=[];for(const q of INF){if(!inBox(q.x,q.z))continue;const r=nearRoad(q.x,q.z,25,R=>DRIVE.has(R.cls));
+  const BUS=[],SIG=[],POLE=[],TOWR=[];for(const q of INF){if(!inBox(q.x,q.z))continue;const r=nearRoad(q.x,q.z,25,R=>DRIVE.has(R.cls));
     if(q.c==='bus_stop'&&r){let nx=q.x-r.x,nz=q.z-r.z;const l=Math.hypot(nx,nz)||1;if(l<.5){nx=-r.dz;nz=r.dx}const L_=Math.hypot(nx,nz);nx/=L_;nz/=L_;const x=r.x+nx*(r.R.w/2+2.6),z=r.z+nz*(r.R.w/2+2.6);BUS.push([x,meshY(x,z)+.17,z,Math.atan2(-nx,-nz),q.n])}
     else if(q.c==='traffic_signals'&&r){for(const s of[-1,1]){const l=Math.hypot(r.dx,r.dz)||1,nx=-r.dz/l*s,nz=r.dx/l*s,x=r.x+nx*(r.R.w/2+.8),z=r.z+nz*(r.R.w/2+.8);SIG.push([x,meshY(x,z)+.17,z,Math.atan2(r.dx/l*s,r.dz/l*s)])}}
-    else if(q.c==='power_pole')POLE.push([q.x,meshY(q.x,q.z),q.z])}
+    else if(q.c==='power_pole')POLE.push([q.x,meshY(q.x,q.z),q.z]);else if(q.c==='power_tower')TOWR.push([q.x,meshY(q.x,q.z),q.z])}
   const bsG=merge([{g:new THREE.BoxGeometry(4.2,.1,1.7),m:T_(0,2.6,0),c:C('#e6e6e2')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(-1.9,1.3,-.7),c:C('#4f5559')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(1.9,1.3,-.7),c:C('#4f5559')},
     {g:new THREE.BoxGeometry(4,1.8,.04),m:T_(0,1.5,-.75),c:C('#9fb4bf')},{g:new THREE.BoxGeometry(3,.08,.45),m:T_(0,.46,-.45),c:C('#3b6fa0')},{g:new THREE.BoxGeometry(.06,2.8,.06),m:T_(2.4,1.4,.4),c:C('#9aa0a3')},{g:new THREE.BoxGeometry(.7,.5,.04),m:T_(2.4,2.75,.4),c:C('#1f5aa0')}]);
   im(bsG,vcm({roughness:.4,metalness:.2}),BUS,o=>TR(o[0],o[1],o[2],0,o[3],0),true);for(const q of BUS)solidBox(q[0],q[2],1.2,1.2,q[1]+2.6,q[1]+.6);
   im(merge([{g:new THREE.CylinderGeometry(.08,.1,3.4,8),m:T_(0,1.7,0),c:C('#3a3f42')},{g:new THREE.BoxGeometry(.34,1,.28),m:T_(0,3.7,0),c:C('#24272a')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,4.03,.15),c:C('#5a1210')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,3.7,.15),c:C('#5a4a10')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,3.37,.15),c:C('#1fd16a')}]),vcm({roughness:.4}),SIG,o=>TR(o[0],o[1],o[2],0,o[3],0),true);
-  im(merge([{g:new THREE.CylinderGeometry(.12,.16,9,7),m:T_(0,4.5,0),c:C('#6b5236')},{g:new THREE.BoxGeometry(1.8,.12,.12),m:T_(0,8.4,0),c:C('#6b5236')}]),vcm({roughness:.9}),POLE,o=>TR(o[0],o[1],o[2],0,o[0],0),true);
+  // v73: wires run pole to pole (each pole joins its nearest neighbours within 75 m), poles turn to face along the line
+  function wires(PL,maxd,arms,hy,sagK,col,nm){const pg=new Map(),pk_=(x,z)=>Math.floor(x/maxd)*100000+Math.floor(z/maxd);PL.forEach((p,i)=>{const k=pk_(p[0],p[2]);if(!pg.has(k))pg.set(k,[]);pg.get(k).push(i)});
+    const seen=new Set(),SP=[];PL.forEach((p,i)=>{const nb=[];for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=pg.get(pk_(p[0]+a*maxd,p[2]+c*maxd));if(L)for(const j of L){if(j===i)continue;const d=Math.hypot(PL[j][0]-p[0],PL[j][2]-p[2]);if(d>8&&d<maxd)nb.push([d,j])}}
+      nb.sort((u,v)=>u[0]-v[0]);let ang=null;for(const[d,j]of nb.slice(0,2)){const q=PL[j],a_=Math.atan2(q[0]-p[0],q[2]-p[2]);if(ang===null)ang=a_;const k=i<j?i*1e6+j:j*1e6+i;if(seen.has(k))continue;seen.add(k);SP.push([i,j])}p[3]=ang===null?p[0]:ang});
+    const W=[],seg=12;for(const[i,j]of SP){const a=PL[i],b=PL[j],aa=a[3]+PI/2,ab=b[3]+PI/2;for(const[o,dy]of arms){const ax=a[0]+Math.sin(aa)*o,az=a[2]+Math.cos(aa)*o,bx=b[0]+Math.sin(ab)*o,bz=b[2]+Math.cos(ab)*o,ya=a[1]+hy+dy,yb=b[1]+hy+dy,L=Math.hypot(bx-ax,bz-az),sag=sagK*L;
+        for(let k=0;k<seg;k++){const t0=k/seg,t1=(k+1)/seg;W.push(ax+(bx-ax)*t0,ya+(yb-ya)*t0-sag*4*t0*(1-t0),az+(bz-az)*t0,ax+(bx-ax)*t1,ya+(yb-ya)*t1-sag*4*t1*(1-t1),az+(bz-az)*t1)}}}
+    if(W.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(W,3));g.computeBoundingSphere();const ln=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.85}));ln.name=nm;ln.userData.ey=1;scene.add(ln)}}
+  // v73: wires run pole to pole (each pole joins its nearest neighbours), poles and pylons turn to face along the line
+  wires(POLE,75,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
+  {const L=[],c=C('#8f969a'),bar=(x0,y0,z0,x1,y1,z1,r)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r,r,l,4);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));
+      L.push({g,m:new THREE.Matrix4().compose(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),q,new THREE.Vector3(1,1,1)),c})};
+    const w=y=>3.2-2.2*Math.min(1,y/24);for(const sx of[-1,1])for(const sz of[-1,1])bar(sx*3.2,0,sz*3.2,sx*1,24,sz*1,.09);
+    for(let k=0;k<8;k++){const y0=k*3,y1=y0+3;for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){bar(ax*w(y0),y0,az*w(y0),bx*w(y1),y1,bz*w(y1),.04);bar(ax*w(y1),y1,az*w(y1),bx*w(y1),y1,bz*w(y1),.04)}}
+    for(const[hw,y]of[[6.5,23.4],[4.8,28.9]]){bar(-hw,y,0,hw,y,0,.12);bar(-hw,y,0,0,y+1.6,0,.05);bar(hw,y,0,0,y+1.6,0,.05)}bar(0,24,0,0,34,0,.1);
+    for(const[x,y]of[[-6.5,23.4],[6.5,23.4],[-4.8,28.9],[4.8,28.9]])L.push({g:new THREE.CylinderGeometry(.08,.08,1.1,6),m:T_(x,y-.55,0),c:C('#c9d3d6')});
+    im(merge(L),vcm({roughness:.6,metalness:.4}),TOWR,o=>TR(o[0],o[1],o[2],0,o[3],0),true)}
+  im(merge([{g:new THREE.CylinderGeometry(.11,.2,9,8),m:T_(0,4.5,0),c:C('#9c9a93')},{g:new THREE.BoxGeometry(1.9,.14,.16),m:T_(0,8.4,0),c:C('#8e8c86')},
+    {g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(-.8,8.58,0),c:C('#7f8a8e')},{g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(0,8.58,0),c:C('#7f8a8e')},{g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(.8,8.58,0),c:C('#7f8a8e')}]),vcm({roughness:.9}),POLE,o=>TR(o[0],o[1],o[2],0,o[3],0),true);
   // street-name signs at junctions (blue, Hebrew, with the town's name)
   {const names=[...new Set(ROADS.filter(R=>R.n&&DRIVE.has(R.cls)).map(R=>R.n))].slice(0,256),idx=new Map(names.map((n,i)=>[n,i]));const c=cvs(2048,2048),g=c.getContext('2d'),CW=256,CH=64;
     names.forEach((n,i)=>{const x=(i%8)*CW,y=Math.floor(i/8)*CH;g.fillStyle='#1f4f96';g.fillRect(x,y,CW,CH);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x+4,y+4,CW-8,CH-8);g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';let fs=30;g.font=`bold ${fs}px Arial`;while(g.measureText(n).width>CW-20&&fs>12){fs-=2;g.font=`bold ${fs}px Arial`}g.fillText(n,x+CW/2,y+34);g.font='14px Arial';g.fillText('אבן יהודה',x+CW/2,y+54)});

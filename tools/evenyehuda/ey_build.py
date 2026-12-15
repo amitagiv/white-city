@@ -153,19 +153,23 @@ for r in rd('infrastructure'):
     INF.append({'c': r['class'], 's': r['subtype'], 'g': g, 'n': heb(r['names'])})
 
 # ------------------------------------------------------------------ buildings
-BL = []
+BL = []; BLO = []
+OUT_N = 1 if '--around' in sys.argv else None   # v73: also the real buildings around the town (industrial zone, farms, moshavim), appended after the town's own
 for r in rd('building'):
     g = proj(W.loads(r['geometry']))
     if g.geom_type == 'MultiPolygon': g = max(g.geoms, key=lambda q: q.area)
-    if g.geom_type != 'Polygon' or not EYP.contains(g.centroid): continue
+    if g.geom_type != 'Polygon': continue
+    ins = EYP.contains(g.centroid)
+    if not ins and (OUT_N is None or not LANDBOX.buffer(-40).contains(g) or g.area < 15): continue
     if g.area < 6: continue
     g = Polygon(g.exterior).simplify(.25)
     if not g.is_valid: g = g.buffer(0)
     if g.geom_type != 'Polygon' or g.area < 6: continue
     g = shapely.geometry.polygon.orient(g, 1)
-    BL.append({'g': g, 'cls': r['class'], 'sub': r['subtype'], 'n': heb(r['names']), 'h': r['height'], 'fl': r['num_floors'],
+    (BL if ins else BLO).append({'out': not ins, 'g': g, 'cls': r['class'], 'sub': r['subtype'], 'n': heb(r['names']), 'h': r['height'], 'fl': r['num_floors'],
                'src': r['sources'][0]['dataset'] if r['sources'] else ''})
-print('buildings', len(BL))
+NIN = len(BL); BL += BLO
+print('buildings', NIN, '+ around', len(BLO))
 bt = STRtree([b['g'] for b in BL])
 LUt = STRtree([l['g'] for l in LU])
 def lu_at(pt, classes):
@@ -208,6 +212,7 @@ for k, b in enumerate(BL):
     if kind == 'house' and A < 22: kind = 'shed'
     if kind == 'house' and cats and any(x in ' '.join(cats) for x in ('store', 'restaurant', 'eatery', 'cafe', 'coffee', 'bar', 'shop', 'service', 'clinic', 'gym', 'bank', 'pharmacy', 'bakery', 'dealer')) and A > 120: kind = 'commercial'
     if kind == 'house' and A > 420 and fill > .7: kind = 'apartments'
+    if b.get('out') and 4250 < c.x < 4800 and -2830 < c.y < -2150 and A > 40: kind = 'industrial' if A > 700 else 'commercial'   # v73: northern industrial zone (photos: grey halls, office blocks)
     # floors
     r_ = rng.random()
     fl = {'house': 1 if A < 70 and r_ < .5 else (2 if r_ < .85 else 1), 'apartments': 4 if A < 700 else 5, 'school': 2 if r_ < .6 else 3, 'public': 2,

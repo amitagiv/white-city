@@ -5011,6 +5011,15 @@ const T=EYTR.t;{let w=0;for(const t of TREES)if(!inEY(t[0],t[1]))TREES[w++]=t;TR
     const wdH=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#ccc';g.fillRect(0,0,256,256);g.fillStyle='#111';for(let x=0;x<256;x+=16)g.fillRect(x+13,0,3,256);return c})();
     const mk=(map,nm,ns,rough)=>{const m=new THREE.MeshStandardMaterial({map:ctex(map,true),normalMap:nm,normalScale:new THREE.Vector2(ns,ns),vertexColors:true,roughness:rough,envMapIntensity:.45});return m};
     N3.n_pl=mk(plC,nrm(plC,.8),.12,.93);N3.n_st=mk(stC,nrm(stH,2),.7,.86);N3.n_wd=mk(wdC,nrm(wdH,3),1,.7);
+    // v73: weathering like real Israeli plaster (street photos): darker splash zone at the foot of the wall, rain streaks under every
+    // window (uv x = bays of 3.4 m, uv y = floors of 3.05 m, windows sit mid-bay), slow tonal patches; rougher where it is dirty
+    const WEATH=(m,k,amt)=>{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      {vec2 q=vUv;float fx=fract(q.x),fy=fract(q.y);float h=fract(sin(dot(floor(q),vec2(12.9898,78.233)))*43758.5453);
+       float foot=1.0-smoothstep(0.0,0.3,q.y);
+       float st=(1.0-smoothstep(0.16,0.27,abs(fx-0.5)))*(1.0-smoothstep(0.02,0.36,fy))*(0.55+0.45*sin(fx*157.0+h*6.0))*step(0.35,h);
+       float pat=0.5+0.5*sin(q.x*0.83+q.y*1.37+h)*sin(q.x*0.31-q.y*0.57);
+       diffuseColor.rgb*=(1.0-${amt}*(0.55*foot+0.35*st))*(0.94+0.08*pat);}`)};m.customProgramCacheKey=()=>k};
+    WEATH(N3.n_pl,'n3pl',.42);WEATH(N3.n_st,'n3st',.3);
     const BASE=fk=>fk==='stone'||fk==='aptS'||fk==='sch2'||fk==='com'||fk==='pub'||fk==='sch'||fk==='off'?'n_st':fk==='modw'?'n_wd':'n_pl';
     // --- window kits: one merged geometry per kind (exact sizes, no scaling) -> one InstancedMesh per kit per tile
     const KIT=[];const kitId={};

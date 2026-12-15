@@ -13,6 +13,8 @@ from shapely.strtree import STRtree
 from PIL import Image
 
 D = sys.argv[1]; OUT = sys.argv[2]
+OUT_N = 1 if '--around' in sys.argv else None   # v73: also the real buildings around the town (industrial zone, farms, moshavim), appended after the town's own
+
 LON0, LAT0, XC, ZC = 34.88128, 32.2678, 3400.0, -750.0
 PHI = math.radians(LAT0)
 KX = 111412.84*math.cos(PHI) - 93.5*math.cos(3*PHI)
@@ -108,7 +110,8 @@ ASPH = unary_union([buf(R) for R in drv]).simplify(.3)
 DIRT = unary_union([buf(R) for R in ROADS if R['c'] in (8, 9, 16)]).difference(ASPH).simplify(.3)
 PAVE = unary_union([buf(R) for R in ROADS if R['c'] in (10, 11, 12, 13)]).difference(ASPH).simplify(.3)
 # sidewalks: inside the town, along streets that have them
-SWR = [R for R in drv if R['c'] in (1, 2, 3, 4, 5, 6) and EYP.intersects(R['g'])]
+INDZ = box(4250, -2830, 4800, -2150)   # v73: the northern industrial zone (outside the municipal border) gets sidewalks too
+SWR = [R for R in drv if R['c'] in (1, 2, 3, 4, 5, 6) and (EYP.intersects(R['g']) or (OUT_N and INDZ.intersects(R['g'])))]
 SWALK = unary_union([R['g'].buffer(RW[R['c']]/2+2.3, cap_style=2, join_style=2) for R in SWR]).difference(ASPH.buffer(.02))
 
 # ------------------------------------------------------------------ land use, water, land
@@ -154,7 +157,6 @@ for r in rd('infrastructure'):
 
 # ------------------------------------------------------------------ buildings
 BL = []; BLO = []
-OUT_N = 1 if '--around' in sys.argv else None   # v73: also the real buildings around the town (industrial zone, farms, moshavim), appended after the town's own
 for r in rd('building'):
     g = proj(W.loads(r['geometry']))
     if g.geom_type == 'MultiPolygon': g = max(g.geoms, key=lambda q: q.area)

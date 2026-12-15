@@ -142,7 +142,7 @@ const EYC=(()=>{
     for(let i=0;i<400;i++){g.fillStyle=Math.random()<.5?'rgba(60,60,40,.18)':'rgba(240,200,170,.12)';g.fillRect(Math.random()*256,Math.random()*256,3,2)}return c})();
   const roofTileT=ctex(roofTileC,true);
   const roofFlatT=ctex(noiseC(256,['#b8b4ab','#c9c5bb','#d6d2c8','#c2bdb2'],10,5,26),true);
-  const roofTileMat=new THREE.MeshStandardMaterial({map:roofTileT,vertexColors:true,roughness:.75,envMapIntensity:.45});
+  const roofTileMat=new THREE.MeshStandardMaterial({map:roofTileT,color:new THREE.Color(.86,.8,.78),vertexColors:true,roughness:.75,envMapIntensity:.45});
   const roofFlatMat=new THREE.MeshStandardMaterial({map:roofFlatT,vertexColors:true,roughness:.92,envMapIntensity:.35});
   const vcm=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.4},o));
   const detMat=vcm({}),metMat=vcm({roughness:.45,metalness:.5});

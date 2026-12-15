@@ -15,3 +15,5 @@ Every external source used to build the game world, what was taken, and what shi
 | Date | Requests | What | Result |
 |---|---|---|---|
 | 2026-12-15 | 1 | search-service probe | 401, API token required — stopped |
+
+| Overture Places (Meta, Microsoft, AllThePlaces via Overture Maps, release 2026-11-18) | CDLA-Permissive-2.0 | Business names, categories, positions and addresses in Even Yehuda (v77 shop fronts, house-number anchors) | `src/ext/eybiz.js` (derived) |

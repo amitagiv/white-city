@@ -109,10 +109,6 @@ def buf(R, extra=0): return R['g'].buffer(RW[R['c']]/2+extra, cap_style=1, join_
 ASPH = unary_union([buf(R) for R in drv]).simplify(.3)
 DIRT = unary_union([buf(R) for R in ROADS if R['c'] in (8, 9, 16)]).difference(ASPH).simplify(.3)
 PAVE = unary_union([buf(R) for R in ROADS if R['c'] in (10, 11, 12, 13)]).difference(ASPH).simplify(.3)
-# sidewalks: inside the town, along streets that have them
-INDZ = box(4250, -2830, 4800, -2150)   # v73: the northern industrial zone (outside the municipal border) gets sidewalks too
-SWR = [R for R in drv if R['c'] in (1, 2, 3, 4, 5, 6) and (EYP.intersects(R['g']) or (OUT_N and INDZ.intersects(R['g'])))]
-SWALK = unary_union([R['g'].buffer(RW[R['c']]/2+2.3, cap_style=2, join_style=2) for R in SWR]).difference(ASPH.buffer(.02))
 
 # ------------------------------------------------------------------ land use, water, land
 LCLS = ['park', 'playground', 'pitch', 'school', 'meadow', 'farmland', 'forest', 'cemetery', 'nature_reserve', 'construction', 'grass', 'dog_park', 'industrial', 'retail', 'residential', 'track', 'religious', 'pedestrian', 'works', 'orchard', 'vineyard', 'garden', 'recreation_ground', 'parking', 'commercial', 'allotments', 'brownfield', 'greenfield', 'village_green', 'wood', 'scrub', 'other']
@@ -127,6 +123,11 @@ for r in rd('land_use') + rd('land'):
         if p.geom_type != 'Polygon' or p.area < 30: continue
         LU.append({'c': LCLS.index(c), 'n': heb(r['names']), 'g': p.simplify(.8)})
 print('landuse', len(LU), collections.Counter(LCLS[l['c']] for l in LU))
+RESP = prep(unary_union([l['g'] for l in LU if LCLS[l['c']] == 'residential' and l['g'].area < 3e6]).buffer(5)) if OUT_N else None   # v73: neighbouring residential areas (Kfar Netter...) get sidewalks too
+# sidewalks: inside the town, along streets that have them
+INDZ = box(4250, -2830, 4800, -2150)   # v73: the northern industrial zone (outside the municipal border) gets sidewalks too
+SWR = [R for R in drv if R['c'] in (1, 2, 3, 4, 5, 6) and (EYP.intersects(R['g']) or (OUT_N and (INDZ.intersects(R['g']) or RESP.intersects(R['g']))))]
+SWALK = unary_union([R['g'].buffer(RW[R['c']]/2+2.3, cap_style=2, join_style=2) for R in SWR]).difference(ASPH.buffer(.02))
 WAT = []; STREAM = []
 for r in rd('water'):
     g = proj(W.loads(r['geometry']))

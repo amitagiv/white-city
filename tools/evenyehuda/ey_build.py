@@ -296,6 +296,7 @@ out = {
     'I': [[i['c'], nm(i['n']), dmx(i['g'].centroid.x-BOX[0]), dmx(i['g'].centroid.y-BOX[2])] for i in INF if i['g'].geom_type == 'Point'],
     'J': [[dmx(x-BOX[0]), dmx(y-BOX[2])] for x, y in JUN],
     'EY': polys(EY.simplify(3)),
+    'NIN': NIN,
     'RC': RCLS, 'RW': RW, 'LC': LCLS, 'K': KIND,
 }
 out['N'] = NAMES

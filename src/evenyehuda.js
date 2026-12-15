@@ -463,8 +463,13 @@ const EYC=(()=>{
     for(let k=0;k<3;k++){const a=rr(0,PI*2),d=R+rr(1.2,3),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(free(x,z,.8))BUSH.push([x,meshY(x,z)+.3,z,rr(.45,.85)])}}
   for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.w>=8;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
         for(let t=acc;t<L;t+=main?13:11){const x=a[0]+dx*t+nx*(R.w/2+1.5),z=a[1]+dz*t+nz*(R.w/2+1.5);if(!inTown(x,z)||!(mask(x,z)&2)||mask(x,z)&5)continue;
-          if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.5)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}
+          if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.25)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}
           if(hs(x*2,z)<.22)LAMPS.push([x+nx*.4,z+nz*.4,meshY(x,z)+.17,Math.atan2(-nx,-nz)])}acc=0}}}
+  // v73: thick hedges and shrubs along the property lines behind the sidewalks (street photos: HaHadarim, the moshava lanes)
+  {let nH=0;const capH=LITE?6000:26000;for(const R of ROADS){if(!SIDEW.has(R.cls)||nH>capH)continue;for(const sg of[-1,1]){for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4)continue;
+      if(hs(a[0]*.7+sg,a[1]*.9)>.42)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg,off=R.w/2+2.3+1.1;
+      for(let t=1;t<L-1;t+=1.5){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;if(!inTown(x,z)||mask(x,z)&13||mask(x-nx*.9,z-nz*.9)&9||nearB(x,z,2.5))continue;
+        BUSH.push([x,meshY(x,z)+.35,z,rr(.85,1.35)]);nH++}}}}}
   for(const t of TREES)trees.push(t);for(const p of PALMS)palms.push(p);for(const q of BUSH)bushes.push(q);for(const q of SOL)solar.push(q);for(const q of ACS)acs.push(q);for(const q of TANKS)tanks.push(q);
   for(const q of BENCH)benches.push(q);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs

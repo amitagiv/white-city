@@ -7,5 +7,5 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   if(u.pathname.endsWith('followers.json')){e.respondWith(fetch(r).catch(()=>caches.match(r)));return}
   const page=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('/index.html');
-  if(page){e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(u.pathname.endsWith('download.html')?r:'index.html',c))}return res}).catch(()=>caches.match(u.pathname.endsWith('download.html')?r:'index.html')));return}
+  if(page){e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(k=>k.put(/\/(download|diag)\.html$/.test(u.pathname)?r:'index.html',c))}return res}).catch(()=>caches.match(/\/(download|diag)\.html$/.test(u.pathname)?r:'index.html')));return}
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok&&res.type==='basic'){const c=res.clone();caches.open(CACHE).then(k=>k.put(r,c))}return res})))});

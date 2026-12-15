@@ -1,0 +1,22 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיר לבנה · בדיקת מכשיר</title>
+<style>:root{--bg:#0c2028;--fg:#eef3f4;--mut:#9fb3b8;--ac:#3fb37f}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,Segoe UI,Arial,sans-serif;padding:16px}
+h1{font-size:22px;margin:0 0 12px}table{width:100%;border-collapse:collapse;max-width:760px}td{border-bottom:1px solid #24414b;padding:8px 6px;vertical-align:top;word-break:break-word}
+td:first-child{color:var(--mut);width:38%}.b{display:inline-block;margin:14px 8px 0 0;padding:12px 18px;border-radius:10px;background:var(--ac);color:#fff;text-decoration:none;border:0;font-size:16px}
+.g{background:#33525c}p{color:var(--mut);max-width:760px}</style></head><body>
+<h1>עיר לבנה · בדיקת מכשיר</h1>
+<p>צלמו את המסך הזה ושלחו אותו. הוא מראה עד איפה המשחק הגיע בטעינה האחרונה לפני שנסגר.</p>
+<table id="t"></table>
+<a class="b" href="./?ultra">פתיחה במצב קל במיוחד</a>
+<button class="b g" id="r">איפוס איכות גרפיקה</button>
+<script>
+function g(k){try{return localStorage.getItem(k)||'—'}catch(e){return 'אין גישה'}}
+var rows=[['שלב אחרון (טעינה אחרונה)',g('wc-ph')],['שלב אחרון (טעינה קודמת)',g('wc-phprev')],['שגיאה אחרונה',g('wc-err')],
+['רמת איכות (מכשיר|רמה|קריסות)',g('wc-mtier5')],['סימן קריסה (wc-boot)',g('wc-boot')],['איכות בהגדרות',g('wc-quality')],
+['מכשיר',navigator.userAgent],['מסך',screen.width+'×'+screen.height+' · יחס פיקסלים '+devicePixelRatio+' · מגע '+navigator.maxTouchPoints],
+['זיכרון (אם ידוע)',(navigator.deviceMemory?navigator.deviceMemory+' GB':'לא ידוע')+' · ליבות '+(navigator.hardwareConcurrency||'?')]];
+(function(){try{var c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');if(gl){var d=gl.getExtension('WEBGL_debug_renderer_info');
+rows.push(['גרפיקה',(gl instanceof WebGL2RenderingContext?'WebGL2 · ':'WebGL1 · ')+(d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))+' · max tex '+gl.getParameter(gl.MAX_TEXTURE_SIZE)])}else rows.push(['גרפיקה','אין WebGL'])}catch(e){rows.push(['גרפיקה','שגיאה '+e])}})();
+var t=document.getElementById('t');rows.forEach(function(r){var tr=document.createElement('tr');r.forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t.appendChild(tr)});
+document.getElementById('r').onclick=function(){try{['wc-mtier5','wc-boot','wc-quality'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()};
+</script></body></html>

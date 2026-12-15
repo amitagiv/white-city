@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--expose-gc']});
 const ctx=await b.newContext({...(devices['iPad Pro 11 landscape']||{})});const p=await ctx.newPage();const cdp=await ctx.newCDPSession(p);
-await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',{samplingInterval:65536});
+await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',process.env.ALLOC?{samplingInterval:65536,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true}:{samplingInterval:65536});
 await p.goto('http://localhost:8080/'+(process.argv[3]||'index.html')+(process.argv[2]||'')+'#test',{waitUntil:'domcontentloaded',timeout:400000});
 await p.waitForFunction(()=>window.__go,null,{timeout:400000});await p.evaluate(()=>__go(9));await p.waitForTimeout(+(process.env.WAIT||30000));
 await p.evaluate(()=>{gc();gc()});const {profile}=await cdp.send('HeapProfiler.getSamplingProfile');

@@ -63,8 +63,14 @@ const EYC=(()=>{
   const noiseC=(N,cols,freq,oct,dots)=>{const n=WILD.fbmT(N,oct||5,freq||6),c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,cs=cols.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
     for(let i=0;i<N*N;i++){let v=(n[i]-.2)/.6;v=v<0?0:v>.999?.999:v;const f=v*(cs.length-1),k=Math.floor(f),t=f-k,a=cs[k],b=cs[k+1]||a;for(let q=0;q<3;q++)d[i*4+q]=a[q]+(b[q]-a[q])*t+(Math.random()-.5)*(dots||10);d[i*4+3]=255}
     g.putImageData(im,0,0);return c};
-  const asphC=noiseC(256,['#3b3d3f','#45474a','#505254','#5a5a59'],8,5,26);{const g=asphC.getContext('2d');for(let i=0;i<14;i++){g.strokeStyle='rgba(15,15,16,.35)';g.lineWidth=1;g.beginPath();let x=Math.random()*256,y=Math.random()*256;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*20;y+=(Math.random()-.5)*20;g.lineTo(x,y)}g.stroke()}
-    for(let i=0;i<6;i++){g.fillStyle='rgba(25,25,26,.35)';g.fillRect(Math.random()*230,Math.random()*230,10+Math.random()*30,8+Math.random()*24)}}
+  // v73: worn Israeli asphalt: grey binder with visible gravel, sealed crack lines, darker repair patches, oil drops and sun-bleached spots
+  const asphC=(()=>{const N=LITE?256:512,c=noiseC(N,['#3e4042','#47494b','#525456','#5d5e5e','#686866'],7,6,22),g=c.getContext('2d'),K=N/256;
+    for(let i=0;i<N*N/28;i++){const v=Math.random();g.fillStyle=v<.5?`rgba(${150+Math.random()*60|0},${145+Math.random()*55|0},${135+Math.random()*50|0},${.18+Math.random()*.3})`:`rgba(18,18,20,${.2+Math.random()*.35})`;const r=(.5+Math.random()*1.3)*K;g.fillRect(Math.random()*N,Math.random()*N,r,r)}
+    for(let i=0;i<5;i++){g.fillStyle=`rgba(${Math.random()<.5?28:52},${Math.random()<.5?29:52},30,.32)`;const w=(20+Math.random()*60)*K,h=(14+Math.random()*40)*K;g.fillRect(Math.random()*(N-w),Math.random()*(N-h),w,h)}
+    for(let i=0;i<12;i++){g.strokeStyle='rgba(12,12,13,.55)';g.lineWidth=(1+Math.random()*1.5)*K;g.beginPath();let x=Math.random()*N,y=Math.random()*N;g.moveTo(x,y);for(let k=0;k<8;k++){x+=(Math.random()-.5)*26*K;y+=(Math.random()-.5)*26*K;g.lineTo(x,y)}g.stroke()}
+    for(let i=0;i<10;i++){const x=Math.random()*N,y=Math.random()*N,r=(3+Math.random()*9)*K,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(10,10,12,.4)');gr.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    for(let i=0;i<4;i++){const x=Math.random()*N,y=Math.random()*N,r=(20+Math.random()*40)*K,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(200,198,190,.10)');gr.addColorStop(1,'rgba(200,198,190,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    return c})();
   const asphT=ctex(asphC,true);
   const paverC=(()=>{const c=noiseC(256,['#b9b4aa','#c6c1b6','#cfcabe','#bdb7ab'],10,4,18),g=c.getContext('2d');g.strokeStyle='rgba(90,86,78,.55)';g.lineWidth=2;for(let k=0;k<=256;k+=51.2){g.beginPath();g.moveTo(k,0);g.lineTo(k,256);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(256,k);g.stroke()}
     for(let a=0;a<5;a++)for(let b=0;b<5;b++){g.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?250:60},240,${Math.random()*.08})`;g.fillRect(a*51.2+1,b*51.2+1,49,49)}return c})();
@@ -148,10 +154,15 @@ const EYC=(()=>{
   const roofTileC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#a9482f';g.fillRect(0,0,256,256);
     for(let r=0;r<8;r++){const y=r*32;for(let k=-1;k<9;k++){const x=k*32+(r%2)*16,sh=.85+Math.random()*.3;const gr=g.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,`rgb(${150*sh|0},${62*sh|0},${40*sh|0})`);gr.addColorStop(.75,`rgb(${196*sh|0},${92*sh|0},${62*sh|0})`);gr.addColorStop(1,`rgb(${110*sh|0},${44*sh|0},${30*sh|0})`);
       g.fillStyle=gr;g.beginPath();g.moveTo(x+1,y);g.lineTo(x+31,y);g.quadraticCurveTo(x+32,y+30,x+16,y+31);g.quadraticCurveTo(x,y+30,x+1,y);g.fill()}}
-    for(let i=0;i<400;i++){g.fillStyle=Math.random()<.5?'rgba(60,60,40,.18)':'rgba(240,200,170,.12)';g.fillRect(Math.random()*256,Math.random()*256,3,2)}return c})();
+    for(let i=0;i<400;i++){g.fillStyle=Math.random()<.5?'rgba(60,60,40,.18)':'rgba(240,200,170,.12)';g.fillRect(Math.random()*256,Math.random()*256,3,2)}
+    // v73 weathering: dust and lichen blotches, rain streaks running down the courses, a few replaced brighter tiles
+    const n=noiseC(256,['#ffffff','#e8e2d8','#c9c3b5','#9a957f'],5,5,8);g.globalCompositeOperation='multiply';g.globalAlpha=.55;g.drawImage(n,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    for(let i=0;i<26;i++){const x=Math.random()*256,y=Math.random()*256,r=4+Math.random()*12,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,Math.random()<.6?'rgba(95,100,70,.28)':'rgba(205,195,175,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+    for(let i=0;i<30;i++){g.fillStyle='rgba(40,30,25,.10)';g.fillRect(Math.random()*256,Math.random()*256,1.5,20+Math.random()*50)}
+    for(let i=0;i<5;i++){g.fillStyle='rgba(235,120,80,.22)';g.fillRect((Math.random()*8|0)*32+2,(Math.random()*8|0)*32+2,28,26)}return c})();
   const roofTileT=ctex(roofTileC,true);
   const roofFlatT=ctex(noiseC(256,['#b8b4ab','#c9c5bb','#d6d2c8','#c2bdb2'],10,5,26),true);
-  const roofTileMat=new THREE.MeshStandardMaterial({map:roofTileT,color:new THREE.Color(.86,.8,.78),vertexColors:true,roughness:.75,envMapIntensity:.45});
+  const roofTileMat=new THREE.MeshStandardMaterial({map:roofTileT,bumpMap:roofTileT,bumpScale:.035,color:new THREE.Color(.86,.8,.78),vertexColors:true,roughness:.75,envMapIntensity:.45});
   const roofFlatMat=new THREE.MeshStandardMaterial({map:roofFlatT,vertexColors:true,roughness:.92,envMapIntensity:.35});
   const vcm=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.4},o));
   const detMat=vcm({}),metMat=vcm({roughness:.45,metalness:.5});

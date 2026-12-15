@@ -16,6 +16,9 @@ R = [
  ("const R=window.__REAL,C=window.__RCAR;if(!R)return;", "const R=window.__REAL,C=window.__RCAR;if(!R||window.__LITE)return;"),
  # v74.2: no start screen every time: when there is a saved game the game continues straight away (sound starts on the first touch/key)
  ("requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;", "requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;try{if(!/test/.test(location.hash)&&game.mode==='menu'){const s_=load();if(s_)setTimeout(()=>{if(game.mode!=='menu')return;startGame(s_);const au=()=>{try{audioInit()}catch(e){}};addEventListener('pointerdown',au,{once:true});addEventListener('keydown',au,{once:true});addEventListener('touchend',au,{once:true})},400)}}catch(e){}"),
+ # v74.2: procedural car templates (37 types x ~4.2 MB) drop their CPU copies after upload on lite (iPad/iPhone); dents need them, so no dents there
+ ("g.setIndex(b.i);g.computeBoundingSphere();return g}", "g.setIndex(b.i);g.computeBoundingSphere();if(window.__LITE){g.computeBoundingBox();const dr=function(){this.array=null};for(const k in g.attributes)g.attributes[k].onUpload(dr);if(g.index)g.index.onUpload(dr)}return g}"),
+ ("function dentCar(c,px,pz,nx,nz,amt){if(!c||c.dead||c.gone||amt<.015||c.custom)return;", "function dentCar(c,px,pz,nx,nz,amt){if(!c||c.dead||c.gone||amt<.015||c.custom)return;if(!c.dmg&&c.mB&&!c.mB.geometry.attributes.position.array)return;"),
  ("גרסה 73 · אבן יהודה כמו", "גרסה 74.1 · האייפד לא קורס: פחות זיכרון, זיהוי קריסות בכל רגע, ירידת איכות אחרי קריסה אחת · אבן יהודה כמו"),
  ("textContent='גרסה 73 · עולם פתוח", "textContent='גרסה 74.1 · עולם פתוח"),
  ("vb.textContent='גרסה 73'", "vb.textContent='גרסה 74.1'"),

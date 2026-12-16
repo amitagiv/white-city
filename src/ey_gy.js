@@ -17,6 +17,7 @@ const EYG=(()=>{
   const coast=()=>1e9;
   // the land just outside each edge (sampled every 6 m, cached)
   const EC=new Map(),BL=300;
+  const KP=[4113.4+EYSH[0],-993.6+EYSH[1],42,35,null];
   function edge(e,t){const k=e*1e6+Math.round(t/6);let v=EC.get(k);if(v===undefined){const q=Math.round(t/6)*6;let w=null;
       try{w=e===0?wildY(B[0]-8,q):e===1?wildY(B[1]+8,q):e===2?wildY(q,B[2]-8):wildY(q,B[3]+8)}catch(x){}
       v=w===null?NaN:w;EC.set(k,v)}return v}
@@ -24,6 +25,8 @@ const EYG=(()=>{
   function y(x,z){if(x<B[0]||x>B[1]||z<B[2]||z>B[3])return null;
     let h=dem(x,z);const d=[x-B[0],B[1]-x,z-B[2],B[3]-z];
     for(let e=0;e<4;e++){if(d[e]>=BL)continue;const t=eAt(e,e<2?z:x);if(t!==t)continue;h+=(t-h)*(1-sm(0,BL,d[e]))}
+    // v80: מרכז קרסו stands on a levelled site (the DEM drops ~4 m across it): flat pad at the mean ground of the footprint, blended over 28 m
+    {const dx=Math.abs(x-KP[0])-KP[2],dz=Math.abs(z-KP[1])-KP[3],d=Math.max(dx,dz);if(d<28){if(KP[4]===null){let s=0,n=0;for(let u=-26;u<=26;u+=2)for(let v=-20;v<=20;v+=2){s+=dem(KP[0]+u,KP[1]+v);n++}KP[4]=s/n}h=KP[4]+(h-KP[4])*sm(0,28,d)}}
     return h}
   const inBox=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3];
   return{y,dem,coast,inBox,B}

@@ -148,8 +148,8 @@
       if(!noSign)for(const s of[1,-1])signMeshG(lines,w,h,mx-nx*1.2+nx*.04*s,y,mz-nz*1.2+nz*.04*s,s>0?ry:ry+PI,bg,fg);
       const G=tb(mx,mz,'det');if(!noSign){G.box(mx-nx*1.2,b.top+.05,mz-nz*1.2,w+.3,h+.75,.06,ry,C('#3a3d40'));for(const s of[-1,1])G.box(mx-nx*1.2+dx*s*w*.35,b.top,mz-nz*1.2+dz*s*w*.35,.14,.75,.4,ry,C('#4a4f53'))}
       {const r=minRect(P),m=7.5,ca=Math.cos(r.ang),sa=Math.sin(r.ang),hw=r.w/2+m,hd=r.d/2+m,Q=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[r.cx+u*ca-v*sa,r.cz+u*sa+v*ca]);
-        const Gw=tb(r.cx,r.cz,'walk');for(let gx=0;gx<6;gx++)for(let gz=0;gz<6;gz++){const L_=(u,v)=>{const x=Q[0][0]+(Q[1][0]-Q[0][0])*u+(Q[3][0]-Q[0][0])*v,z=Q[0][1]+(Q[1][1]-Q[0][1])*u+(Q[3][1]-Q[0][1])*v;return[x,meshY(x,z)+.07,z]};
-          const u0=gx/6,u1=(gx+1)/6,v0=gz/6,v1=(gz+1)/6,p0=L_(u0,v0),p1=L_(u1,v0),p2=L_(u1,v1),p3=L_(u0,v1);Gw.quad(p0,p1,p2,p3,0,1,0,WHITE,[p0[0]/4,p0[2]/4,p1[0]/4,p1[2]/4,p2[0]/4,p2[2]/4,p3[0]/4,p3[2]/4])}}
+        const Gw=tb(r.cx,r.cz,'walk'),NU=Math.ceil(hw),NV=Math.ceil(hd);for(let gx=0;gx<NU;gx++)for(let gz=0;gz<NV;gz++){const L_=(u,v)=>{const x=Q[0][0]+(Q[1][0]-Q[0][0])*u+(Q[3][0]-Q[0][0])*v,z=Q[0][1]+(Q[1][1]-Q[0][1])*u+(Q[3][1]-Q[0][1])*v;return[x,meshY(x,z)+.12,z]};
+          {const c=L_((gx+.5)/NU,(gz+.5)/NV);if(mask(c[0],c[2])&3)continue}const u0=gx/NU,u1=(gx+1)/NU,v0=gz/NV,v1=(gz+1)/NV,p0=L_(u0,v0),p1=L_(u1,v0),p2=L_(u1,v1),p3=L_(u0,v1);Gw.quad(p0,p1,p2,p3,0,1,0,WHITE,[p0[0]/4,p0[2]/4,p1[0]/4,p1[2]/4,p2[0]/4,p2[2]/4,p3[0]/4,p3[2]/4])}}
       // plaza: café sets and planters in front of the shops (free ground only)
       for(let t=2.5;t<L-2;t+=3.4){for(const off of[4.2,7.4]){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;if(mask(x,z)&5)continue;if(Math.abs(t-Math.hypot(mx-a[0],mz-a[1]))<2.5)continue;
           if(off<5)CAFE.push([x,meshY(x,z),z,ry+hs(x,z)*.6,hs(z,x)]);else if(hs(x,z)<.5)PLANT.push([x,meshY(x,z),z,ry]);nC++}}}

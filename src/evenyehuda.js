@@ -23,6 +23,7 @@ const EYC=(()=>{
   const BL=D.B.map((b,i)=>{const P=dec(b[8]);let A=0,cx=0,cz=0;for(let k=0,j=P.length-1;k<P.length;j=k++){const f=P[j][0]*P[k][1]-P[k][0]*P[j][1];A+=f;cx+=(P[j][0]+P[k][0])*f;cz+=(P[j][1]+P[k][1])*f}
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
+  {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
   const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));
   const DRIVE=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street','service','unknown','motorway']);
   const SIDEW=new Set(['primary','secondary','tertiary','residential','unclassified','living_street']);
@@ -255,9 +256,11 @@ const EYC=(()=>{
         for(let t=0;t<L;t+=1){const g=(s+t)%9;if(g<4.5&&s+t>10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}}
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
     for(const j of JUN){if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;
-      for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,w=q.R.w-1.2,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
-        for(let s=-w/2+.3;s<w/2-.2;s+=1){const x=cx-dz*s,z=cz+dx*s;if(!(mask(x,z)&1))continue;const G=tb(x,z,'mark'),y=meshY(x,z)+.1,hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5;
-          G.quad([x-hx-ax,y,z-hz-az],[x+hx-ax,y,z+hz-az],[x+hx+ax,y,z+hz+az],[x-hx+ax,y,z-hz+az],0,1,0,W_)}}}}
+      for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
+        // v80: span the real asphalt (probe the road raster to both kerbs) instead of the nominal OSM width
+        if(!(mask(cx,cz)&1))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<4)continue;
+        for(let s=-sL+.6;s<sR-.4;s+=1){const x=cx-dz*s,z=cz+dx*s;const G=tb(x,z,'mark'),hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5,Y=(px,pz)=>[px,meshY(px,pz)+.115,pz];
+          G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}}}}
   // ---------------------------------------------------------------- buildings
   const WALLC={res:['#ebe6dc','#e4dccb','#eee5d4','#ddd4c2','#f1eee7','#dfd2b9','#d9d5cc','#e8dcc5','#d7d3cd','#cfccc4','#e6d8bd'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
     sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#f6f6f3','#eeeeea','#e6e6e2','#dcdedc','#ecebe6','#d2d5d4','#c9cccc'],modw:['#ffffff'],tus:['#eedfbf','#e8d3ad','#efe2c9','#e4cca2','#ead8b6','#f1e6cf'],old:['#f1eee6','#e9e2d3','#e3dbc9','#ece5d6'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#c9ced1','#b8bfc4','#d8d6d0','#a9b3b9','#e1e3e2','#9ea7ad'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};

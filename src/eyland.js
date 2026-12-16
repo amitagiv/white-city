@@ -21,28 +21,39 @@
     // ---------- Karaso centre
     {const b=BL[1115];if(b&&b.cust){const P=b.P,y=b.base,G=tb(b.cx,b.cz,'det'),Gg=tb(b.cx,b.cz,'k_glass'),Gr=tb(b.cx,b.cz,'k_rail'),Gl=tb(b.cx,b.cz,'k_lid');
         const S=chaikin(P,2),off=d=>chaikin(inset(S,d),1);
+        // v80: the slab, gallery and the white roof follow the rounded outline of the whole building (aerial photo: a rounded slab, no notch)
+        const sa_=Q=>{let a=0;for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];a+=p[0]*q[1]-q[0]*p[1]}return a};
+        const HU=(()=>{const pts=P.slice().sort((a,c)=>a[0]-c[0]||a[1]-c[1]),cr=(o,a,c)=>(a[0]-o[0])*(c[1]-o[1])-(a[1]-o[1])*(c[0]-o[0]),lo=[],up=[];
+          for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+          let h=lo.slice(0,-1).concat(up.slice(0,-1));if(Math.sign(sa_(h))!==Math.sign(sa_(P)))h.reverse();return chaikin(h,3)})();
+        const offH=d=>chaikin(inset(HU,d),1);
         const WOOD=C('#8b5a36'),WOOD2=C('#6f4429'),WHITE2=C('#f4f3ef'),SOFF=C('#e9e7e1'),MET=C('#3b3f43'),STONE=C('#d9d2c3');
-        const H1=4.5,S1=.55,H2=8.7,LID=1.0;
+        const H1=5.2,S1=.6,H2=10.0,LID=1.3;
         // ground floor: shop glass set back 1.2 m, mullions, wood piers, stone base
         const g0=off(1.2);ring(Gg,g0,y,y+H1,WHITE);ring(G,g0,y-.4,y+.25,STONE);ring(G,off(1.15),y+H1-.6,y+H1,C('#2f3236'));
         for(const q of along(g0,1.9,.6))G.box(q[0]+q[2]*.04,y,q[1]+q[3]*.04,.07,H1,.08,Math.atan2(q[2],q[3]),MET);
         for(const q of along(g0,6.2,2))G.box(q[0]+q[2]*.25,y,q[1]+q[3]*.25,.9,H1,.5,Math.atan2(q[2],q[3]),WOOD);
         // first-floor slab (white edge band, soffit, floor) + glass balustrade with steel handrail
-        const f1=off(-1.7);ring(Gl,f1,y+H1,y+H1+S1,WHITE2);capDown(Gl,f1,y+H1,SOFF);cap(Gl,f1,y+H1+S1,C('#cfc8ba'),3);
-        const f1r=off(-1.6);ring(Gr,f1r,y+H1+S1,y+H1+S1+1.1,WHITE);ring(G,f1r,y+H1+S1+1.08,y+H1+S1+1.16,MET);
+        const f1=offH(-1.7);ring(Gl,f1,y+H1,y+H1+S1,WHITE2);capDown(Gl,f1,y+H1,SOFF);cap(Gl,f1,y+H1+S1,C('#cfc8ba'),3);
+        const f1r=offH(-1.6);ring(Gr,f1r,y+H1+S1,y+H1+S1+1.1,WHITE);ring(G,f1r,y+H1+S1+1.08,y+H1+S1+1.16,MET);
         for(const q of along(f1r,1.5,.3))G.box(q[0],y+H1+S1,q[1],.05,1.12,.05,0,MET);
         // upper floor: shop glass set back 1.8 m, wood piers, dark fascia
         const g1=off(1.8),y1=y+H1+S1;ring(Gg,g1,y1,y+H2,WHITE);ring(G,off(1.75),y+H2-.55,y+H2,C('#2f3236'));
         for(const q of along(g1,1.9,.4))G.box(q[0]+q[2]*.04,y1,q[1]+q[3]*.04,.07,H2-H1-S1,.08,Math.atan2(q[2],q[3]),MET);
         for(const q of along(g1,7.5,3))G.box(q[0]+q[2]*.25,y1,q[1]+q[3]*.25,1.1,H2-H1-S1,.5,Math.atan2(q[2],q[3]),WOOD2);
         // round wood columns carrying the roof, standing in front of the slab edge
-        const cols=along(off(-1.0),7.2,3).map(q=>[q[0],q[1]]);
+        const cols=along(offH(-1.0),7.2,3).map(q=>[q[0],q[1]]);
         // the saucer roof: thick lens-shaped white edge, soffit, top
-        const l0=off(-3.4),lm=off(-3.85),lt=off(-3.3);ring(Gl,l0,y+H2,y+H2+LID*.5,WHITE2,lm);ring(Gl,lm,y+H2+LID*.5,y+H2+LID,WHITE2,lt);
+        const l0=offH(-3.4),lm=offH(-3.85),lt=offH(-3.3);ring(Gl,l0,y+H2,y+H2+LID*.5,WHITE2,lm);ring(Gl,lm,y+H2+LID*.5,y+H2+LID,WHITE2,lt);
         capDown(Gl,l0,y+H2,SOFF);cap(Gl,lt,y+H2+LID,C('#dedad2'),4);
         // lid top: low parapet and rooftop plant
-        const lp=off(-3.0);ring(Gl,lp,y+H2+LID,y+H2+LID+.35,WHITE2);
-        {const r=minRect(P),ca=Math.cos(r.ang),sa=Math.sin(r.ang);for(const[u,v]of[[-.2,-.15],[.15,.1],[0,.25]]){const x=r.cx+u*r.w*ca-v*r.d*sa,z=r.cz+u*r.w*sa+v*r.d*ca;G.box(x,y+H2+LID,z,3.2,1.4,2,-r.ang,C('#b9bcbe'))}}
+        const lp=offH(-3.0);ring(Gl,lp,y+H2+LID,y+H2+LID+.35,WHITE2);
+        // rooftop solar arrays (dark blue panels in rows, as on the aerial photo)
+        {const r=minRect(P),ca=Math.cos(r.ang),sa=Math.sin(r.ang),IN=offH(1.5),PV=C('#1f2a3d'),FR=C('#9aa1a6');let np=0;
+          for(let v=-r.d/2-3;v<=r.d/2+3;v+=1.25){const row=Math.round((v+r.d)/1.25);if(row%4===3)continue;for(let u=-r.w/2-3;u<=r.w/2+3;u+=1.8){const x=r.cx+u*ca-v*sa,z=r.cz+u*sa+v*ca;
+            if(!pip(IN,x,z)||Math.hypot(x-r.cx,z-r.cz)<6)continue;Gl.box(x,y+H2+LID+.22,z,1.7,.06,1.05,-r.ang,PV);Gl.box(x,y+H2+LID,z,.1,.24,.1,-r.ang,FR);np++}}
+          console.log('EY karaso PV',np)}
+        {const r=minRect(P),ca=Math.cos(r.ang),sa=Math.sin(r.ang);for(const[u,v]of[[0,0]]){const x=r.cx+u*r.w*ca-v*r.d*sa,z=r.cz+u*r.w*sa+v*r.d*ca;G.box(x,y+H2+LID,z,3.2,1.4,2,-r.ang,C('#b9bcbe'))}}
         // downlights in the soffits
         const DL=[];for(const q of along(chaikin(inset(S,-2.3),1),2.4,0))DL.push([q[0],y+H2-.03,q[1]]);for(const q of along(chaikin(inset(S,-.6),1),2.6,1))DL.push([q[0],y+H1-.03,q[1]]);
         // outdoor stair to the gallery on the longest edge that is not the entrance

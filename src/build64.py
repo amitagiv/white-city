@@ -15,7 +15,7 @@ R = [
  ("EYC=(()=>{", "EYC=(()=>{window.__wcPh&&__wcPh('ey');"),
  ("window.__EYC=EYC;", "window.__EYC=EYC;window.__wcPh&&__wcPh('eydone');"),
  ("requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;", "requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh&&__wcPh('frame1');setTimeout(()=>{window.__wcPh&&__wcPh('play30')},30000);"),
- ("if(window.__ULTRA||!WILD.bladeTex)return null;", "if(window.__ULTRA||window.__MT0==='1'||!WILD.bladeTex)return null;"),
+# v83: removed — the EY lawn is now a light shell carpet (one small geometry), it runs on iOS with 7 layers
  ("WEATH(N3.n_pl,'n3pl',.42);WEATH(N3.n_st,'n3st',.3);", "if(window.__MT0!=='1'){WEATH(N3.n_pl,'n3pl',.42);WEATH(N3.n_st,'n3st',.3)}"),
  ("bumpMap:roofTileT,bumpScale:.035,", "bumpMap:window.__MT0==='1'?null:roofTileT,bumpScale:.035,"),
  ("wires(POLE,140,", "if(window.__MT0!=='1')wires(POLE,140,"),

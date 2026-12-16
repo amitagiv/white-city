@@ -263,7 +263,7 @@ const EYC=(()=>{
 {float d1=texture2D(tDet,vEyW.xz*.31).r,d2=texture2D(tDet,vEyW.xz*.043).r;vec3 base=diffuseColor.rgb;
  float gr=smoothstep(1.03,1.22,base.g/max(max(base.r,base.b),1e-4));
  vec3 l1=mapTexelToLinear(texture2D(tLawn,vEyW.xz*.5)).rgb,l2=mapTexelToLinear(texture2D(tLawn,vEyW.zx*.173+.31)).rgb;vec3 lw=mix(l1,l2,.38)/uLM;
- float camD=distance(cameraPosition,vEyW);lw=mix(lw,vec3(1.),smoothstep(60.,220.,camD)*.7);
+ float camD=distance(cameraPosition,vEyW);lw=mix(lw,vec3(1.),smoothstep(160.,700.,camD)*.5);float clp=texture2D(tDet,vEyW.zx*.09+.2).r;lw*=mix(.78,1.22,clp);
  vec3 L=mix(base*lw,mapTexelToLinear(mix(texture2D(tLawn,vEyW.xz*.5),texture2D(tLawn,vEyW.zx*.173+.31),.38)).rgb*(base.g/max(uLM.g,1e-4))*.9,.4)*mix(.82,1.18,d2);
  float dm=texture2D(tDM,vEyW.xz/23.).r*.6+texture2D(tDM,vEyW.zx/61.+.37).r*.4,bare=smoothstep(.635,.665,dm)*gr,ring=smoothstep(.57,.64,dm)*gr;
  L=mix(L,L*vec3(1.12,1.02,.78),ring*.7);
@@ -468,6 +468,8 @@ const EYC=(()=>{
   // ---------------------------------------------------------------- garden walls, hedges and gates along the sidewalks
   const HQW=[];// v76: hedges are real bushes (leafy instanced shrubs), not flat green boxes
   {const DG=new Map(),dk=(x,z)=>Math.floor(x/10)*100000+Math.floor(z/10);for(const b of BL){const k=dk(b.door[0],b.door[1]);if(!DG.has(k))DG.set(k,[]);DG.get(k).push(b)}
+    const GATED=new Set(),gateDoor=(x,z,dx,dz,nx,nz)=>{for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++){const L=DG.get(dk(x+a*10,z+c*10));if(L)for(const b of L){if(b.k==='industrial'||b.k==='greenhouse'||GATED.has(b))continue;
+        const ex=b.door[0]-x,ez=b.door[1]-z,al=ex*dx+ez*dz,pp=ex*nx+ez*nz;if(pp<.3||pp>28||Math.abs(al)>STEP*.5)continue;if(b.dn&&b.dn[0]*nx+b.dn[1]*nz>-.2)continue;GATED.add(b);return b}}return null};
     const nearDoor=(x,z,r)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=DG.get(dk(x+a*10,z+c*10));if(L)for(const b of L){if(b.k==='house'||b.k==='kindergarten'||b.k==='apartments'){const dx=b.door[0]-x,dz=b.door[1]-z;if(dx*dx+dz*dz<r*r)return b}}}return null};
     // v81 boundary types seen on Even Yehuda streets: P plaster wall, S Jerusalem stone; cap = coping; rail/slat = metal railing or wood/aluminium slats on a plinth; hedge = bushes behind
     const GT=[{w:'P',h:1.1,cap:1},{w:'S',h:.95,cap:1,hedge:1},{hedge:2},{w:'P',h:.55,cap:1,rail:.95},{w:'S',h:.42,slat:1.25,wood:1},{w:'P',h:.8,cap:1,hedge:1},{w:'S',h:.5,slat:1.1},{w:'S',h:.7,cap:1,rail:.75},{w:'S',h:.22,rail:1.25},{w:'P',h:.45,slat:1.3,wood:1}];
@@ -479,13 +481,15 @@ const EYC=(()=>{
           for(let t=STEP/2;t<L;t+=STEP){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;
             let ok=inTown(x,z)&&!(mask(x,z)&13)&&!(mask(x-nx*.6,z-nz*.6)&1)&&!(mask(x+nx*.8,z+nz*.8)&9);
             const nb_=ok?nearB(x+nx*6,z+nz*6,16):null;if(ok&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'))ok=false;
-            const gate=ok&&nearDoor(x+nx*3,z+nz*3,4.2);
-            if(ok&&gate){const gd=segD(gate.door[0],gate.door[1],[x-dx*STEP/2,z-dz*STEP/2],[x+dx*STEP/2,z+dz*STEP/2]);if(gd[0]<9&&Math.hypot(gd[1]-x,gd[2]-z)<STEP*.55){ok=false;// gate: two stone pillars and a metal bar gate
+            const gate=ok&&gateDoor(x,z,dx,dz,nx,nz);
+            if(ok&&gate){{ok=false;// v83: a gate in front of every front door, standing open into the yard (walls and fences are solid now)
                 const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
-                panel('rail',x-dx*h2,z-dz*h2,x+dx*h2,z+dz*h2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2);if(run>=0&&GT[typ].w)run=0}}
+                {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
+                for(const s of[-1,1])obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1);if(run>=0&&GT[typ].w)run=0}}
             if(!ok){run=-1;continue}
             if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=Math.floor(hh*GT.length);const h2=hs(Math.round(z/9),Math.round(x/5));cW=PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
             const T=GT[typ],y=meshY(x,z)+.15,ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
+            {const top=T.hedge===2?y+1.3:y+T.h+(T.cap?.07:0)+(T.rail||T.slat||0);obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,y-1)}
             if(T.hedge===2){if(HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else tb(x,z,'hedge').box(x,y-.3,z,STEP+.05,1.75,.7,ry,C('#ffffff'));nW++;continue}
             const W=T.w==='S'?tb(x,z,'gwS'):tb(x,z,'gwP'),wc=T.w==='S'?cS:cW;W.box(x,y-.3,z,STEP+.05,T.h+.3,.24,ry,wc);
             if(T.cap)tb(x,z,'gwS').box(x,y+T.h,z,STEP+.06,.07,.32,ry,STC[1]);
@@ -792,40 +796,37 @@ const EYC=(()=>{
   let acc=0,bulbIM=null,glow=null;
   // v73: real 3D grass on every lawn, park and verge of the town (streamed in 8 m cells around the camera, like the wild lands). A blade grows
   // only where the painted ground is green and nothing else is there (roads, sidewalks, buildings, water), so no patch of ground is bare.
-  // v82: a real lawn: many short fine-bladed clumps (8/m² near the camera on PC), drier blades at the worn patches, none on bare soil, and longer
-  // tufts that grow over the paving edges (EDG) the way grass creeps over a kerb stone
-  const EYGR=(()=>{try{if(window.__ULTRA||!WILD.bladeTex)return null;const GPX=groundC.getContext('2d').getImageData(0,0,GW,GH).data;
-    const PLZ=[1115,1267].map(bi=>BL[bi]&&minRect(BL[bi].P)).filter(Boolean),inPlz=(x,z)=>PLZ.some(r=>{const ca=Math.cos(r.ang),sa=Math.sin(r.ang),dx=x-r.cx,dz=z-r.cz;return Math.abs(dx*ca+dz*sa)<r.w/2+8.5&&Math.abs(-dx*sa+dz*ca)<r.d/2+8.5});
-    const green=(x,z)=>{if(inPlz(x,z))return 0;const i=Math.floor((x-B[0])/GR),j=Math.floor((z-B[2])/GR);if(i<0||j<0||i>=GW||j>=GH)return 0;const k=(j*GW+i)*4,r=GPX[k],g=GPX[k+1],b=GPX[k+2];return g>r-4&&g>b+12?1:0};
-    const IOS=window.__MT0==='1',CAP=LITE?12000:window.__MOB?(IOS?14000:24000):42000,PER=LITE?110:window.__MOB?(IOS?140:230):420,CS=8,R=LITE?18:window.__MOB?24:30;
-    const bt=(()=>{const N=256,c=cvs(N),g=c.getContext('2d');let sd=31;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-      for(let i=0;i<190;i++){const x=6+r()*244,h=70+r()*180,lean=(r()-.5)*70,w=1.6+r()*2.6,k=r(),top=k<.12?['#b7ae6e','#a49c5e']:k<.5?['#7fa04a','#6c9140']:['#5f8a3a','#4d7a30'],bot=['#1f3214','#2a4019'][i%2];
-        const gr=g.createLinearGradient(0,N,0,N-h);gr.addColorStop(0,bot);gr.addColorStop(.55,top[1]);gr.addColorStop(1,top[0]);g.fillStyle=gr;g.beginPath();g.moveTo(x-w/2,N);g.quadraticCurveTo(x-w/4+lean*.35,N-h*.6,x+lean,N-h);g.quadraticCurveTo(x+w/4+lean*.35,N-h*.6,x+w/2,N);g.fill()}
-      const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})();
-    const mat=WILD.grassMat(bt,'eyl2'),uR2={value:R};{const ob=mat.onBeforeCompile;mat.onBeforeCompile=s=>{ob(s);s.uniforms.uR=uR2}}
-    const IM=new THREE.InstancedMesh(WILD.cardGeo(.62,.36),mat,CAP);IM.count=0;IM.frustumCulled=false;IM.receiveShadow=true;IM.castShadow=false;
-    IM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);IM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);IM.instanceColor.setUsage(THREE.DynamicDrawUsage);IM.name='ey_grass';scene.add(IM);
-    const COL=[[.46,.62,.32],[.4,.58,.28],[.52,.66,.34],[.36,.52,.26],[.5,.6,.33]],DRY=[.72,.68,.42];const cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3(),_ax=new THREE.Vector3();
-    function cell(ci,cj){const key=ci*100003+cj;let D=cache.get(key);if(D)return D;let sd=(ci*73856093^cj*19349663)>>>0||1;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const M=[],Cc=[];
-      const put=(x,z,sc,hy,tx,tz,c,dk)=>{_e.set(0,r()*6.28,0);_q.setFromEuler(_e);if(tx||tz){_ax.set(tz,0,-tx).normalize();_q2.setFromAxisAngle(_ax,Math.hypot(tx,tz));_q.premultiply(_q2)}
-        _p.set(x,meshY(x,z)-.02,z);_s.set(sc,sc*hy,sc);_m.compose(_p,_q,_s);M.push(..._m.elements);Cc.push(c[0]*dk,c[1]*dk,c[2]*dk)};
-      for(let n=0;n<PER;n++){const x=(ci+r())*CS,z=(cj+r())*CS,r2=r(),r3=r(),r4=r();if(!inBox(x,z)||mask(x,z)&15||!green(x,z))continue;
-        const dm=dmAt(x,z);if(dm>.655)continue;const w=Math.max(0,Math.min(1,(dm-.57)/.08));if(w>0&&r2<w*.55)continue;
-        const c=COL[Math.floor(r4*COL.length)],cc=w>0?[c[0]+(DRY[0]-c[0])*w*.8,c[1]+(DRY[1]-c[1])*w*.8,c[2]+(DRY[2]-c[2])*w*.8]:c;
-        put(x,z,.55+r3*.55,.75+r4*.6-w*.3,(r2-.5)*.18,(r4-.5)*.18,cc,.8+.35*r3)}
-      // tufts along the paving edges in this cell: thick at the stone, leaning over it, thinning out into the lawn
-      const E=EDG.get(key);if(E)for(let e=0;e<E.length;e+=6){const x0=E[e],z0=E[e+1],x1=E[e+2],z1=E[e+3],nx=E[e+4],nz=E[e+5],L=Math.hypot(x1-x0,z1-z0),n=Math.round(L*(LITE?5:IOS?6:11));
-        if(!green(x0+nx*1.6,z0+nz*1.6)&&!green(x1+nx*1.6,z1+nz*1.6))continue;
-        for(let k=0;k<n;k++){const t=r(),o=.03+Math.pow(r(),1.8)*.95,x=x0+(x1-x0)*t+nx*o,z=z0+(z1-z0)*t+nz*o;if(dmAt(x,z)>.64)continue;const r3=r(),lean=(.45-o*.35)*(.5+r()*.6);
-          const c=r3<.18?DRY:COL[Math.floor(r()*COL.length)];put(x,z,.6+r3*.6,.9+r()*.7,-nx*lean,-nz*lean,c,.85+.3*r())}}
-      D={m:new Float32Array(M),c:new Float32Array(Cc)};cache.set(key,D);if(cache.size>(LITE?200:420))cache.delete(cache.keys().next().value);return D}
-    let lx=1e9,lz=1e9;return function(){const cx=camera.position.x,cz=camera.position.z;if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>90||(typeof INTON!=='undefined'&&INTON)){IM.count=0;lx=1e9;return}
-      if(Math.hypot(cx-lx,cz-lz)<2.5)return;lx=cx;lz=cz;let n=0;const A=IM.instanceMatrix.array,AC=IM.instanceColor.array;
-      const i0=Math.floor((cx-R)/CS),i1=Math.floor((cx+R)/CS),j0=Math.floor((cz-R)/CS),j1=Math.floor((cz+R)/CS);
-      // nearest cells first so the cap trims the far ring, never the ground at your feet
-      const L=[];for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const dx=(i+.5)*CS-cx,dz=(j+.5)*CS-cz,d=dx*dx+dz*dz;if(d<=(R+6)*(R+6))L.push([d,i,j])}L.sort((a,b)=>a[0]-b[0]);
-      for(const[_,i,j]of L){const D=cell(i,j),k=D.m.length/16;if(k&&n+k<=CAP){A.set(D.m,n*16);AC.set(D.c,n*3);n+=k}}
-      IM.count=n;IM.instanceMatrix.needsUpdate=IM.instanceColor.needsUpdate=true}}catch(e){console.error('eygrass',e);return null}})();
+  // v83: the lawn IS the ground: shell-textured grass carpet (no grass card objects). A ground-hugging patch around the camera is drawn NL times,
+  // each copy a few millimetres higher; a strand map decides which strands reach each height, so the ground reads as dense living grass with depth,
+  // wind and self-shadowing. Grass only where the painted ground is lawn, never on the worn soil patches (same dmAt mask), and it fades out by R.
+  const EYGR=(()=>{try{if(window.__ULTRA)return null;const IOS=window.__MT0==='1',NL=LITE?6:IOS?7:window.__MOB?10:16,R=LITE?16:IOS?20:window.__MOB?24:32,H=.075,CELL=1;
+    const N=Math.ceil(R*2/CELL)+1,pos=new Float32Array(N*N*3),ix=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,d=c+1;ix.push(a,c,b,b,c,d)}
+    const geo=new THREE.BufferGeometry();const pa=new THREE.BufferAttribute(pos,3);pa.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',pa);
+    const nrm=new Float32Array(N*N*3);for(let k=0;k<N*N;k++)nrm[k*3+1]=1;geo.setAttribute('normal',new THREE.BufferAttribute(nrm,3));geo.setIndex(ix);
+    const SN=256,sC=cvs(SN),sg=sC.getContext('2d'),sim=sg.createImageData(SN,SN);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let k=0;k<SN*SN;k++){const v=r();sim.data[k*4]=v<.12?0:Math.min(255,60+Math.pow(r(),.55)*195);sim.data[k*4+1]=r()*255;sim.data[k*4+2]=r()<.15?255:r()*90;sim.data[k*4+3]=255}sg.putImageData(sim,0,0);
+    const sT=new THREE.CanvasTexture(sC);sT.wrapS=sT.wrapT=THREE.RepeatWrapping;sT.flipY=false;sT.magFilter=THREE.NearestFilter;sT.minFilter=THREE.LinearMipmapLinearFilter;
+    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},tLawn:{value:LAWN.t},uLM:{value:LAWN.mean},tS:{value:sT},uT:{value:0},uH:{value:H},uR:{value:R}};
+    const mat=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+      sh.vertexShader='uniform float uH;varying vec3 vSW;varying float vHL;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvHL=instanceMatrix[3].y/uH;vSW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#endif');
+      sh.fragmentShader='uniform sampler2D tG,tDM,tLawn,tS;uniform vec4 uB;uniform vec3 uLM;uniform float uT,uR;varying vec3 vSW;varying float vHL;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+ vec3 gc=texture2D(tG,(vSW.xz-uB.xy)/uB.zw).rgb;float gr=smoothstep(1.04,1.2,gc.g/max(max(gc.r,gc.b),1e-3));
+ float dm=texture2D(tDM,vSW.xz/23.).r*.6+texture2D(tDM,vSW.zx/61.+.37).r*.4;float bare=smoothstep(.6,.652,dm);
+ float cd=distance(cameraPosition.xz,vSW.xz),fade=1.-smoothstep(uR*.55,uR,cd);float h=vHL;
+ vec2 w=vec2(sin(uT*1.4+vSW.x*.31+vSW.z*.17)+.4*sin(uT*3.1+vSW.z*1.3),cos(uT*1.2+vSW.z*.27))*.016*h*h;
+ vec4 sn=texture2D(tS,(vSW.xz+w)*.42);float clump=texture2D(tS,vSW.zx*.021).g;
+ float hh=sn.r*gr*fade*(1.-bare)*mix(.7,1.15,clump);if(hh<h)discard;
+ vec3 lw=sRGBToLinear(texture2D(tLawn,vSW.xz*.5)).rgb,base=sRGBToLinear(vec4(gc,1.)).rgb;
+ vec3 col=mix(base*(lw/uLM),lw*(base.g/max(uLM.g,1e-4)),.45);col*=mix(.32,1.18,h)*mix(.82,1.18,sn.g)*mix(.9,1.1,clump);
+ col=mix(col,col*vec3(1.22,1.1,.62),h*h*sn.b*.5);diffuseColor.rgb=col;`).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};
+    mat.customProgramCacheKey=()=>'eyshell';
+    const IM=new THREE.InstancedMesh(geo,mat,NL);const _m=new THREE.Matrix4();for(let k=0;k<NL;k++){_m.makeTranslation(0,H*(k+1)/NL,0);IM.setMatrixAt(k,_m)}
+    IM.frustumCulled=false;IM.castShadow=false;IM.receiveShadow=true;IM.name='ey_lawn';IM.visible=false;scene.add(IM);
+    let lx=1e9,lz=1e9;return function(){const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
+      if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>60||(typeof INTON!=='undefined'&&INTON)){IM.visible=false;lx=1e9;return}IM.visible=true;
+      const sx=Math.round(cx/4)*4,sz=Math.round(cz/4)*4;if(sx===lx&&sz===lz)return;lx=sx;lz=sz;const x0=sx-R,z0=sz-R;
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*3,x=x0+i*CELL,z=z0+j*CELL;pos[k]=x;pos[k+1]=meshY(x,z)+.006;pos[k+2]=z}pa.needsUpdate=true}}catch(e){console.error('eylawn',e);return null}})();
   function update(dt){try{EYGR&&EYGR()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150?0:LITE?520:900;
     for(const m of DET){const s=m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}

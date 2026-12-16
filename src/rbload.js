@@ -11,14 +11,31 @@ function decode(M,buf){
   for(let i=0;i<V;i++){const x=n8[i*4]/127,y=n8[i*4+1]/127,z=n8[i*4+2]/127,l=1/(Math.hypot(x,y,z)||1);N[i*3]=x*l;N[i*3+1]=y*l;N[i*3+2]=z*l}
   for(let i=0;i<V*2;i++){const k=i%2;U[i]=M.umin[k]+u16[i]/65535*(M.umax[k]-M.umin[k])}
   const IT=M.i32?Uint32Array:Uint16Array,morph=(ki,kd,n)=>{const ix=A(IT,ki,n),d=A(Int16Array,kd,n*3),out=new Float32Array(V*3);for(let j=0;j<n;j++){const v=ix[j]*3;out[v]=d[j*3]*M.ms;out[v+1]=d[j*3+1]*M.ms;out[v+2]=d[j*3+2]*M.ms}return out};
-  const fist=morph(5,6,M.nf),blink=morph(7,8,M.nb),idx=new IT(buf.slice(o[9],o[9]+M.I*IT.BYTES_PER_ELEMENT));
+  let fist=morph(5,6,M.nf),blink=morph(7,8,M.nb),idx=new IT(buf.slice(o[9],o[9]+M.I*IT.BYTES_PER_ELEMENT));
+  let P_=P,N_=N,U_=U,S_=s8,W_=w8,GR=M.groups;
+  // v83: rounder, more lifelike bodies and faces: one level of Phong tessellation (every triangle -> 4, new edge points pushed onto the curved
+  // surface the vertex normals describe; skin weights, UVs and the blink/fist morphs interpolated). Hair cards stay flat. Not on phones.
+  if(!window.__LITE&&window.__MT0!=='1'){try{const hm=M.mats.indexOf('opacity'),hair=new Uint8Array(M.I/3);for(const[s0,c,m]of M.groups)if(m===hm)for(let t=s0/3;t<(s0+c)/3;t++)hair[t]=1;
+      const E=new Map(),nP=[...P],nN=[...N],nU=[...U],nS=[...s8],nW=[...w8],nB=[...blink],nF=[...fist];let nv=V;
+      const mid=(a,b,flat)=>{const k=a<b?a*262144+b:b*262144+a;let m=E.get(k);if(m!==undefined)return m;m=nv++;E.set(k,m);
+        const mx=(P[a*3]+P[b*3])/2,my=(P[a*3+1]+P[b*3+1])/2,mz=(P[a*3+2]+P[b*3+2])/2;let px=mx,py=my,pz=mz;
+        if(!flat){const da=(mx-P[a*3])*N[a*3]+(my-P[a*3+1])*N[a*3+1]+(mz-P[a*3+2])*N[a*3+2],db=(mx-P[b*3])*N[b*3]+(my-P[b*3+1])*N[b*3+1]+(mz-P[b*3+2])*N[b*3+2];
+          const qx=mx-(da*N[a*3]+db*N[b*3])/2,qy=my-(da*N[a*3+1]+db*N[b*3+1])/2,qz=mz-(da*N[a*3+2]+db*N[b*3+2])/2;px=mx*.25+qx*.75;py=my*.25+qy*.75;pz=mz*.25+qz*.75}
+        nP.push(px,py,pz);let x=N[a*3]+N[b*3],y=N[a*3+1]+N[b*3+1],z=N[a*3+2]+N[b*3+2];const l=1/(Math.hypot(x,y,z)||1);nN.push(x*l,y*l,z*l);
+        nU.push((U[a*2]+U[b*2])/2,(U[a*2+1]+U[b*2+1])/2);for(let q=0;q<3;q++){nB.push((blink[a*3+q]+blink[b*3+q])/2);nF.push((fist[a*3+q]+fist[b*3+q])/2)}
+        const W={};for(const v of[a,b])for(let q=0;q<4;q++){const w=w8[v*4+q];if(w)W[s8[v*4+q]]=(W[s8[v*4+q]]||0)+w}
+        const top=Object.entries(W).sort((p,q)=>q[1]-p[1]).slice(0,4),tw=top.reduce((t,e)=>t+e[1],0)||1;let acc=0;
+        for(let q=0;q<4;q++){if(q<top.length){const w=q===top.length-1?255-acc:Math.round(top[q][1]/tw*255);acc+=w;nS.push(+top[q][0]);nW.push(w)}else{nS.push(0);nW.push(0)}}return m};
+      const ni=[];for(let t=0;t<M.I/3;t++){const a=idx[t*3],b=idx[t*3+1],c=idx[t*3+2],f=hair[t]===1,ab=mid(a,b,f),bc=mid(b,c,f),ca=mid(c,a,f);ni.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+      P_=new Float32Array(nP);N_=new Float32Array(nN);U_=new Float32Array(nU);S_=new Uint8Array(nS);W_=new Uint8Array(nW);blink=new Float32Array(nB);fist=new Float32Array(nF);
+      idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);GR=M.groups.map(([s0,c,m])=>[s0*4,c*4,m])}catch(e){console.error('rb subdiv',e)}}
   const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
-  g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(s8),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(w8),4,true));
+  g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('normal',new THREE.BufferAttribute(N_,3));g.setAttribute('uv',new THREE.BufferAttribute(U_,2));
+  g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(S_),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(W_),4,true));
   g.morphAttributes.position=[new THREE.BufferAttribute(blink,3),new THREE.BufferAttribute(fist,3)];
-  g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(idx,1));for(const[s,c,m]of M.groups)g.addGroup(s,c,m);
-  {const hc=[M.J.head[0],M.J.head[1]+.13,M.J.head[2]-.01],seen=new Uint8Array(V);const hm=M.mats.indexOf('opacity');for(const[s0,c,m]of M.groups)if(m===hm)for(let t=s0;t<s0+c;t++){const v=idx[t];if(seen[v])continue;seen[v]=1;
-    let rx=P[v*3]-hc[0],ry=P[v*3+1]-hc[1],rz=P[v*3+2]-hc[2];const rl=1/(Math.hypot(rx,ry,rz)||1);rx=rx*rl*.8+N[v*3]*.2;ry=ry*rl*.8+N[v*3+1]*.2;rz=rz*rl*.8+N[v*3+2]*.2;const nl=1/(Math.hypot(rx,ry,rz)||1);N[v*3]=rx*nl;N[v*3+1]=ry*nl;N[v*3+2]=rz*nl}}
+  g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(idx,1));for(const[s,c,m]of GR)g.addGroup(s,c,m);
+  {const hc=[M.J.head[0],M.J.head[1]+.13,M.J.head[2]-.01],seen=new Uint8Array(P_.length/3);const hm=M.mats.indexOf('opacity');for(const[s0,c,m]of GR)if(m===hm)for(let t=s0;t<s0+c;t++){const v=idx[t];if(seen[v])continue;seen[v]=1;
+    let rx=P_[v*3]-hc[0],ry=P_[v*3+1]-hc[1],rz=P_[v*3+2]-hc[2];const rl=1/(Math.hypot(rx,ry,rz)||1);rx=rx*rl*.8+N_[v*3]*.2;ry=ry*rl*.8+N_[v*3+1]*.2;rz=rz*rl*.8+N_[v*3+2]*.2;const nl=1/(Math.hypot(rx,ry,rz)||1);N_[v*3]=rx*nl;N_[v*3+1]=ry*nl;N_[v*3+2]=rz*nl}}
   g.computeBoundingSphere();g.boundingSphere.radius+=.6;return g}
 function skel(J){const pos=[],inv=[];BN.forEach((k,i)=>{const p=PARI[i],j=J[k];pos.push(new THREE.Vector3(j[0]-(p>=0?J[BN[p]][0]:0),j[1]-(p>=0?J[BN[p]][1]:0),j[2]-(p>=0?J[BN[p]][2]:0)));inv.push(new THREE.Matrix4().makeTranslation(-j[0],-j[1],-j[2]))});return{pos,inv,hip:J.hips[1]}}
 // gentle subsurface wrap for photo-textured skin + softened self-shadowing

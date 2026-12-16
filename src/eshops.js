@@ -222,6 +222,7 @@ function laundry(K,R,sh){const W=7,D=10,H=3.3;room(K,sh,W,D,H,{floor:TX.btile,re
   B(K,1.6,.45,.45,W/2-.5,.23,7.6,'#3d4b5c');for(let k=0;k<2;k++)person(K,W/2-.5,7.3+k*.6,-P2,true);
   SB(K,2,1.0,.7,1.2,.5,D-1,'#ffffff');till(K,1.5,1.02,D-1,Math.PI);person(K,1.2,D-.4,Math.PI);for(let k=0;k<8;k++)B(K,.5,1.2,.05,W/2-.4,1.6,4.4+k*.3,pk(R,['#1d3557','#e5e7eb','#9ca3af','#111']));B(K,.04,.04,2.6,W/2-.4,2.25,5.45,'#9aa1a7');solid(K,W/2-.7,W/2,4.2,6.8,2.3);
   for(const x of[-1.5,1.5])for(const z of[2.5,5.5,8.5])lamp(K,x,H-.01,z);person(K,-1,3,PI)}
+/*ESHOPS2*/
 function ESHOP(K,R,D){const sh=D.sh||{cat:'office',name:D.name||'חנות',bg:'#333',fg:'#fff'};
-  const f={pizza,cafe,rest,fish,deli,fashion,barber,bank,office,florist,super:superm,cinema,books,clinic,pharm,gym,laundry}[sh.cat]||office;f(K,R,sh)}
+  const f={pizza,cafe,rest,fish,deli,fashion,barber,bank,office,florist,super:superm,cinema,books,clinic,pharm,gym,laundry,bakery,grill,bar,photo}[sh.cat]||office;f(K,R,sh)}
 return ESHOP})();

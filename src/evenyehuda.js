@@ -312,19 +312,47 @@ const EYC=(()=>{
           G.quad([ox0-nx*.3,meshY(x0,z0)+lift+.006,oz0-nz*.3],[ox1-nx*.3,meshY(x1,z1)+lift+.006,oz1-nz*.3],[ox1+nx*FRW,meshY(ox1+nx*FRW,oz1+nz*FRW)+.04,oz1+nz*FRW],[ox0+nx*FRW,meshY(ox0+nx*FRW,oz0+nz*FRW)+.04,oz0+nz*FRW],0,1,0,col,[U0,0,U1,0,U1,1,U0,1]);ua+=l;nF++}}}};
     fringe(SWp,.17,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));fringe(RPp,.11,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));
     fringe(RA,.07,C('#aaa49a'),(a,b)=>(a|b)&6||(a&b&1));fringe(RDp,.05,C('#cdb898'),(a,b)=>(a|b)&5||(a&b&2));console.log('EY fringe',nF)}
-  // curbs on every sidewalk edge: grey, red-white near junctions (no parking), blue-white in the centre
-  {const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
+  // curbs on every sidewalk edge (v84 Israeli code): red-white = no parking (junctions, both sides of every crosswalk, bus stops, main roads),
+  // blue-white = paid parking bays in the town centre, plain grey = free parking. Runs after the crosswalks so they are known.
+  const XW=[],PKS=[];const CURBS=()=>{const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
     const nearJ=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=jg.get(jk(x+a*25,z+c*25));if(L)for(const j of L)if(Math.hypot(j[0]-x,j[1]-z)<15)return true}return false};
-    const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#2f5fa8');
+    const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
+    const xg=new Map();for(const q of XW){const k=jk(q[0],q[1]);if(!xg.has(k))xg.set(k,[]);xg.get(k).push(q)}for(const q of INF)if(q.c==='bus_stop'){const k=jk(q.x,q.z);if(!xg.has(k))xg.set(k,[]);xg.get(k).push([q.x,q.z,1])}
+    const nearX=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=xg.get(jk(x+a*25,z+c*25));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<(q[2]?13:11))return true}return false};
+    const noPark=(x,z)=>nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>R.w>=10&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
+    // parking bays: one side of the residential streets (both on wide ones), 5.6 m bays, not in front of a driveway/door, never where the curb is red-white
+    {const PR=new Set(['residential','unclassified','living_street']),BAYL=5.6;let nb=0;
+      ROADS.forEach((R,ri)=>{if(!PR.has(R.cls))return;const side=hs(ri*.37,ri*1.91)<.5?1:-1;
+        for(const sg of[-1,1]){if(sg!==side&&R.w<10)continue;for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<BAYL+4)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;let run=0;
+          for(let t=2;t+BAYL<L-2;t+=BAYL){const m0=t+BAYL/2,cx=a[0]+dx*m0,cz=a[1]+dz*m0;if(!inTown(cx,cz)){run=0;continue}
+            let e=0;while(e<7&&(mask(cx+nx*(e+.25),cz+nz*(e+.25))&1))e+=.25;let e2=0;while(e2<7&&(mask(cx-nx*(e2+.25),cz-nz*(e2+.25))&1))e2+=.25;
+            const kx=cx+nx*(e+.3),kz=cz+nz*(e+.3);let ok=e>=3.6&&e+e2>=7.4&&(mask(kx+nx*.6,kz+nz*.6)&2);
+            if(ok)for(const q of[[0,0],[-BAYL/2,0],[BAYL/2,0]]){const x=kx+dx*q[0],z=kz+dz*q[0];if(noPark(x,z)){ok=false;break}}
+            if(ok){const b=nearB(kx,kz,30);if(b&&b.door&&Math.hypot(b.door[0]-kx,b.door[1]-kz)<5.5)ok=false}
+            if(ok&&hs(cx*.11,cz*.13)<.12)ok=false;   // a driveway now and then
+            if(!ok){run=0;continue}
+            const px=cx+nx*(e-1.0),pz=cz+nz*(e-1.0),pay=paid(kx,kz);PKS.push([px,pz,Math.atan2(dx,dz),pay?1:0,kx,kz]);nb++;
+            // white bay marks: a line along the bay's outer edge and ticks at both ends
+            const G=tb(cx,cz,'mark'),W_=C('#ecebe4'),Y=(x,z)=>[x,meshY(x,z)+.112,z],ox=cx+nx*(e-2.05),oz=cz+nz*(e-2.05),h=BAYL/2,w=.06;
+            G.quad(Y(ox-dx*h-nx*w,oz-dz*h-nz*w),Y(ox+dx*h-nx*w,oz+dz*h-nz*w),Y(ox+dx*h+nx*w,oz+dz*h+nz*w),Y(ox-dx*h+nx*w,oz-dz*h+nz*w),0,1,0,W_);
+            for(const sgn of run?[1]:[-1,1]){const tx=cx+dx*h*sgn,tz=cz+dz*h*sgn,ix=tx+nx*(e-2.05),iz=tz+nz*(e-2.05),kx2=tx+nx*e,kz2=tz+nz*e;
+              G.quad(Y(ix-dx*w,iz-dz*w),Y(ix+dx*w,iz+dz*w),Y(kx2+dx*w,kz2+dz*w),Y(kx2-dx*w,kz2-dz*w),0,1,0,W_)}
+            run++}}}});console.log('EY parking bays',nb);window.__PKS=PKS;window.__XW=XW}
+    const bayAt=new Map();for(const q of PKS){const k=jk(q[4],q[5]);if(!bayAt.has(k))bayAt.set(k,[]);bayAt.get(k).push(q)}
+    const nearBay=(x,z)=>{const L=bayAt.get(jk(x,z));if(L)for(const q of L)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const M=bayAt.get(jk(x+a*25,z+c*25));if(M)for(const q of M)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q}return null};
     for(const poly of SWp)for(const r of poly){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/1));
         for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2;
           if(!(mask(mx+(z1-z0)/L*1.2,mz-(x1-x0)/L*1.2)&1)&&!(mask(mx-(z1-z0)/L*1.2,mz+(x1-x0)/L*1.2)&1))continue;   // only edges that face a road
-          const st=Math.floor((Math.hypot(mx,mz))*1)%2,col=nearJ(mx,mz)||nearRoad(mx,mz,14,R=>R.w>=8.5&&DRIVE.has(R.cls))?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
+          const st=Math.floor((Math.hypot(mx,mz))*1)%2,bq=nearBay(mx,mz),col=bq?(bq[3]?(st?BLU:WH):GRY):noPark(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
           let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(mask(mx+nx*1.2,mz+nz*1.2)&1){}else{nx=-nx;nz=-nz}
-          G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col)}}}}
+          G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col);
+          if(col!==GRY){// painted kerb stones: the paint wraps over the top, with dark joints between the 1 m blocks
+            const ux=(x1-x0)/L*n,uz=(z1-z0)/L*n,j=.012,ax=x0+ux*j,az=z0+uz*j,bx=x1-ux*j,bz=z1-uz*j,ti=.2;
+            G.quad([ax,y0a+.192,az],[bx,y0b+.192,bz],[bx-nx*ti,y0b+.192,bz-nz*ti],[ax-nx*ti,y0a+.192,az-nz*ti],0,1,0,col);
+            G.quad([x0+nx*.002,y0a+.02,z0+nz*.002],[x0+ux*j+nx*.002,y0a+.02,z0+uz*j+nz*.002],[x0+ux*j+nx*.002,y0a+.193,z0+uz*j+nz*.002],[x0+nx*.002,y0a+.193,z0+nz*.002],nx,0,nz,JNT)}}}}};
   // centre dashes on the main streets, zebra crossings at junctions
   {const W_=C('#ecebe4');
-    for(const R of ROADS){if(!DRIVE.has(R.cls)||R.w<8||!R.P.some(q=>inEY(q[0],q[1])))continue;let s=0;
+    for(const R of ROADS){if(!DRIVE.has(R.cls)||R.w<10||!R.P.some(q=>inEY(q[0],q[1])))continue;let s=0;
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
         for(let t=0;t<L;t+=1){const g=(s+t)%9;if(g<4.5&&s+t>10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}}
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
@@ -332,13 +360,14 @@ const EYC=(()=>{
     const MAINC=new Set(['trunk','primary','secondary','tertiary']),ZB=new Map(),zk=(x,z)=>Math.floor(x/45)*100000+Math.floor(z/45);let nZ=0,nZ0=0,ji=0;
     const nearZ=(x,z,id)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=ZB.get(zk(x+a*45,z+c*45));if(L)for(const p of L)if(p[2]!==id&&Math.hypot(p[0]-x,p[1]-z)<45)return true}return false};
     for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
-      if(!L.some(q=>q.R.w>=8||MAINC.has(q.R.cls)))continue;
+      if(!L.some(q=>q.R.w>=10||MAINC.has(q.R.cls)))continue;
       for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
         // v80: span the real asphalt (probe the road raster to both kerbs) instead of the nominal OSM width
         if(!(mask(cx,cz)&1))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<4)continue;
-        {let oL=false,oR=false;for(let e=.5;e<3.1;e+=.5){if(mask(cx+dz*(sL+e),cz-dx*(sL+e))&2)oL=true;if(mask(cx-dz*(sR+e),cz+dx*(sR+e))&2)oR=true}if(!oL||!oR||nearZ(cx,cz,ji))continue;const k=zk(cx,cz);if(!ZB.has(k))ZB.set(k,[]);ZB.get(k).push([cx,cz,ji]);nZ++}
+        {let oL=false,oR=false;for(let e=.5;e<3.1;e+=.5){if(mask(cx+dz*(sL+e),cz-dx*(sL+e))&2)oL=true;if(mask(cx-dz*(sR+e),cz+dx*(sR+e))&2)oR=true}if(!oL||!oR||nearZ(cx,cz,ji))continue;const k=zk(cx,cz);if(!ZB.has(k))ZB.set(k,[]);ZB.get(k).push([cx,cz,ji]);XW.push([cx,cz]);nZ++}
         for(let s=-sL+.6;s<sR-.4;s+=1){const x=cx-dz*s,z=cz+dx*s;const G=tb(x,z,'mark'),hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5,Y=(px,pz)=>[px,meshY(px,pz)+.115,pz];
           G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}}}console.log('EY crosswalks',nZ,'of',nZ0,'junction approaches')}
+  try{CURBS()}catch(e){console.error('EY curbs',e)}
   // ---------------------------------------------------------------- buildings
   const WALLC={res:['#ebe6dc','#e4dccb','#eee5d4','#ddd4c2','#f1eee7','#dfd2b9','#d9d5cc','#e8dcc5','#d7d3cd','#cfccc4','#e6d8bd'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
     sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#f6f6f3','#eeeeea','#e6e6e2','#dcdedc','#ecebe6','#d2d5d4','#c9cccc'],modw:['#ffffff'],tus:['#eedfbf','#e8d3ad','#efe2c9','#e4cca2','#ead8b6','#f1e6cf'],old:['#f1eee6','#e9e2d3','#e3dbc9','#ece5d6'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#c9ced1','#b8bfc4','#d8d6d0','#a9b3b9','#e1e3e2','#9ea7ad'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
@@ -567,7 +596,7 @@ const EYC=(()=>{
     const nt=b.k==='house'?2+Math.floor(hs(b.cx,b.cz)*2.5):3;for(let k=0;k<nt;k++){const a=rr(0,PI*2),d=R+rr(2.2,7),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(!free(x,z,2.2))continue;
       const r_=rnd();if(r_<.16)PALMS.push([x,z,rr(.8,1.15),meshY(x,z)]);else if(r_<.3)FLOW.push([x,meshY(x,z),z,rr(.7,1.2)]);else TREES.push([x,z,rr(.55,1.05)])}
     for(let k=0;k<3;k++){const a=rr(0,PI*2),d=R+rr(1.2,3),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(free(x,z,.8))BUSH.push([x,meshY(x,z)+.3,z,rr(.45,.85)])}}
-  for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.w>=8;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
+  for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.w>=10;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
         for(let t=acc;t<L;t+=main?13:11){const x=a[0]+dx*t+nx*(R.w/2+1.5),z=a[1]+dz*t+nz*(R.w/2+1.5);if(!inTown(x,z)||!(mask(x,z)&2)||mask(x,z)&5)continue;
           if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.25)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}
           if(hs(x*2,z)<.22)LAMPS.push([x+nx*.4,z+nz*.4,meshY(x,z)+.17,Math.atan2(-nx,-nz)])}acc=0}}}
@@ -739,9 +768,8 @@ const EYC=(()=>{
   function park(){
     try{const lp=INT.LIVE();for(const d of LIVE_ADD)lp.push(d)}catch(e){console.error('EY doors',e)}
     try{// parked cars along the curbs of residential streets
-      let n=0;for(const R of ROADS){if(!(R.cls==='residential'||R.cls==='living_street'||R.cls==='unclassified')||R.w<5.5)continue;for(const sg of[-1,1]){for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<14)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
-          for(let t=7;t<L-7;t+=6.2){if(hs(a[0]+t,a[1]*sg)>.33)continue;const x=a[0]+dx*t+nx*(R.w/2-1.05),z=a[1]+dz*t+nz*(R.w/2-1.05);if(!inTown(x,z)||!(mask(x,z)&1))continue;
-            parked.push({x,z,h:Math.atan2(dx*sg,dz*sg),id:typeof parkPick==='function'?parkPick(rnd()):'sedan',col:pk(['#e9e9e6','#2d3f56','#8a8f86','#8b2d20','#1b1d20','#c8c2b0','#3f4c3a','#b9c2c8','#f2f2f0','#5c6670'])});n++}}}}
+      let n=0;for(const q of PKS){if(hs(q[0]*.31,q[1]*.27)>(q[3]?.78:.62))continue;   // v84: only in the marked bays, some left free
+          parked.push({x:q[0],z:q[1],h:hs(q[0],q[1])<.5?q[2]:q[2]+PI,id:typeof parkPick==='function'?parkPick(rnd()):'sedan',col:pk(['#e9e9e6','#2d3f56','#8a8f86','#8b2d20','#1b1d20','#c8c2b0','#3f4c3a','#b9c2c8','#f2f2f0','#5c6670'])});n++}
       for(const q of INF){if(q.c!=='parking'||!inEY(q.x,q.z))continue;for(let k=0;k<6;k++){const x=q.x+(k%3-1)*2.8,z=q.z+(k>2?5.5:0);if(mask(x,z)&4)continue;if(rnd()<.7)parked.push({x,z,h:k>2?0:PI,id:typeof parkPick==='function'?parkPick(rnd()):'sedan',col:pk(['#e9e9e6','#2d3f56','#8a8f86','#1b1d20','#c8c2b0'])})}}
       console.log('EY parked',n)}catch(e){console.error('EY park',e)}
     try{if(typeof ISR!=='undefined'&&ISR.SEG){for(const R of ROADS){if(!SIDEW.has(R.cls))continue;for(const sg of[-1,1]){for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4)continue;const nx=-(c[1]-a[1])/L*sg,nz=(c[0]-a[0])/L*sg,o=R.w/2+1.15;
@@ -751,14 +779,14 @@ const EYC=(()=>{
       const DR=ROADS.filter(R=>DRIVE.has(R.cls)&&R.cls!=='service'),ek=q=>Math.round(q[0])+'_'+Math.round(q[1]),E=new Map();
       DR.forEach((R,i)=>{for(const e of[0,1]){const k=ek(e?R.P[R.P.length-1]:R.P[0]);if(!E.has(k))E.set(k,[]);E.get(k).push([i,e])}});
       const used=new Set(),routes=[];
-      for(let s=0;s<DR.length;s++){if(used.has(s))continue;const R0=DR[s];let len=0;for(let i=0;i<R0.P.length-1;i++)len+=Math.hypot(R0.P[i+1][0]-R0.P[i][0],R0.P[i+1][1]-R0.P[i][1]);if(len<40&&R0.w<8)continue;
+      for(let s=0;s<DR.length;s++){if(used.has(s))continue;const R0=DR[s];let len=0;for(let i=0;i<R0.P.length-1;i++)len+=Math.hypot(R0.P[i+1][0]-R0.P[i][0],R0.P[i+1][1]-R0.P[i][1]);if(len<40&&R0.w<10)continue;
         let P=R0.P.slice();used.add(s);
         for(let it=0;it<30;it++){const end=P[P.length-1],pr=P[P.length-2],L=E.get(ek(end));if(!L)break;let best=null,bd=-2;
           for(const[i,e]of L){if(used.has(i))continue;const Q=e?DR[i].P.slice().reverse():DR[i].P;const d1x=end[0]-pr[0],d1z=end[1]-pr[1],d2x=Q[1][0]-Q[0][0],d2z=Q[1][1]-Q[0][1],c=(d1x*d2x+d1z*d2z)/((Math.hypot(d1x,d1z)*Math.hypot(d2x,d2z))||1);if(c>bd){bd=c;best=[i,Q]}}
           if(!best||bd<.5)break;used.add(best[0]);P=P.concat(best[1].slice(1))}
         let L=0;for(let i=0;i<P.length-1;i++)L+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);if(L>220&&P.some(q=>inEY(q[0],q[1])))routes.push({P,w:R0.w})}
       routes.sort((a,b)=>b.P.length-a.P.length);
-      for(const r of routes.slice(0,LITE?40:90)){const l=ISR.lanes(r.P,()=>Math.min(1.9,r.w/4));for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];ELN.push(L)}}
+      for(const r of routes.slice(0,LITE?40:90)){const l=ISR.lanes(r.P,()=>r.w>=10?Math.min(1.9,r.w/4):1.3);for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];ELN.push(L)}}
       console.log('EY lanes',ELN.length)}catch(e){console.error('EY lanes',e)}}
   function lanes(f){if(!ELN.length||!inBox(f.x,f.z))return null;const o=ELN.filter(L=>f.x>L.bb[0]-220&&f.x<L.bb[1]+220&&f.z>L.bb[2]-220&&f.z<L.bb[3]+220);return o.length?o:null}
   function inBox(x,z){return x>B[0]+40&&x<B[1]-40&&z>B[2]+40&&z<B[3]-40}

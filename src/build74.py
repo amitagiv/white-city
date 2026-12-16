@@ -29,9 +29,9 @@ R = [
   "if(rem<16&&!L.join&&!a.noNx){const N=nextLn(c,a);if(N){a.L=N.L;a.k=N.k;return}a.noNx=1}if(rem<14){if(L.join&&rem<8){c.ai=null;joinTraffic(c);c.traffic=true;return}"),
  ("follow(c,tg.x,tg.z,want,dt);", "if(a.hold>0){a.hold-=dt;want=0}else if(Math.random()<dt*.002&&Math.abs(c.vf)>6)a.hold=2+Math.random()*3.5;follow(c,tg.x,tg.z,want,dt);"),
  # ---- version
- ("גרסה 84.1 · קרסו מתוקן · ", "גרסה 85 · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · "),
- ("textContent='גרסה 84.1 · עולם פתוח", "textContent='גרסה 85 · עולם פתוח"),
- ("vb.textContent='גרסה 84.1'", "vb.textContent='גרסה 85'"),
+ ("גרסה 84.1 · קרסו מתוקן · ", "גרסה 85.1 · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · "),
+ ("textContent='גרסה 84.1 · עולם פתוח", "textContent='גרסה 85.1 · עולם פתוח"),
+ ("vb.textContent='גרסה 84.1'", "vb.textContent='גרסה 85.1'"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

@@ -184,7 +184,7 @@ function roomItems(it,t,x0,z0,x1,z1,A,R,side){const cx=(x0+x1)/2,cz=(z0+z1)/2,w=
 // ---------------------------------------------------------------- my home (localStorage)
 let HOME=null;try{HOME=JSON.parse(localStorage.getItem('wc-home')||'null')}catch(e){}
 const saveHome=()=>{try{localStorage.setItem('wc-home',JSON.stringify(HOME))}catch(e){toast('','לא הצלחתי לשמור את הבית',2)}};
-const keyOf=D=>Math.round(D.tx*10)+','+Math.round(D.tz*10);
+const keyOf=D=>D.hk||(Math.round(D.tx*10)+','+Math.round(D.tz*10));
 const isMine=D=>!!(HOME&&HOME.key===keyOf(D));
 const famOfModel=(D,R)=>{const F=family(D,0,0);return F.M.map(m=>({name:m.name,r:m.r,s:m.s}))};
 // ---------------------------------------------------------------- the scene
@@ -210,9 +210,17 @@ function hscene(K,R,D,V){const mine=isMine(D);const M=mine?HOME.M:gen(D,rngH(hsh
   if(f===0&&!mine&&D.k==='house')K.acts.push({x:1.7,z:2.4,r:1.2,t:'🏠 לאסוף את הבית (יהיה שלך)',f:()=>collect(D,M)});
   if(mine){K.acts.push({x:-1.7,z:2.4,r:1.2,t:'🛠️ לעצב את הבית',f:()=>ED.open()});ED.onEnter(K,lv,A,f)}
   return true}
-function collect(D,M){M.fam=[];const nd={k:D.k,kind:D.k,x:D.x,z:D.z,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,w:D.w,d:D.d,floors:D.floors,seed:D.seed,name:D.name,ey:D.ey};
+function collect(D,M){M.fam=[];const nd={hk:D.hk,k:D.k,kind:D.k,x:D.x,z:D.z,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,w:D.w,d:D.d,floors:D.floors,seed:D.seed,name:D.name,ey:D.ey};
   HOME={key:keyOf(D),D:nd,M,name:'הבית שלי'};saveHome();toast('🏠 הבית שלך!','לחץ H כדי לחזור הביתה מכל מקום · 🛠️ לעיצוב',5);INT.enter(nd,{f:0})}
-function goHome(){if(!HOME){toast('אין לך בית עדיין','היכנס לבית פרטי ולחץ E על "לאסוף את הבית"',4);return true}if(player.car||player.veh){toast('','צא מהרכב כדי לחזור הביתה',2);return true}
+// v85.1: any house or flat you are standing in can be collected: a visible button (PC: H) instead of only a hidden E spot
+function canCollect(){if(!cur||!INTON||!cur.D)return false;const D=cur.D,V=cur.V||{};if(isMine(D))return false;
+  if(D.k==='house')return true;if(D.k==='home'&&(V.a|0)>=0&&V.a!==undefined&&!V.mall)return true;return false}
+function collectHere(){if(!canCollect())return false;const D=cur.D,V=cur.V||{};
+  if(D.k==='house'){collect(D,gen(D,rngH(hsh(D.x*1.31,D.z*.77,3.3))));return true}
+  const f=V.f|0,a=V.a|0,R2=rngH(hsh(D.x*.91+f*3.1,D.z*1.13-a*2.7,7.7));R2();
+  const D2=Object.assign({},D,{k:'house',kind:'house',floors:1,w:Math.max(9,(D.w||12)*.55),d:Math.max(8.5,(D.d||12)*.7),hk:keyOf(D)+'|'+f+'|'+a});
+  collect(D2,gen(D2,R2));return true}
+function goHome(){if(canCollect()){collectHere();return true}if(!HOME){toast('אין לך בית עדיין','היכנס לבית פרטי ולחץ E על "לאסוף את הבית"',4);return true}if(player.car||player.veh){toast('','צא מהרכב כדי לחזור הביתה',2);return true}
   INT.enter(HOME.D,{f:0});return true}
 // apartments: about half the flats use a one-level model in one of the 12 styles
 function flat2(K,R,D,f,a,num){const R2=rngH(hsh(D.x*.91+f*3.1,D.z*1.13-a*2.7,7.7));if(R2()<.48)return false;
@@ -287,4 +295,10 @@ const ED=(()=>{let el=null,lv=null,A=null,fl=0,ghost=null,sel=null,tab=CAT[0];
 setTimeout(()=>{try{if(!('ontouchstart' in window)||document.getElementById('wchomeb'))return;const b=document.createElement('div');b.id='wchomeb';b.textContent='🏠';
   b.style.cssText='position:fixed;left:10px;top:38%;width:46px;height:46px;border-radius:50%;background:rgba(20,24,30,.55);color:#fff;font:24px/46px Arial;text-align:center;z-index:30;user-select:none';
   b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(game.mode==='play'){if(cur&&HOME&&isMine(cur.D))ED.isOpen()?ED.close():ED.open();else goHome()}},{passive:false});document.body.appendChild(b)}catch(e){}},5000);
-return{scene:hscene,flat2,goHome,collect,FC,ARCH,gen,get home(){return HOME},ED,key:c=>ED.key(c)}})();window.HOUSE2=HOUSE2;
+setInterval(()=>{try{let b=document.getElementById('wccol');const on=game.mode==='play'&&canCollect()&&!ED.isOpen();
+  if(!b){if(!on)return;b=document.createElement('div');b.id='wccol';const T='ontouchstart' in window;
+    b.innerHTML='🏠 לאסוף את הבית הזה'+(T?'':' <b style="background:#fff;color:#1d6b3a;border-radius:5px;padding:0 7px;margin-right:6px">H</b>');
+    b.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 18px;border-radius:24px;background:#1f9d55;color:#fff;font:bold 18px Arial;direction:rtl;z-index:40;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4);user-select:none';
+    const go=e=>{e.preventDefault();e.stopPropagation();collectHere()};b.addEventListener('touchstart',go,{passive:false});b.addEventListener('mousedown',go);document.body.appendChild(b)}
+  b.style.display=on?'block':'none'}catch(e){}},300);
+return{canCollect,collectHere,scene:hscene,flat2,goHome,collect,FC,ARCH,gen,get home(){return HOME},ED,key:c=>ED.key(c)}})();window.HOUSE2=HOUSE2;

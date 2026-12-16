@@ -66,6 +66,8 @@ function prepLeaves(g,ctr,rad){
 }
 function buildVariant(V){
   const t=new EZT.Tree();t.loadFromJson(EZT.loadPreset(V[0]));t.options.seed=V[1];
+  // v82: fuller crowns like the real street trees (ficus, oak, ash): ~1.8x the leaf clusters, a bit smaller each
+  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*1.6);t.options.leaves.size*=1.22;t.generate()}
   const geos=LODD.map(d=>t.createGeometry(d));
   const hb=new THREE.Box3().setFromBufferAttribute(geos[0].branches.attributes.position).union(new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position));
   const H=hb.max.y-hb.min.y,W=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z)/2;
@@ -77,9 +79,10 @@ function buildVariant(V){
 }
 const barkMat=windShader(new THREE.MeshStandardMaterial({map:barkC,normalMap:barkN,normalScale:new THREE.Vector2(1.2,1.2),color:C('#a89c8f'),roughness:.93,envMapIntensity:.25}),0,0,false);
 barkC.repeat.set(1,1/8);barkN.repeat.set(1,1/8);
-function leafMatFor(type,depth){
+const VCOL=['#9fb38c','#b9c79e','#c6d4a6','#b7bda2'];
+function leafMatFor(type,depth,vi){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
-    :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.78,envMapIntensity:.3,color:C(type==='oak'?'#d6dcc4':'#e2e6d0')});
+    :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
   windShader(m,0,0,true);
   if(!depth){const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('')}}
   return m}
@@ -87,10 +90,10 @@ const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
 const barkDepth=windShader(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),0,0,false);
 function initTrees(list){
-  const mats={oak:[leafMatFor('oak'),leafMatFor('oak',1)],ash:[leafMatFor('ash'),leafMatFor('ash',1)]};
+  const mats={oak:[leafMatFor('oak'),leafMatFor('oak',1)],ash:[leafMatFor('ash'),leafMatFor('ash',1)]},vm=VAR.map((V,vi)=>leafMatFor(V[2],0,vi));
   VAR.forEach((V,vi)=>{let G;try{G=buildVariant(V)}catch(e){console.error('tree',e);return}TV[vi]=G;
     const n=Math.max(1,list.filter(o=>o.v===vi).length);
-    treeIM[vi]=G.map((g,li)=>{const b=new THREE.InstancedMesh(g.branches,barkMat,n),l=new THREE.InstancedMesh(g.leaves,mats[V[2]][0],n);
+    treeIM[vi]=G.map((g,li)=>{const b=new THREE.InstancedMesh(g.branches,barkMat,n),l=new THREE.InstancedMesh(g.leaves,vm[vi],n);
       for(const m of[b,l]){m.count=0;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=li<2;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
       l.customDepthMaterial=mats[V[2]][1];b.customDepthMaterial=barkDepth;return{b,l}})});
 }
@@ -98,7 +101,7 @@ const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
   for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[2]*(1+.08*Math.sin(o[0])),o[2]));
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0})}
-  initTrees(TR_);
+  initTrees(TR_);window.__TRS=TR_;
 }
 const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
 let nearTrees=[];
@@ -116,8 +119,17 @@ function treesFrame(){
   for(const g of treeIM)if(g)for(const L of g){L.b.instanceMatrix.needsUpdate=L.l.instanceMatrix.needsUpdate=true}
 }
 // bushes: legacy foliage cards, now with photographic oak sprigs + flutter
-const bushMat=windShader(vc({map:LEAFT.oak,alphaTest:.5,roughness:.85,envMapIntensity:.3,side:THREE.DoubleSide,color:C('#cfd8bd')}),2,.035,true);
-const bushDepth=windShader(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT.oak,alphaTest:.5,side:THREE.DoubleSide}),2,.035,true);
+const BUSHT=(()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let sd=917;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const G=[[38,62,28],[50,80,34],[62,96,40],[78,112,48],[96,128,58],[56,74,40]];
+  // twigs first, then leaves from the shaded inside out to the sunlit tips
+  g.strokeStyle='rgba(70,55,40,.9)';g.lineWidth=1.6;for(let i=0;i<26;i++){const a=r()*6.28,l=40+r()*70;g.beginPath();g.moveTo(N/2,N/2);g.quadraticCurveTo(N/2+Math.cos(a+.4)*l*.5,N/2+Math.sin(a+.4)*l*.5,N/2+Math.cos(a)*l,N/2+Math.sin(a)*l);g.stroke()}
+  for(let i=0;i<1300;i++){const a=r()*6.28,d=Math.pow(r(),.62)*118*(.72+.16*Math.sin(a*5+1.3)+.12*Math.sin(a*9+4.1)),x=N/2+Math.cos(a)*d,y=N/2+Math.sin(a)*d*.94,len=11+r()*10,w=len*(.38+r()*.14),k=i/1300,sh=.55+.5*k+.18*(r()-.5)-(y-N/2)/N*.35;
+    const c0=G[Math.floor(r()*G.length)];g.save();g.translate(x,y);g.rotate(r()*6.28);g.fillStyle=`rgb(${Math.min(255,c0[0]*sh)|0},${Math.min(255,c0[1]*sh)|0},${Math.min(255,c0[2]*sh)|0})`;
+    g.beginPath();g.ellipse(0,0,len/2,w/2,0,0,7);g.fill();g.strokeStyle=`rgba(${Math.min(255,c0[0]*sh*1.35)|0},${Math.min(255,c0[1]*sh*1.3)|0},${Math.min(255,c0[2]*sh*1.2)|0},.55)`;g.lineWidth=.8;g.beginPath();g.moveTo(-len/2+1,0);g.lineTo(len/2-1,0);g.stroke();
+    if(k>.6&&r()<.5){g.fillStyle='rgba(255,255,235,.16)';g.beginPath();g.ellipse(-len*.1,-w*.15,len*.28,w*.2,0,0,7);g.fill()}g.restore()}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;return t})();
+const bushMat=windShader(vc({map:BUSHT,alphaTest:.5,roughness:.8,envMapIntensity:.3,side:THREE.DoubleSide,color:C('#ffffff')}),2,.035,true);
+const bushDepth=windShader(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:BUSHT,alphaTest:.5,side:THREE.DoubleSide}),2,.035,true);
 
 /* ---------- falling leaves & blown litter ---------- */
 const LN=900,leafIM=new THREE.InstancedMesh((()=>{const g=new THREE.PlaneGeometry(.12,.12);return g})(),new THREE.MeshStandardMaterial({map:oneLeaf,alphaTest:.5,side:THREE.DoubleSide,roughness:.8}),LN);

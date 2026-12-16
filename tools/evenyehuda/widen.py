@@ -47,15 +47,22 @@ WID = [(c, g) for c, g in ROADS if NRW[c] != RW[c]]
 print('roads', len(ROADS), 'widened', len(WID))
 BLD = unary_union([Polygon(dec(b[8])).buffer(0) for b in D['B']])
 BLDb = BLD.buffer(.6)
+# v84.1: keep the old street edges around the two centres' plazas (Karaso B1115 is drawn 1.12x bigger in game; plaza = min rect + 7.5 m)
+from shapely import affinity
+EXL = []
+for bi, s_ in ((1115, 1.12), (1267, 1.0)):
+    g = Polygon(dec(D['B'][bi][8])).buffer(0); g = affinity.scale(g, s_, s_, origin=g.centroid)
+    EXL.append(g.minimum_rotated_rectangle.buffer(8.5, join_style=2))
+EX = unary_union(EXL)
 ASPH = unpolys(D['RA']); SW = unpolys(D['SW'])
 print('asphalt', round(ASPH.area), 'sidewalk', round(SW.area))
-add = unary_union([g.buffer(NRW[c]/2, cap_style=1, join_style=1, quad_segs=3) for c, g in WID]).difference(BLDb)
+add = unary_union([g.buffer(NRW[c]/2, cap_style=1, join_style=1, quad_segs=3) for c, g in WID]).difference(BLDb).difference(EX)
 ASPH2 = ASPH.union(add).simplify(.3)
 bands = []
 for c, g in WID:
     old = g.buffer(RW[c]/2+2.3, cap_style=2, join_style=2).difference(g.buffer(RW[c]/2, cap_style=2, join_style=2))
     if old.area < 1: continue
-    if SW.intersection(old).area > .3*old.area: bands.append(g.buffer(NRW[c]/2+2.3, cap_style=2, join_style=2))
+    if SW.intersection(old).area > .3*old.area: bands.append(g.buffer(NRW[c]/2+2.3, cap_style=2, join_style=2).difference(EX))
 print('streets with sidewalks', len(bands))
 SW2 = SW.union(unary_union(bands)).difference(ASPH2.buffer(.02)).difference(BLD.buffer(.2)).simplify(.3)
 D['RA'] = polys(ASPH2); D['SW'] = polys(SW2)

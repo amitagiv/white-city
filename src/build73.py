@@ -57,9 +57,9 @@ R = [
  ("c=r.car=newCar(CT[P.c.t]?P.c.t:'sedan',+P.x,+P.z,+P.h,{col:P.c.col,keep:true});c.remote=true;", "c=r.car=newCar(CT[P.c.t]?P.c.t:'sedan',+P.x,+P.z,+P.h,{col:P.c.col,keep:true});c.remote=true;if(P.c.t==='bus')try{dressBus(c,+P.c.bo||0)}catch(e){}"),
  ("c.vf=+P.sp||0}", "c.vf=+P.sp||0;if(window.SEAT)SEAT.ownerPost(r,h,c,P)}"),
  ("גרסה 83 · הקרקע עצמה היא דשא צפוף · אי אפשר לעבור דרך גדרות וחומות · דמויות מפורטות יותר · ",
-  "גרסה 84 · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · "),
- ("textContent='גרסה 83 · עולם פתוח", "textContent='גרסה 84 · עולם פתוח"),
- ("vb.textContent='גרסה 83'", "vb.textContent='גרסה 84'"),
+  "גרסה 84.1 · קרסו מתוקן · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · "),
+ ("textContent='גרסה 83 · עולם פתוח", "textContent='גרסה 84.1 · עולם פתוח"),
+ ("vb.textContent='גרסה 83'", "vb.textContent='גרסה 84.1'"),
 ]
 for fn in sys.argv[1:]:
     s = open(fn, encoding='utf8').read()

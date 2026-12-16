@@ -319,7 +319,7 @@ const EYC=(()=>{
     const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
     const xg=new Map();for(const q of XW){const k=jk(q[0],q[1]);if(!xg.has(k))xg.set(k,[]);xg.get(k).push(q)}for(const q of INF)if(q.c==='bus_stop'){const k=jk(q.x,q.z);if(!xg.has(k))xg.set(k,[]);xg.get(k).push([q.x,q.z,1])}
     const nearX=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=xg.get(jk(x+a*25,z+c*25));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<(q[2]?13:11))return true}return false};
-    const noPark=(x,z)=>nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>R.w>=10&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
+    const noPark=(x,z)=>inPlz(x,z)||nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>R.w>=10&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
     // parking bays: one side of the residential streets (both on wide ones), 5.6 m bays, not in front of a driveway/door, never where the curb is red-white
     {const PR=new Set(['residential','unclassified','living_street']),BAYL=5.6;let nb=0;
       ROADS.forEach((R,ri)=>{if(!PR.has(R.cls))return;const side=hs(ri*.37,ri*1.91)<.5?1:-1;
@@ -534,6 +534,8 @@ const EYC=(()=>{
   const capT=LITE?4500:15000;
   function polyArea(P){let a=0;for(let i=0,j=P.length-1;i<P.length;j=i++)a+=(P[j][0]+P[i][0])*(P[j][1]-P[i][1]);return Math.abs(a)/2}
   function bbox(P){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}return[x0,x1,z0,z1]}
+  // v84.1: the plazas of מרכז קרסו and קניון ההדרים stay free of street lamps, street trees and parking (same area as the plaza paving in ey3d)
+  function inPlz(x,z){if(!inPlz.R)inPlz.R=[1115,1267].map(i=>BL[i]&&minRect(BL[i].P)).filter(Boolean);for(const r of inPlz.R){const dx=x-r.cx,dz=z-r.cz,ca=Math.cos(r.ang),sa=Math.sin(r.ang),u=dx*ca+dz*sa,v=-dx*sa+dz*ca;if(Math.abs(u)<r.w/2+8.5&&Math.abs(v)<r.d/2+8.5)return true}return false}
   function minRect(P){let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ang=Math.atan2(c[1]-a[1],c[0]-a[0]),ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
       for(const q of P){const u=q[0]*ca+q[1]*sa,v=-q[0]*sa+q[1]*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const A=(u1-u0)*(v1-v0);if(!best||A<best.A){const cu=(u0+u1)/2,cv=(v0+v1)/2;best={A,ang,w:u1-u0,d:v1-v0,cx:cu*ca-cv*sa,cz:cu*sa+cv*ca}}}return best}
   function scatter(P,dens,fn,maxN){const[x0,x1,z0,z1]=bbox(P),A=polyArea(P),n=Math.min(maxN||1e9,Math.round(A*dens));let k=0,tries=0;while(k<n&&tries<n*4){tries++;const x=rr(x0,x1),z=rr(z0,z1);if(!pip(P,x,z))continue;if(fn(x,z)!==false)k++}}
@@ -552,7 +554,7 @@ const EYC=(()=>{
       if(l.c==='school'&&A>600)fenceUV(P,2.1,fenceMat,'fbar');
       else if(l.c==='park'||l.c==='garden'||l.c==='village_green'||l.c==='recreation_ground'||l.c==='dog_park'){
         scatter(P,1/150,(x,z)=>{if(!free(x,z,2))return false;if(TREES.length>capT)return false;(hs(x,z)<.18?PALMS:TREES).push(hs(x,z)<.18?[x,z,rr(.85,1.2),meshY(x,z)]:[x,z,rr(.75,1.25)])},400);
-        scatter(P,1/700,(x,z)=>{if(!free(x,z,1.5))return false;BENCH.push([x,z,rr(0,PI*2),meshY(x,z)])},30);scatter(P,1/500,(x,z)=>{if(!free(x,z,1))return false;LAMPS.push([x,z,meshY(x,z),rr(0,6)])},20);
+        scatter(P,1/700,(x,z)=>{if(!free(x,z,1.5))return false;BENCH.push([x,z,rr(0,PI*2),meshY(x,z)])},30);scatter(P,1/500,(x,z)=>{if(!free(x,z,1)||inPlz(x,z))return false;LAMPS.push([x,z,meshY(x,z),rr(0,6)])},20);
         if(l.c==='dog_park')fenceUV(P,1.3,meshFenceMat,'fmesh')}
       else if(l.c==='forest'||l.c==='wood'){scatter(P,1/75,(x,z)=>{if(mask(x,z)&15)return false;if(TREES.length>capT)return false;TREES.push([x,z,rr(.85,1.45)])},LITE?400:2500)}
       else if(l.c==='nature_reserve'||l.c==='scrub'){scatter(P,1/260,(x,z)=>{if(mask(x,z)&15)return false;if(TREES.length>capT)return false;TREES.push([x,z,rr(.7,1.2)])},LITE?200:900);scatter(P,1/90,(x,z)=>{if(mask(x,z)&15)return false;BUSH.push([x,meshY(x,z)+.3,z,rr(.6,1.3)])},LITE?300:1500)}
@@ -597,7 +599,7 @@ const EYC=(()=>{
       const r_=rnd();if(r_<.16)PALMS.push([x,z,rr(.8,1.15),meshY(x,z)]);else if(r_<.3)FLOW.push([x,meshY(x,z),z,rr(.7,1.2)]);else TREES.push([x,z,rr(.55,1.05)])}
     for(let k=0;k<3;k++){const a=rr(0,PI*2),d=R+rr(1.2,3),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(free(x,z,.8))BUSH.push([x,meshY(x,z)+.3,z,rr(.45,.85)])}}
   for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.w>=10;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
-        for(let t=acc;t<L;t+=main?13:11){const x=a[0]+dx*t+nx*(R.w/2+1.5),z=a[1]+dz*t+nz*(R.w/2+1.5);if(!inTown(x,z)||!(mask(x,z)&2)||mask(x,z)&5)continue;
+        for(let t=acc;t<L;t+=main?13:11){const x=a[0]+dx*t+nx*(R.w/2+1.5),z=a[1]+dz*t+nz*(R.w/2+1.5);if(!inTown(x,z)||!(mask(x,z)&2)||mask(x,z)&5||inPlz(x,z))continue;
           if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.25)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}
           if(hs(x*2,z)<.22)LAMPS.push([x+nx*.4,z+nz*.4,meshY(x,z)+.17,Math.atan2(-nx,-nz)])}acc=0}}}
   // v73: thick hedges and shrubs along the property lines behind the sidewalks (street photos: HaHadarim, the moshava lanes)

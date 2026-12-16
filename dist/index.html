@@ -4541,6 +4541,31 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const brickT=ctex(brickC,true);
   const dirtT=ctex(noiseC(256,['#8a7152','#9b805e','#a88d68','#b39a74'],7,5,22),true);
   const detC=noiseC(256,['#6e6e6e','#7f7f7f','#8f8f8f','#9b9b9b','#8a8a8a'],9,6,30),detT=ctex(detC,true);detT.encoding=THREE.LinearEncoding;
+  // v81: textured garden walls (world-space triplanar plaster / Jerusalem stone / leaves), real railings and slat fences (alpha-cut), soft soil fringes where paving meets grass
+  const triMat=(map,key,sc,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({map,vertexColors:true,roughness:.9,envMapIntensity:.35},o||{}));
+    m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vTW;varying vec3 vTN;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvTW=(modelMatrix*vec4(transformed,1.0)).xyz;vTN=normalize(mat3(modelMatrix)*objectNormal);');
+      s.fragmentShader='varying vec3 vTW;varying vec3 vTN;\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec3 tan_=abs(vTN);vec2 tuv=tan_.y>.6?vTW.xz:(tan_.x>tan_.z?vTW.zy:vTW.xy);diffuseColor*=mapTexelToLinear(texture2D(map,tuv*${sc.toFixed(3)}));}`)};
+    m.customProgramCacheKey=()=>'eytri'+key;return m};
+  const gwPlC=(()=>{const c=noiseC(256,['#e2dfd8','#f1efea','#d8d4cb','#ebe8e1'],16,5,40),g=c.getContext('2d');
+    for(let i=0;i<1600;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.12)';g.fillRect(Math.random()*256,Math.random()*256,1.4,1.4)}
+    for(let i=0;i<26;i++){g.fillStyle='rgba(70,60,50,.07)';g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*4,30+Math.random()*110)}
+    g.strokeStyle='rgba(60,55,50,.4)';g.lineWidth=.8;for(let i=0;i<6;i++){let x=Math.random()*256,y=Math.random()*256;g.beginPath();g.moveTo(x,y);for(let k=0;k<9;k++){x+=(Math.random()-.5)*16;y+=Math.random()*11;g.lineTo(x,y)}g.stroke()}
+    for(let i=0;i<10;i++){const x=Math.random()*256,y=Math.random()*256,r=6+Math.random()*16,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(120,110,90,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}return c})();
+  const gwStC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#9d927e';g.fillRect(0,0,256,256);
+    for(let r=0;r<8;r++){const y=r*32;let x=-Math.random()*70;while(x<256){const w=52+Math.random()*46,t=.86+Math.random()*.2,col=`rgb(${236*t|0},${222*t|0},${190*t|0})`;g.fillStyle=col;for(const o of[0,256,-256])g.fillRect(x+o+1.6,y+1.6,w-3.2,28.8);x+=w}}
+    const n=noiseC(256,['#ffffff','#e9e4da','#d4cdbf','#f7f3ec'],22,5,26);g.globalCompositeOperation='multiply';g.globalAlpha=.6;g.drawImage(n,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    for(let i=0;i<2600;i++){g.fillStyle=Math.random()<.5?'rgba(90,80,60,.16)':'rgba(255,250,240,.16)';g.fillRect(Math.random()*256,Math.random()*256,1.2,1.2)}return c})();
+  const gwLfC=noiseC(256,['#2e4a20','#3f5f2a','#557636','#6c8a44','#3a5526'],24,5,40);
+  const railC=(()=>{const c=cvs(128),g=c.getContext('2d');g.clearRect(0,0,128,128);for(let k=0;k<10;k++){const x=k*12.8+4;g.fillStyle='#f4f4f4';g.fillRect(x,0,3.4,128);g.fillStyle='#b9b9b9';g.fillRect(x+2.4,0,1,128)}
+    g.fillStyle='#f4f4f4';g.fillRect(0,3,128,7);g.fillRect(0,116,128,7);g.fillStyle='#c2c2c2';g.fillRect(0,9,128,1.2);g.fillRect(0,122,128,1.2);return c})();
+  const slatC=(()=>{const c=cvs(128),g=c.getContext('2d');g.clearRect(0,0,128,128);const n=9,ph=128/n;for(let k=0;k<n;k++){const y=k*ph+1.3,h=ph-2.8;g.fillStyle='#ececec';g.fillRect(0,y,128,h);
+      for(let i=0;i<6;i++){g.fillStyle=`rgba(0,0,0,${.05+Math.random()*.08})`;g.fillRect(0,y+Math.random()*h,128,.8)}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,y,128,1);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,y+h-1,128,1)}return c})();
+  const cutMat=(c,o)=>{const t=ctex(c,true),m=new THREE.MeshStandardMaterial(Object.assign({map:t,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true,roughness:.5,metalness:.35,envMapIntensity:.5},o||{}));
+    m.userData.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.45});return m};
+  const gwPMat=triMat(ctex(gwPlC,true),'p',.5),gwSMat=triMat(ctex(gwStC,true),'s',.5,{roughness:.85}),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
+  const railMat=cutMat(railC),slatMat=cutMat(slatC,{metalness:.1,roughness:.7});
+  // fake round 'panel' for railings and slats: a double-sided quad along a line, texture height = panel height, uw = metres per texture tile
+  function panel(L,x0,z0,x1,z1,y0,h,col,uw){const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
   // facade tiles: one bay (3.4 m) x one floor (3.05 m); vertex colours tint the plaster
   function facade(kind){const W=256,H=256,c=cvs(W,H),g=c.getContext('2d');
     const base=kind==='stone'?['#d9cdb3','#e3d8c0','#cfc2a6']:kind==='ind'?['#c9ccce','#d6d8d9','#bfc3c6']:['#f4f2ee','#fbfaf7','#ecebe6'];
@@ -4621,7 +4646,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const roofTileMat=new THREE.MeshStandardMaterial({map:roofTileT,bumpMap:window.__MT0==='1'?null:roofTileT,bumpScale:.035,color:new THREE.Color(.86,.8,.78),vertexColors:true,roughness:.75,envMapIntensity:.45});
   const roofFlatMat=new THREE.MeshStandardMaterial({map:roofFlatT,vertexColors:true,roughness:.92,envMapIntensity:.35});
   const vcm=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.4},o));
-  const detMat=vcm({}),metMat=vcm({roughness:.45,metalness:.5});
+  const detMat=triMat(ctex(gwPlC,true),'d',.5,{roughness:.85,envMapIntensity:.4}),metMat=vcm({roughness:.45,metalness:.5});// v81: every detail box gets plaster grain
   const glassMat=new THREE.MeshStandardMaterial({color:C('#2c3a44'),roughness:.06,metalness:.5,envMapIntensity:1.3});try{XENV.push(glassMat)}catch(e){}
   // ---------------------------------------------------------------- fast geometry batches (per 400 m tile)
   const TS=400,tileK=(x,z)=>Math.floor((x-B[0])/TS)*100+Math.floor((z-B[2])/TS);
@@ -4694,6 +4719,23 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
         for(const q of[a,c,b]){const key=Math.round(q[0]*40)*1e7+Math.round(q[1]*40);let k=vm.get(key);if(k===undefined){k=G.v(q[0],meshY(q[0],q[1])+lift,q[1],0,1,0,col,q[0]/uvS,q[1]/uvS);vm.set(key,k)}ix.push(k)}if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])G.tri(ix[0],ix[1],ix[2])};
       for(const t of tris){const a=pts[t[0]],b=pts[t[1]],c=pts[t[2]];emit([a.x,a.y],[b.x,b.y],[c.x,c.y],0)}}}
   surface(RA,.07,'asph',WHITE,7);surface(RDp,.05,'dirt',WHITE,6);surface(RPp,.11,'paver',WHITE,4);surface(SWp,.17,'walk',WHITE,2);
+  // v81: soft soil / dust / gravel fringe where a sidewalk, paving or a road without kerb meets grass or soil (no more razor-sharp edges)
+  const fringeMat=(()=>{const N=256,c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,n=WILD.fbmT(N,5,5),n2=WILD.fbmT(N,3,24);
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,v=1-j/(N-1),t=.38+.55*n[k],a=Math.max(Math.min(1,Math.max(0,(t-v)/.2)),Math.max(0,1-(v-.2)*3.5))*Math.min(1,(1-v)/.12)*Math.min(1,.3+v*3.5*(.6+.6*n2[k])),s=.8+.4*n2[k]+(Math.random()-.5)*.3;
+      d[k*4]=Math.min(255,150*s);d[k*4+1]=Math.min(255,141*s);d[k*4+2]=Math.min(255,124*s);d[k*4+3]=255*Math.min(1,a)*.92}
+    g.putImageData(im,0,0);const t=ctex(c,true);t.wrapT=THREE.ClampToEdgeWrapping;
+    return new THREE.MeshStandardMaterial({map:t,vertexColors:true,transparent:true,depthWrite:false,roughness:1,envMapIntensity:.2,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})})();
+  {const FRW=1.25,FRS=window.__MT0==='1'?8:5,pipP=(poly,x,z)=>{let c=false;for(const r of poly)if(r.length>2&&pip(r,x,z))c=!c;return c};let nF=0;
+    const fringe=(polys,lift,col,bad)=>{for(const poly of polys)for(const r of poly){if(r.length<3)continue;
+      let li=0,ll=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ll){ll=l;li=i}}if(ll<.3)continue;
+      const a0=r[li],b0=r[(li+1)%r.length],ex=(b0[1]-a0[1])/ll,ez=-(b0[0]-a0[0])/ll,sg=pipP(poly,(a0[0]+b0[0])/2+ex*.05,(a0[1]+b0[1])/2+ez*.05)?-1:1;
+      let ua=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=uz*sg,nz=-ux*sg,n=Math.max(1,Math.ceil(L/FRS));
+        for(let k=0;k<n;k++){const x0=a[0]+ux*L*k/n,z0=a[1]+uz*L*k/n,x1=a[0]+ux*L*(k+1)/n,z1=a[1]+uz*L*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,l=L/n;
+          const m1=mask(mx+nx*1.3,mz+nz*1.3),m2=mask(mx+nx*2.2,mz+nz*2.2);if(bad(m1,m2)){ua+=l;continue}
+          const e=.15,ox0=x0-ux*e,oz0=z0-uz*e,ox1=x1+ux*e,oz1=z1+uz*e,G=tb(mx,mz,'fringe'),U0=ua/4,U1=(ua+l)/4;
+          G.quad([ox0-nx*.3,meshY(x0,z0)+lift+.006,oz0-nz*.3],[ox1-nx*.3,meshY(x1,z1)+lift+.006,oz1-nz*.3],[ox1+nx*FRW,meshY(ox1+nx*FRW,oz1+nz*FRW)+.04,oz1+nz*FRW],[ox0+nx*FRW,meshY(ox0+nx*FRW,oz0+nz*FRW)+.04,oz0+nz*FRW],0,1,0,col,[U0,0,U1,0,U1,1,U0,1]);ua+=l;nF++}}}};
+    fringe(SWp,.17,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));fringe(RPp,.11,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));
+    fringe(RA,.07,C('#aaa49a'),(a,b)=>(a|b)&6||(a&b&1));fringe(RDp,.05,C('#cdb898'),(a,b)=>(a|b)&5||(a&b&2));console.log('EY fringe',nF)}
   // curbs on every sidewalk edge: grey, red-white near junctions (no parking), blue-white in the centre
   {const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
     const nearJ=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=jg.get(jk(x+a*25,z+c*25));if(L)for(const j of L)if(Math.hypot(j[0]-x,j[1]-z)<15)return true}return false};
@@ -4710,12 +4752,17 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
         for(let t=0;t<L;t+=1){const g=(s+t)%9;if(g<4.5&&s+t>10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}}
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
-    for(const j of JUN){if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;
+    // v81: crosswalks only where Even Yehuda has them: junctions on the main streets, with a sidewalk at both ends, at least 45 m from the next junction's crossings
+    const MAINC=new Set(['trunk','primary','secondary','tertiary']),ZB=new Map(),zk=(x,z)=>Math.floor(x/45)*100000+Math.floor(z/45);let nZ=0,nZ0=0,ji=0;
+    const nearZ=(x,z,id)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=ZB.get(zk(x+a*45,z+c*45));if(L)for(const p of L)if(p[2]!==id&&Math.hypot(p[0]-x,p[1]-z)<45)return true}return false};
+    for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
+      if(!L.some(q=>q.R.w>=8||MAINC.has(q.R.cls)))continue;
       for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
         // v80: span the real asphalt (probe the road raster to both kerbs) instead of the nominal OSM width
         if(!(mask(cx,cz)&1))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<4)continue;
+        {let oL=false,oR=false;for(let e=.5;e<3.1;e+=.5){if(mask(cx+dz*(sL+e),cz-dx*(sL+e))&2)oL=true;if(mask(cx-dz*(sR+e),cz+dx*(sR+e))&2)oR=true}if(!oL||!oR||nearZ(cx,cz,ji))continue;const k=zk(cx,cz);if(!ZB.has(k))ZB.set(k,[]);ZB.get(k).push([cx,cz,ji]);nZ++}
         for(let s=-sL+.6;s<sR-.4;s+=1){const x=cx-dz*s,z=cz+dx*s;const G=tb(x,z,'mark'),hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5,Y=(px,pz)=>[px,meshY(px,pz)+.115,pz];
-          G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}}}}
+          G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}}}console.log('EY crosswalks',nZ,'of',nZ0,'junction approaches')}
   // ---------------------------------------------------------------- buildings
   const WALLC={res:['#ebe6dc','#e4dccb','#eee5d4','#ddd4c2','#f1eee7','#dfd2b9','#d9d5cc','#e8dcc5','#d7d3cd','#cfccc4','#e6d8bd'],stone:['#f2ece0','#ebe2cf'],apt:['#efebe3','#e6e1d6','#f3efe6','#e9e2d2'],
     sch:['#e8d9b4','#e9e4d6','#ddd3bd'],modp:['#ffffff'],aptS:['#ffffff','#f6f1e6','#fbf7ef'],com:['#ffffff','#f6f1e6'],pub:['#ffffff','#f8f3e9'],mod:['#f6f6f3','#eeeeea','#e6e6e2','#dcdedc','#ecebe6','#d2d5d4','#c9cccc'],modw:['#ffffff'],tus:['#eedfbf','#e8d3ad','#efe2c9','#e4cca2','#ead8b6','#f1e6cf'],old:['#f1eee6','#e9e2d3','#e3dbc9','#ece5d6'],sch2:['#ffffff','#f7f4ec'],ais:['#e6d6b8','#dfcfae'],kg:['#f6f1e4'],off:['#d9dcdc','#e7e4dc'],shop:['#ece8df'],ind:['#c9ced1','#b8bfc4','#d8d6d0','#a9b3b9','#e1e3e2','#9ea7ad'],gh:['#ffffff'],plain:['#d8d2c4','#c9c3b4','#e2ddd0']};
@@ -4850,23 +4897,32 @@ const EYBIZ={"S":[[1650,"Power Club Fitness Center","gym","#0d0d0d","#c6ff00","�
   const HQW=[];// v76: hedges are real bushes (leafy instanced shrubs), not flat green boxes
   {const DG=new Map(),dk=(x,z)=>Math.floor(x/10)*100000+Math.floor(z/10);for(const b of BL){const k=dk(b.door[0],b.door[1]);if(!DG.has(k))DG.set(k,[]);DG.get(k).push(b)}
     const nearDoor=(x,z,r)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=DG.get(dk(x+a*10,z+c*10));if(L)for(const b of L){if(b.k==='house'||b.k==='kindergarten'||b.k==='apartments'){const dx=b.door[0]-x,dz=b.door[1]-z;if(dx*dx+dz*dz<r*r)return b}}}return null};
-    const TYP=[[C('#f2eee6'),1.15,null],[C('#d6c7a4'),.95,C('#4c6b32')],[C('#4f6f33'),1.45,null],[C('#e9e3d5'),.6,C('#3b3d3c')],[C('#cbb994'),1.25,null],[C('#f4f1ea'),.8,C('#5a7a3a')]];
-    const STEP=LITE?3.2:2.2;let nW=0;
+    // v81 boundary types seen on Even Yehuda streets: P plaster wall, S Jerusalem stone; cap = coping; rail/slat = metal railing or wood/aluminium slats on a plinth; hedge = bushes behind
+    const GT=[{w:'P',h:1.1,cap:1},{w:'S',h:.95,cap:1,hedge:1},{hedge:2},{w:'P',h:.55,cap:1,rail:.95},{w:'S',h:.42,slat:1.25,wood:1},{w:'P',h:.8,cap:1,hedge:1},{w:'S',h:.5,slat:1.1},{w:'S',h:.7,cap:1,rail:.75},{w:'S',h:.22,rail:1.25},{w:'P',h:.45,slat:1.3,wood:1}];
+    const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c'].map(C),ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
+    const STEP=LITE?3.2:2.2;let nW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
-      for(const sg of[-1,1]){let run=-1,typ=0;
+      for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
           for(let t=STEP/2;t<L;t+=STEP){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;
             let ok=inTown(x,z)&&!(mask(x,z)&13)&&!(mask(x-nx*.6,z-nz*.6)&1)&&!(mask(x+nx*.8,z+nz*.8)&9);
             const nb_=ok?nearB(x+nx*6,z+nz*6,16):null;if(ok&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'))ok=false;
-            const gate=ok&&nearDoor(x+nx*3,z+nz*3,4.2);if(gate){const dd=Math.hypot(gate.door[0]-x,gate.door[1]-z);}
-            if(ok&&gate){const gd=segD(gate.door[0],gate.door[1],[x-dx*STEP/2,z-dz*STEP/2],[x+dx*STEP/2,z+dz*STEP/2]);if(gd[0]<9&&Math.hypot(gd[1]-x,gd[2]-z)<STEP*.55){ok=false;// gate: posts + a metal gate
-                const G=tb(x,z,'det'),y=meshY(x,z)+.17,ry=Math.atan2(dx,dz);G.box(x,y,z,.1,1.3,1.6,ry,C('#2c2f31'));}}
+            const gate=ok&&nearDoor(x+nx*3,z+nz*3,4.2);
+            if(ok&&gate){const gd=segD(gate.door[0],gate.door[1],[x-dx*STEP/2,z-dz*STEP/2],[x+dx*STEP/2,z+dz*STEP/2]);if(gd[0]<9&&Math.hypot(gd[1]-x,gd[2]-z)<STEP*.55){ok=false;// gate: two stone pillars and a metal bar gate
+                const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
+                panel('rail',x-dx*h2,z-dz*h2,x+dx*h2,z+dz*h2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2);if(run>=0&&GT[typ].w)run=0}}
             if(!ok){run=-1;continue}
-            if(run<0){run=1;typ=Math.floor(hs(Math.round(x/7),Math.round(z/7))*TYP.length)}
-            const[col,h,top]=TYP[typ],G=tb(x,z,'wall'),y=meshY(x,z)+.15,ry=Math.atan2(nx,nz);
-            const HB=window.__MT0!=='1';
-            if(typ===2&&HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else G.box(x,y-.3,z,STEP+.05,h+.3,.24,ry,col,typ===2?C('#5a7d3b'):C('#d8d3c8'));
-            if(top){if(typ===3)G.box(x,y+h,z,STEP+.05,.7,.05,ry,top);else if(HB)HQW.push([x-nx*.2,y+h+.22,z-nz*.2,.55+hs(x,z+1)*.22]);else G.box(x-nx*.15,y+h,z-nz*.15,STEP+.05,.55,.55,ry,top)}nW++}}}}
+            if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=Math.floor(hh*GT.length);const h2=hs(Math.round(z/9),Math.round(x/5));cW=PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
+            const T=GT[typ],y=meshY(x,z)+.15,ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
+            if(T.hedge===2){if(HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else tb(x,z,'hedge').box(x,y-.3,z,STEP+.05,1.75,.7,ry,C('#ffffff'));nW++;continue}
+            const W=T.w==='S'?tb(x,z,'gwS'):tb(x,z,'gwP'),wc=T.w==='S'?cS:cW;W.box(x,y-.3,z,STEP+.05,T.h+.3,.24,ry,wc);
+            if(T.cap)tb(x,z,'gwS').box(x,y+T.h,z,STEP+.06,.07,.32,ry,STC[1]);
+            // pillars every third bay on the masonry walls
+            if(seg%3===1&&(T.cap||T.slat)){const ph=T.h+(T.rail||T.slat||0)+.12,px=x-dx*STEP/2,pz=z-dz*STEP/2;tb(px,pz,T.w==='S'||T.slat?'gwS':'gwP').box(px,y-.3,pz,.4,ph+.3,.4,ry,T.w==='S'?cS:cW);tb(px,pz,'gwS').box(px,y+ph,pz,.48,.08,.48,ry,STC[1])}
+            if(T.rail){const yb=y+T.h+(T.cap?.07:0);panel('rail',x0,z0,x1,z1,yb,T.rail,cR,1.2);if(seg%3!==1)tb(x,z,'det').box(x-dx*STEP/2,yb,z-dz*STEP/2,.06,T.rail,.06,ry,cR)}
+            if(T.slat){const yb=y+T.h;panel('slat',x0,z0,x1,z1,yb,T.slat,cR,2.4)}
+            if(T.hedge){if(HB)HQW.push([x+nx*.45,y+T.h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+T.h,z+nz*.4,STEP+.05,.5,.5,ry,C('#ffffff'))}
+            nW++}}}}
     console.log('EY walls',nW)}
   // ---------------------------------------------------------------- schools, parks, playgrounds, courts, pools, cemetery, forests
   const TREES=[],PALMS=[],BUSH=[],BENCH=[],LAMPS=[],ORCH=[],STONES=[],FLOW=[];
@@ -4878,14 +4934,13 @@ const EYBIZ={"S":[[1650,"Power Club Fitness Center","gym","#0d0d0d","#c6ff00","�
   function scatter(P,dens,fn,maxN){const[x0,x1,z0,z1]=bbox(P),A=polyArea(P),n=Math.min(maxN||1e9,Math.round(A*dens));let k=0,tries=0;while(k<n&&tries<n*4){tries++;const x=rr(x0,x1),z=rr(z0,z1);if(!pip(P,x,z))continue;if(fn(x,z)!==false)k++}}
   function fence(P,h,col,G,post){for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const ry=Math.atan2(c[0]-a[0],c[1]-a[1])+PI/2,n=Math.ceil(L/3);
       for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t;if(mask(x,z)&1)continue;const y=meshY(x,z);const g=G||tb(x,z,'fence');g.box(x,y,z,L/n,h,.05,ry,col);if(post!==false)tb(x,z,'det').box(x+(a[0]-c[0])/n/2,y,z+(a[1]-c[1])/n/2,.08,h+.05,.08,0,C('#3d4245'))}}}
-  const fenceMat=(()=>{const c=cvs(64),g=c.getContext('2d');g.clearRect(0,0,64,64);g.strokeStyle='#3b4144';g.lineWidth=3;for(let k=0;k<64;k+=16){g.beginPath();g.moveTo(k,0);g.lineTo(k,64);g.stroke()}g.lineWidth=4;g.beginPath();g.moveTo(0,4);g.lineTo(64,4);g.stroke();
-    const t=ctex(c,true);return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.5,metalness:.4,vertexColors:true})})();
+  const fenceMat=railMat;
   const meshFenceMat=(()=>{const c=cvs(128),g=c.getContext('2d');g.strokeStyle='#c4c9cb';g.lineWidth=1.1;for(let k=-128;k<256;k+=8){g.beginPath();g.moveTo(k,0);g.lineTo(k+128,128);g.stroke();g.beginPath();g.moveTo(k+128,0);g.lineTo(k,128);g.stroke()}
     g.fillStyle='rgba(196,201,203,.9)';g.fillRect(0,0,128,3);
     const t=ctex(c,true);return new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,roughness:.45,metalness:.6,vertexColors:true})})();
   function fenceUV(P,h,mat,list){for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const n=Math.ceil(L/3),[nx,nz]=[(c[1]-a[1])/L,-(c[0]-a[0])/L];
       for(let k=0;k<n;k++){const x0=a[0]+(c[0]-a[0])*k/n,z0=a[1]+(c[1]-a[1])*k/n,x1=a[0]+(c[0]-a[0])*(k+1)/n,z1=a[1]+(c[1]-a[1])*(k+1)/n;if(mask((x0+x1)/2,(z0+z1)/2)&1)continue;const y0=meshY(x0,z0),y1=meshY(x1,z1),G=tb(x0,z0,list);
-        G.quad([x0,y0,z0],[x1,y1,z1],[x1,y1+h,z1],[x0,y0+h,z0],nx,0,nz,WHITE,[0,0,L/n/1.2,0,L/n/1.2,h/1.2,0,h/1.2]);if(k===0)tb(x0,z0,'det').box(x0,y0,z0,.09,h+.05,.09,0,C('#3d4245'))}}}
+        const V=list==='fbar'?1:h/1.2,fc=list==='fbar'?C('#3a3f42'):WHITE;G.quad([x0,y0,z0],[x1,y1,z1],[x1,y1+h,z1],[x0,y0+h,z0],nx,0,nz,fc,[0,0,L/n/1.2,0,L/n/1.2,V,0,V]);if(k===0)tb(x0,z0,'det').box(x0,y0,z0,.09,h+.05,.09,0,C('#3d4245'))}}}
   const named=[];
   for(const l of LU){for(const p of l.polys){const P=p[0];if(P.length<3)continue;const A=polyArea(P);
       if(l.n&&inEY(P[0][0],P[0][1]))named.push({n:l.n,c:l.c,P});
@@ -5007,7 +5062,7 @@ const T=EYTR.t;{let w=0;for(const t of TREES)if(!inEY(t[0],t[1]))TREES[w++]=t;TR
       G.box(x,y+3.25,z,8.4,.06,6.4,ry,KC[nK%4]);{const sb=L(-2,1.2);G.box(sb[0],y,sb[1],2.6,.25,2.6,ry,C('#e8d6a8'))}
       const s1=L(2,-1);G.box(s1[0],y,s1[1],.5,1.6,2.6,ry,KC[(nK+1)%4]);const s2=L(2.6,1.4);G.box(s2[0],y,s2[1],1.2,.7,1.2,ry,KC[(nK+2)%4]);
       for(const[u0,v0,u1,v1]of[[-5,-4,5,-4],[5,-4,5,4],[-5,4,5,4]]){const p0=L(u0,v0),p1=L(u1,v1),mx=(p0[0]+p1[0])/2,mz=(p0[1]+p1[1])/2,ln=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);
-        G.box(mx,meshY(mx,mz),mz,ln,1.1,.06,Math.atan2(p1[0]-p0[0],p1[1]-p0[1])+PI/2,KC[(nK+3)%4])}nK++}
+        panel('rail',p0[0],p0[1],p1[0],p1[1],meshY(mx,mz),1.1,KC[(nK+3)%4],1.2)}nK++}
     // gas stations: canopy over pumps by the road, shop kiosk, price sign
     for(const p of D.P){if(p[0]!=='gas_station')continue;let x=B[0]+p[2]/10,z=B[2]+p[3]/10;if(!inEY(x,z))continue;const r=nearRoad(x,z,60,R=>DRIVE.has(R.cls));if(!r)continue;
       let nx=x-r.x,nz=z-r.z;const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;x=r.x+nx*(r.R.w/2+8);z=r.z+nz*(r.R.w/2+8);
@@ -5572,13 +5627,13 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
     dirt:new THREE.MeshStandardMaterial({map:dirtT,roughness:.97,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
     paver:new THREE.MeshStandardMaterial({map:brickT,roughness:.85,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
     walk:new THREE.MeshStandardMaterial({map:walkT,roughness:.85,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),
-    curb:vcm({roughness:.7}),mark:new THREE.MeshStandardMaterial({color:C('#ecebe4'),roughness:.6,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),
-    roofF:roofFlatMat,roofT:roofTileMat,det:detMat,wall:vcm({roughness:.9}),fbar:fenceMat,fmesh:meshFenceMat,courtS:vcm({roughness:.7,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
+    curb:triMat(ctex(gwStC,true),'c',.5,{roughness:.7}),mark:new THREE.MeshStandardMaterial({color:C('#ecebe4'),roughness:.6,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),
+    roofF:roofFlatMat,roofT:roofTileMat,det:detMat,wall:vcm({roughness:.9}),gwP:gwPMat,gwS:gwSMat,hedge:gwHMat,rail:railMat,slat:slatMat,fringe:fringeMat,fbar:fenceMat,fmesh:meshFenceMat,courtS:vcm({roughness:.7,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
     sail:new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.8}),fence:metMat};
   for(const k of FK)MATS['w_'+k]=wallMat[k];Object.assign(MATS,N3);
-  const DETK=new Set(['det','wall','fbar','fmesh','mark','curb','sail','fence']);
+  const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
-      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS';m.castShadow=sh&&name!=='curb';m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
+      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}
   console.log('EY built',Math.round(performance.now()-t0),'ms, buildings',BL.length,'obb',OBB.length,'tris',Math.round(tris/1000)+'k','trees',TREES.length,'palms',PALMS.length,'signs',SIGNS.length);
@@ -15044,7 +15099,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 80 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 81 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -15374,7 +15429,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 80';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 81';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -15450,4 +15505,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 80 · מרכז קרסו על הקרקע ובגודל האמיתי עם פאנלים סולאריים על הגג · מעברי חצייה וכבישים שלמים · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 81 · גדרות, מעקות וחומות אבן אמיתיות · מעבר רך בין מדרכה לדשא · מעברי חצייה רק בצמתים ראשיים · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

@@ -27,6 +27,19 @@ tr.hit td{background:#1d4a3a}
 <h1>GovMap → עיר לבנה</h1>
 <div class="mut">הדף הזה רץ רק בדפדפן שלך, מהכתובת amitagiv.github.io שאושרה ב-GovMap. המפתח נשמר רק במכשיר הזה (localStorage) ונשלח רק ל-GovMap. בקשה אחת בכל פעם, עם הפסקה של 2.5 שניות לפחות בין בקשות, ועצירה בכל שגיאה או תשובה איטית, כפי שהמרכז למיפוי ישראל ביקש.</div>
 
+<div class="card" style="border:2px solid var(--acc)">
+  <h2>הדרך הקלה: 2 צעדים</h2>
+  <ol style="margin:4px 0 8px;padding-inline-start:20px">
+    <li>פתח את <a href="https://www.govmap.gov.il" target="_blank" style="color:#8fe0b8">govmap.gov.il</a>, התחבר, היכנס ל<b>אזור האישי</b> ← לשונית <b>API</b>, והעתק את המפתח (הטוקן). הדבק אותו בתיבה כאן למטה.</li>
+    <li>לחץ על הכפתור הגדול. הדף ימצא לבד את השכבה הנכונה ויאסוף את הנתונים. אפשר להשאיר את הדף פתוח ולעשות דברים אחרים (כשעתיים וחצי). בסוף יופיע כפתור לשלוח את הקובץ.</li>
+  </ol>
+  <input id="tok2" type="password" placeholder="הדבק כאן את המפתח" autocomplete="off">
+  <button id="auto" style="width:100%;font-size:18px;padding:14px;margin:10px 0 4px">▶ עשה הכל בשבילי</button>
+  <div id="ast" style="font-size:16px;margin-top:6px"></div>
+  <button id="share" style="display:none;width:100%;font-size:18px;padding:14px">📤 שלח לי את הקובץ</button>
+  <div class="mut">אל תשלח את המפתח בצ'אט. הוא נשמר רק במכשיר הזה.</div>
+</div>
+<details><summary class="mut" style="cursor:pointer;margin:8px 0">מצב מתקדם (לא חובה)</summary>
 <div class="card">
   <h2>1 · מפתח API</h2>
   <div class="mut">את המפתח מוצאים באזור האישי ב-govmap.gov.il, בלשונית API.</div>
@@ -52,6 +65,7 @@ tr.hit td{background:#1d4a3a}
   <div id="prog" class="mut"></div>
 </div>
 
+</details>
 <div class="card"><h2>יומן</h2><div id="log"></div></div>
 <div class="mut">מקור הנתונים: המרכז למיפוי ישראל, GovMap. רק מספרים שנגזרים מהנתונים (כמו גובה וקומות) נכנסים למשחק.</div>
 </main>
@@ -92,19 +106,50 @@ async function pts(){if(PTS)return PTS;const r=await fetch('govmap_pts.json');PT
 function save(name,obj){const b=new Blob([JSON.stringify(obj)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 async function runAll(limit){const lay=$('lay').value.trim(),fl=$('fld').value.split(',').map(s=>s.trim()).filter(Boolean);if(!tok()||!lay)return log('חסר מפתח או מזהה שכבה');
   const g=await loadApi(),P=await pts(),N=$('scope').value==='town'?P.n:P.p.length,R=loadRes();R._meta={layer:lay,fields:fl,src:'GovMap / Survey of Israel',date:new Date().toISOString().slice(0,10)};
-  run=true;$('go').disabled=$('test').disabled=true;$('stop').disabled=false;let n=0,hits=0;
+  let out={hits:0,n:0,err:0};run=true;$('go').disabled=$('test').disabled=true;$('stop').disabled=false;let n=0,hits=0;
   const todo=P.p.slice(0,N).filter(p=>!(p[0] in R));const total=limit?Math.min(limit,todo.length):todo.length;log('מתחיל: '+total+' בניינים בשכבה '+lay);
   try{for(const[i,X,Y]of todo){if(!run||(limit&&n>=limit))break;
       const body={geometry:`POINT(${X} ${Y})`,radius:0,layers:[{name:lay,fields:fl}]};
-      let r,ms;try{[r,ms]=await call(()=>g.getLayerFeaturesByLocation(body,tok()))}catch(e){log('עצירה בבניין '+i+': '+(e&&e.message||e)+'. לחץ "התחל / המשך" מאוחר יותר.');break}
-      const F=r&&r.layers?Object.values(r.layers)[0]||[]:[];R[i]=F.map(f=>f.attributes);if(F.length)hits++;n++;
+      let r,ms;try{[r,ms]=await call(()=>g.getLayerFeaturesByLocation(body,tok()))}catch(e){log('עצירה בבניין '+i+': '+(e&&e.message||e)+'. לחץ "התחל / המשך" מאוחר יותר.');out.err=1;break}
+      const F=r&&r.layers?Object.values(r.layers)[0]||[]:[];R[i]=F.map(f=>f.attributes);if(F.length)hits++;n++;out.hits=hits;out.n=n;
       if(n%10===0||limit)LS.s(RK(),JSON.stringify(R));
       const done=Object.keys(R).length-1;$('bar').style.width=(100*done/N)+'%';$('prog').textContent=done+' / '+N+' · עם נתונים בסבב הזה: '+hits+' · '+Math.round(ms)+' ms';
       if(limit)log('בניין '+i+': '+JSON.stringify(R[i]).slice(0,300));
       if(ms>SLOW*.6){log('התשובות איטיות ('+Math.round(ms)+' ms) — מאט');await sleep(GAP*4)}
       await sleep(GAP);
       if(n%BATCH===0&&run){log('הפסקה של דקה אחרי '+n+' בקשות');await sleep(BREAK)}}}
-  finally{LS.s(RK(),JSON.stringify(R));run=false;$('go').disabled=$('test').disabled=false;$('stop').disabled=true;log('נעצר. נשמרו '+(Object.keys(R).length-1)+' בניינים במכשיר.')}}
+  finally{LS.s(RK(),JSON.stringify(R));run=false;$('go').disabled=$('test').disabled=false;$('stop').disabled=true;log('נעצר. נשמרו '+(Object.keys(R).length-1)+' בניינים במכשיר.')}return out}
+// ---- one button: find the layer, test it, run, share
+const ast=m=>{$('ast').textContent=m;log(m)};
+$('tok2').value=$('tok').value;$('tok2').oninput=()=>{$('tok').value=$('tok2').value.trim();LS.s('wc-gm-token',tok());showTok()};
+const PRI=[/גובה|גבה|height|elev/i,/קומ|floor|level/i,/מבנ|בניינ|בנינ|build|bldg/i,/תלת|3d/i];
+const score=l=>{const t=(l.name||'')+' '+(l.alias||'');let s=0;PRI.forEach((r,k)=>{if(r.test(t))s+=8-2*k});return s};
+const FHIT=/גוב|גבה|קומ|height|floor|level|elev|storey|stor/i;
+async function shareFile(){const R=loadRes(),name='govmap_'+($('lay').value.trim()||'layer')+'.json',b=new Blob([JSON.stringify(R)],{type:'application/json'});
+  try{const f=new File([b],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'GovMap עיר לבנה'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  save(name,R);ast('הקובץ ירד למכשיר ('+name+'). שלח לי אותו בצ\'אט (צרף קובץ).')}
+$('share').onclick=shareFile;
+$('auto').onclick=async()=>{if(!tok())return ast('קודם הדבק את המפתח בתיבה.');LS.s('wc-gm-token',tok());$('auto').disabled=true;
+  try{const g=await loadApi();
+    if(!LAYERS||!LAYERS.length){ast('מחפש שכבות…');const[r]=await call(()=>g.getPublicLayers(tok()));LAYERS=Array.isArray(r)?r:(r&&r.data)||[];LS.s('wc-gm-layers',JSON.stringify(LAYERS));drawLayers();await sleep(GAP)}
+    if(!LAYERS.length)return ast('GovMap לא החזיר שכבות. בדוק שהמפתח נכון ושהדף פתוח בכתובת amitagiv.github.io.');
+    let cand=LAYERS.filter(l=>score(l)>0).sort((a,b)=>score(b)-score(a)).slice(0,8);log('מועמדות: '+cand.map(l=>l.alias+' ('+l.name+')').join(', '));
+    if(!cand.length)return ast('לא מצאתי שכבת בניינים. שלח לי צילום מסך של היומן למטה.');
+    // fields of each candidate; the ones with height/floor fields first
+    const C=[];for(const l of cand){ast('בודק את השכבה "'+l.name+'"…');let F=[];try{const[r]=await call(()=>g.getLayerFilterFields(l.alias,tok()));F=((r&&r.data)||r||[]).filter(f=>f&&f.name)}catch(e){log('שדות '+l.alias+': '+(e&&e.message||e))}
+      const hf=F.filter(f=>FHIT.test(f.name+' '+(f.displayName||'')));C.push({l,F,hf});log(l.alias+': '+F.length+' שדות, גובה/קומות: '+hf.map(f=>f.name).join(','));await sleep(GAP)}
+    C.sort((a,b)=>(b.hf.length?1:0)-(a.hf.length?1:0)||score(b.l)-score(a.l));
+    for(const c of C){if(!c.F.length&&!c.hf.length)continue;$('lay').value=c.l.alias;$('fld').value=(c.hf.length?c.hf:c.F.slice(0,12)).map(f=>f.name).join(',');$('scope').value='town';
+      ast('מנסה 5 בניינים בשכבה "'+c.l.name+'"…');const t=await runAll(5);if(t.err)return ast('GovMap עצר את הבקשות. נסה שוב בעוד כמה דקות (הכל נשמר).');
+      if(t.hits){ast('מצאתי! שכבה "'+c.l.name+'". אוסף את כל הבניינים בעיר… השאר את הדף פתוח (המסך יכול להיכבות, אבל אל תסגור את הלשונית).');
+        try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
+        const o=await runAll(0);const R=loadRes(),done=Object.keys(R).length-1;
+        if(o.err||done<P_N())ast('נאספו '+done+' בניינים עד עכשיו. לחץ שוב על הכפתור הירוק כדי להמשיך מאותו מקום, או שלח לי את מה שיש.');else ast('סיימתי! '+done+' בניינים. לחץ "שלח לי את הקובץ" ושלח אותו בצ\'אט.');
+        $('share').style.display='block';return}
+      log('אין נתונים בשכבה '+c.l.alias+' בנקודות האלה, עובר לשכבה הבאה');LS.d(RK())}
+    ast('אף שכבה לא החזירה נתונים לבניינים. שלח לי צילום מסך של היומן למטה.');$('share').style.display='block'}
+  catch(e){ast('שגיאה: '+(e&&e.message||e)+'. שלח לי צילום מסך של המסך הזה.')}finally{$('auto').disabled=false}};
+const P_N=()=>PTS?PTS.n:3406;
 $('test').onclick=()=>runAll(5);$('go').onclick=()=>runAll(0);$('stop').onclick=()=>{run=false;log('עוצר אחרי הבקשה הנוכחית…')};
 $('dl').onclick=()=>{const R=loadRes();save('govmap_'+($('lay').value.trim()||'layer')+'.json',R)};
 $('reset').onclick=()=>{if(confirm('למחוק את התוצאות של השכבה הזאת מהמכשיר?')){LS.d(RK());$('bar').style.width='0';$('prog').textContent='';log('התוצאות נמחקו')}};

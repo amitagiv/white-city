@@ -24,7 +24,7 @@ const EYC=(()=>{
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
-  const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));
+  const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));window.__EYR=ROADS;
   const DRIVE=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street','service','unknown','motorway']);
   const SIDEW=new Set(['primary','secondary','tertiary','residential','unclassified','living_street']);
   const LU=D.L.map(l=>({c:LCL[l[0]],n:l[1]>=0?NM[l[1]]:null,polys:l[2].map(p=>p.map(dec))}));window.__EYLU=LU;
@@ -499,6 +499,11 @@ const EYC=(()=>{
       tb(mx,mz,'det').box(mx-nx*.04,y-.06,mz-nz*.04,w+.16,h+.12,.1,Math.atan2(nx,nz),C('#3a3d40'))}
     GS.forEach((G,a)=>{if(!G.p.length)return;const m=new THREE.Mesh(G.geo(),mats[a]);m.castShadow=false;m.receiveShadow=true;scene.add(m);DET.push(m)})}
   // ---------------------------------------------------------------- garden walls, hedges and gates along the sidewalks
+  // v91: what the KartaView street photos show on each side (reference only; labelled by eye): [x,z,dx,dz,left,right,cypress side,dist from centre]
+  const KVL=[[2619.4,-6700.4,-0.874,-0.485,"","S","",1050],[2604.2,-6708.8,-0.893,-0.449,"O","S","",1054],[2588.4,-6716.7,-0.902,-0.433,"O","Sr","",1057],[2572.4,-6724.3,-0.905,-0.426,"O","O","",1060],[2556.8,-6731.7,-0.886,-0.464,"P","","r",1063],[2541.1,-6739.9,-0.894,-0.447,"P","","r",1067],[2513.1,-6753.8,-0.901,-0.434,"Ph","H","r",1075],[2500.8,-6759.7,-0.894,-0.447,"H","","r",1079],[2488.6,-6765.8,-0.897,-0.441,"S","","r",1082],[2667.5,-6718.8,-0.456,0.890,"H","H","",1083],[2466.9,-6776.3,-0.897,-0.442,"P","","r",1089],[2449.3,-6785.0,-0.897,-0.443,"P","O","",1095],[2681.1,-6747.2,-0.430,0.903,"P","O","",1114],[2372.9,-6827.6,-0.999,-0.036,"","","r",1130],[2688.1,-6762.8,-0.410,0.912,"S","O","",1131],[2343.7,-6830.8,-0.932,-0.362,"","A","",1132],[2330.8,-6835.8,-0.815,-0.580,"","W","",1136],[3196.8,-6401.0,-0.154,0.988,"","O","",1138],[2396.6,-6835.7,-0.867,0.498,"","","r",1140],[2320.1,-6843.3,-0.678,-0.735,"P","A","",1144],[2402.9,-6842.9,-0.657,0.754,"","","r",1148],[2312.2,-6851.9,-0.678,-0.735,"P","A","",1152],[2700.1,-6788.7,-0.435,0.900,"P","O","",1160],[2292.8,-6871.2,-0.641,-0.768,"A","","",1171],[2285.3,-6880.1,-0.629,-0.777,"P","W","",1180],[2716.4,-6820.7,-0.456,0.890,"A","","",1196],[2263.1,-6907.6,-0.618,-0.786,"","H","l",1208],[2729.6,-6847.9,-0.437,0.899,"O","","",1226],[2247.0,-6927.7,-0.600,-0.800,"","P","",1229],[2236.5,-6941.6,-0.628,-0.778,"","P","",1243]];
+  const GTC={P:0,S:1,H:2,Pr:3,W:4,Ph:5,A:6,Sr:7};
+  // label of the boundary at (x,z): nearest photo within 30 m, side from its heading
+  function kvLab(x,z){let best=null,bd=900;for(const q of KVL){const ex=x-q[0],ez=z-q[1],d=ex*ex+ez*ez;if(d>=bd)continue;const s=(ex*-q[3]+ez*q[2])>0?q[5]:q[4];if(!s)continue;bd=d;best=s}return best}
   const HQW=[];// v76: hedges are real bushes (leafy instanced shrubs), not flat green boxes
   {const DG=new Map(),dk=(x,z)=>Math.floor(x/10)*100000+Math.floor(z/10);for(const b of BL){const k=dk(b.door[0],b.door[1]);if(!DG.has(k))DG.set(k,[]);DG.get(k).push(b)}
     const GATED=new Set(),gateDoor=(x,z,dx,dz,nx,nz)=>{for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++){const L=DG.get(dk(x+a*10,z+c*10));if(L)for(const b of L){if(b.k==='industrial'||b.k==='greenhouse'||GATED.has(b))continue;
@@ -507,7 +512,7 @@ const EYC=(()=>{
     // v81 boundary types seen on Even Yehuda streets: P plaster wall, S Jerusalem stone; cap = coping; rail/slat = metal railing or wood/aluminium slats on a plinth; hedge = bushes behind
     const GT=[{w:'P',h:1.1,cap:1},{w:'S',h:.95,cap:1,hedge:1},{hedge:2},{w:'P',h:.55,cap:1,rail:.95},{w:'S',h:.42,slat:1.25,wood:1},{w:'P',h:.8,cap:1,hedge:1},{w:'S',h:.5,slat:1.1},{w:'S',h:.7,cap:1,rail:.75},{w:'S',h:.22,rail:1.25},{w:'P',h:.45,slat:1.3,wood:1}];
     const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c'].map(C),ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
-    const STEP=LITE?3.2:2.2;let nW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
+    const STEP=LITE?3.2:2.2;let nW=0,nKV=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
       for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
@@ -519,8 +524,9 @@ const EYC=(()=>{
                 const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
                 {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
                 for(const s of[-1,1])obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1);if(run>=0&&GT[typ].w)run=0}}
+            const lab=ok?kvLab(x,z):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab])run=-1;
             if(!ok){run=-1;continue}
-            if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=Math.floor(hh*GT.length);const h2=hs(Math.round(z/9),Math.round(x/5));cW=PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
+            if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=lab?GTC[lab]:Math.floor(hh*GT.length);if(lab)nKV++;const h2=hs(Math.round(z/9),Math.round(x/5));cW=PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
             const T=GT[typ],y=meshY(x,z)+.15,ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
             {const top=T.hedge===2?y+1.3:y+T.h+(T.cap?.07:0)+(T.rail||T.slat||0);obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,y-1)}
             if(T.hedge===2){if(HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else tb(x,z,'hedge').box(x,y-.3,z,STEP+.05,1.75,.7,ry,C('#ffffff'));nW++;continue}
@@ -532,7 +538,7 @@ const EYC=(()=>{
             if(T.slat){const yb=y+T.h;panel('slat',x0,z0,x1,z1,yb,T.slat,cR,2.4)}
             if(T.hedge){if(HB)HQW.push([x+nx*.45,y+T.h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+T.h,z+nz*.4,STEP+.05,.5,.5,ry,C('#ffffff'))}
             nW++}}}}
-    console.log('EY walls',nW)}
+    console.log('EY walls',nW,'photo runs',nKV)}
   // ---------------------------------------------------------------- schools, parks, playgrounds, courts, pools, cemetery, forests
   const TREES=[],PALMS=[],BUSH=[],BENCH=[],LAMPS=[],ORCH=[],STONES=[],FLOW=[];
   const capT=LITE?4500:15000;
@@ -616,14 +622,21 @@ const EYC=(()=>{
     for(const b of BL){if(CY.length>=cap)break;if((b.k!=='house'&&b.k!=='apartments')||!inEY(b.cx,b.cz)||rc()>.3)continue;const n=1+Math.floor(rc()*2.6);
       for(let k=0;k<n;k++){const P=b.P[Math.floor(rc()*b.P.length)],vx=P[0]-b.cx,vz=P[1]-b.cz,vl=Math.hypot(vx,vz)||1,d=2.2+rc()*3,x=P[0]+vx/vl*d,z=P[1]+vz/vl*d;
         if(mask(x,z)&15||pip(b.P,x,z)||CY.some(q=>Math.abs(q[0]-x)<2&&Math.abs(q[2]-z)<2))continue;CY.push([x,meshY(x,z),z,9+rc()*6,.85+rc()*.55,rc()*6.28])}}
+    // v91: rows of cypresses where the street photos show them (on the verge/garden side 6-30 m ahead of the camera)
+    for(const q of KVL){if(!q[6])continue;const sg=q[6]==='r'?1:-1,nx=-q[3]*sg,nz=q[2]*sg;
+      for(let t=7+rc()*3;t<19;t+=6+rc()*5){const bx=q[0]+q[2]*t,bz=q[1]+q[3]*t;let o=1;while(o<16&&(mask(bx+nx*o,bz+nz*o)&3))o+=.3;if(o>=16)continue;o+=1.4+rc()*2.5;const x=bx+nx*o,z=bz+nz*o;
+        if(mask(x,z)&15||CY.some(c=>Math.abs(c[0]-x)<2&&Math.abs(c[2]-z)<2))continue;CY.push([x,meshY(x,z),z,10+rc()*6,.9+rc()*.5,rc()*6.28])}}
     const g=new THREE.IcosahedronGeometry(1,LITE?2:4),p=g.attributes.position,col=new Float32Array(p.count*3),hz=(x,y,z)=>{const v=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return v-Math.floor(v)};
     for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=(y+1)/2,pr=t<.12?.55+t*3.6:Math.pow(Math.max(0,1-t),.62)*1.05,rn=.86+.28*hz(Math.round(x*5),Math.round(y*9),Math.round(z*5));
-      x*=pr*rn;z*=pr*rn;p.setXYZ(i,x,.25+t*.97,z);const ao=(.55+.45*Math.min(1,Math.hypot(x,z)/Math.max(.05,pr)))*(.75+.25*t)*(rn*.9+.1);col[i*3]=.34*ao;col[i*3+1]=.46*ao;col[i*3+2]=.27*ao}
+      x*=pr*rn;z*=pr*rn;p.setXYZ(i,x,.25+t*.97,z);const ao=(.55+.45*Math.min(1,Math.hypot(x,z)/Math.max(.05,pr)))*(.75+.25*t)*(rn*.9+.1);col[i*3]=.09*ao;col[i*3+1]=.13*ao;col[i*3+2]=.065*ao}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
-    const G=g,M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,envMapIntensity:.25,map:detT});
-    const IM=new THREE.InstancedMesh(G,M,Math.max(1,CY.length)),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
+    const G=g,M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,envMapIntensity:.1,map:detT});
+    const XC=LITE?250:window.__MT0==='1'?400:1600,IM=new THREE.InstancedMesh(G,M,Math.max(1,CY.length+XC)),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
     CY.forEach((c,i)=>{q.setFromAxisAngle(ax,c[5]);sc.set(c[4],c[3],c[4]);ps.set(c[0],c[1]-.1,c[2]);mt.compose(ps,q,sc);IM.setMatrixAt(i,mt);solidCirc(c[0],c[2],.3,3)});
-    IM.count=CY.length;IM.castShadow=true;IM.receiveShadow=true;IM.name='ey_cypress';scene.add(IM);window.__EYCY=CY;console.log('EY cypresses',CY.length)}}catch(e){console.error('EY cypress',e)}
+    IM.count=CY.length;IM.castShadow=true;IM.receiveShadow=true;IM.name='ey_cypress';scene.add(IM);
+    // v91: the smallest aerial crowns in house gardens are cypresses on their real spots (called from the aerial tree pass)
+    let nA=0;window.__EYCYA=(x,z)=>{if(nA>=XC)return false;const b=nearB(x,z,16);if(rc()>.4)return false;if(!b||(b.k!=='house'&&b.k!=='apartments')||mask(x,z)&15||pip(b.P,x,z))return false;for(const[u,v]of[[4.5,0],[-4.5,0],[0,4.5],[0,-4.5]])if(mask(x+u,z+v)&3)return false;
+      const y=meshY(x,z);q.setFromAxisAngle(ax,rc()*6.28);const s=.9+rc()*.5;sc.set(s,9+rc()*6,s);ps.set(x,y-.1,z);mt.compose(ps,q,sc);IM.setMatrixAt(IM.count,mt);IM.count++;IM.instanceMatrix.needsUpdate=true;CY.push([x,y,z]);solidCirc(x,z,.3,3);nA++;return true};window.__EYCY=CY;console.log('EY cypresses',CY.length)}}catch(e){console.error('EY cypress',e)}
   for(const t of TREES)trees.push(t);for(const p of PALMS)palms.push(p);for(const q of BUSH)bushes.push(q);for(const q of SOL)solar.push(q);for(const q of ACS)acs.push(q);for(const q of TANKS)tanks.push(q);
   for(const q of BENCH)benches.push(q);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs

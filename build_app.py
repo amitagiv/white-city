@@ -80,7 +80,7 @@ def main():
     for d in ('rb', 'env', 'tex', 'models'):
         shutil.copytree(os.path.join(WWW, d), os.path.join(OUT, d))
     for f in os.listdir(SRC):
-        if f.endswith('.png') or f.endswith('.cmd') or f.endswith('.ps1') or f in ('download.html', 'diag.html'):
+        if f.endswith('.png') or f.endswith('.cmd') or f.endswith('.ps1') or f in ('download.html', 'diag.html', 'govmap.html', 'govmap_pts.json'):
             shutil.copy(os.path.join(SRC, f), OUT)
     ver = re.search(r'גרסה ([0-9.]+)', s)
     ver = (ver.group(1) if ver else 'x') + '-' + time.strftime('%Y%m%d%H%M%S')

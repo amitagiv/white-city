@@ -16,3 +16,4 @@ Every external source used to build the game world, what was taken, and what shi
 | Date | Requests | What | Result |
 |---|---|---|---|
 | 2026-12-15 | 1 | search-service probe | 401, API token required — stopped |
+| 2026-12-17 | 0 | API approved for amitagiv.github.io, client-side only (see permit file). Docs page www.govmap.gov.il/sites/api/index.html read once (no token, no data) | — |

@@ -511,7 +511,7 @@ const EYC=(()=>{
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
       for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
-          for(let t=STEP/2;t<L;t+=STEP){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;
+          for(let t=STEP/2;t<L;t+=STEP){let o_=R.w/2-1;{const bx=a[0]+dx*t,bz=a[1]+dz*t;while(o_<R.w/2+7&&(mask(bx+nx*o_,bz+nz*o_)&3))o_+=.25;o_=o_>=R.w/2+7?off:o_+.18}const x=a[0]+dx*t+nx*o_,z=a[1]+dz*t+nz*o_;
             let ok=inTown(x,z)&&!(mask(x,z)&13)&&!(mask(x-nx*.6,z-nz*.6)&1)&&!(mask(x+nx*.8,z+nz*.8)&9);
             const nb_=ok?nearB(x+nx*6,z+nz*6,16):null;if(ok&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'))ok=false;
             const gate=ok&&gateDoor(x,z,dx,dz,nx,nz);
@@ -611,6 +611,19 @@ const EYC=(()=>{
       if(hs(a[0]*.7+sg,a[1]*.9)>.42)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg,off=R.w/2+2.3+1.1;
       for(let t=1;t<L-1;t+=1.5){const x=a[0]+dx*t+nx*off,z=a[1]+dz*t+nz*off;if(!inTown(x,z)||mask(x,z)&13||mask(x-nx*.9,z-nz*.9)&9||nearB(x,z,2.5))continue;
         HQW.push([x,meshY(x,z)+.35,z,rr(.85,1.35)]);nH++}}}}}
+  // v90: Mediterranean cypresses (ברוש) in the gardens, like in almost every street photo of Even Yehuda: tall dark spindles
+  try{if(!window.__ULTRA){const CY=[],rc=(()=>{let s_=911;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})(),cap=LITE?300:window.__MT0==='1'?500:1800;
+    for(const b of BL){if(CY.length>=cap)break;if((b.k!=='house'&&b.k!=='apartments')||!inEY(b.cx,b.cz)||rc()>.3)continue;const n=1+Math.floor(rc()*2.6);
+      for(let k=0;k<n;k++){const P=b.P[Math.floor(rc()*b.P.length)],vx=P[0]-b.cx,vz=P[1]-b.cz,vl=Math.hypot(vx,vz)||1,d=2.2+rc()*3,x=P[0]+vx/vl*d,z=P[1]+vz/vl*d;
+        if(mask(x,z)&15||pip(b.P,x,z)||CY.some(q=>Math.abs(q[0]-x)<2&&Math.abs(q[2]-z)<2))continue;CY.push([x,meshY(x,z),z,9+rc()*6,.85+rc()*.55,rc()*6.28])}}
+    const g=new THREE.IcosahedronGeometry(1,LITE?2:4),p=g.attributes.position,col=new Float32Array(p.count*3),hz=(x,y,z)=>{const v=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return v-Math.floor(v)};
+    for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=(y+1)/2,pr=t<.12?.55+t*3.6:Math.pow(Math.max(0,1-t),.62)*1.05,rn=.86+.28*hz(Math.round(x*5),Math.round(y*9),Math.round(z*5));
+      x*=pr*rn;z*=pr*rn;p.setXYZ(i,x,.25+t*.97,z);const ao=(.55+.45*Math.min(1,Math.hypot(x,z)/Math.max(.05,pr)))*(.75+.25*t)*(rn*.9+.1);col[i*3]=.34*ao;col[i*3+1]=.46*ao;col[i*3+2]=.27*ao}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+    const G=g,M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,envMapIntensity:.25,map:detT});
+    const IM=new THREE.InstancedMesh(G,M,Math.max(1,CY.length)),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3(),ax=new THREE.Vector3(0,1,0);
+    CY.forEach((c,i)=>{q.setFromAxisAngle(ax,c[5]);sc.set(c[4],c[3],c[4]);ps.set(c[0],c[1]-.1,c[2]);mt.compose(ps,q,sc);IM.setMatrixAt(i,mt);solidCirc(c[0],c[2],.3,3)});
+    IM.count=CY.length;IM.castShadow=true;IM.receiveShadow=true;IM.name='ey_cypress';scene.add(IM);window.__EYCY=CY;console.log('EY cypresses',CY.length)}}catch(e){console.error('EY cypress',e)}
   for(const t of TREES)trees.push(t);for(const p of PALMS)palms.push(p);for(const q of BUSH)bushes.push(q);for(const q of SOL)solar.push(q);for(const q of ACS)acs.push(q);for(const q of TANKS)tanks.push(q);
   for(const q of BENCH)benches.push(q);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs

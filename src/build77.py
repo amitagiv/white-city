@@ -27,7 +27,7 @@ R = [
  ("Math.min(window.devicePixelRatio||1,window.__LITE?1:window.__MAC?1.2:1.6)", "Math.min(window.devicePixelRatio||1,window.__MIN?.85:window.__LITE?1:window.__MAC?1.2:1.6)"),
  ("window.__WCQ==='max'?2.6:2));if(tick.ft/tick.fn", "window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):2));if(tick.ft/tick.fn"),
  # no garden walls / hedge lines across shop fronts (they blocked the shop doors)
- ("if(ok&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'))ok=false;", "if(ok&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'||nb_.k==='commercial'||EYBIZB.has(nb_.i)))ok=false;"),
+ ("if(ok&&!frc&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'))ok=false;", "if(ok&&!frc&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'||nb_.k==='commercial'||EYBIZB.has(nb_.i)))ok=false;"),
  # lost graphics context: reload at most once in 3 minutes, never in a loop
  ("canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();", LOSTJS + "canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();"),
  ("location.reload();if(0){", "window.__wcLostReload();if(0){"),

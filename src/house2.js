@@ -213,7 +213,7 @@ function hscene(K,R,D,V){const mine=isMine(D);const M=mine?HOME.M:gen(D,rngH(hsh
 function collect(D,M){M.fam=[];const nd={hk:D.hk,k:D.k,kind:D.k,x:D.x,z:D.z,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,w:D.w,d:D.d,floors:D.floors,seed:D.seed,name:D.name,ey:D.ey};
   HOME={key:keyOf(D),D:nd,M,name:'הבית שלי'};saveHome();toast('🏠 הבית שלך!','לחץ H כדי לחזור הביתה מכל מקום · 🛠️ לעיצוב',5);INT.enter(nd,{f:0})}
 // v85.1: any house or flat you are standing in can be collected: a visible button (PC: H) instead of only a hidden E spot
-const ipD=()=>{const I=window.__INP;return I&&I.inside&&I.cur?I.cur.D:null};
+const ipD=()=>{const I=window.__INP;return I&&I.inside&&I.cur&&I.cur.MODE!=='shop'?I.cur.D:null};
 function canCollect(){if(!INTON&&ipD())return !isMine(ipD());if(!cur||!INTON||!cur.D)return false;const D=cur.D,V=cur.V||{};if(isMine(D))return false;
   if(D.k==='house')return true;if(D.k==='home'&&(V.a|0)>=0&&V.a!==undefined&&!V.mall)return true;return false}
 function collectHere(){if(!canCollect())return false;if(!INTON&&ipD()){const D=ipD();collect(D,gen(D,rngH(hsh(D.x*1.31,D.z*.77,3.3))));return true}const D=cur.D,V=cur.V||{};

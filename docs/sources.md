@@ -17,3 +17,4 @@ Every external source used to build the game world, what was taken, and what shi
 |---|---|---|---|
 | 2026-12-15 | 1 | search-service probe | 401, API token required — stopped |
 | 2026-12-17 | 0 | API approved for amitagiv.github.io, client-side only (see permit file). Docs page www.govmap.gov.il/sites/api/index.html read once (no token, no data) | — |
+| 2026-12-17 | 3 page views (~84 map tiles) | Public GovMap viewer opened on Even Yehuda (no token, no API), 2026 orthophoto, screenshots kept in data/raw/govmap/view (not committed); host basemaps.govmap.gov.il allowed by the owner | — |

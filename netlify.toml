@@ -1,0 +1,30 @@
+# The game's own website on Netlify. Netlify serves the ready-made docs/ folder
+# (made by build_app.py); there is nothing to build on Netlify's side.
+[build]
+  publish = "docs"
+  command = ""
+  # Only redeploy when the game itself changed (saves Netlify build credits).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- docs/ netlify.toml"
+
+# Page, service worker and follower count: always ask for the newest copy.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+[[headers]]
+  for = "/followers.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

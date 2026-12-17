@@ -15,6 +15,7 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
 
 - **GitHub is the home of the project:** `https://github.com/amitagiv/white-city` (public).
   - Play it at **https://amitagiv.github.io/white-city/**. GitHub Pages serves the `docs/` folder on `main`.
+  - **Own website (Netlify):** `netlify.toml` at the repo root makes Netlify publish `docs/` as-is (no build command; redeploys only when docs/ changes; no-cache headers for index.html, sw.js, followers.json). Amit connects the repo once in Netlify (Add new site → Import from Git → white-city, branch main); every push to main then goes live on the Netlify address too. After the address is known, regenerate `app_src/qr.png` for it.
   - `docs/` is the installable PWA. It holds index.html, a local three.min.js, the rb/env/tex assets, the manifest, icons and sw.js. `python build_app.py` regenerates it as an exact copy of `app/`. Never edit `docs/` by hand.
 - **Ship a change:**
   1. Edit `src/`.

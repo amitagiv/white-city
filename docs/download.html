@@ -75,7 +75,7 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
   <div class="card qr" id="desk">
     <h2>💻 במחשב? סרקו עם הטלפון</h2>
     <img src="qr.png" alt="QR לעיר לבנה">
-    <p class="note">amitagiv.github.io/white-city</p>
+    <p class="note" id="addr">amitagiv.github.io/white-city</p>
   </div>
 
   <p class="note" style="text-align:center">אחרי הפעם הראשונה המשחק נשמר בטלפון, ועדכונים מגיעים לבד.<br>עקבו באינסטגרם: כל עוקב חדש = בניין חדש בעיר 🏗️</p>
@@ -87,6 +87,7 @@ kbd{background:#0c2028;border-radius:6px;padding:1px 6px}
   var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;
   if(ios){document.getElementById('android').style.display='none';document.getElementById('desk').style.display='none'}
   else if(android){document.getElementById('ios').style.display='none';document.getElementById('desk').style.display='none';document.getElementById('play').className='btn alt'}
+  try{document.getElementById('addr').textContent=location.host+location.pathname.replace(/download\.html$/,'').replace(/\/$/,'')}catch(e){}
   if(standalone){st.innerHTML='<span class="ok">✔ המשחק כבר מותקן אצלך.</span>'}
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false;document.getElementById('play').className='btn alt'});

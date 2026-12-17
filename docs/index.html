@@ -4764,6 +4764,21 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
         const cx=(a[0]+b[0]+c[0])/3,cz=(a[1]+b[1]+c[1])/3,G=tb(cx,cz,name),vm=G.vm||(G.vm=new Map()),ix=[];
         for(const q of[a,c,b]){const key=Math.round(q[0]*40)*1e7+Math.round(q[1]*40);let k=vm.get(key);if(k===undefined){k=G.v(q[0],meshY(q[0],q[1])+lift,q[1],0,1,0,col,q[0]/uvS,q[1]/uvS);vm.set(key,k)}ix.push(k)}if(ix[0]!==ix[1]&&ix[1]!==ix[2]&&ix[0]!==ix[2])G.tri(ix[0],ix[1],ix[2])};
       for(const t of tris){const a=pts[t[0]],b=pts[t[1]],c=pts[t[2]];emit([a.x,a.y],[b.x,b.y],[c.x,c.y],0)}}}
+  // ---------------------------------------------------------------- v86: כפר הנוער הדסים, the school campus, from Amit's walk video
+  //  (entrance gate -> lawn path -> planters by the stone wall -> flagstone path -> steps -> herringbone plaza -> grey yard -> light-blue
+  //  prefabs -> the turquoise wall with the village sign -> the narrow path by the bar fence -> steps down -> the class).
+  //  This part runs before the road surfaces and the building loop: campus service lanes become brick paths (no asphalt, no traffic) and
+  //  the campus buildings get the colours, heights and kinds seen in the video.
+  const HADIN=(x,z)=>x>2195&&x<2472&&z>-7748&&z<-7528;
+  const HADO=(()=>{const W='#efeee8',LB='#c3d9e1',o={};
+    const s=(l,k,h,f,fk,c,x)=>{for(const i of l)o[i]=Object.assign({k,h,f,fk,c},x||{})};
+    s([3312,3314,3291],'school',7,2,'modp',W);s([3313],'school',8.4,2,'modp',W);s([3299],'school',7.4,2,'modp',W);s([3292],'school',3.6,1,'modp',W);
+    s([3288],'school',10.2,3,'pub','#b45f3e');s([3290],'school',7,2,'modp','#85c7c0');
+    s([3289,3311,3287,3295,3293,3300,3317,3301],'school',3.3,1,'res',LB);
+    s([3298,3286,3297],'school',3.7,1,'res','#8597ab');
+    o[3296]={skip:1};o[3294]={skip:1};return o})();
+  {let w=0,mv=0;for(const p of RA){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of p[0]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
+      if(HADIN(x0,z0)&&HADIN(x1,z1)){SWp.push(p);mv++}else RA[w++]=p}RA.length=w;window.__HADMV=mv}
   surface(RA,.07,'asph',WHITE,7);surface(RDp,.05,'dirt',WHITE,6);surface(RPp,.11,'paver',WHITE,4);surface(SWp,.17,'walk',WHITE,2);
   // v81: soft soil / dust / gravel fringe where a sidewalk, paving or a road without kerb meets grass or soil (no more razor-sharp edges)
   const fringeMat=(()=>{const N=256,c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,n=WILD.fbmT(N,5,5),n2=WILD.fbmT(N,3,24);
@@ -4896,10 +4911,10 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   for(const b of BL)if(b.k==='sports'&&b.n&&/קניון/.test(b.n))b.k='commercial';for(const b of BL){if(b.k!=='greenhouse'&&b.k!=='shed'&&b.k!=='industrial'){const S=schOf(b);if(S&&(b.k==='school'||b.k==='public'||b.k==='sports'||b.k==='house'||b.k==='commercial'))b.sch=S}}
   const AISB=BL.filter(b=>b.sch&&b.sch.ais);
   for(const b of BL){const P=b.P,n=P.length;let gnd=1e9,flo=-1e9;for(const q of P){const y=meshY(q[0],q[1]);gnd=Math.min(gnd,y);flo=Math.max(flo,y)}if(b.i===1115){b.cust=1;b.fk='cust';b.gnd=gnd;b.base=flo+.3;b.top=b.base+11.4;b.wc=WHITE;b.sgf=0;{const dx=b.door[0],dz=b.door[1];let best=null,bd=1e9;for(let i=0;i<n;i++){const q=segD(dx,dz,P[i],P[(i+1)%n]);if(q[0]<bd){bd=q[0];best=i}}if(best!==null){const a=P[best],c=P[(best+1)%n],[nx,nz]=outN(a,c);b.dn=[nx,nz];b.de=best;LIVE_ADD.push({x:b.cx,z:b.cz,w:b.rect?b.rect[2]:Math.sqrt(b.A),d:b.rect?b.rect[3]:Math.sqrt(b.A),y:GY(dx+nx*1.1,dz+nz*1.1),floors:2,style:4,kind:'office',k:'office',nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,seed:Math.floor(hs(b.cx,b.cz)*1e6),ent:true,name:'המרכז של קרסו',ey:1})}}collide(b,b.top,gnd);continue}
-    const RF=typeof EYRF!=='undefined'?EYRF[b.i]:0;let fk=facOf(b);
+    const RF=typeof EYRF!=='undefined'?EYRF[b.i]:0;let fk=facOf(b);const HO=HADO[b.i];if(HO&&HO.skip){b.gnd=gnd;b.base=flo;b.top=flo;b.fk='cust';b.cust=1;continue}if(HO){b.k=HO.k;b.h=HO.h;b.f=HO.f;fk=HO.fk;b.hado=HO;b.sch=null}
     // v72: the real roof (aerial reference): red tiles keep a tiled style, flat roofs a flat one
     if(RF&&b.k==='house'&&!b.sch){if(RF[0]===1&&(fk==='mod'||fk==='modw'))fk='res2';else if(RF[0]!==1&&fk==='tus')fk='stone'}
-    const base=flo+(b.k==='greenhouse'||b.k==='shed'?.05:.3),top=base+b.h,wc=C(pk(WALLC[fk]||WALLC.res));b.gnd=gnd;b.base=base;b.top=top;b.fk=fk;b.wc=wc;
+    const base=flo+(b.k==='greenhouse'||b.k==='shed'?.05:.3),top=base+b.h,wc=b.hado?C(b.hado.c):C(pk(WALLC[fk]||WALLC.res));b.gnd=gnd;b.base=base;b.top=top;b.fk=fk;b.wc=wc;
     if(RF&&fk!=='ais'){if(RF[0]===1){const r=minRect(P);if(b.A/r.A>.84&&Math.min(r.w,r.d)<26){b.roof=1;b.rect=[r.cx,r.cz,r.w,r.d,r.ang]}else b.roof=4}else b.roof=0}
     else{const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
@@ -5704,6 +5719,189 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     for(const[L,m]of[[A,mN],[B_,mU]]){if(!L[3].length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L[0],3));g.setAttribute('uv',new THREE.Float32BufferAttribute(L[1],2));g.setAttribute('normal',new THREE.Float32BufferAttribute(L[2],3));g.setIndex(L[3]);g.computeBoundingSphere();
       const me=new THREE.Mesh(g,m);me.userData.ey=1;scene.add(me);DET.push(me)}
     console.log('EY house plates',n,Math.round(performance.now()-T0),'ms')}
+  // ---------------------------------------------------------------- v86: כפר הנוער הדסים — the walk from the school gate to the class
+  // Paving (herringbone bricks, grey pavers, crazy flagstones, red square pavers), lawns, planters, the stone wall, benches, picnic tables,
+  // the wooden deck, deck planters with young trees, the tree island, light-blue prefabs, concrete blocks, the village sign on the turquoise
+  // wall, the narrow path by the bar fence, steps, and the class (E: inside). Everything is built from the video frames; positions follow the
+  // real campus on the aerial (reference only).
+  try{const T0=performance.now();
+    const HG={};const hg=k=>HG[k]||(HG[k]={p:[],n:[],u:[],c:[],i:[]});
+    const v3=(g,x,y,z,nx,ny,nz,u,v,c)=>{g.p.push(x,y,z);g.n.push(nx,ny,nz);g.u.push(u,v);g.c.push(c.r,c.g,c.b);return g.p.length/3-1};
+    const quad=(g,a,b,c_,d,n,col,uv)=>{const k=v3(g,a[0],a[1],a[2],n[0],n[1],n[2],uv[0],uv[1],col);v3(g,b[0],b[1],b[2],n[0],n[1],n[2],uv[2],uv[3],col);v3(g,c_[0],c_[1],c_[2],n[0],n[1],n[2],uv[4],uv[5],col);v3(g,d[0],d[1],d[2],n[0],n[1],n[2],uv[6],uv[7],col);g.i.push(k,k+1,k+2,k,k+2,k+3)};
+    // box: centre x,z, bottom y, size w(x) h d(z), rotation ry
+    const box=(k,x,y,z,w,h,d,ry,col,us)=>{const g=hg(k),c=C(col),ca=Math.cos(ry||0),sa=Math.sin(ry||0),U=us||1;
+      const P=(lx,ly,lz)=>[x+lx*ca+lz*sa,y+ly,z-lx*sa+lz*ca],N=(nx,ny,nz)=>[nx*ca+nz*sa,ny,-nx*sa+nz*ca],hw=w/2,hd=d/2;
+      const F=[[[-hw,0,hd],[hw,0,hd],[hw,h,hd],[-hw,h,hd],[0,0,1],w,h],[[hw,0,-hd],[-hw,0,-hd],[-hw,h,-hd],[hw,h,-hd],[0,0,-1],w,h],
+        [[hw,0,hd],[hw,0,-hd],[hw,h,-hd],[hw,h,hd],[1,0,0],d,h],[[-hw,0,-hd],[-hw,0,hd],[-hw,h,hd],[-hw,h,-hd],[-1,0,0],d,h],
+        [[-hw,h,hd],[hw,h,hd],[hw,h,-hd],[-hw,h,-hd],[0,1,0],w,d]];
+      for(const f of F)quad(g,P(...f[0]),P(...f[1]),P(...f[2]),P(...f[3]),N(...f[4]),c,[0,0,f[5]/U,0,f[5]/U,f[6]/U,0,f[6]/U])};
+    const cyl=(k,x,y,z,r0,r1,h,col,seg)=>{const g=hg(k),c=C(col),S=seg||10;for(let s=0;s<S;s++){const a=s/S*PI*2,b=(s+1)/S*PI*2;
+      quad(g,[x+Math.cos(a)*r0,y,z+Math.sin(a)*r0],[x+Math.cos(b)*r0,y,z+Math.sin(b)*r0],[x+Math.cos(b)*r1,y+h,z+Math.sin(b)*r1],[x+Math.cos(a)*r1,y+h,z+Math.sin(a)*r1],[Math.cos((a+b)/2),0,Math.sin((a+b)/2)],c,[s/S,0,(s+1)/S,0,(s+1)/S,1,s/S,1]);
+      const k0=v3(g,x,y+h,z,0,1,0,.5,.5,c);v3(g,x+Math.cos(b)*r1,y+h,z+Math.sin(b)*r1,0,1,0,0,0,c);v3(g,x+Math.cos(a)*r1,y+h,z+Math.sin(a)*r1,0,1,0,1,0,c);g.i.push(k0,k0+1,k0+2)}};
+    const Y=(x,z)=>meshY(x,z);
+    // ground paving that follows the terrain: rectangle (centre, size, angle), 0.5 m cells, world-space UVs
+    const PAVED=[];
+    const pave=(k,cx,cz,w,d,ang,lift,col,uvS)=>{const g=hg(k),c=C(col||'#ffffff'),ca=Math.cos(ang),sa=Math.sin(ang),nx=Math.max(1,Math.ceil(w/.6)),nz=Math.max(1,Math.ceil(d/.6)),L=lift||.19,S=uvS||2;
+      PAVED.push({cx,cz,ca,sa,hw:w/2,hd:d/2});const k0=g.p.length/3;
+      for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const lx=-w/2+w*i/nx,lz=-d/2+d*j/nz,x=cx+lx*ca+lz*sa,z=cz-lx*sa+lz*ca;v3(g,x,Y(x,z)+L,z,0,1,0,x/S,z/S,c)}
+      for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=k0+j*(nx+1)+i,b=a+1,cc=a+nx+1,dd=cc+1;g.i.push(a,cc,b,b,cc,dd)}};
+    // a straight strip from (x0,z0) to (x1,z1)
+    const path=(k,x0,z0,x1,z1,w,lift,col,uvS)=>{const L=Math.hypot(x1-x0,z1-z0);pave(k,(x0+x1)/2,(z0+z1)/2,w,L,Math.atan2(x1-x0,z1-z0),lift,col,uvS)};
+    const onPaved=(x,z,m)=>PAVED.some(p=>{const dx=x-p.cx,dz=z-p.cz,lx=dx*p.ca-dz*p.sa,lz=dx*p.sa+dz*p.ca;return Math.abs(lx)<p.hw+(m||0)&&Math.abs(lz)<p.hd+(m||0)});
+    // ---------------------------------------------------------------- textures (drawn, 2 m tiles)
+    const cv=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c},R=(()=>{let s=86;return()=>(s=s*16807%2147483647)/2147483647})();
+    const jit=(b,a)=>{const v=Math.round((R()-.5)*a);return Math.max(0,Math.min(255,b+v))};
+    const rgb=(h,a)=>{const n=parseInt(h.slice(1),16),r=jit(n>>16&255,a),g=jit(n>>8&255,a),b=jit(n&255,a);return'rgb('+r+','+g+','+b+')'};
+    const speck=(g,N,n,a)=>{const d=g.getImageData(0,0,N,N),q=d.data;for(let i=0;i<q.length;i+=4){const v=(R()-.5)*a;q[i]+=v;q[i+1]+=v;q[i+2]+=v}g.putImageData(d,0,0)};
+    const herr=(cols,mort)=>{const N=512,c=cv(N),g=c.getContext('2d'),u=N/20;g.fillStyle=mort;g.fillRect(0,0,N,N);
+      const br=(x,y,w,h)=>{for(const ox of[-N,0,N])for(const oy of[-N,0,N]){g.fillStyle=rgb(cols[Math.floor(R()*cols.length)],12);g.fillRect(x*u+ox+1.3,y*u+oy+1.3,w*u-2.6,h*u-2.6)}};
+      for(let s=-24;s<24;s++)for(let t=-12;t<12;t++){const x=s+2*t,y=s-2*t;if(x<-3||x>21||y<-3||y>21)continue;br(x,y,2,1);br(x,y+1,1,2)}
+      speck(g,N,N,22);return ctex(c,true)};
+    const rows=(cols,mort,bw,bh,bond)=>{const N=512,c=cv(N),g=c.getContext('2d');g.fillStyle=mort;g.fillRect(0,0,N,N);const u=N/2;
+      for(let y=0,r=0;y<N;y+=bh*u,r++)for(let x=-(bond&&r%2?bw*u/2:0);x<N;x+=bw*u){g.fillStyle=rgb(cols[Math.floor(R()*cols.length)],18);g.fillRect(x+1.4,y+1.4,bw*u-2.8,bh*u-2.8);if(x+bw*u>N){g.fillRect(x-N+1.4,y+1.4,bw*u-2.8,bh*u-2.8)}}
+      speck(g,N,N,18);return ctex(c,true)};
+    const crazy=(cols,mort,n,wall)=>{const N=512,c=cv(N),g=c.getContext('2d'),pts=[];for(let i=0;i<n;i++)pts.push([R()*N,R()*N,cols[Math.floor(R()*cols.length)]]);
+      const id=g.createImageData(N,N),q=id.data,cc=pts.map(p=>{const n_=parseInt(p[2].slice(1),16),v=(R()-.5)*26;return[(n_>>16&255)+v,(n_>>8&255)+v,(n_&255)+v]}),m=parseInt(mort.slice(1),16),M=[m>>16&255,m>>8&255,m&255];
+      for(let y=0;y<N;y++)for(let x=0;x<N;x++){let b1=1e12,b2=1e12,bi=0;for(let k=0;k<pts.length;k++){let dx=Math.abs(x-pts[k][0]),dy=Math.abs(y-pts[k][1]);if(dx>N/2)dx=N-dx;if(dy>N/2)dy=N-dy;const d=wall?dx*dx*.55+dy*dy*1.6:dx*dx+dy*dy;if(d<b1){b2=b1;b1=d;bi=k}else if(d<b2)b2=d}
+        const e=Math.sqrt(b2)-Math.sqrt(b1),o=(y*N+x)*4,col=e<(wall?4.5:3.2)?M:cc[bi],sh=e<7?.9:1;q[o]=col[0]*sh;q[o+1]=col[1]*sh;q[o+2]=col[2]*sh;q[o+3]=255}
+      g.putImageData(id,0,0);speck(g,N,N,20);return ctex(c,true)};
+    const grassT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#5f7d36';g.fillRect(0,0,N,N);for(let i=0;i<5000;i++){g.strokeStyle=rgb(['#6f8f3c','#4f6b2c','#8a9a4a','#7d8a3f','#5d7a33'][i%5],30);g.lineWidth=1;const x=R()*N,y=R()*N;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*3,y-2-R()*5);g.stroke()}
+      for(let i=0;i<40;i++){g.fillStyle='rgba(120,90,50,'+(.1+R()*.15)+')';g.beginPath();g.arc(R()*N,R()*N,4+R()*12,0,7);g.fill()}return ctex(c,true)})();
+    const dirtT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#a0553a';g.fillRect(0,0,N,N);for(let i=0;i<2600;i++){g.fillStyle=rgb(['#b8653f','#8e4a33','#c07a52','#7d4a37'][i%4],30);g.fillRect(R()*N,R()*N,1+R()*3,1+R()*3)}
+      for(let i=0;i<90;i++){g.fillStyle='rgba(90,110,50,'+(.15+R()*.25)+')';g.beginPath();g.arc(R()*N,R()*N,2+R()*6,0,7);g.fill()}return ctex(c,true)})();
+    const sandT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#c49a68';g.fillRect(0,0,N,N);for(let i=0;i<3000;i++){g.fillStyle=rgb(['#d2aa78','#b88a5a','#a87c50','#dcb88a'][i%4],26);g.fillRect(R()*N,R()*N,1+R()*2,1+R()*2)}
+      for(let i=0;i<60;i++){g.fillStyle='rgba(60,45,30,'+(.25+R()*.3)+')';g.fillRect(R()*N,R()*N,2+R()*6,1)}return ctex(c,true)})();
+    const T={
+      herr:herr(['#5c3833','#664039','#53332f','#6d463e','#4d302d','#5f3d37','#714a40'],'#3f322e'),
+      herrD:herr(['#533431','#5c3a35','#4b302d','#643f38','#462d2a','#573833','#4f3430'],'#3a302d'),
+      grey:rows(['#6f6c69','#77736f','#65625f','#7d7975','#5f5c5a','#837e78'],'#4d4a47',.2,.1,1),
+      redsq:rows(['#7a4237','#82483c','#723d33','#8a4e41','#73443a'],'#5a3d35',.2,.2,0),
+      crazy:crazy(['#6f6e6c','#7d7b78','#62615f','#858380','#6a6865','#8d4b45','#7a7672','#59585a'],'#4a4745',26,0),
+      cream:crazy(['#e3cfae','#d9c19c','#ead8b8','#d4b994','#e8d3b0'],'#bca582',18,0),
+      wallS:crazy(['#d7bf8f','#cdb07c','#e1cc9e','#c7a774','#d9c49a','#b89a6c'],'#8f7b5f',34,1),
+      grass:grassT,dirt:dirtT,sand:sandT};
+    const M={};for(const k in T)M[k]=new THREE.MeshStandardMaterial({map:T[k],roughness:k==='grass'?.95:.85,metalness:0});for(const k of['herr','herrD','redsq'])M[k].color.setRGB(.74,.7,.72);
+    M.col=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:0});
+    M.metal=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.6});
+    M.wood=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#cfc4b4';g.fillRect(0,0,N,N);
+      for(let y=0;y<N;y+=2){g.fillStyle='rgba(80,50,30,'+(R()*.18)+')';g.fillRect(0,y,N,1+R()*1.5)}for(let i=0;i<14;i++){g.strokeStyle='rgba(60,40,25,.35)';g.beginPath();g.ellipse(R()*N,R()*N,6+R()*8,2+R()*2,0,0,7);g.stroke()}return ctex(c,true)})()});
+    // long-leaf plants (clivia / agapanthus / dianella), as crossed cards with alpha
+    const leafT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');for(let i=0;i<80;i++){const x=N/2+(R()-.5)*90,bend=(R()-.5)*190,len=N*(.45+R()*.5);g.strokeStyle=rgb(['#35602a','#41702f','#2a5023','#4d7a35','#5a8540','#30592a'][i%6],18);g.lineWidth=1.6+R()*2.4;g.lineCap='round';
+      g.beginPath();g.moveTo(x,N);g.quadraticCurveTo(x+bend*.3,N-len*.6,x+bend,N-len);g.stroke()}const t=ctex(c,false);return t})();
+    M.leaf=new THREE.MeshStandardMaterial({map:leafT,alphaTest:.45,transparent:false,side:THREE.DoubleSide,roughness:.8});
+    const redLeafT=(()=>{const N=128,c=cv(N),g=c.getContext('2d');for(let i=0;i<22;i++){const x=N/2,a=(i/22-.5)*2.6;g.strokeStyle=rgb(['#8a1f3a','#a0284a','#6e1730','#b83256'][i%4],20);g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x,N*.85);g.lineTo(x+Math.sin(a)*N*.45,N*.85-Math.cos(a)*N*.75);g.stroke()}return ctex(c,false)})();
+    M.redleaf=new THREE.MeshStandardMaterial({map:redLeafT,alphaTest:.45,side:THREE.DoubleSide,roughness:.8});
+    const card=(k,x,y,z,w,h,rot)=>{const g=hg(k),c=C('#ffffff');for(let q=0;q<3;q++){const a=(rot||0)+q*PI/3,dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2;quad(g,[x-dx,y,z-dz],[x+dx,y,z+dz],[x+dx,y+h,z+dz],[x-dx,y+h,z-dz],[-Math.sin(a),0,Math.cos(a)],c,[0,1,1,1,1,0,0,0])}};
+    const bed=(x0,z0,x1,z1,dens,kind)=>{for(let x=x0;x<x1;x+=1/dens)for(let z=z0;z<z1;z+=1/dens){const px=x+R()*.4/dens,pz=z+R()*.4/dens,s=.6+R()*.5;card(kind||'leaf',px,Y(px,pz)+.02,pz,.9*s,.75*s,R()*3)}};
+    // ---------------------------------------------------------------- furniture makers
+    const bench=(x,z,ry,col,back)=>{const y=Y(x,z),ca=Math.cos(ry),sa=Math.sin(ry),L=(lx,lz)=>[x+lx*ca+lz*sa,z-lx*sa+lz*ca];
+      for(const s of[-.75,.75]){const p=L(s,0);box('metal',p[0],y,p[1],.06,.44,.46,ry,'#2c2c2c')}
+      for(let k=0;k<3;k++){const p=L(0,-.18+k*.15);box('wood',p[0],y+.42,p[1],1.8,.04,.12,ry,col)}
+      if(back!==0)for(let k=0;k<2;k++){const p=L(0,.26);box('wood',p[0],y+.6+k*.17,p[1],1.8,.12,.04,ry,col)}
+      const p=L(0,0);obb(p[0],p[1],-ry,.95,.3,.8,y)};
+    const ptable=(x,z,ry,col)=>{const y=Y(x,z),ca=Math.cos(ry),sa=Math.sin(ry),L=(lx,lz)=>[x+lx*ca+lz*sa,z-lx*sa+lz*ca];
+      box('wood',x,y+.72,z,1.9,.05,.8,ry,col);for(const s of[-1,1]){const p=L(0,s*.72);box('wood',p[0],y+.43,p[1],1.9,.05,.3,ry,col);for(const e of[-.8,.8]){const q=L(e,s*.35);box('wood',q[0],y,q[1],.06,.72,.06,ry,col)}}
+      obb(x,z,-ry,1,.9,.8,y)};
+    const blockB=(x,z,ry,w)=>{const y=Y(x,z);box('wood',x,y,z,w||2.2,.42,.5,ry,'#c98d4f');box('col',x,y,z,(w||2.2)-.3,.06,.46,ry,'#5a4a3a');obb(x,z,-ry,(w||2.2)/2,.28,.45,y)};
+    const youngTree=(x,y,z,s)=>{s=s||1;cyl('col',x,y,z,.05*s,.035*s,2.6*s,'#5b4a3d',6);for(let k=0;k<5;k++){const a=R()*6.3,r=.35*s,h=(1.9+R()*.9)*s;card('leafT',x+Math.cos(a)*r,y+h,z+Math.sin(a)*r,1*s,.9*s,R()*3)}};
+    M.leafT=new THREE.MeshStandardMaterial({map:(()=>{const N=128,c=cv(N),g=c.getContext('2d');for(let i=0;i<70;i++){g.fillStyle=rgb(['#4c7a32','#5d8f3a','#3e6a2b','#6c9b45'][i%4],24);g.beginPath();g.ellipse(10+R()*108,10+R()*108,5,9,R()*3,0,7);g.fill()}return ctex(c,false)})(),alphaTest:.45,side:THREE.DoubleSide,roughness:.8});
+    const deckBox=(x,z,w,d,ry,tree)=>{const y=Y(x,z);box('wood',x,y,z,w,.48,d,ry,'#7a3f2e');box('col',x,y+.48,z,w-.12,.02,d-.12,ry,'#5c4033');if(tree)youngTree(x,y+.5,z,1);obb(x,z,-ry,w/2,d/2,.5,y)};
+    const rail=(x0,z0,x1,z1,col,h)=>{const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(z1-z0,x1-x0),y0=Y(x0,z0),y1=Y(x1,z1),H=h||.95;
+      box('metal',(x0+x1)/2,(y0+y1)/2+H-.03,(z0+z1)/2,L,.05,.05,-ry,col);for(let t=0;t<=L+.01;t+=Math.max(.8,L/Math.ceil(L/1.4))){const x=x0+(x1-x0)*t/L,z=z0+(z1-z0)*t/L;box('metal',x,Y(x,z),z,.05,H,.05,0,col)}};
+    const barFence=(x0,z0,x1,z1,h)=>{const L=Math.hypot(x1-x0,z1-z0),ry=-Math.atan2(z1-z0,x1-x0);for(let t=0;t<=L;t+=.13){const x=x0+(x1-x0)*t/L,z=z0+(z1-z0)*t/L;box('metal',x,Y(x,z),z,.025,h,.025,0,'#6b7176')}
+      for(const yy of[.12,h-.12]){const x=(x0+x1)/2,z=(z0+z1)/2;box('metal',x,Y(x,z)+yy,z,L,.05,.04,ry,'#5d6368')}for(let t=0;t<=L;t+=2.4){const x=x0+(x1-x0)*t/L,z=z0+(z1-z0)*t/L;box('metal',x,Y(x,z),z,.08,h+.05,.08,0,'#565c60')}
+      obb((x0+x1)/2,(z0+z1)/2,ry,L/2,.08,h,Y((x0+x1)/2,(z0+z1)/2))};
+    const steps=(x,z,ry,w,n,dy,tread)=>{const ca=Math.cos(ry),sa=Math.sin(ry),T_=tread||.34;for(let k=0;k<n;k++){const lz=k*T_,px=x+lz*sa,pz=z+lz*ca,y0=Y(px,pz)+.19;box('col',px,y0,pz,w,.025,T_-.02,ry,k%2?'#8f8d89':'#9a9893');box('col',px-T_*.45*sa,y0+.005,pz-T_*.45*ca,w,.026,.05,ry,'#4e4c4a')}};
+    // ---------------------------------------------------------------- the route (game coordinates, on the real footprints)
+    // S1: from the gate north along the big lawn (herringbone with a cream edge on the lawn side), benches and trees on the lawn
+    const GATE=[2386.5,-7553];
+    path('herr',2386.5,-7553,2386.8,-7613,3.2);path('cream',2384.65,-7553,2384.95,-7613,.5,.2);
+    pave('grass',2361,-7585,44,44,0,.12,'#ffffff',3);
+    for(const z of[-7566,-7580,-7594])bench(2383.2,z,PI/2,'#7b3a2c');
+    for(const[x,z]of[[2372,-7575],[2358,-7598],[2349,-7570],[2376,-7600]])trees.push([x,z,.9]);
+    for(const s of[-1,1]){const x=GATE[0]+s*2.2;box('col',x,Y(x,GATE[1]),GATE[1],.5,2.2,.5,0,'#e9e6de');obb(x,GATE[1],0,.25,.25,2.2,Y(x,GATE[1]))}
+    box('metal',GATE[0]+4.4,Y(GATE[0]+4.4,GATE[1])+.05,GATE[1]-.1,4,1.6,.06,0,'#2f5d3e');
+    signMeshG(['כפר הנוער הדסים','בית הספר'],3.6,.9,GATE[0],Y(GATE[0],GATE[1])+2.6,GATE[1]+.02,0,'#1f4e79','#ffffff');
+    // S2: between the long white building and the solar building: long-leaf plants on the left, the low yellow stone wall on the right
+    path('herrD',2387.4,-7613,2387.4,-7650,3);
+    pave('dirt',2384.4,-7630,1.8,34,0,.2,'#ffffff',2);bed(2383.6,-7646,2385.2,-7613,2.2);
+    box('col',2385.4,Y(2385.4,-7630)+.18,-7630,.12,.24,34,0,'#d8c9a8');
+    {const X=2389.6,g=hg('wallS'),c=C('#ffffff');for(let z=-7647;z<-7613;z+=1){const ya=Y(X,z),yb=Y(X,z+1);quad(g,[X,ya,z],[X,yb,z+1],[X,yb+.85,z+1],[X,ya+.85,z],[-1,0,0],c,[z/1.6,0,(z+1)/1.6,0,(z+1)/1.6,.85/1.6,z/1.6,.85/1.6])}
+      const y=Y(X,-7630);box('col',X+.25,y+.85,-7630,.55,.08,34,0,'#cdbb94');box('col',X+.25,y,-7630,.5,.85,34,0,'#bfa77c');obb(X+.25,-7630,0,.3,17,.9,y)}
+    cyl('metal',2385.8,Y(2385.8,-7635),-7635.6,.04,.04,1,'#8b8f93',6);box('col',2385.8,Y(2385.8,-7635)+.55,-7635.6,.2,.12,.12,0,'#c0392b');
+    // S3: the red-earth corner with picnic tables and the wooden deck, then the flagstone path west, a lawn strip, mint benches
+    pave('dirt',2374,-7640.5,16,7,0,.15,'#ffffff',3);
+    for(const[x,z,c]of[[2378,-7639,'#9fd2dc'],[2381.5,-7642,'#a9d8c4']])ptable(x,z,0,c);
+    path('crazy',2389,-7649,2362,-7649,2.6,.2);
+    pave('grass',2375,-7645.4,26,2.2,0,.13,'#ffffff',3);
+    bench(2370,-7651.3,PI,'#a8d5b8');bench(2377,-7651.3,PI,'#a8d5b8');
+    {const x=2369,z=-7639.8,y=Y(x,z);box('wood',x,y,z,4.4,.38,3.6,0,'#8a5a3e');for(let k=0;k<12;k++)box('col',x-2.1+k*.37,y+.38,z,.02,.005,3.5,0,'#4f3424');obb(x,z,0,2.2,1.8,.4,y);
+      ptable(x,z+.2,0,'#b07a4a');for(const[dx,dz]of[[-2.1,-1.7],[2.1,-1.7],[-2.1,1.7],[2.1,1.7]])box('metal',x+dx,y,z+dz,.1,2.4,.1,0,'#7a2f2a');box('metal',x,y+2.35,z-1.7,4.3,.1,.1,0,'#7a2f2a');box('metal',x,y+2.35,z+1.7,4.3,.1,.1,0,'#7a2f2a');
+      cyl('col',x-2.7,y,z+1.6,.25,.28,.8,'#e8641e',10)}
+    // S4: steps with red handrails into the herringbone plaza with wooden deck planters and young trees
+    pave('herr',2348.5,-7649,25,6.2,0,.19,'#ffffff');pave('herr',2341.8,-7641,13.5,10,0,.19,'#ffffff');
+    steps(2362,-7649,-PI/2,2.6,3,0,.36);rail(2362.3,-7650.5,2360.8,-7650.5,'#8a2b24');rail(2362.3,-7647.5,2360.8,-7647.5,'#8a2b24');
+    deckBox(2354,-7650,2.6,2.2,0,1);deckBox(2344,-7649.5,2.4,2.4,0,1);deckBox(2340,-7639,2.6,2.6,0,1);
+    blockB(2349,-7647,0);blockB(2345.5,-7641,PI/2);
+    // S5: the grey yard, a cream flagstone tree island with a round white planter, red cordylines and a light pole, wooden benches
+    pave('grey',2321.5,-7659.5,29,9,0,.19,'#ffffff');pave('grey',2325.5,-7668.5,21,9,0,.195,'#ffffff');
+    {const x=2326,z=-7666,y=Y(x,z);pave('cream',x,z,6,4.5,.35,.205,'#ffffff');cyl('col',x-1,y+.2,z+.3,1,1,.55,'#ededea',20);pave('dirt',x-1,z+.3,1.7,1.7,0,.76,'#ffffff',1);
+      bed(x-1.7,z-.3,x-.3,z+.9,3);for(let k=0;k<3;k++)card('redleaf',x-1.2+k*.4,y+.75,z+.1+k*.2,.8,.8,R()*3);youngTree(x+1.6,y+.2,z-1,1.1);
+      cyl('metal',x+.6,y,z+1.6,.09,.07,6.5,'#7c8387',8);box('metal',x+.6,y+6.4,z+1.25,.25,.12,.7,0,'#5d6367');obb(x-1,z+.3,0,1,1,.6,y)}
+    blockB(2331,-7671,0,2.6);blockB(2312,-7660,0,2.6);
+    for(let x=2316;x<2322;x+=1.8)barFence(x,-7672.6,x+1.7,-7672.6,1.1);
+    // S6: red herringbone around the light-blue prefab, white concrete blocks with flowers, an overhead line pole
+    pave('herr',2290.5,-7652,33,24,0,.19,'#ffffff');
+    for(const[x,z,r]of[[2286,-7660,0],[2301,-7661,.4],[2304,-7645,.2]]){const y=Y(x,z);box('col',x,y,z,1.3,.62,.65,r,'#efefec');pave('dirt',x,z,1.1,.45,r,.64,'#ffffff',1);for(let k=0;k<3;k++)card('leaf',x-.4+k*.4,y+.64,z,.45,.4,R()*3);obb(x,z,-r,.65,.33,.62,y)}
+    {const x=2277,z=-7645,y=Y(x,z);box('col',x,y,z,.3,8.2,.3,0,'#9b9893');box('col',x,y+7.6,z,1.6,.12,.12,0,'#6b6863')}
+    // S7: the village sign on the turquoise wall, then the narrow brick path north by the grey bar fence, bushes and palms on the left
+    {const x=2279.5,z=-7664.3,y=Y(x,z);const c=document.createElement('canvas');c.width=512;c.height=640;const g=c.getContext('2d');
+      g.fillStyle='#fbf8f1';g.fillRect(0,0,512,640);g.strokeStyle='#e0782c';g.lineWidth=14;g.strokeRect(14,14,484,612);g.strokeStyle='#2b6aa8';g.lineWidth=5;g.strokeRect(34,34,444,572);
+      g.fillStyle='#e0782c';g.font='bold 62px Arial';g.textAlign='center';g.direction='rtl';g.fillText('כפר הנוער',256,118);g.fillStyle='#2b6aa8';g.font='bold 86px Arial';g.fillText('הדסים',256,205);
+      g.strokeStyle='#2b6aa8';g.lineWidth=6;for(let k=0;k<3;k++){g.beginPath();g.moveTo(110,262+k*16);g.bezierCurveTo(200,236+k*16,312,288+k*16,402,262+k*16);g.stroke()}
+      g.fillStyle='#6b4a2f';g.fillRect(246,420,20,140);for(let i=0;i<34;i++){const a=R()*6.3,r=R()*120;g.fillStyle=['#3d8a3a','#58a845','#2f6f30'][i%3];g.beginPath();g.ellipse(256+Math.cos(a)*r*1.1,410+Math.sin(a)*r*.62,26,15,a,0,7);g.fill()}
+      for(let i=0;i<12;i++){const a=R()*6.3,r=R()*100;g.fillStyle='#f08a24';g.beginPath();g.arc(256+Math.cos(a)*r*1.1,410+Math.sin(a)*r*.6,12,0,7);g.fill()}
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.875),new THREE.MeshStandardMaterial({map:ctex(c,false),roughness:.7}));m.position.set(x,y+2.4,z+.08);scene.add(m);
+      box('col',x,y+.9,z+.04,2.45,3,.04,0,'#ffffff');bed(x-2,z+.4,x+2,z+1.4,2.5)}
+    path('herrD',2269.6,-7663,2269.6,-7692,2.6);
+    for(let z=-7681;z<-7665;z+=1.7)barFence(2273.2,z,2273.2,z+1.6,1.7);
+    pave('dirt',2267.3,-7678,1.6,20,0,.17,'#ffffff',2);bed(2266.7,-7688,2267.9,-7668,1.6);
+    for(const z of[-7686,-7676])palms.push([2266.6,z,.75,Y(2266.6,z)]);
+    for(let z=-7690;z<-7668;z+=2.6)bushes.push([2266.8,Y(2266.8,z)+.3,z,.7+R()*.4]);
+    steps(2269.6,-7692,PI,2.6,7,0,.36);for(const s of[-1,1]){const x=2269.6+s*1.45,y=Y(x,-7693.3);box('col',x,y,-7693.3,.22,.7,2.7,0,'#86c9c2');obb(x,-7693.3,0,.11,1.35,.7,y)}
+    rail(2270.9,-7691.6,2270.9,-7695,'#1f1f1f',.9);cyl('col',2269.4,Y(2269.4,-7696.4)+.2,-7696.4,.38,.38,.01,'#8d8478',16);
+    // S8: the lower path west along the class: red square pavers with grey concrete kerbs, sandy beds with trees, orange benches
+    path('redsq',2272,-7698.6,2242,-7699.4,3.2);
+    for(const s of[-1,1]){const L=30;for(let t=0;t<L;t+=1){const x=2272-t,z=-7698.6-.8*t/L+s*1.7;box('col',x-.5,Y(x-.5,z)+.14,z,1.02,.14,.14,0,'#8f8d88')}}
+    pave('sand',2254,-7694.5,22,4,0,.14,'#ffffff',2);
+    for(const x of[2262,2253,2245])trees.push([x,-7694.5,.7]);
+    bench(2258,-7696.6,PI,'#d9772a');bench(2249,-7696.6,PI,'#d9772a');
+    // no trees or bushes on the paths
+    if(typeof trees!=='undefined'){let w=0;for(const t of trees)if(!onPaved(t[0],t[1],.8))trees[w++]=t;trees.length=w}
+    if(typeof bushes!=='undefined'){let w=0;for(const q of bushes)if(!onPaved(q[0],q[2],.3))bushes[w++]=q;bushes.length=w}
+    if(typeof palms!=='undefined'){let w=0;for(const q of palms)if(!onPaved(q[0],q[1],.6))palms[w++]=q;palms.length=w}
+    // the class: E at its door opens the classroom
+    {const b=BL[3298];if(b){let D=LIVE_ADD.find(d=>Math.hypot(d.x-b.cx,d.z-b.cz)<1.5);let dx=2258,dz=-7701.5,nx=0,nz=1,bd=1e9;
+      {const P=b.P,px=2258,pz=-7699;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ex=c[0]-a[0],ez=c[1]-a[1],l2=ex*ex+ez*ez;if(l2<1)continue;let t=((px-a[0])*ex+(pz-a[1])*ez)/l2;t=Math.max(.15,Math.min(.85,t));const qx=a[0]+ex*t,qz=a[1]+ez*t,d=Math.hypot(px-qx,pz-qz);if(d<bd){bd=d;dx=qx;dz=qz;[nx,nz]=outN(a,c)}}}
+      if((2258-dx)*nx+(-7699-dz)*nz<0){nx=-nx;nz=-nz}
+      const ry=Math.atan2(nx,nz);
+      if(!D){D={x:b.cx,z:b.cz,w:30,d:12,floors:1,style:1,nx,nz,fx:dx,fz:dz,seed:3298,ey:1};LIVE_ADD.push(D)}
+      Object.assign(D,{k:'class',kind:'class',name:'הכיתה · כפר הנוער הדסים',nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,y:Y(dx,dz+1.1)});
+      {const yb=Y(dx+nx*.8,dz+nz*.8)+.1,o=(k)=>[dx+nx*k,dz+nz*k];let q;
+      q=o(.6);box('col',q[0],yb-.25,q[1],2.2,.27,1.2,ry,'#bdb9b0');
+      q=o(.1);box('col',q[0],yb,q[1],1.75,2.55,.16,ry,'#d8d8d4');
+      q=o(.2);box('col',q[0],yb+.02,q[1],1.35,2.32,.06,ry,'#3f5468');
+      for(let k=0;k<3;k++){q=o(.235);box('col',q[0]+Math.cos(ry)*(-.3+k*.3),yb+1.45,q[1]-Math.sin(ry)*(-.3+k*.3),.22,.5,.02,ry,'#a9c3d6')}
+      q=o(.25);box('metal',q[0]+Math.cos(ry)*.5,yb+1.05,q[1]-Math.sin(ry)*.5,.14,.04,.06,ry,'#c9c9c9');
+      q=o(.65);box('col',q[0],yb+2.7,q[1],2.4,.1,1.2,ry,'#e9e9e6');
+      signMeshG(['הכיתה'],1.2,.32,dx+nx*.22,yb+3.0,dz+nz*.22,ry,'#ffffff','#2b4a6e')}
+      window.__HADC=[dx+nx*3,dz+nz*3]}}
+    // ---------------------------------------------------------------- merge
+    for(const k in HG){const G=HG[k];if(!G.i.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));
+      g.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(G.c,3));g.setIndex(G.i);g.computeBoundingSphere();
+      const mat=M[k]||M.col;if(k==='wood'||k==='col'||k==='metal')mat.vertexColors=true;const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=!/^(herr|herrD|grey|redsq|crazy|cream|grass|dirt|sand|wallS)$/.test(k);m.userData.ey=1;m.name='had_'+k;scene.add(m)}
+    window.__HAD={GATE,ms:Math.round(performance.now()-T0)};console.log('Hadassim built',window.__HAD.ms,'ms')
+  }catch(e){console.error('Hadassim',e)}
   const IMS=[];const im=(g,m,list,fn,cast)=>{if(!list.length)return null;const o=inst(g,m,list,fn,cast);IMS.push(o);return o};
   {const L=[];const b=(w,h,d,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:T_(x,y,z),c:C(c)});b(.12,2.3,.14,-.62,1.15,.05,'#3b3530');b(.12,2.3,.14,.62,1.15,.05,'#3b3530');b(1.36,.12,.14,0,2.3,.05,'#3b3530');b(1.12,2.2,.06,0,1.1,.03,'#6b4a2e');
     for(const yy of[.55,1.5])b(.9,.6,.02,0,yy,.065,'#5a3c24');b(.05,.2,.05,.4,1.05,.09,'#d6c27a');b(1.9,.1,1.1,0,2.55,.55,'#e2ded6');b(1.7,.14,.7,0,-.05,.3,'#bdb7aa');b(.22,.12,.02,0,2.05,.07,'#1f4f8a');
@@ -5812,13 +6010,13 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
           if(!best||bd<.5)break;used.add(best[0]);P=P.concat(best[1].slice(1))}
         let L=0;for(let i=0;i<P.length-1;i++)L+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);if(L>220&&P.some(q=>inEY(q[0],q[1])))routes.push({P,w:R0.w})}
       routes.sort((a,b)=>b.P.length-a.P.length);
-      for(const r of routes.slice(0,LITE?40:90)){const l=ISR.lanes(r.P,()=>r.w>=10?Math.min(1.9,r.w/4):1.3);for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];ELN.push(L)}}
+      for(const r of routes.slice(0,LITE?40:90)){const l=ISR.lanes(r.P,()=>r.w>=10?Math.min(1.9,r.w/4):1.3);for(const L of l){if(L.length<8||L.every(p=>HADIN(p.x,p.z)))continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];ELN.push(L)}}
       console.log('EY lanes',ELN.length)}catch(e){console.error('EY lanes',e)}}
   function lanes(f){if(!ELN.length||!inBox(f.x,f.z))return null;const o=ELN.filter(L=>f.x>L.bb[0]-220&&f.x<L.bb[1]+220&&f.z>L.bb[2]-220&&f.z<L.bb[3]+220);return o.length?o:null}
   function inBox(x,z){return x>B[0]+40&&x<B[1]-40&&z>B[2]+40&&z<B[3]-40}
   // ---------------------------------------------------------------- names (zone label), map, camera rays
   const NAMED=named.filter(q=>polyArea(q.P)>200);
-  function name(x,z){if(!inBox(x,z))return null;const ins=inEY(x,z);
+  function name(x,z){if(!inBox(x,z))return null;if(HADIN(x,z))return 'כפר הנוער הדסים · בית הספר';const ins=inEY(x,z);
     const m=mask(x,z);if(m&3){const r=nearRoad(x,z,14,R=>!!R.n);if(r)return r.R.n+(ins?' · אבן יהודה':'')}
     for(const q of NAMED){const[x0,x1,z0,z1]=q.bb||(q.bb=bbox(q.P));if(x<x0||x>x1||z<z0||z>z1)continue;if(pip(q.P,x,z))return q.n+(ins&&q.n!=='אבן יהודה'?' · אבן יהודה':'')}
     const b=nearB(x,z,25);if(b&&b.n&&pip(b.P,x,z))return b.n+' · אבן יהודה';
@@ -15490,6 +15688,42 @@ return ESHOP})();
 // check, a terrazzo concourse under a skylight, shop units on both sides behind glass fronts with lit brand signs (every real shop of B1267),
 // an upper gallery with glass balustrades, an escalator pair and a glass lift, a coffee kiosk island, benches, palms and a directory board.
 // Each shop unit is furnished by category; E at its door opens the full shop interior (ESHOP), whose door leads back into the mall.
+// ---------------------------------------------------------------- v86: the class in כפר הנוער הדסים (a long single-storey classroom block)
+// A classroom: grey-blue lino, white walls with a blue dado, windows on both long walls, a whiteboard and a smart board with a projector,
+// the teacher's desk, 2-seat desks in three rows with chairs and school bags, students sitting, the teacher at the board, an AC unit, a flag,
+// a clock, bulletin boards with posters, a timetable and lockers at the back.
+function CLASSR(K,R,D,V){K.acts=K.acts||[];const W=9.6,L=8.4,H=3.3,x0=-W/2,x1=W/2;
+  shell(K,x0,x1,0,L,H,{floor:TX.tile,rep:1.2,fcol:'#8696a0',wc:'#d8d3c6',ceil:'#d6d4cc',noBase:true});
+  for(const s of[-1,1])B(K,.04,1.05,L,s*(W/2-.03),.53,L/2,'#5b84a8');B(K,W,1.05,.04,0,.53,L-.03,'#5b84a8');
+  for(let k=0;k<3;k++){win(K,'x0',x0,1.8+k*2.4,1.75,1.9,1.4);win(K,'x1',x1,1.8+k*2.4,1.75,1.9,1.4)}
+  for(let z=1.6;z<L;z+=2.4)for(const x of[-2.4,2.4]){B(K,1.2,.05,.3,x,H-.03,z,'#ffffff');B(K,1.1,.02,.22,x,H-.06,z,'#fffbe8',0,K.G)}
+  // front wall: whiteboard, smart board, projector, flag, clock
+  const zf=L-.08;B(K,3.2,1.2,.05,-1.4,1.55,zf,'#ffffff');B(K,3.3,1.3,.03,-1.4,1.55,zf+.02,'#9aa0a4');B(K,3.2,.05,.12,-1.4,.93,zf-.06,'#9aa0a4');
+  {const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,512,192);g.fillStyle='#1f4fa0';g.font='bold 34px Arial';g.textAlign='right';g.direction='rtl';
+    g.fillText('יום רביעי · שיעור מתמטיקה',490,52);g.fillStyle='#1d1d1d';g.font='30px Arial';g.fillText('x² + 5x + 6 = 0',490,110);g.fillStyle='#c0392b';g.fillText('שיעורי בית: עמ׳ 84, תרגילים 1–6',490,165);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(-1.4,1.55,zf-.03);m.rotation.y=Math.PI;K.meshes.push(m)}
+  B(K,1.9,1.15,.06,2.6,1.6,zf,'#1a1c1f');B(K,1.8,1.05,.02,2.6,1.6,zf-.035,'#2c5a8c',0,K.G);B(K,.35,.12,.4,0,H-.3,L/2+1.2,'#e8e8e6');CY(K,.03,.03,.25,0,H-.12,L/2+1.2,'#bbb',6);
+  CY(K,.18,.18,.03,1.2,2.55,zf-.02,'#ffffff',18);B(K,.015,.13,.01,1.2,2.6,zf-.04,'#222');B(K,.09,.015,.01,1.24,2.55,zf-.04,'#222');
+  B(K,.6,.4,.02,-3.9,2.45,zf-.02,'#ffffff');B(K,.6,.07,.025,-3.9,2.6,zf-.03,'#1f4fa0');B(K,.6,.07,.025,-3.9,2.3,zf-.03,'#1f4fa0');
+  B(K,.9,.3,.22,3.8,2.75,zf-.12,'#f2f2f0');
+  // teacher's desk + chair + teacher
+  SB(K,1.4,.75,.7,2.6,.38,L-1.6,'#c9a77c');B(K,1.45,.04,.75,2.6,.77,L-1.6,'#b8946a');B(K,.35,.25,.25,2.3,.9,L-1.6,'#222');SB(K,.5,.5,.5,2.6,.25,L-.95,'#2f3a46');
+  standNPC(K,-.4,L-1.1,Math.PI);
+  // student desks: 3 rows of 2-seat desks, 4 deep, chairs, bags; most seats taken
+  const DC=['#d8c3a0','#d2bb94'],CC=['#2e6fb0','#c0392b','#2a9d8f','#e9a23b'];let seats=0;
+  for(let r=0;r<4;r++)for(const cx of[-3.1,0,3.1]){const z=L-3.1-r*1.45;SB(K,1.25,.72,.52,cx,.36,z,'#9a9ea2');B(K,1.3,.03,.56,cx,.74,z,DC[r%2]);
+    for(const s of[-.32,.32]){const x=cx+s,cc=CC[(r+Math.round(cx)+(s>0?1:0))%4];B(K,.4,.04,.4,x,.45,z-.55,cc);B(K,.4,.38,.04,x,.68,z-.76,cc);for(const q of[-.17,.17])B(K,.03,.45,.03,x+q,.22,z-.55,'#555');
+      if(R()<.82){seatNPC(K,x,z-.55,0);seats++}else B(K,.3,.38,.18,x+.25,.19,z-.42,CC[(r+2)%4]);
+      if(R()<.6)B(K,.24,.02,.31,x,.765,z+.02,'#f4f1e8')}}
+  // back wall: bulletin boards, posters, timetable, lockers
+  for(const[x,c]of[[-3,'#c08a4e'],[0,'#c08a4e'],[3,'#c08a4e']]){B(K,2.2,1,.03,x,1.9,.06,c);for(let k=0;k<4;k++)B(K,.42,.55,.01,x-.75+k*.5,1.9+(k%2?.08:-.06),.085,['#f7e27a','#9ad1f0','#f4a3a3','#b6e3a1'][k])}
+  for(let k=0;k<8;k++){B(K,.55,1,.45,-3.6+k*1.03,.5,.32,['#3a6ea5','#2f5d8f'][k%2]);B(K,.05,.12,.02,-3.42+k*1.03,.7,.555,'#ddd')}
+  {const c=document.createElement('canvas');c.width=256;c.height=192;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,256,192);g.strokeStyle='#999';for(let i=0;i<=6;i++){g.beginPath();g.moveTo(i*256/6,30);g.lineTo(i*256/6,192);g.stroke()}
+    for(let j=0;j<=6;j++){g.beginPath();g.moveTo(0,30+j*27);g.lineTo(256,30+j*27);g.stroke()}g.fillStyle='#1f4fa0';g.font='bold 22px Arial';g.textAlign='center';g.fillText('מערכת שעות',128,22);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.68),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(-3.95,1.6,L/2);m.rotation.y=Math.PI/2;K.meshes.push(m)}
+  plant(K,4.2,.9,1);plant(K,-4.2,L-.7,.9);
+  K.acts.push({x:2.6,z:L-2.3,r:1.6,t:'לדבר עם המורה',f:()=>toast('','המורה: שב בבקשה, אנחנו באמצע תרגיל 3 😊',3)});
+  K.lights=[[0,H-.4,L*.3],[0,H-.4,L*.7],[-3,H-.4,L/2]];K.exit=[0,0];K.spawn=[0,1.2,0];K.name='הכיתה · כפר הנוער הדסים · '+seats+' תלמידים'}
 function MALL(K,R,D,V){V=V||{};const SH=(D.shops&&D.shops.length?D.shops:[{name:'חנות',cat:'office',bg:'#333',fg:'#fff',sub:''}]).filter((s,i,a)=>a.findIndex(q=>q.name===s.name)===i);
   const n=SH.length,per=Math.ceil(n/2),UW=7.2,UD=8,CW=5.5,H=8.4,GY=4.3,Z0=7,L=Z0+per*UW+9,XW=CW+UD;
   // shell: terrazzo floor, walls, skylight roof
@@ -15566,7 +15800,7 @@ function MALLUNIT(K,R,sh,s,fx,bx,z0,zc,UW){const cat=sh.cat,ins=x=>fx+(bx-fx)*x,
 
 
 function build(D,V){V=V||{};const K=newCtx(),R=(()=>{let s=(Math.floor((D.seed||.5)*1e9)+(V.f||0)*7919+((V.a===undefined?-1:V.a)+1)*104729)%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647})();
-  if(D.k==='mall')MALL(K,R,D,V);else if(D.k==='eshop'){ESHOP(K,R,D);if(V.mall){const M_=V.mall,ui=V.ui;K.back=()=>enter(M_,{at:ui});K.backT='חזרה לקניון ההדרים'}}else if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else HOMES.scene(K,R,D,V);
+  if(D.k==='class')CLASSR(K,R,D,V);else if(D.k==='mall')MALL(K,R,D,V);else if(D.k==='eshop'){ESHOP(K,R,D);if(V.mall){const M_=V.mall,ui=V.ui;K.back=()=>enter(M_,{at:ui});K.backT='חזרה לקניון ההדרים'}}else if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else HOMES.scene(K,R,D,V);
   const G=new THREE.Group();G.position.set(IX,IY,IZ);
   const add=(list,mat)=>{if(!list.length)return;const m=new THREE.Mesh(merge(list),mat);m.castShadow=m.receiveShadow=true;G.add(m)};add(K.L,M.furn);add(K.W,M.wall);add(K.S,M.stoneW);add(K.G,M.glow);for(const m of K.meshes)G.add(m);
   // exit door on the inside of the entrance wall
@@ -16006,7 +16240,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 85.1 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 86 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -16336,7 +16570,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 85.1';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 86';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -16412,7 +16646,7 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 85.1 · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 86 · כפר הנוער הדסים כמו בסרטון: מהשער עד הכיתה (שבילי לבנים, רחבות, ספסלים, הכיתה מבפנים) · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
   // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,

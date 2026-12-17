@@ -77,9 +77,12 @@ const EYC=(()=>{
     for(let a=0;a<5;a++)for(let b=0;b<5;b++){g.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?250:60},240,${Math.random()*.08})`;g.fillRect(a*51.2+1,b*51.2+1,49,49)}return c})();
   const paverT=ctex(paverC,true);
   // v73: sidewalks are red-brown interlocking pavers (אבן משתלבת) like in the street photos, a few grey stones mixed in
-  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#5f4c46';g.fillRect(0,0,256,256);const R=['#8f7468','#977a6e','#8a6e62','#9c8276','#866a5f','#93786c'];
-    for(let y=0;y<256;y+=16)for(let x=-(y/16%2)*16;x<256;x+=32){const gr=Math.random()<.3;g.fillStyle=gr?['#a29d94','#958f86','#aaa49a'][Math.random()*3|0]:R[Math.random()*R.length|0];g.fillRect(x+1,y+1,30,14);
-      g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(x+1+Math.random()*20,y+1+Math.random()*8,4+Math.random()*8,3+Math.random()*5)}
+  // v94 (Amit's walk on העצמאות): red concrete pavers laid in 90° herringbone (2:1 bricks), a few darker bricks, pale sandy joints
+  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#8a6a5e';g.fillRect(0,0,256,256);const R=['#8e4237','#86392f','#95493c','#8a3e34','#9b4d40','#823a31','#904539'],DK=['#6a2c26','#5f2722','#73322b'];
+    const u=16,N=16,seen=new Set(),br=(ca,cb,w,h)=>{const dk=Math.random()<.16;g.fillStyle=dk?DK[Math.random()*DK.length|0]:R[Math.random()*R.length|0];for(const ox of[0,-256])for(const oy of[0,-256])g.fillRect(ca*u+ox+1,cb*u+oy+1,w*u-2,h*u-2)};
+    // 90° herringbone: lattice (1,1),(4,0), horizontal brick at (0,0), vertical at (2,-1); the 16-cell tile wraps
+    for(let i=0;i<N;i++)for(let j=-4;j<8;j++)for(const[a,b,w,h]of[[i+4*j,i,2,1],[i+4*j+2,i-1,1,2]]){const ca=((a%N)+N)%N,cb=((b%N)+N)%N,k=ca+'_'+cb+'_'+w;if(seen.has(k))continue;seen.add(k);br(ca,cb,w,h)}
+    for(let k=0;k<420;k++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:240},${Math.random()<.5?0:220},${Math.random()*.08})`;g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*4,1+Math.random()*3)}
     const n=noiseC(256,['#000000','#202020','#404040'],6,4,10);g.globalAlpha=.12;g.globalCompositeOperation='multiply';g.drawImage(n,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';return c})();
   const walkT=ctex(walkC,true);
   const brickC=(()=>{const c=noiseC(256,['#8e5a45','#a06a52','#b07a60','#946450'],12,4,20),g=c.getContext('2d');g.strokeStyle='rgba(70,50,40,.6)';g.lineWidth=2;for(let r=0;r<8;r++){g.beginPath();g.moveTo(0,r*32);g.lineTo(256,r*32);g.stroke();for(let k=0;k<5;k++){const x=k*64+(r%2)*32;g.beginPath();g.moveTo(x,r*32);g.lineTo(x,r*32+32);g.stroke()}}return c})();
@@ -792,7 +795,7 @@ const EYC=(()=>{
     const ends=new Map();ROADS.forEach(R=>{if(!R.n||!DRIVE.has(R.cls))return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
     for(const j of JUN){if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L)continue;const done=new Set();
       for(const q of L){if(done.has(q.R.n)||!idx.has(q.R.n))continue;done.add(q.R.n);const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0)||1,dx=dx0/l,dz=dz0/l,off=q.R.w/2+1.4,x=q.e[0]+dx*(off+2)-dz*off,z=q.e[1]+dz*(off+2)+dx*off;
-        if(mask(x,z)&5)continue;const y=meshY(x,z)+.17,i=idx.get(q.R.n),u0=(i%8)*CW/2048,v0=Math.floor(i/8)*CH/2048,u1=u0+CW/2048,v1=v0+CH/2048;P.box(x,y,z,.07,2.75,.07,0,C('#6f777b'));
+        if(mask(x,z)&5)continue;const y=meshY(x,z)+.17,i=idx.get(q.R.n),u0=(i%8)*CW/2048,v0=Math.floor(i/8)*CH/2048,u1=u0+CW/2048,v1=v0+CH/2048;for(let k=0;k<9;k++)P.box(x,y+k*.3,z,.07,k===8?.35:.3,.07,0,k%2?C('#f2f2f2'):C('#1b1b1b'));
         const hw=.6,h=.3,ys=y+2.45;G.quad([x-dx*hw,ys,z-dz*hw],[x+dx*hw,ys,z+dz*hw],[x+dx*hw,ys+h,z+dz*hw],[x-dx*hw,ys+h,z-dz*hw],-dz,0,dx,WHITE,[u0,v1,u1,v1,u1,v0,u0,v0]);
         G.quad([x-dx*hw,ys,z-dz*hw],[x+dx*hw,ys,z+dz*hw],[x+dx*hw,ys+h,z+dz*hw],[x-dx*hw,ys+h,z-dz*hw],dz,0,-dx,WHITE,[u1,v1,u0,v1,u0,v0,u1,v0])}}
     if(G.p.length){const m=new THREE.Mesh(G.geo(),SM);scene.add(m);DET.push(m)}if(P.p.length){const m=new THREE.Mesh(P.geo(),metMat);m.castShadow=true;scene.add(m);DET.push(m)}}

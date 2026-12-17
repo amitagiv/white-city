@@ -4502,7 +4502,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));
   const DRIVE=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street','service','unknown','motorway']);
   const SIDEW=new Set(['primary','secondary','tertiary','residential','unclassified','living_street']);
-  const LU=D.L.map(l=>({c:LCL[l[0]],n:l[1]>=0?NM[l[1]]:null,polys:l[2].map(p=>p.map(dec))}));
+  const LU=D.L.map(l=>({c:LCL[l[0]],n:l[1]>=0?NM[l[1]]:null,polys:l[2].map(p=>p.map(dec))}));window.__EYLU=LU;
   // v73: the neighbouring built-up areas (Kfar Netter, the moshav lanes...) get the town's street life too: garden walls, lamps, parked cars, people
   const RESL=[];for(const l of LU)if(l.c==='residential')for(const p of l.polys){const P=p[0];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}if((x1-x0)*(z1-z0)<4e6)RESL.push({P,x0,x1,z0,z1})}
   const inTown=(x,z)=>{if(inEY(x,z))return true;for(const r of RESL)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1&&pip(r.P,x,z))return true;return false};
@@ -4552,8 +4552,8 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     for(let a=0;a<5;a++)for(let b=0;b<5;b++){g.fillStyle=`rgba(${Math.random()<.5?255:60},${Math.random()<.5?250:60},240,${Math.random()*.08})`;g.fillRect(a*51.2+1,b*51.2+1,49,49)}return c})();
   const paverT=ctex(paverC,true);
   // v73: sidewalks are red-brown interlocking pavers (אבן משתלבת) like in the street photos, a few grey stones mixed in
-  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#5f4c46';g.fillRect(0,0,256,256);const R=['#8a6458','#93695d','#86604f','#9a7366','#80594c','#8e6a5e'];
-    for(let y=0;y<256;y+=16)for(let x=-(y/16%2)*16;x<256;x+=32){const gr=Math.random()<.12;g.fillStyle=gr?['#9a958c','#8b867e'][Math.random()*2|0]:R[Math.random()*R.length|0];g.fillRect(x+1,y+1,30,14);
+  const walkC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#5f4c46';g.fillRect(0,0,256,256);const R=['#8f7468','#977a6e','#8a6e62','#9c8276','#866a5f','#93786c'];
+    for(let y=0;y<256;y+=16)for(let x=-(y/16%2)*16;x<256;x+=32){const gr=Math.random()<.3;g.fillStyle=gr?['#a29d94','#958f86','#aaa49a'][Math.random()*3|0]:R[Math.random()*R.length|0];g.fillRect(x+1,y+1,30,14);
       g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;g.fillRect(x+1+Math.random()*20,y+1+Math.random()*8,4+Math.random()*8,3+Math.random()*5)}
     const n=noiseC(256,['#000000','#202020','#404040'],6,4,10);g.globalAlpha=.12;g.globalCompositeOperation='multiply';g.drawImage(n,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';return c})();
   const walkT=ctex(walkC,true);
@@ -4697,15 +4697,19 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     g.fillStyle='#a99a62';g.fillRect(0,0,GW,GH);
     const sr=(()=>{let s=17;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
     for(let i=0;i<900;i++){const x=sr()*GW,y=sr()*GH,w=20+sr()*90,h=20+sr()*90;g.fillStyle=['#9c9157','#a8a066','#8f9a55','#b5a36a','#7f8f4c','#9a8a5a'][Math.floor(sr()*6)];g.globalAlpha=.55;g.fillRect(x,y,w,h)}g.globalAlpha=1;
-    const LCOL={park:'#5f8a3e',garden:'#5f8a3e',village_green:'#6b9145',grass:'#6f9447',dog_park:'#7f9a52',recreation_ground:'#6b9145',playground:'#c9a77a',pitch:'#4f8a3c',school:'#b9ac8e',meadow:'#94a05a',farmland:'#a59a5f',
-      orchard:'#5d7a3c',vineyard:'#7a7c48',allotments:'#7a8a4c',forest:'#3f6233',wood:'#3f6233',scrub:'#6f7a46',nature_reserve:'#6f8445',cemetery:'#8d9179',construction:'#b8a079',brownfield:'#a8987a',greenfield:'#9aa060',
-      industrial:'#9a958b',works:'#9a958b',retail:'#a7a296',commercial:'#a7a296',residential:'#7d8a55',religious:'#a9a08a',pedestrian:'#b9b3a6',parking:'#7b7b78',track:'#a0613f',other:'#8f9460'};
+    const LCOL={park:'#5f8a3e',garden:'#5f8a3e',village_green:'#8f9358',grass:'#a39a68',dog_park:'#9a9566',recreation_ground:'#6b9145',playground:'#c9a77a',pitch:'#4f8a3c',school:'#b9ac8e',meadow:'#b0a270',farmland:'#a59a5f',
+      orchard:'#5d7a3c',vineyard:'#7a7c48',allotments:'#7a8a4c',forest:'#3f6233',wood:'#3f6233',scrub:'#6f7a46',nature_reserve:'#6f8445',cemetery:'#8d9179',construction:'#b8a079',brownfield:'#a8987a',greenfield:'#a89c68',
+      industrial:'#9a958b',works:'#9a958b',retail:'#a7a296',commercial:'#a7a296',residential:'#a49a72',religious:'#a9a08a',pedestrian:'#b9b3a6',parking:'#7b7b78',track:'#a0613f',other:'#a49a70'};
     // the town: gardens (mottled green / bare soil) inside the municipal line
-    g.fillStyle='#768650';path([[EYR]]);g.fill();
-    for(let i=0;i<26000;i++){const x=sr()*GW,y=sr()*GH,X=B[0]+x*GR,Z=B[2]+y*GR;if(!inTown(X,Z))continue;g.fillStyle=['#5f7a3b','#8a8a55','#6d8a45','#9a8f64','#55703a'][Math.floor(sr()*5)];g.globalAlpha=.6;g.beginPath();g.arc(x,y,1+sr()*3.5,0,7);g.fill()}g.globalAlpha=1;
+    g.fillStyle='#a1976e';path([[EYR]]);g.fill();
+    for(let i=0;i<26000;i++){const x=sr()*GW,y=sr()*GH,X=B[0]+x*GR,Z=B[2]+y*GR;if(!inTown(X,Z))continue;g.fillStyle=['#8f8a5c','#b0a27a','#7d8a50','#a8956c','#9a9a68'][Math.floor(sr()*5)];g.globalAlpha=.6;g.beginPath();g.arc(x,y,1+sr()*3.5,0,7);g.fill()}g.globalAlpha=1;
     const order=['farmland','meadow','orchard','vineyard','allotments','greenfield','brownfield','scrub','residential','industrial','works','retail','commercial','construction','school','religious','cemetery','nature_reserve','forest','wood','park','garden','village_green','recreation_ground','grass','dog_park','pedestrian','parking','playground','pitch','track','other'];
     for(const c of order)for(const l of LU)if(l.c===c){g.fillStyle=LCOL[c]||'#8f9460';path(l.polys);g.fill('evenodd');
       if(c==='farmland'){g.save();path(l.polys);g.clip();const a=hs(l.polys[0][0][0][0],1)*PI;g.strokeStyle='rgba(70,60,30,.25)';g.lineWidth=1;g.translate(GW/2,GH/2);g.rotate(a);for(let k=-3000;k<3000;k+=3){g.beginPath();g.moveTo(-3000,k);g.lineTo(3000,k);g.stroke()}g.restore()}}
+    // v89: like the street photos: the open town ground is dry sandy soil and straw grass; green only in the gardens around the homes
+    g.lineJoin='round';for(const b of BL){if(b.k!=='house'&&b.k!=='apartments')continue;g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();
+      g.strokeStyle=['#5f8a3e','#6b9145','#5a7f3a'][b.i%3];g.lineWidth=(b.k==='house'?9:6)/GR;g.globalAlpha=.92;g.stroke();g.globalAlpha=1}
+    g.strokeStyle='#ad9a70';g.lineWidth=4.2/GR;path(SWp);g.stroke();
     // yards: paved patios around houses
     g.strokeStyle='#b8b1a2';g.lineWidth=2.6/GR;g.lineJoin='round';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fillStyle='#a49d90';g.fill();g.stroke()}
     g.fillStyle='#8a7a5e';path(RDp);g.fill('evenodd');g.fillStyle='#b5b0a6';path(RPp);g.fill('evenodd');g.fillStyle='#93604f';path(SWp);g.fill('evenodd');g.fillStyle='#555759';path(RA);g.fill('evenodd');
@@ -4713,7 +4717,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     for(const w of WAT){g.fillStyle=w.pool?'#3fa7c9':'#4f7f86';path(w.polys);g.fill('evenodd')}
     // beaches along the sea
     const im=g.getImageData(0,0,GW,GH),d=im.data;for(let y=0;y<GH;y+=1)for(let x=0;x<GW;x+=1){const X=B[0]+x*GR,Z=B[2]+y*GR,cd=EYG.coast(X,Z);if(cd<170){const t=sm(170,40,cd),k=(y*GW+x)*4;d[k]+=(222-d[k])*t;d[k+1]+=(204-d[k+1])*t;d[k+2]+=(160-d[k+2])*t}}g.putImageData(im,0,0)}
-  const groundT=ctex(groundC,false);groundT.flipY=false;groundT.wrapS=groundT.wrapT=THREE.ClampToEdgeWrapping;groundT.minFilter=THREE.LinearMipmapLinearFilter;try{groundT.userData={__wcKeep:1};groundC.__wcKeep=1}catch(e){}
+  window.__EYGC=groundC;groundC.__B=B;groundC.__GR=GR;const groundT=ctex(groundC,false);groundT.flipY=false;groundT.wrapS=groundT.wrapT=THREE.ClampToEdgeWrapping;groundT.minFilter=THREE.LinearMipmapLinearFilter;try{groundT.userData={__wcKeep:1};groundC.__wcKeep=1}catch(e){}
   const terrMat=new THREE.MeshStandardMaterial({map:groundT,roughness:.95,metalness:0,envMapIntensity:.3});
   // v82: lawns that look like real grass up close: a dense top-down blade texture at two scales tinted by the painted ground, bare soil patches with
   // pebbles where the lawn is worn (same mask the 3D blades use, so no blade grows on a bare patch), the old mottling elsewhere
@@ -4806,7 +4810,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // blue-white = paid parking bays in the town centre, plain grey = free parking. Runs after the crosswalks so they are known.
   const XW=[],PKS=[];const CURBS=()=>{const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
     const nearJ=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=jg.get(jk(x+a*25,z+c*25));if(L)for(const j of L)if(Math.hypot(j[0]-x,j[1]-z)<15)return true}return false};
-    const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
+    const BST=INF.filter(q=>q.c==='bus_stop'),YEL=C('#e3b51c'),nearBS=(x,z)=>BST.some(q=>Math.abs(q.x-x)<16&&Math.abs(q.z-z)<16&&Math.hypot(q.x-x,q.z-z)<16);const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
     const xg=new Map();for(const q of XW){const k=jk(q[0],q[1]);if(!xg.has(k))xg.set(k,[]);xg.get(k).push(q)}for(const q of INF)if(q.c==='bus_stop'){const k=jk(q.x,q.z);if(!xg.has(k))xg.set(k,[]);xg.get(k).push([q.x,q.z,1])}
     const nearX=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=xg.get(jk(x+a*25,z+c*25));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<(q[2]?13:11))return true}return false};
     const noPark=(x,z)=>inPlz(x,z)||nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>R.w>=10&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
@@ -4833,7 +4837,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     for(const poly of SWp)for(const r of poly){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/1));
         for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2;
           if(!(mask(mx+(z1-z0)/L*1.2,mz-(x1-x0)/L*1.2)&1)&&!(mask(mx-(z1-z0)/L*1.2,mz+(x1-x0)/L*1.2)&1))continue;   // only edges that face a road
-          const st=Math.floor((Math.hypot(mx,mz))*1)%2,bq=nearBay(mx,mz),col=bq?(bq[3]?(st?BLU:WH):GRY):noPark(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
+          const st=Math.floor((Math.hypot(mx,mz))*1)%2,bq=nearBay(mx,mz),col=nearBS(mx,mz)?(st?RED:YEL):bq?(bq[3]?(st?BLU:WH):GRY):noPark(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY(x0,z0),y0b=meshY(x1,z1);
           let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(mask(mx+nx*1.2,mz+nz*1.2)&1){}else{nx=-nx;nz=-nz}
           G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col);
           if(col!==GRY){// painted kerb stones: the paint wraps over the top, with dark joints between the 1 m blocks
@@ -5919,7 +5923,7 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
   const lampO=merge([{g:new THREE.CylinderGeometry(.13,.17,.9,10),m:T_(0,.45,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.06,.09,5.2,8),m:T_(0,3.4,0),c:C('#2e4a3a')},{g:new THREE.SphereGeometry(.09,8,6),m:T_(0,6.05,0),c:C('#2e4a3a')},
     {g:tubeG([[0,5.2,0],[0,5.9,.35],[0,6.25,.9],[0,6.2,1.3]],.035),m:T_(0,0,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.05,.05,.12,6),m:T_(0,6.12,1.3),c:C('#2e4a3a')},
     {g:new THREE.CylinderGeometry(.08,.24,.3,10),m:T_(0,5.95,1.3),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.16,.12,.2,10),m:T_(0,5.72,1.3),c:C('#efe9d6')}]);
-  {const LO=[],LM=[];for(const o of LAMPS)(Math.hypot(o[0]-CORE[0],(o[1]-CORE[1])*1.6)<430?LO:LM).push(o);
+  {const LO=[],LM=[];for(const o of LAMPS)(inEY(o[0],o[1])?LO:LM).push(o);
     im(lampM,vcm({roughness:.45,metalness:.4}),LM,o=>TR(o[0],o[2],o[1],0,o[3],0),true);im(lampO,vcm({roughness:.5,metalness:.3}),LO,o=>TR(o[0],o[2],o[1],0,o[3],0),true)}
   // bus stops (real positions), traffic lights, power poles
   const BUS=[],SIG=[],POLE=[],TOWR=[];for(const q of INF){if(!inBox(q.x,q.z))continue;const r=nearRoad(q.x,q.z,25,R=>DRIVE.has(R.cls));
@@ -5930,6 +5934,13 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     {g:new THREE.BoxGeometry(4,1.8,.04),m:T_(0,1.5,-.75),c:C('#9fb4bf')},{g:new THREE.BoxGeometry(3,.08,.45),m:T_(0,.46,-.45),c:C('#3b6fa0')},{g:new THREE.BoxGeometry(.06,2.8,.06),m:T_(2.4,1.4,.4),c:C('#9aa0a3')},{g:new THREE.BoxGeometry(.7,.5,.04),m:T_(2.4,2.75,.4),c:C('#1f5aa0')}]);
   im(bsG,vcm({roughness:.4,metalness:.2}),BUS,o=>TR(o[0],o[1],o[2],0,o[3],0),true);for(const q of BUS)solidBox(q[0],q[2],1.2,1.2,q[1]+2.6,q[1]+.6);
   im(merge([{g:new THREE.CylinderGeometry(.08,.1,3.4,8),m:T_(0,1.7,0),c:C('#3a3f42')},{g:new THREE.BoxGeometry(.34,1,.28),m:T_(0,3.7,0),c:C('#24272a')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,4.03,.15),c:C('#5a1210')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,3.7,.15),c:C('#5a4a10')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,3.37,.15),c:C('#1fd16a')}]),vcm({roughness:.4}),SIG,o=>TR(o[0],o[1],o[2],0,o[3],0),true);
+  // v89: low-voltage poles along the town streets, like the street photos (OSM maps only a few); wires() links them
+  if(window.__MT0!=='1'){let nP=0;const PG=new Map(),pk=(x,z)=>Math.floor(x/20)*100000+Math.floor(z/20),near=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=PG.get(pk(x+a*20,z+c*20));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[2]-z)<22)return true}return false};
+    for(const q of POLE){const k=pk(q[0],q[2]);if(!PG.has(k))PG.set(k,[]);PG.get(k).push(q)}
+    ROADS.forEach((R,ri)=>{if(!DRIVE.has(R.cls)||R.cls==='service'||!R.P.some(q=>inEY(q[0],q[1])))return;const sd=ri%2?1:-1;let s=0,nx=14+(ri%5)*4;
+      for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.1)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+        while(nx<s+L){const t=nx-s;nx+=38;if(t<6||t>L-6)continue;for(const o of[R.w/2+2.4,R.w/2+3.2,R.w/2+1.7]){const x=a[0]+dx*t-dz*o*sd,z=a[1]+dz*t+dx*o*sd;if(!inEY(x,z)||(mask(x,z)&1))continue;if(near(x,z))break;const p=[x,meshY(x,z),z];POLE.push(p);const k=pk(x,z);if(!PG.has(k))PG.set(k,[]);PG.get(k).push(p);solidCirc(x,z,.22,6);nP++;break}}
+        s+=L}});console.log('EY street poles',nP)}
   // v73: wires run pole to pole (each pole joins its nearest neighbours within 75 m), poles turn to face along the line
   function wires(PL,maxd,arms,hy,sagK,col,nm){const pg=new Map(),pk_=(x,z)=>Math.floor(x/maxd)*100000+Math.floor(z/maxd);PL.forEach((p,i)=>{const k=pk_(p[0],p[2]);if(!pg.has(k))pg.set(k,[]);pg.get(k).push(i)});
     const seen=new Set(),SP=[];PL.forEach((p,i)=>{const nb=[];for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=pg.get(pk_(p[0]+a*maxd,p[2]+c*maxd));if(L)for(const j of L){if(j===i)continue;const d=Math.hypot(PL[j][0]-p[0],PL[j][2]-p[2]);if(d>8&&d<maxd)nb.push([d,j])}}
@@ -5944,7 +5955,24 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
       const ln=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));ln.name=nm;ln.userData.ey=1;scene.add(ln)}}
   // v73: wires run pole to pole (each pole joins its nearest neighbours), poles and pylons turn to face along the line
-  if(window.__MT0!=='1')wires(POLE,140,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');if(window.__MT0!=='1')wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
+  if(window.__MT0!=='1')wires(POLE,140,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');
+  // v89: the tan block noise walls beside the eastern bypass, traced from the KartaView street photos (camera path + the asphalt edge on its right)
+  try{const NW=[[4.2,[[3238.0,-6669.4],[3230.5,-6615.2],[3222.0,-6561.4],[3213.5,-6508.1],[3205.1,-6454.7],[3196.8,-6401.0]]],[4.5,[[3158.0,-6159.5],[3153.9,-6133.2],[3149.8,-6107.5],[3145.8,-6081.4],[3141.9,-6055.6],[3137.9,-6030.0]]],
+      [6.2,[[2998.0,-5143.5],[2990.1,-5092.7],[2982.4,-5041.0],[2974.9,-4988.4],[2967.3,-4936.4],[2959.4,-4884.7],[2951.0,-4833.0],[2942.3,-4781.1],[2933.4,-4729.6]]]];
+    const c=cvs(256),g=c.getContext('2d');g.drawImage(noiseC(256,['#a88b63','#b5976d','#c1a37a','#ad9068'],14,5,26),0,0);
+    for(let r=0;r<8;r++){const y=r*32;g.fillStyle='rgba(80,62,40,.55)';g.fillRect(0,y,256,2);for(let k=0;k<4;k++){const x=k*64+(r%2)*32;g.fillRect(x,y,2,32);
+      g.fillStyle=`rgba(${Math.random()<.5?60:220},${Math.random()<.5?48:200},30,${Math.random()*.12})`;g.fillRect(x+2,y+2,62,30);g.fillStyle='rgba(80,62,40,.55)'}}
+    for(let i=0;i<40;i++){g.fillStyle=`rgba(40,32,22,${Math.random()*.08})`;g.fillRect(Math.random()*256,0,1+Math.random()*3,256)}
+    const T=ctex(c,true),M=new THREE.MeshStandardMaterial({map:T,roughness:.92,side:THREE.DoubleSide}),PM=new THREE.MeshStandardMaterial({color:C('#a6a299'),roughness:.85});
+    const G=new GB(),Pp=new GB();let nW=0;
+    for(const[h,P]of NW){const S=[];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,rx=-dz,rz=dx;
+        for(let t=0;t<L;t+=1.5){const x0=a[0]+dx*t,z0=a[1]+dz*t;let o=2;while(o<22&&!(mask(x0+rx*o,z0+rz*o)&1))o+=.5;while(o<24&&(mask(x0+rx*o,z0+rz*o)&1))o+=.5;S.push([x0,z0,rx,rz,o<24?o+1.4:7])}}
+      const od=S.map(q=>q[4]),sm_=od.map((_,i)=>{const w=od.slice(Math.max(0,i-4),i+5).sort((u,v)=>u-v);return w[w.length>>1]});
+      const Q=S.map((q,i)=>[q[0]+q[2]*sm_[i],q[1]+q[3]*sm_[i]]);let u=0;
+      for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ya=meshY(a[0],a[1]),yb=meshY(b[0],b[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,u1=u+L/2.56;
+        G.quad([a[0],ya-.4,a[1]],[b[0],yb-.4,b[1]],[b[0],yb+h,b[1]],[a[0],ya+h,a[1]],nx,0,nz,WHITE,[u,0,u1,0,u1,(h+.4)/2.56,u,(h+.4)/2.56]);u=u1;solidCirc(a[0],a[1],.45,h)}
+      for(let d=0,i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if((d+=L)<4.6)continue;d=0;Pp.box(a[0],meshY(a[0],a[1])-.3,a[1],.32,h+.45,.32,Math.atan2(b[0]-a[0],b[1]-a[1]),C('#a6a299'));}nW++}
+    const m=new THREE.Mesh(G.geo(),M);m.castShadow=m.receiveShadow=true;m.name='ey_noisewall';scene.add(m);const pm=new THREE.Mesh(Pp.geo(),vcm({roughness:.85}));pm.castShadow=true;scene.add(pm);console.log('EY noise walls',nW)}catch(e){console.error('EY noise walls',e)}if(window.__MT0!=='1')wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
   {const L=[],c=C('#8f969a'),bar=(x0,y0,z0,x1,y1,z1,r)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r,r,l,4);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));
       L.push({g,m:new THREE.Matrix4().compose(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),q,new THREE.Vector3(1,1,1)),c})};
     const w=y=>3.2-2.2*Math.min(1,y/24);for(const sx of[-1,1])for(const sz of[-1,1])bar(sx*3.2,0,sz*3.2,sx*1,24,sz*1,.09);
@@ -16679,7 +16707,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 88 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 89 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -17009,7 +17037,7 @@ const V46=(()=>{
 /* v47: hide the cursor whenever the game is being played; it only shows in menus (pause, settings, map, character, shops) */
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 88';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 89';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -17085,7 +17113,7 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 88 · נכנסים בהליכה גם לבנייני דירות (לובי, מדרגות, מעלית, דירות בכל קומה) ולחנויות (דלתות זכוכית, מוכרים, מדפים) · בלי אתחולים חוזרים בטלפון ובאייפד · בתים אמיתיים: הדלת נפתחת, נכנסים בהליכה · כפר הנוער הדסים · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 89 · רחובות אבן יהודה לפי 613 תמונות רחוב אמיתיות: אדמה יבשה, מדרכות, פנסים ירוקים, עמודי חשמל וחוטים, קיר אקוסטי · נכנסים בהליכה גם לבנייני דירות (לובי, מדרגות, מעלית, דירות בכל קומה) ולחנויות (דלתות זכוכית, מוכרים, מדפים) · בלי אתחולים חוזרים בטלפון ובאייפד · בתים אמיתיים: הדלת נפתחת, נכנסים בהליכה · כפר הנוער הדסים · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
   // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,

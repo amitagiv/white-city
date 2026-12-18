@@ -16,10 +16,10 @@
         const gv=g.createLinearGradient(0,y,0,y+31);gv.addColorStop(0,'#3a3a3a');gv.addColorStop(.85,'#f4f4f4');gv.addColorStop(1,'#cfcfcf');g.fillStyle=gv;g.fillRect(x,y,32,32);
         const gh=g.createLinearGradient(x,0,x+32,0);gh.addColorStop(0,'rgba(0,0,0,.55)');gh.addColorStop(.5,'rgba(0,0,0,0)');gh.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gh;g.fillRect(x,y,32,32);g.restore()}}return c})();
     const mkH=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
-    const relief=(m,H,depth,key)=>{if(!m||!m.map)return;const ob=m.onBeforeCompile;m.extensions=m.extensions||{};m.extensions.derivatives=true;
+    const RU={};const relief=(m,H,depth,key)=>{if(!m||!m.map)return;const U=RU[key]={value:H};const ob=m.onBeforeCompile;m.extensions=m.extensions||{};m.extensions.derivatives=true;
       if(m.bumpMap){m.bumpMap=null}
       m.customProgramCacheKey=()=>'relief_'+key;
-      m.onBeforeCompile=(s,r)=>{if(ob)ob(s,r);s.uniforms.uRH={value:H};
+      m.onBeforeCompile=(s,r)=>{if(ob)ob(s,r);s.uniforms.uRH=U;
         s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uRH;')
         .replace('#include <map_fragment>',`
  vec2 pUv=vUv;vec3 rT=vec3(1.,0.,0.),rB=vec3(0.,1.,0.);float rF=0.,rUpm=1.;
@@ -38,4 +38,4 @@
   float k=${depth.toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
       m.needsUpdate=true};
     relief(MATS.walk,mkH(HW),.03,'walk');relief(MATS.gpath,mkH(HP),.025,'gpath');relief(MATS.roofT,mkH(HT),.045,'roofT');
-    window.__RELIEF={HW,HP,HT}}
+    window.__RELIEF={HW,HP,HT,RU}}

@@ -1,0 +1,99 @@
+  // ---------------------------------------------------------------- v99: even ground round every house and real roundabouts.
+  //  * aprons: the ground is filled up to each building's floor level (base) over 2.4 m with the terrain material itself (same painted ground,
+  //    lawn and soil), so no grey foundation block shows under the houses. Never over roads or sidewalks. window.__EYAP(x,z) gives the height
+  //    for groundY (the player walks on it) and the garden paths.
+  //  * roundabouts: found from the road centrelines (arcs fitted to a circle, >200° in total). Each gets a red-white kerbed central island
+  //    raised over the asphalt, a cobbled truck apron on the bigger ones, a lawn bed painted into the ground canvas with mulch/gravel rings,
+  //    planting (the aerial trees inside stay; palms, a single tree or a stone mound with shrubs where there is none), splitter islands on
+  //    the main approaches, dashed give-way lines and the give-way + roundabout signs on a striped post at each entry. window.__EYRBT.
+  {try{const T0=performance.now(),sm_=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
+    const upTri=(G,a,b,c)=>{const p=G.p,ax=p[a*3],az=p[a*3+2],cy=(p[b*3+2]-az)*(p[c*3]-ax)-(p[b*3]-ax)*(p[c*3+2]-az);if(cy>=0)G.i.push(a,b,c);else G.i.push(a,c,b)};
+    const UVX=1/(B[1]-B[0]),UVZ=1/(B[3]-B[2]),TV=(G,x,y,z)=>G.v(x,y,z,0,1,0,WHITE,(x-B[0])*UVX,(z-B[2])*UVZ);
+    // ---------- aprons
+    let nA=0;
+    {for(const b of BL){if(!b.base||b.cust||b.k==='greenhouse'||!b.P||b.P.length<3)continue;const P=b.P,n=P.length,top=b.base-.08;
+        let need=false;for(const q of P)if(top-meshY(q[0],q[1])>.06){need=true;break}if(!need)continue;
+        const DS=[0,.35,.8,1.4,2.4],R=DS.map(d=>d?inset(P,-d):P),G=tb(b.cx,b.cz,'apron'),K=[];
+        // vertex normals of the footprint (to test the sidewalk just outside each corner)
+        for(let k=0;k<DS.length;k++){const row=[];for(let i=0;i<n;i++){const q=R[k][i];let y;
+            if(k===DS.length-1)y=meshY(q[0],q[1])-.03;
+            else{const g=meshY(q[0],q[1]),o=R[Math.min(k+1,DS.length-1)][i],side=mask(o[0],o[1])&3;
+              y=side?g-.03:Math.max(g-.03,top-(top-g)*sm_(0,DS[DS.length-1],DS[k]))}
+            row.push(TV(G,q[0],y,q[1]))}K.push(row)}
+        for(let k=0;k<DS.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=K[k][i],c=K[k][j],d=K[k+1][j],e=K[k+1][i];upTri(G,a,c,d);upTri(G,a,d,e)}nA++}}
+    // ---------- roundabouts
+    const fit=P=>{const n=P.length;let mx=0,mz=0;for(const q of P){mx+=q[0];mz+=q[1]}mx/=n;mz/=n;let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;
+      for(const q of P){const u=q[0]-mx,v=q[1]-mz;Suu+=u*u;Svv+=v*v;Suv+=u*v;Suuu+=u*u*u;Svvv+=v*v*v;Suvv+=u*v*v;Svuu+=v*u*u}
+      const det=Suu*Svv-Suv*Suv;if(Math.abs(det)<1e-9)return null;const a=(Suuu+Suvv)/2,b=(Svvv+Svuu)/2,uc=(a*Svv-b*Suv)/det,vc=(b*Suu-a*Suv)/det,r=Math.sqrt(uc*uc+vc*vc+(Suu+Svv)/n),cx=mx+uc,cz=mz+vc;
+      let e=0,ang=0;for(const q of P)e=Math.max(e,Math.abs(Math.hypot(q[0]-cx,q[1]-cz)-r));
+      for(let i=1;i<n;i++){let d=Math.atan2(P[i][1]-cz,P[i][0]-cx)-Math.atan2(P[i-1][1]-cz,P[i-1][0]-cx);while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;ang+=d}return{cx,cz,r,e,ang:Math.abs(ang)}};
+    const RCLS=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street']);
+    const RB=[];for(const R of ROADS){if(!RCLS.has(R.cls)||R.P.length<4)continue;const f=fit(R.P);if(!f||f.r<4.5||f.r>27||f.e>f.r*.08||f.ang<1)continue;
+      let c=RB.find(c=>Math.hypot(c.cx-f.cx,c.cz-f.cz)<8);if(!c){c={cx:0,cz:0,rs:0,n:0,ang:0,w:0,ring:[]};RB.push(c)}
+      c.cx=(c.cx*c.n+f.cx)/(c.n+1);c.cz=(c.cz*c.n+f.cz)/(c.n+1);c.rs+=f.r;c.n++;c.ang+=f.ang;c.w=Math.max(c.w,R.w);c.ring.push(R)}
+    const OLD=[3257.5+EYSH[0],-422.5+EYSH[1]];
+    const ALL=RB.filter(c=>c.ang>3.5&&Math.hypot(c.cx-OLD[0],c.cz-OLD[1])>15&&inTown(c.cx,c.cz));window.__EYRBT=[];
+    // the sign: give way (top) + blue roundabout (below), one canvas
+    const sc=cvs(256,128),sg=sc.getContext('2d');sg.clearRect(0,0,256,128);
+    sg.fillStyle='#c8102e';sg.beginPath();sg.moveTo(6,8);sg.lineTo(122,8);sg.lineTo(64,118);sg.closePath();sg.fill();sg.fillStyle='#fff';sg.beginPath();sg.moveTo(24,18);sg.lineTo(104,18);sg.lineTo(64,96);sg.closePath();sg.fill();
+    sg.fillStyle='#fff';sg.beginPath();sg.arc(192,64,60,0,PI*2);sg.fill();sg.fillStyle='#1d5fae';sg.beginPath();sg.arc(192,64,56,0,PI*2);sg.fill();
+    sg.strokeStyle='#fff';sg.fillStyle='#fff';sg.lineWidth=9;for(let k=0;k<3;k++){const a0=k*PI*2/3-PI/2,a1=a0+PI*2/3-.55;sg.beginPath();sg.arc(192,64,30,a0,a1);sg.stroke();
+      const ex=192+Math.cos(a1)*30,ey=64+Math.sin(a1)*30,tx=-Math.sin(a1),ty=Math.cos(a1);sg.beginPath();sg.moveTo(ex+tx*14,ey+ty*14);sg.lineTo(ex-ty*11-tx*2,ey+tx*11-ty*2);sg.lineTo(ex+ty*11-tx*2,ey-tx*11-ty*2);sg.closePath();sg.fill()}
+    const st=ctex(sc);st.flipY=false;const SM=new THREE.MeshStandardMaterial({map:st,alphaTest:.5,roughness:.45,vertexColors:true}),SG=new GB(),PG=new GB(),BACK=C('#9a9fa3');
+    const RED=C('#c3312b'),WHT=C('#eeece6'),CON=C('#b9b4aa'),COB1=C('#b27a62'),COB2=C('#a8a196'),SPL=C('#cfc9be');
+    const gctx=groundC.getContext('2d'),GRr=groundC.__GR||3,gx=x=>(x-B[0])/GRr,gz=z=>(z-B[2])/GRr;let painted=false;
+    const kill=(cx,cz,r0,r1)=>{for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d>r0&&d<r1)L.splice(i,1)}
+      for(const L of[bushes,FLOW])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][2]-cz);if(d>r0&&d<r1)L.splice(i,1)}
+      for(const L of[LAMPS,benches])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d<r1)L.splice(i,1)}};
+    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY(cx,cz)+.07,N=Math.max(24,Math.round(ri*6)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
+      const circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
+      const ann=(GG,r0,r1,ya,yb,col,cob)=>{const k=GG.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
+          GG.v(x0,ya,z0,0,1,0,col,cob?x0/1.2:0,cob?z0/1.2:0);GG.v(x1,yb,z1,0,1,0,col,cob?x1/1.2:0,cob?z1/1.2:0)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GG,A,A+1,A+3);upTri(GG,A,A+3,A+2)}};
+      kill(cx,cz,ri-1.2,rc+w/2+1.5);
+      // outer kerb: red / white blocks, sloped top
+      const big=ri>=6.5,ap=big?Math.min(2,ri*.2):0,rb=ri-ap;
+      for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*(ri-.13),y0+.07,cz+Math.sin(a)*(ri-.13),2*PI*ri/N+.01,.2,.26,-a+PI/2,(Math.floor(i*2*PI*ri/N/1))%2?RED:WHT)}
+      if(big){// truck apron: cobbles, a little lower than the kerb, and a low grey inner kerb
+        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*(rb+.1),y0+.14,cz+Math.sin(a)*(rb+.1),2*PI*rb/N+.01,.2,.2,-a+PI/2,CON)}}
+      // the bed: terrain material (lawn shader) over a painted disc, gently domed, edged by a concrete ring
+      {const bed=rb-(big?.2:.26),Ga=tb(cx,cz,'apron'),M=5,rise=Math.min(.6,.12+bed*.04),k0=Ga.p.length/3;const ctr=TV(Ga,cx,y0+.24+rise,cz);let prev=null;
+        for(let j=1;j<=M;j++){const t=j/M,r=bed*t,yy=y0+.24+rise*Math.cos(t*PI/2),row=[];for(let i=0;i<N;i++){const a=i/N*PI*2;row.push(TV(Ga,cx+Math.cos(a)*r,yy,cz+Math.sin(a)*r))}
+          for(let i=0;i<N;i++){const i2=(i+1)%N;if(!prev)upTri(Ga,ctr,row[i],row[i2]);else{upTri(Ga,prev[i],row[i],row[i2]);upTri(Ga,prev[i],row[i2],prev[i2])}}prev=row}
+        ann(G,bed,bed+.02,y0+.26,y0+.26,CON);{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a);G.v(cx+cs*(bed+.02),y0+.26,cz+sn*(bed+.02),cs,0,sn,CON);G.v(cx+cs*(bed+.02),y0+.05,cz+sn*(bed+.02),cs,0,sn,CON)}for(let i=0;i<N;i++){const A=k+i*2;G.i.push(A,A+1,A+3,A,A+3,A+2)}}
+        // paint: lawn, a mulch or gravel ring, a darker centre bed
+        const style=h_<.3?0:h_<.55?1:h_<.8?2:3,hasT=trees.some(t=>Math.hypot(t[0]-cx,t[1]-cz)<bed);
+        gctx.save();gctx.fillStyle='#5f7f3c';gctx.beginPath();gctx.arc(gx(cx),gz(cz),bed/GRr,0,PI*2);gctx.fill();
+        if(bed>3.5){gctx.strokeStyle=style===3?'#cbbfa6':'#5b4331';gctx.lineWidth=Math.max(1,.9/GRr);gctx.beginPath();gctx.arc(gx(cx),gz(cz),bed*.72/GRr,0,PI*2);gctx.stroke()}
+        gctx.restore();painted=true;
+        // planting
+        const by=y0+.3;
+        if(style===0&&!hasT){palms.push([cx,cz,1.15,by]);if(bed>5)for(let k=0;k<2;k++){const a=h_*20+k*PI;palms.push([cx+Math.cos(a)*bed*.45,cz+Math.sin(a)*bed*.45,.9,by])}}
+        else if(style===1&&!hasT)trees.push([cx,cz,Math.min(1.3,.75+bed*.05)]);
+        else if(style===3){for(let k=0;k<Math.min(7,2+Math.round(bed/2));k++){const a=k*2.4+h_*9,d=bed*(.15+.5*hs(k,cx));G.box(cx+Math.cos(a)*d,by+.15,cz+Math.sin(a)*d,.6+hs(cz,k)*.7,.5,.5+hs(k,cz)*.6,a,C(pk(['#cfc4ad','#bfb39a','#d9cfba'])))}}
+        const nb=Math.round(bed*2.2);for(let i=0;i<nb;i++){const a=i/nb*PI*2+h_;bushes.push([cx+Math.cos(a)*bed*.85,by+.2,cz+Math.sin(a)*bed*.85,.35+hs(i,cz)*.25])}
+        if(style!==3&&bed>3)for(let i=0;i<Math.round(bed*1.6);i++){const a=(i+.5)/Math.round(bed*1.6)*PI*2;FLOW.push([cx+Math.cos(a)*bed*.6,by,cz+Math.sin(a)*bed*.6,.5])}}
+      // approaches: roads that end on the ring and lead away from it
+      const ringSet=new Set(c.ring),ap_=[];
+      for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
+          let dx=o[0]-e[0],dz=o[1]-e[1];const l=Math.hypot(dx,dz);if(l<.5)continue;dx/=l;dz/=l;if(dx*(e[0]-cx)+dz*(e[1]-cz)<0)continue;const an=Math.atan2(e[1]-cz,e[0]-cx);if(ap_.some(q=>Math.abs(Math.atan2(Math.sin(q.an-an),Math.cos(q.an-an)))<.35))continue;ap_.push({R,e,dx,dz,an})}}
+      for(const q of ap_){const{R,dx,dz}=q,rx=dz,rz=-dx,ex=cx+Math.cos(q.an)*(rc+w/2),ez=cz+Math.sin(q.an)*(rc+w/2),hw=R.w/2;
+        // give-way line: dashes across the lane that enters (right of the arriving traffic)
+        const Gm=tb(ex,ez,'mark');for(let s=.35;s<hw-.3;s+=.9){const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
+          Gm.quad([p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1])}
+        // splitter island on the wider approaches
+        if(R.w>=8){const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.w>=9.5?.85:.5,W1=.15;
+          for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}
+          const yy=meshY(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
+              for(let k=0;k<nb;k++){const t0=(k+.5)/nb;Gs.box(a[0]+(b2[0]-a[0])*t0,yy+.07,a[1]+(b2[1]-a[1])*t0,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?RED:WHT)}}
+          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],yy+.16,p[1],0,1,0,SPL);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
+        // the sign post on the sidewalk to the right of the entering lane
+        let sx=0,sz=0,ok=false;for(const al of[3,5,7,9])for(let s=hw;s<hw+4&&!ok;s+=.5){const px=ex+dx*al+rx*s,pz=ez+dz*al+rz*s,m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)){sx=px;sz=pz;ok=true}}
+        if(ok){const yy=meshY(sx,sz),hw2=.34;for(let k=0;k<10;k++)PG.box(sx,yy+k*.27,sz,.07,k===9?.2:.27,.07,0,k%2?C('#f2f2f2'):C('#1b1b1b'));
+          for(const[u0,y0s]of[[0,2.25],[.5,1.5]]){const ya=yy+y0s,yb=ya+.68,fx=sx+dx*.05,fz=sz+dz*.05,bx=sx+dx*.04,bz=sz+dz*.04;
+            SG.quad([fx+rx*hw2,ya,fz+rz*hw2],[fx-rx*hw2,ya,fz-rz*hw2],[fx-rx*hw2,yb,fz-rz*hw2],[fx+rx*hw2,yb,fz+rz*hw2],dx,0,dz,WHITE,[u0,1,u0+.5,1,u0+.5,0,u0,0]);
+            SG.quad([bx-rx*hw2,ya,bz-rz*hw2],[bx+rx*hw2,ya,bz+rz*hw2],[bx+rx*hw2,yb,bz+rz*hw2],[bx-rx*hw2,yb,bz-rz*hw2],-dx,0,-dz,BACK,[u0,1,u0+.5,1,u0+.5,0,u0,0])}
+          solidCirc(sx,sz,.12,3)}}
+      window.__EYRBT.push([+cx.toFixed(1),+cz.toFixed(1),+ri.toFixed(1),ap_.length])}
+    if(painted)groundT.needsUpdate=true;
+    if(SG.p.length){const m=new THREE.Mesh(SG.geo(),SM);m.castShadow=true;m.userData.ey=1;scene.add(m);DET.push(m);const p=new THREE.Mesh(PG.geo(),metMat);p.castShadow=true;p.userData.ey=1;scene.add(p);DET.push(p)}
+    console.log('EY v99 aprons',nA,'roundabouts',window.__EYRBT.length,Math.round(performance.now()-T0),'ms')}catch(e){console.warn('ey v99',e)}}

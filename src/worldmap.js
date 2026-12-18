@@ -48,18 +48,28 @@ const WM=(function(){
     q.textAlign='center';q.font='700 16px system-ui,sans-serif';q.fillStyle='#fff';q.strokeStyle='rgba(16,38,46,.85)';q.lineWidth=4;q.strokeText('צ',876,30);q.fillText('צ',876,30);q.beginPath();q.moveTo(876,36);q.lineTo(870,50);q.lineTo(882,50);q.fill()}
   let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(game.mode==='map')draw()})};
   function zoomAt(f,px,py){const wx=V.cx+(px-450)/V.s,wz=V.cz+(py-450)/V.s;V.s*=f;clampV();V.cx=wx-(px-450)/V.s;V.cz=wz-(py-450)/V.s;clampV();redraw()}
-  function bind(){const c=$('bigmap');c.style.touchAction='none';c.style.cursor='grab';const pts=new Map();let pinch=0;
+  // v97: tap (or click without dragging) anywhere on the big map = instant teleport there, on foot or with your car
+  function teleport(wx,wz){if(!(wx>=-2700&&wx<=5600&&wz>=-9800&&wz<=1300))return;
+    try{const I=window.__INT;if(I&&I.on)I.exit()}catch(e){}
+    try{if(player.veh&&window.__veh&&__veh.exit)__veh.exit(player.veh,true)}catch(e){}
+    const y=groundY(wx,wz),c=player.car;
+    if(c){c.x=wx;c.z=wz;c.y=y+.4;c.vx=c.vz=c.vy=0;c.vf=0;c.air=0;c.onG=true}
+    else{const h=player.hum;h.x=wx;h.z=wz;h.y=y+.05;h.vx=h.vz=h.vy=0;h.onG=true;h.down=0;h.hide=false;if('swim'in h)h.swim=false}
+    syncFocus();try{closeMap()}catch(e){}try{sfx('pick')}catch(e){}try{toast('📍 שוגרתם','',1.6)}catch(e){}}
+  window.__wcTP=teleport;
+  function bind(){const c=$('bigmap');c.style.touchAction='none';c.style.cursor='grab';const pts=new Map();let pinch=0,tap=null;
     const loc=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*900/r.height]};
     c.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);zoomAt(Math.exp(-e.deltaY*.0015),p[0],p[1])},{passive:false});
-    c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,loc(e));if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+    c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,loc(e));if(pts.size===1){const p=loc(e);tap={x:p[0],y:p[1],t:performance.now(),m:0}}else tap=null;if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
     c.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=loc(e),o=pts.get(e.pointerId);
       if(pts.size===1){V.cx-=(p[0]-o[0])/V.s;V.cz-=(p[1]-o[1])/V.s;clampV();redraw()}
       else if(pts.size===2){pts.set(e.pointerId,p);const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch>0)zoomAt(d/pinch,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);pinch=d;return}
-      pts.set(e.pointerId,p)});
-    const up=e=>{pts.delete(e.pointerId);pinch=0};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+      if(tap)tap.m=Math.max(tap.m,Math.hypot(p[0]-tap.x,p[1]-tap.y));pts.set(e.pointerId,p)});
+    const up=e=>{const t=tap;if(e.type==='pointerup'&&t&&pts.size===1&&t.m<9&&performance.now()-t.t<600)teleport(V.cx+(t.x-450)/V.s,V.cz+(t.y-450)/V.s);tap=null;pts.delete(e.pointerId);pinch=0};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
     const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;justify-content:center;margin:2px 0';
     for(const[l,f]of[['+',()=>zoomAt(1.6,450,450)],['−',()=>zoomAt(1/1.6,450,450)],['כל העולם',()=>{fit();redraw()}],['איפה אני',()=>{V.s=Math.max(V.s,.6);V.cx=focus.x;V.cz=focus.z;clampV();redraw()}]]){
       const b=document.createElement('button');b.textContent=l;b.style.cssText='font:700 16px system-ui,sans-serif;min-width:44px;padding:6px 12px;border-radius:10px;border:0;background:rgba(243,245,241,.9);color:#10262e;cursor:pointer';b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)}
+    {const hn=document.createElement('span');hn.textContent='📍 לחיצה על המפה = שיגור למקום';hn.style.cssText='font:600 14px system-ui,sans-serif;color:#fff;align-self:center;text-shadow:0 1px 3px #000;margin-inline-start:6px';bar.appendChild(hn)}
     c.parentNode.insertBefore(bar,c.nextSibling)}
   // live refresh while the map is open (moving blips) and while the world is still being drawn
   setInterval(()=>{if(game.mode==='map')redraw()},500);

@@ -6229,7 +6229,7 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
   im(merge([{g:new THREE.BoxGeometry(.6,.9,.14),m:T_(0,.45,0),c:C('#e9e6de')},{g:new THREE.BoxGeometry(.8,.1,1.9),m:T_(0,.05,-.9),c:C('#d8d3c8')}]),vcm({}),STONES,o=>TR(o[0],o[1],o[2],0,o[3],0),false);
   im(merge([{g:new THREE.CylinderGeometry(.08,.12,1.1,6),m:T_(0,.55,0),c:C('#5a4532')},{g:new THREE.IcosahedronGeometry(1.5,1),m:TR(0,2.1,0,0,0,0,1,.85,1),c:C('#3f6a2e')}]),vcm({roughness:.9}),ORCH,o=>TR(o[0],o[1],o[2],0,o[0],0,o[3],o[3],o[3]),!LITE);
   {const bg=[],FC=['#b8327f','#d04a96','#9c2c6e','#c2407f','#4f7a35','#3f6a2e'];let sd=7;const rq=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let k=0;k<26;k++){const a=rq()*6.28,r=.15+rq()*.75,y=.35+rq()*1.9*(1-r*.4);const s=.22+rq()*.26;bg.push({g:new THREE.IcosahedronGeometry(s,1),m:TR(Math.cos(a)*r,y,Math.sin(a)*r,rq(),rq(),0,1,.7+rq()*.4,1),c:C(FC[k%6])})}bg.push({g:new THREE.CylinderGeometry(.04,.07,1.2,5),m:T_(0,.6,0),c:C('#5a4532')});
-    im(merge(bg),vcm({roughness:.8}),FLOW,o=>TR(o[0],o[1],o[2],0,o[0],0,o[3],o[3],o[3]),true)}
+    window.__EYFLOW=FLOW}
   // lamps (own ground heights)
   const tubeG=(pts,r)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],q[1],q[2]))),12,r,6,false);
   const lampM=merge([{g:new THREE.CylinderGeometry(.055,.09,4.6,8),m:T_(0,2.3,0),c:C('#8d9396')},{g:tubeG([[0,4.55,0],[0,5.55,.12],[0,6.05,.62],[0,5.98,1.2]],.05),m:T_(0,0,0),c:C('#8d9396')},
@@ -6324,6 +6324,48 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     roofF:roofFlatMat,roofT:roofTileMat,det:detMat,wall:vcm({roughness:.9}),gwP:gwPMat,gwS:gwSMat,hedge:gwHMat,rail:railMat,slat:slatMat,fringe:fringeMat,fbar:fenceMat,fmesh:meshFenceMat,courtS:vcm({roughness:.7,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
     sail:new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.8}),fence:metMat};
   for(const k of FK)MATS['w_'+k]=wallMat[k];Object.assign(MATS,N3);
+  // ---------------------------------------------------------------- v100: relief on the near paving and roof tiles (PC). A height map drawn
+  // with the same layout as each colour texture drives parallax occlusion mapping (12 steps, real depth in metres, fades by 32 m) and bends
+  // the normal, so herringbone bricks, garden pavers and clay tiles stand out of their joints instead of being painted flat.
+  if(!window.__MOB&&!window.__LITE&&!window.__ULTRA){
+    const hc=()=>{const c=cvs(256),g=c.getContext('2d');return[c,g]};
+    const bev=(g,x,y,w,h,v)=>{for(const[i,a]of[[0,.45],[1,.75],[2,.92],[3,1]]){if(w-2*i<=0||h-2*i<=0)break;const q=Math.round(v*a);g.fillStyle=`rgb(${q},${q},${q})`;g.fillRect(x+i,y+i,w-2*i,h-2*i)}};
+    // herringbone sidewalk (same lattice as walkC)
+    const HW=(()=>{const[c,g]=hc();g.fillStyle='#000';g.fillRect(0,0,256,256);const u=16,N=16,seen=new Set();
+      for(let i=0;i<N;i++)for(let j=-4;j<8;j++)for(const[a,b,w,h]of[[i+4*j,i,2,1],[i+4*j+2,i-1,1,2]]){const ca=((a%N)+N)%N,cb=((b%N)+N)%N,k=ca+'_'+cb+'_'+w;if(seen.has(k))continue;seen.add(k);
+        const v=215+Math.random()*40;for(const ox of[0,-256])for(const oy of[0,-256])bev(g,ca*u+ox+1,cb*u+oy+1,w*u-2,h*u-2,v)}return c})();
+    // square garden pavers (paverC grid, 5 x 5)
+    const HP=(()=>{const[c,g]=hc();g.fillStyle='#000';g.fillRect(0,0,256,256);for(let i=0;i<5;i++)for(let j=0;j<5;j++){const x0=Math.round(i*51.2),y0=Math.round(j*51.2),x1=Math.round((i+1)*51.2),y1=Math.round((j+1)*51.2);bev(g,x0+2,y0+2,x1-x0-3,y1-y0-3,225+Math.random()*30)}return c})();
+    // clay tiles (roofTileC layout): each tile rises from its covered top to its rounded lower lip and is barrel-curved across
+    const HT=(()=>{const[c,g]=hc();g.fillStyle='#1c1c1c';g.fillRect(0,0,256,256);
+      for(let r=0;r<8;r++){const y=r*32;for(let k=-1;k<9;k++){const x=k*32+(r%2)*16;g.save();g.beginPath();g.moveTo(x+1,y);g.lineTo(x+31,y);g.quadraticCurveTo(x+32,y+30,x+16,y+31);g.quadraticCurveTo(x,y+30,x+1,y);g.clip();
+        const gv=g.createLinearGradient(0,y,0,y+31);gv.addColorStop(0,'#3a3a3a');gv.addColorStop(.85,'#f4f4f4');gv.addColorStop(1,'#cfcfcf');g.fillStyle=gv;g.fillRect(x,y,32,32);
+        const gh=g.createLinearGradient(x,0,x+32,0);gh.addColorStop(0,'rgba(0,0,0,.55)');gh.addColorStop(.5,'rgba(0,0,0,0)');gh.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gh;g.fillRect(x,y,32,32);g.restore()}}return c})();
+    const mkH=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+    const relief=(m,H,depth,key)=>{if(!m||!m.map)return;const ob=m.onBeforeCompile;m.extensions=m.extensions||{};m.extensions.derivatives=true;
+      if(m.bumpMap){m.bumpMap=null}
+      m.customProgramCacheKey=()=>'relief_'+key;
+      m.onBeforeCompile=(s,r)=>{if(ob)ob(s,r);s.uniforms.uRH={value:H};
+        s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uRH;')
+        .replace('#include <map_fragment>',`
+ vec2 pUv=vUv;vec3 rT=vec3(1.,0.,0.),rB=vec3(0.,1.,0.);float rF=0.,rUpm=1.;
+ {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 du1=dFdx(vUv),du2=dFdy(vUv);vec3 Nn=normalize(vNormal);
+  vec3 p2=cross(dp2,Nn),p1=cross(Nn,dp1);rT=p2*du1.x+p1*du2.x;rB=p2*du1.y+p1*du2.y;float im=inversesqrt(max(max(dot(rT,rT),dot(rB,rB)),1e-12));rT*=im;rB*=im;
+  rUpm=length(du1)/max(length(dp1),1e-6);
+  float dist=length(vViewPosition);rF=1.-smoothstep(20.,32.,dist);
+  if(rF>0.){vec3 V=normalize(vViewPosition);vec3 Vt=vec3(dot(V,rT),dot(V,rB),dot(V,Nn));
+   const int NS=12;float ls=1./float(NS);vec2 dUv=Vt.xy/max(Vt.z,.22)*${depth.toFixed(4)}*rUpm*rF*ls;float lh=0.;vec2 cuv=vUv;float hm=1.-texture2D(uRH,cuv).r;
+   for(int i=0;i<NS;i++){if(lh>=hm)break;cuv-=dUv;hm=1.-texture2D(uRH,cuv).r;lh+=ls;}
+   vec2 prv=cuv+dUv;float af=hm-lh,bf=(1.-texture2D(uRH,prv).r)-lh+ls;float w=af/(af-bf+1e-5);pUv=mix(cuv,prv,clamp(w,0.,1.));}}
+ float rH=texture2D(uRH,pUv).r;
+ vec4 texelColor=texture2D(map,pUv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(1.,.6+.4*rH,rF);`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(rF>0.){float e=1./256.;float hx=texture2D(uRH,pUv+vec2(e,0.)).r-texture2D(uRH,pUv-vec2(e,0.)).r,hy=texture2D(uRH,pUv+vec2(0.,e)).r-texture2D(uRH,pUv-vec2(0.,e)).r;
+  float k=${depth.toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
+      m.needsUpdate=true};
+    relief(MATS.walk,mkH(HW),.03,'walk');relief(MATS.gpath,mkH(HP),.025,'gpath');relief(MATS.roofT,mkH(HT),.045,'roofT');
+    window.__RELIEF={HW,HP,HT}}
+
   const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
       const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
@@ -6442,7 +6484,95 @@ const leafMat=windy(vc({map:leafTex,alphaTest:.45,roughness:.95,envMapIntensity:
   const f=o=>TR(o[0],.15,o[1],0,o[0]*3.1+o[1],0,o[2],o[2]*(1+.12*Math.sin(o[0])),o[2]);
   NAT.trees(trees);
   trees.forEach(o=>solidCirc(o[0],o[1],.28*o[2],3));
-  inst(foliage(window.__MT0==='1'?16:24,.8,.1,.56,.72),NAT.bushMat,bushes,o=>TR(o[0],o[1],o[2],0,o[0]*5+o[2],0,o[3]),true).customDepthMaterial=NAT.bushDepth;if(!window.__LITE)NAT.laundry();
+  {/* ---------- v100 BUSH3: bushes are 3D. A lumpy solid shrub body (displaced sphere, leafy triplanar shading, AO) is drawn for every
+   bush; near the camera hundreds of real 3D leaves (folded along the midrib, 4 triangles each) grow out of its surface. No cards. ---------- */
+const BUSH3=(()=>{
+  const MOB=!!window.__MOB,IOS=window.__MT0==='1',LITE=!!window.__LITE||!!window.__ULTRA;
+  let sd=4711;const rq=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const h3=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
+  const vn=(x,y,z)=>{const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+    const L=(a,b,t)=>a+(b-a)*t,c=(i,j,k)=>h3(xi+i,yi+j,zi+k);
+    return L(L(L(c(0,0,0),c(1,0,0),u),L(c(0,1,0),c(1,1,0),u),v),L(L(c(0,0,1),c(1,0,1),u),L(c(0,1,1),c(1,1,1),u),v),w)};
+  // shape: radius .8 with soft lumps, squashed, flat skirt sunk under the ground
+  const CY=.12,RX=.8,RY=.62;
+  const shape=(dx,dy,dz)=>{const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
+    const n=.62*vn(dx*1.9+3,dy*1.9+7,dz*1.9+1)+.38*vn(dx*4.3+9,dy*4.3+2,dz*4.3+5);
+    const r=.78+.42*n;let x=dx*RX*r,y=dy*RY*r,z=dz*RX*r;if(y<-.25)y=-.25+(y+.25)*2.2;return[x,y+CY,z,n]};
+  // ---- body
+  const mkBody=(PK)=>{const g0=new THREE.IcosahedronGeometry(1,IOS||LITE?2:3),p0=g0.attributes.position,M=new Map(),P=[],I=[];
+    for(let i=0;i<p0.count;i++){const x=p0.getX(i),y=p0.getY(i),z=p0.getZ(i),k=Math.round(x*1e4)+','+Math.round(y*1e4)+','+Math.round(z*1e4);let j=M.get(k);if(j===undefined){j=P.length/3;M.set(k,j);P.push(x,y,z)}I.push(j)}
+    const N=P.length/3,col=new Float32Array(N*3),pos=new Float32Array(N*3),pk=new Float32Array(N);
+    for(let i=0;i<N;i++){const q=shape(P[i*3],P[i*3+1],P[i*3+2]);pos[i*3]=q[0];pos[i*3+1]=q[1];pos[i*3+2]=q[2];
+      const up=Math.max(0,Math.min(1,(q[1]-CY+.45)/1.0)),ao=(.38+.62*up)*(.75+.35*q[3]);col[i*3]=ao;col[i*3+1]=ao;col[i*3+2]=ao;if(PK){const v=vn(q[0]*3.1+5,q[1]*3.1+1,q[2]*3.1+8);pk[i]=Math.max(0,Math.min(1,(v-.42)*3+up*.6))}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('pk',new THREE.BufferAttribute(pk,1));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g};
+  const body=mkBody(0),bodyP=mkBody(1);
+  const leafT=NAT.bushMat.map;
+  const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.2,color:new THREE.Color(1,1,1)});
+  bodyMat.customProgramCacheKey=()=>'bush3body';
+  bodyMat.onBeforeCompile=s=>{s.uniforms.uLT={value:leafT};
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float pk;varying float vPk;varying vec3 vBW;varying vec3 vBN;').replace('#include <begin_vertex>',`#include <begin_vertex>
+ vPk=pk;
+#ifdef USE_INSTANCING
+ vBW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vBN=mat3(modelMatrix)*mat3(instanceMatrix)*normal;
+#else
+ vBW=(modelMatrix*vec4(position,1.)).xyz;vBN=mat3(modelMatrix)*normal;
+#endif`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uLT;varying float vPk;varying vec3 vBW;varying vec3 vBN;').replace('#include <map_fragment>',`
+ vec3 bw=abs(normalize(vBN));bw=pow(bw,vec3(4.));bw/=bw.x+bw.y+bw.z;vec3 q=vBW*1.9;
+ vec4 t1=texture2D(uLT,q.zy)*bw.x+texture2D(uLT,q.xz+.37)*bw.y+texture2D(uLT,q.xy+.71)*bw.z;
+ vec4 t2=texture2D(uLT,q.zy*.53+.19)*bw.x+texture2D(uLT,q.xz*.53+.6)*bw.y+texture2D(uLT,q.xy*.53+.4)*bw.z;
+ vec4 tx=mix(t1,t2,step(t1.a,.5));vec3 lc=pow(tx.rgb,vec3(2.2));
+ vec3 al=mix(vec3(.016,.034,.01),lc*.55,smoothstep(.2,.7,tx.a));al=mix(al,vec3(.42,.02,.16)*(.55+.6*tx.a),vPk*smoothstep(.15,.6,tx.a+.2));diffuseColor.rgb*=al;`)};
+  // ---- 3D leaves: 6 vertices, folded along the midrib, slightly cupped
+  const NL=IOS?220:MOB||LITE?380:900;
+  const mkLeaves=(NL,PINK)=>{const P=[],Nn=[],Cc=[],I=[];const GR=[[.050,.120,.030],[.068,.155,.036],[.088,.180,.048],[.045,.100,.026],[.110,.200,.060],[.140,.195,.055]];
+    const v3=(a,b,c)=>new THREE.Vector3(a,b,c),Q=new THREE.Quaternion();
+    for(let k=0;k<NL;){
+      let dx,dy,dz;do{dx=rq()*2-1;dy=rq()*2-1;dz=rq()*2-1}while(dx*dx+dy*dy+dz*dz>1||dx*dx+dy*dy+dz*dz<.05||dy<-.4);
+      const q=shape(dx,dy,dz),c=v3(q[0],q[1],q[2]),n=v3(q[0],(q[1]-CY)*1.6,q[2]).normalize();c.addScaledVector(n,-.02+rq()*.05);
+      const bract=PINK&&rq()<.42,up=Math.max(0,Math.min(1,(c.y-CY+.5)/1.2)),g0=bract?[.50,.025,.17]:GR[Math.floor(rq()*GR.length)],shC=(.6+.55*up)*(.85+rq()*.3),yl=rq()<.05;
+      let t0=v3(rq()-.5,rq()-.5,rq()-.5);t0.addScaledVector(n,-t0.dot(n)).normalize();const m=bract?3:4+Math.floor(rq()*3),a0=rq()*6.28;
+      for(let j=0;j<m&&k<NL;j++,k++){
+        Q.setFromAxisAngle(n,a0+j*6.283/m+(rq()-.5)*.5);const dir=t0.clone().applyQuaternion(Q).multiplyScalar(.9).addScaledVector(n,.2+rq()*.3).normalize();
+        // leaf plane: contains dir, tilted toward the sky
+        let ln=n.clone().addScaledVector(dir,-n.dot(dir)).add(v3(0,.25,0));ln.addScaledVector(dir,-ln.dot(dir)).normalize();
+        const sx=new THREE.Vector3().crossVectors(ln,dir).normalize();
+        const L=bract?.1+rq()*.05:.16+rq()*.1,W=L*(bract?.75:.38+rq()*.14),fold=W*(.16+rq()*.14),droop=L*(.1+rq()*.15);
+        const st=c.clone().addScaledVector(dir,.015),P0=st,
+          l1=st.clone().addScaledVector(dir,L*.38).addScaledVector(sx,W*.5).addScaledVector(ln,fold),r1=st.clone().addScaledVector(dir,L*.38).addScaledVector(sx,-W*.5).addScaledVector(ln,fold),
+          mid=st.clone().addScaledVector(dir,L*.45),
+          l2=st.clone().addScaledVector(dir,L*.72).addScaledVector(sx,W*.34).addScaledVector(ln,fold*.5-droop*.4),r2=st.clone().addScaledVector(dir,L*.72).addScaledVector(sx,-W*.34).addScaledVector(ln,fold*.5-droop*.4),
+          tip=st.clone().addScaledVector(dir,L).addScaledVector(ln,-droop);
+        const i0=P.length/3,vs=[P0,l1,mid,r1,l2,r2,tip],ns=[ln,ln.clone().addScaledVector(sx,.5).normalize(),ln,ln.clone().addScaledVector(sx,-.5).normalize(),ln.clone().addScaledVector(sx,.35).normalize(),ln.clone().addScaledVector(sx,-.35).normalize(),ln];
+        const sh=shC*(.9+rq()*.2);
+        for(let e=0;e<7;e++){const v=vs[e];P.push(v.x,v.y,v.z);Nn.push(ns[e].x,ns[e].y,ns[e].z);const f=e===0?.55:e===6?1.12:e===2?.9:1;Cc.push(g0[0]*sh*f*(yl?2.2:1),g0[1]*sh*f*(yl?1.3:1),g0[2]*sh*f)}
+        I.push(i0,i0+1,i0+2, i0,i0+2,i0+3, i0+1,i0+4,i0+2, i0+2,i0+5,i0+3, i0+4,i0+6,i0+2, i0+2,i0+6,i0+5)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeBoundingSphere();return g};
+  const leaves=mkLeaves(NL,0);let leavesP=null;
+  const leafMat=NAT.windShader(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,envMapIntensity:.22,side:THREE.DoubleSide,color:new THREE.Color(1,1,1)}),2,.03,true);
+  // ---- instancing: one set per list (bushes, flowering shrubs); near bushes get the leaves
+  const SETS=[],RN=IOS?16:MOB||LITE?22:34,CS=16,last={x:1e9,z:1e9,t:0};
+  const key=(i,j)=>(i+4096)*8192+(j+4096);
+  function add(list,o){const pink=!!(o&&o.pink),MAT=list.map(q=>{const s=q[3],sy=Math.max(.55,s)*(.85+.15*h3(q[0],q[2],1));
+      return pink?TR(q[0],q[1]+.95*s,q[2],0,q[0]*3+q[2],0,s*1.05,s*1.55,s*1.05):TR(q[0],q[1],q[2],0,q[0]*5+q[2],0,s,sy,s)});
+    let ki=0;const im=inst(pink?bodyP:body,bodyMat,list,()=>MAT[ki++],true),GRID=new Map();
+    for(let k=0;k<list.length;k++){const q=list[k],kk=key(Math.floor(q[0]/CS),Math.floor(q[2]/CS));let c=GRID.get(kk);if(!c)GRID.set(kk,c=[]);c.push(k)}
+    if(pink&&!leavesP)leavesP=mkLeaves(Math.round(NL*.8),1);
+    const cap=pink?(IOS?40:MOB||LITE?80:160):(IOS?140:MOB||LITE?260:480),L=new THREE.InstancedMesh(pink?leavesP:leaves,leafMat,cap);L.count=0;L.castShadow=false;L.receiveShadow=true;L.frustumCulled=false;
+    L.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(L);SETS.push({list,MAT,GRID,L,cap});last.t=0;return im}
+  const init=list=>add(list);
+  function fill(S,cx,cz){const{list,MAT,GRID,L,cap}=S,i0=Math.floor((cx-RN)/CS),i1=Math.floor((cx+RN)/CS),j0=Math.floor((cz-RN)/CS),j1=Math.floor((cz+RN)/CS),cand=[];
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=GRID.get(key(i,j));if(!c)continue;
+      for(const k of c){const q=list[k],d=Math.hypot(q[0]-cx,q[2]-cz);if(d<=RN)cand.push(d,k)}}
+    let n=0;if(cand.length/2>cap){const ix=[];for(let q=0;q<cand.length;q+=2)ix.push(q);ix.sort((a,b)=>cand[a]-cand[b]);for(const q of ix){if(n>=cap)break;L.setMatrixAt(n++,MAT[cand[q+1]])}}
+    else for(let q=0;q<cand.length;q+=2)L.setMatrixAt(n++,MAT[cand[q+1]]);
+    L.count=n;L.instanceMatrix.needsUpdate=true}
+  function frame(){if(!SETS.length)return;const cx=camera.position.x,cz=camera.position.z,now=performance.now();
+    if(Math.hypot(cx-last.x,cz-last.z)<1.5&&now-last.t<350)return;last.x=cx;last.z=cz;last.t=now;for(const S of SETS)fill(S,cx,cz)}
+  const B={init,add,frame,body,leaves,bodyMat,leafMat,SETS,get n(){return SETS.map(S=>S.L.count)},NL};window.__BUSH3=B;return B})();
+
+BUSH3.init(bushes);if(window.__EYFLOW)BUSH3.add(window.__EYFLOW,{pink:1})}if(!window.__LITE)NAT.laundry();
   const tp=[];for(let k=0;k<9;k++)tp.push({g:new THREE.CylinderGeometry(.19-.008*k,.23-.008*k,.82,9),m:T_(Math.sin(k*.35)*.05,.4+k*.78,0),c:C(k%2?'#8f7350':'#a08460')});
   const fr=new Batch();for(let k=0;k<15;k++){const a=k/15*2*PI+(k%3)*.1,ca=Math.cos(a),sa=Math.sin(a),lift=[.55,.2,-.1][k%3];let y=7.1,r=.05;const n=5;for(let s=0;s<n;s++){const t=s/n,dy=lift*(1-t*2.2)-.12-t*.62,y2=y+dy*.75,r2=r+.72-t*.2,w=.62,mid=[ca*(r+r2)/2,(y+y2)/2,sa*(r+r2)/2],al=[ca*(r2-r)/2,(y2-y)/2,sa*(r2-r)/2];fr.quad2(mid,[-sa*w,0,ca*w],al,[ca*.3,.9,sa*.3],[0,t,1,t+1/n],WHITE);y=y2;r=r2}}
   const pf=o=>TR(o[0],o[3]!==undefined?o[3]+.02:.1,o[1],Math.sin(o[0]*7)*.05,o[0]+o[1]*2,Math.cos(o[1]*5)*.05,o[2],o[2],o[2]);
@@ -14915,7 +15045,7 @@ function frame(dt){
   updateSky(game.mode==='menu'?17.35:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
   for(const c of cars)syncCar(c,live?dt:0);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
-  if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
+  if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
 }
 let last=0,slow=0,fast=0;
 function tick(t){
@@ -17178,7 +17308,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 99 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 100 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -17509,7 +17639,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 99';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 100';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -17622,4 +17752,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 99 · קרקע ישרה בלי בסיס בולט מתחת לבתים, כיכרות אמיתיות: אי מרכזי עם אבני שפה אדומות-לבנות, צמחייה, איי תנועה, קווי מסירת זכות קדימה ותמרורים · גרסה 98 · קירות טיח נקיים ובהירים כמו באבן יהודה, חיפוי אבן בבסיס כל בית, שביל מרוצף מהשער לדלת · גרסה 97 · גרפיקה משופרת: מדרכות, כביש ושוליים שמתמזגים זה בזה, קרקע רכה יותר; לחיצה על המפה (M) משגרת אתכם לשם · גרסה 96 · אבן יהודה לפי צילום האוויר של GovMap 2026: כל הגגות נמדדו מחדש (סוג וצבע), 34 אלף עצים במקומם האמיתי, 255 בתים שהיו חסרים נוספו · גרסה 95 · רחוב העצמאות מהאוטובוס: חומות בלוקים בצבע חול, חומות אבן שדה עם טיח לבן, גדרות רפפות לבנות, גדרות אתרי בנייה ורשת צל ירוקה, שלושה סוגי גדרות לפי הסרטון, תחנות אוטובוס עם גג כתום · גרסה 94 · הדרך ברחוב העצמאות כמו בסרטון: מדרכות אבנים אדומות בדוגמת אדרה, עמודי שלטים בפסים שחור־לבן, תמרורי "תן זכות קדימה" ו"עצור" בצמתים · גרסה 93 · קניון ההדרים מבחוץ כמו בתמונות: קיר לבנים אדום, מדרגות לאורך הקיר, מרפסת עם מעקה ואדניות, חופה שמנת על עמודים מפוספסים, שלט "לב אבן יהודה" · גרסה 92 · קניון ההדרים כמו בסרטון: מסדרון עם אריחים באלכסון ופסים אדומים, תקרת רשת, עמודים צהובים, אטריום בשלוש קומות עם כיפת זכוכית, רצפת טרקוטה עם משולשים ורוזטה, מדרגות פלדה לקולנוע לב, מעלית ויציאת חירום · גרסה 91 · כל העיר מול תמונות הרחוב: חומות, גדרות, גדרות חיות ומגרשים פתוחים כמו בתמונות, ברושים במקומם האמיתי (תמונות רחוב + צילום אוויר) · חומות וגדרות לאורך המדרכות, ברושים, שמיים בהירים ומעורפלים של קיץ · רחובות אבן יהודה לפי 613 תמונות רחוב אמיתיות: אדמה יבשה, מדרכות, פנסים ירוקים, עמודי חשמל וחוטים, קיר אקוסטי · נכנסים בהליכה גם לבנייני דירות (לובי, מדרגות, מעלית, דירות בכל קומה) ולחנויות (דלתות זכוכית, מוכרים, מדפים) · בלי אתחולים חוזרים בטלפון ובאייפד · בתים אמיתיים: הדלת נפתחת, נכנסים בהליכה · כפר הנוער הדסים · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 100 · הכול בתלת-ממד: שיחים וגדרות חיות אמיתיים עם עלים תלת-ממדיים במקום כרטיסים שטוחים · גרסה 99 · קרקע ישרה בלי בסיס בולט מתחת לבתים, כיכרות אמיתיות: אי מרכזי עם אבני שפה אדומות-לבנות, צמחייה, איי תנועה, קווי מסירת זכות קדימה ותמרורים · גרסה 98 · קירות טיח נקיים ובהירים כמו באבן יהודה, חיפוי אבן בבסיס כל בית, שביל מרוצף מהשער לדלת · גרסה 97 · גרפיקה משופרת: מדרכות, כביש ושוליים שמתמזגים זה בזה, קרקע רכה יותר; לחיצה על המפה (M) משגרת אתכם לשם · גרסה 96 · אבן יהודה לפי צילום האוויר של GovMap 2026: כל הגגות נמדדו מחדש (סוג וצבע), 34 אלף עצים במקומם האמיתי, 255 בתים שהיו חסרים נוספו · גרסה 95 · רחוב העצמאות מהאוטובוס: חומות בלוקים בצבע חול, חומות אבן שדה עם טיח לבן, גדרות רפפות לבנות, גדרות אתרי בנייה ורשת צל ירוקה, שלושה סוגי גדרות לפי הסרטון, תחנות אוטובוס עם גג כתום · גרסה 94 · הדרך ברחוב העצמאות כמו בסרטון: מדרכות אבנים אדומות בדוגמת אדרה, עמודי שלטים בפסים שחור־לבן, תמרורי "תן זכות קדימה" ו"עצור" בצמתים · גרסה 93 · קניון ההדרים מבחוץ כמו בתמונות: קיר לבנים אדום, מדרגות לאורך הקיר, מרפסת עם מעקה ואדניות, חופה שמנת על עמודים מפוספסים, שלט "לב אבן יהודה" · גרסה 92 · קניון ההדרים כמו בסרטון: מסדרון עם אריחים באלכסון ופסים אדומים, תקרת רשת, עמודים צהובים, אטריום בשלוש קומות עם כיפת זכוכית, רצפת טרקוטה עם משולשים ורוזטה, מדרגות פלדה לקולנוע לב, מעלית ויציאת חירום · גרסה 91 · כל העיר מול תמונות הרחוב: חומות, גדרות, גדרות חיות ומגרשים פתוחים כמו בתמונות, ברושים במקומם האמיתי (תמונות רחוב + צילום אוויר) · חומות וגדרות לאורך המדרכות, ברושים, שמיים בהירים ומעורפלים של קיץ · רחובות אבן יהודה לפי 613 תמונות רחוב אמיתיות: אדמה יבשה, מדרכות, פנסים ירוקים, עמודי חשמל וחוטים, קיר אקוסטי · נכנסים בהליכה גם לבנייני דירות (לובי, מדרגות, מעלית, דירות בכל קומה) ולחנויות (דלתות זכוכית, מוכרים, מדפים) · בלי אתחולים חוזרים בטלפון ובאייפד · בתים אמיתיים: הדלת נפתחת, נכנסים בהליכה · כפר הנוער הדסים · כפתור לאסוף בית בכל בית ודירה (H) · קניון ההדרים מקורה עם החנויות בפנים · לאסוף בית ולעצב אותו (H הביתה) · 12 סגנונות בתים מבפנים · בלי עצים על הכביש · תנועה שלא נתקעת · החנויות של אבן יהודה בכתובות האמיתיות · נסיעה משותפת עם חברים (Ctrl החלפת מושב) · אוטובוסים אמיתיים עם פנים · כבישים רחבים וחניות מסומנות · תיקון קריסה באייפד · פרטים מקרוב, מכוניות משפחתיות, גוף ראשון · אבן יהודה כמו בצילומי הרחוב: אזור התעשייה הצפוני והמשקים מסביב, קירות וגגות בצבעים אמיתיים, אבני שפה אדום-לבן, פנסים, עמודי חשמל וחוטים · כל הגגות באבן יהודה כמו במציאות: רעפים, גגות שטוחים ופאנלים סולאריים בצבעים האמיתיים · מפה חדשה: השרון סביב אבן יהודה – נתניה, הרצליה, רעננה, כפר סבא, הרי השומרון, כביש 2 וכביש 4 · מתחילים תמיד במרכז קרסו באבן יהודה · החנויות של 2026 במרכז קרסו ובקניון אבן יהודה: סטופמרקט, סופר-פארם, מכבי, סימאקי, בוקה, שוק הרצל, LIFT ועוד – שלטים, דלתות ופנים מלא · בטלפון ובאייפד: אותה גרפיקה כמו במחשב · שכונת העוקבים: כל עוקב באינסטגרם = בניין חדש · דמות ריאליסטית HD · 52 מכוניות אמיתיות חדשות · תיקוני רכבים · גלים לא עולים על היבשה · הליכה טבעית · ריצה אמיתית · בלי סמן עכבר · K התחדשות · L עיצוב דמות · שליטה בטיסה בטלפון · גרפיקה משופרת · נושאת מטוסים · מטוסי קרב · עולם עגול · U שחרור · O הגדרות · J — משחק עם חברים (עד 20 בעולם)</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

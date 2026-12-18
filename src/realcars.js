@@ -31,6 +31,8 @@ const RCAR=(()=>{
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
     const c=new THREE.Color(col).convertSRGBToLinear();
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
+    if(!src.map){m=new THREE.MeshPhysicalMaterial({color:c.clone(),roughness:.32,metalness:lum<.05?.06:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.9});   // v104: whole-paint body (Blender cars), no mask texture
+      try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
     m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:true,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85});
     m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;')
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};

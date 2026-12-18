@@ -127,7 +127,7 @@ $('tok2').value=$('tok').value;$('tok2').oninput=()=>{$('tok').value=$('tok2').v
 const PRI=[/גובה|גבה|height|elev/i,/קומ|floor|level/i,/מבנ|בניינ|בנינ|build|bldg/i,/תלת|3d/i];
 const score=l=>{const t=(l.name||'')+' '+(l.alias||'');let s=0;PRI.forEach((r,k)=>{if(r.test(t))s+=8-2*k});return s};
 const FHIT=/גוב|גבה|קומ|height|floor|level|elev|storey|stor/i;
-async function shareFile(){const R=Object.assign({},loadRes(),{_log:$('log').textContent.slice(-20000),_dbg:DBG,_ua:navigator.userAgent}),name='govmap_'+($('lay').value.trim()||'layer')+'.json',b=new Blob([JSON.stringify(R)],{type:'application/json'});
+async function shareFile(){const R=Object.assign({},loadRes(),{_log:$('log').textContent.slice(-20000),_dbg:DBG,_ua:navigator.userAgent,_layers:(LAYERS||[]).map(l=>[l.alias,l.name])}),name='govmap_'+($('lay').value.trim()||'layer')+'.json',b=new Blob([JSON.stringify(R)],{type:'application/json'});
   try{const f=new File([b],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'GovMap עיר לבנה'});return}}catch(e){if(e&&e.name==='AbortError')return}
   save(name,R);ast('הקובץ ירד למכשיר ('+name+'). שלח לי אותו בצ\'אט (צרף קובץ).')}
 $('share').onclick=shareFile;
@@ -135,14 +135,16 @@ $('auto').onclick=async()=>{if(!tok())return ast('קודם הדבק את המפ�
   try{const g=await loadApi();
     if(!LAYERS||!LAYERS.length){ast('מחפש שכבות…');const[r]=await call(()=>g.getPublicLayers(tok()));LAYERS=Array.isArray(r)?r:(r&&r.data)||[];LS.s('wc-gm-layers',JSON.stringify(LAYERS));drawLayers();await sleep(GAP)}
     if(!LAYERS.length)return ast('GovMap לא החזיר שכבות. בדוק שהמפתח נכון ושהדף פתוח בכתובת amitagiv.github.io.');
-    dbg('layers',LAYERS.map(l=>[l.alias,l.name]));let cand=LAYERS.filter(l=>score(l)>0).sort((a,b)=>score(b)-score(a)).slice(0,8);log('מועמדות: '+cand.map(l=>l.alias+' ('+l.name+')').join(', '));
+    dbg('layers',LAYERS.map(l=>[l.alias,l.name]));const BLD=/מבנ|בניינ|בנינ|build|bldg|קומות|floor/i,EXC=/קווי גובה|קו גובה|רעש|נקודות גובה|contour|noise|נספח|מתאר|מעברים|גבול/i,txt=l=>(l.name||'')+' '+(l.alias||'');
+    let cand=LAYERS.filter(l=>BLD.test(txt(l))&&!EXC.test(txt(l))).sort((a,b)=>(/maagalbldg|bldg|build/i.test(b.alias)?5:0)-(/maagalbldg|bldg|build/i.test(a.alias)?5:0)||score(b)-score(a)).slice(0,14);log('מועמדות: '+cand.map(l=>l.alias+' ('+l.name+')').join(', '));
     if(!cand.length)return ast('לא מצאתי שכבת בניינים. לחץ "שלח לי את הקובץ" ושלח אותו בצ\'אט.');
     // fields of each candidate; the ones with height/floor fields first
     const C=[];for(const l of cand){ast('בודק את השכבה "'+l.name+'"…');let F=[];try{const[r]=await call(()=>g.getLayerFilterFields(l.alias,tok()));dbg('fields '+l.alias,r);F=((r&&r.data)||r||[]).filter(f=>f&&f.name)}catch(e){dbg('fields err '+l.alias,(e&&e.message)||e);log('שדות '+l.alias+': '+(e&&e.message||e))}
       const hf=F.filter(f=>FHIT.test(f.name+' '+(f.displayName||'')));C.push({l,F,hf});log(l.alias+': '+F.length+' שדות, גובה/קומות: '+hf.map(f=>f.name).join(','));await sleep(GAP)}
     C.sort((a,b)=>(b.hf.length?1:0)-(a.hf.length?1:0)||score(b.l)-score(a.l));
-    for(const c of C){if(!c.F.length&&!c.hf.length)continue;$('lay').value=c.l.alias;$('fld').value=(c.hf.length?c.hf:c.F.slice(0,12)).map(f=>f.name).join(',');$('scope').value='town';
+    for(const c of C){if(!c.F.length&&!c.hf.length)continue;$('lay').value=c.l.alias;$('fld').value=c.F.slice(0,25).map(f=>f.name).join(',');$('scope').value='town';
       ast('מנסה 5 בניינים בשכבה "'+c.l.name+'"…');const t=await runAll(5);if(t.err)return ast('GovMap עצר את הבקשות. נסה שוב בעוד כמה דקות (הכל נשמר).');
+      if(t.hits&&!c.hf.length){ast('מצאתי שכבת בניינים ("'+c.l.name+'") אבל בלי שדה גובה או קומות. לחץ "שלח לי את הקובץ" ושלח אותו בצ\'אט, ואבדוק מה יש בה.');$('share').style.display='block';return}
       if(t.hits){ast('מצאתי! שכבה "'+c.l.name+'". אוסף את כל הבניינים בעיר… השאר את הדף פתוח (המסך יכול להיכבות, אבל אל תסגור את הלשונית).');
         try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
         const o=await runAll(0);const R=loadRes(),done=Object.keys(R).length-1;

@@ -1,6 +1,6 @@
 # CLAUDE.md — White City (עיר לבנה)
 
-This is a GTA-style open-world browser game. Since v71 the map is one landmass around the real town of Even Yehuda (the Sharon: Netanya, Herzliya, Ra'anana, Kfar Saba, the Samaria hills) with a Tel-Aviv-like Bauhaus city in the south. It has cars, buses and trucks, planes, jets, helicopters, boats, police, boxing, an island, a forest and a town. It is built as **one self-contained HTML page** on **three.js r128**. There is no bundler, no npm and no framework.
+This is a GTA-style open-world browser game. Since v71 the map is one landmass around the real town of Even Yehuda (the Sharon: Netanya, Herzliya, Ra'anana, Kfar Saba, the Samaria hills) with a Tel-Aviv-like Bauhaus city in the south. It has cars, buses and trucks, planes, jets, helicopters, boats, police, boxing, an island, a forest and a town. It ships as **one self-contained HTML page** on **three.js r128** (plain JavaScript, no framework). Since v106 the source is a tree of real files under `src/` assembled by a zero-dependency Node build (`build.mjs`); see "Source and build".
 
 All UI text is **Hebrew (RTL)**. Keep any new in-game text in Hebrew.
 
@@ -18,8 +18,8 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
   - **Own website (Netlify):** `netlify.toml` at the repo root makes Netlify publish `docs/` as-is (no build command; redeploys only when docs/ changes; no-cache headers for index.html, sw.js, followers.json). Amit connects the repo once in Netlify (Add new site → Import from Git → white-city, branch main); every push to main then goes live on the Netlify address too. After the address is known, regenerate `app_src/qr.png` for it.
   - `docs/` is the installable PWA. It holds index.html, a local three.min.js, the rb/env/tex assets, the manifest, icons and sw.js. `python build_app.py` regenerates it as an exact copy of `app/`. Never edit `docs/` by hand.
 - **Ship a change:**
-  1. Edit `src/`.
-  2. Run `python build_all.py`.
+  1. Edit `src/` (or run `npm run dev`: rebuilds and reloads the browser on every save).
+  2. Run `node build.mjs` (= `npm run build`; `python build_all.py` still works and calls it).
   3. Run the tests and look at the screenshots.
   4. Run `python build_app.py`, which refreshes `app/`, `app.zip` and `docs/`.
   5. `git commit`, then `git push`. Pages redeploys in about a minute.
@@ -29,52 +29,80 @@ The owner is Amit. He gives short, enthusiastic, informal feedback in English ("
 
 ## Golden rules
 
-1. **Never hand-edit `dist/index.html` or `www/index.html`.** They are build outputs. Edit the files in `src/`, then run `python build_all.py`.
-2. **Every patch must apply exactly once.** Builders are `src/build*.py`. Each one is a list `R=[(anchor, replacement), ...]` that is string-replaced into `index.html` and `test.html`, and each has `assert s.count(anchor)==1`.
-   - If you change code that a later builder anchors on, that builder breaks. Run the build after every change.
-   - Prefer adding new code to a module `.js` file, or a new anchor in the newest builder, over rewriting old anchors.
-3. **Build order matters.** See `STEPS` in `build_all.py`:
-   - build, build3…build11, skywater, build12…build19.
-   - A new feature normally becomes a new `src/build20.py` plus an optional new `src/<feature>.js`.
-   - Add it to `STEPS`.
-4. **Bump the version label.** It is shown in the corner in-game. Each new builder replaces the previous label (`גרסה NN · <short Hebrew summary>`) with its own; the newest one is in the last `src/buildNN.py` in `STEPS`.
-5. **Always run `node --check`.** `build_all.py` does this automatically. A syntax error gives a black screen with no message.
-6. **Verify visually before claiming something works.** Serve `www/`, open it, and take screenshots (see Testing). Look at the frames yourself. Many past "fixes" only became right after looking at strips of frames.
-7. Keep everything free and redistributable (CC0, MIT or similar). See Assets.
+1. **Never hand-edit `dist/index.html`, `www/index.html` or `docs/`.** They are build outputs. Edit the files in `src/`, then run `node build.mjs`.
+2. **The source is the code.** Every line of the game lives in exactly one file under `src/`, at the place it runs. To change a feature, open its file and edit it — there are no anchors and no patch order any more.
+3. **Bump the version label** on every ship. It is in three places (all `גרסה NN`): the `#buildtag` div at the end of `src/page.html` (long Hebrew summary), `src/menu.js` (`wcmtag`, start menu) and `src/v46.js` (`wcver`, corner).
+4. **The build syntax-checks both pages** (`node --check` on the production and the test script). A syntax error used to give a black screen with no message; now the build fails and prints it.
+5. **Verify visually before claiming something works.** Serve `www/`, open it, and take screenshots (see Testing). Look at the frames yourself. Many past "fixes" only became right after looking at strips of frames.
+6. Keep everything free and redistributable (CC0, MIT or similar). See Assets.
+7. Add a row to the version table below for every shipped version that adds a system (what, which files, debug hooks, test).
+
+## Source and build (since v106)
+
+The game used to be built by 94 ordered string-patch scripts (`src/build*.py`, each `R=[(anchor, replacement)]` applied to a base page). In v106 their output was flattened back into real source files: `node build.mjs` now produces **byte-for-byte** the page the old chain produced (checked when migrating). The old builders are kept in `src/legacy/builders/` as history only; they are not run.
+
+**Why this stack.** The game is one shared scope (`(function(){'use strict'; ... })()`, ~18k lines, 6.9 MB with data) where hundreds of modules read each other's variables. Converting that to ES modules/TypeScript/Vite would mean rewriting every cross-reference for no visible gain, and a framework adds nothing to a canvas game. So: plain JS + three.js r128 as before, real files, a 0.4 s build with no dependencies, live reload, and the single-file PWA output kept (phones, the APK and the Pages site all depend on it).
+
+**How the build works.** `build.mjs` starts at `src/page.html` and expands three comment directives (they are comments, so every file is still valid JS/CSS on its own):
+
+- `/*@include src/path.js*/` — paste that file here (recursive; paths from the repo root). A feature file sits exactly where its code runs: e.g. `src/core/15-instanced-props.js` includes `src/evenyehuda.js`, which includes `src/eyland.js`, which includes `src/karaso2.js`.
+- `/*@base64 src/ext/tex/x.png*/` — paste a file as base64 (tree bark/leaf textures).
+- `/*@if test*/A/*@else*/B/*@endif*/` — A in the test build (`www/index.html`: title "TEST", local three.min.js, `__wc` test hooks, `__cam` camera override, the car/people test panel `src/test/panel.js`), B in production (`dist/index.html`). Only six such spots exist; keep test-only code behind it.
+
+Commands (Node ≥ 18; no `npm install` needed to build):
+
+```bash
+node build.mjs           # or: npm run build   -> dist/index.html + www/index.html, both syntax-checked
+node build.mjs --dev     # or: npm run dev     -> serves www/ on :8080, rebuilds + reloads the page on every src/ save
+node build.mjs --check   # build in memory + syntax check only
+python build_app.py      # after a build: app/, app.zip, docs/ (or: npm run app = both)
+```
+
+**Adding a feature.** Write `src/<feature>.js` and put `/*@include src/<feature>.js*/` where it must run: at the top level of the game (in the right `src/core/NN-*.js`, order matters — code runs top to bottom), or inside the module whose private variables it needs (e.g. inside `EYC` in `src/evenyehuda.js` for Even Yehuda buildings, inside `INT` in `src/interiors.js` for interiors, inside `VEH` in `src/air.js` for aircraft). Generated data goes in `src/ext/` (the tools in `tools/` write there directly; just rebuild).
 
 ## Repo layout
 
 ```
-build_all.py        portable build (replaces old mk.sh). Writes dist/index.html + www/index.html
-serve.py            static server for www/ on :8080
+build.mjs           the build (+ --dev server with live reload). build_all.py = wrapper that calls it
+package.json        npm scripts only (build, dev, check, app, serve, shots); no dependencies
+serve.py            static server for www/ on :8080 (no live reload)
+build_app.py        app/ + app.zip + docs/ (PWA) from www/ + dist/
 src/
-  index_v1.html     base page (production: three.js from cdnjs)
-  test_v1.html      same base, title "TEST …" (used to produce www/index.html with local three.min.js)
-  build.py … build19.py, skywater.py   ordered patchers (see table)
-  *.js              feature modules concatenated in by the builders
-  ext/              generated data modules + textures inlined at build time
-    mocap.js        CMU mocap clips retargeted to Rocketbox skeleton (walk/run/idle…)
-    moves.js        MOVES: extra mocap (roll, dive, vault, climb, swim, falls, getups…)
-    box.js          BOXMC: boxing clips (jab, cross, hook, uppercut, guard, slip, kick, knee…)
-    emotes.js       emote clips (dance, wave…)
-    ezt.js          ez-tree procedural tree generator (MIT)
-    tex/            bark + leaf-card textures (inlined as base64 by build4)
-  legacy/           old/merged sources kept for reference only (NOT built)
+  page.html         the page: head (quality ladder, iOS guards), markup, includes of the CSS and the game script
+  page/style*.css   the page's CSS
+  core/NN-*.js      the base game in run order, split at its section headers: 00-start (opens the game IIFE),
+                    01-basics, 02-renderer, 03-map-constants (terrain: israel_gy, wild_gy, eydata, ey_gy…),
+                    04 collision, 05/10 batching, 06-07 materials, 08 sky, 09 post, 11 nav HUD, 12 shops,
+                    13 build city (island, forest, israel, hoods, cities), 14 PBR ground + nature/trees,
+                    15 props + wild/life/Even Yehuda, 16-18 gulls/audio/effects + people, animation, rocketbox,
+                    multiplayer, emotes, moves, aircraft (air.js = VEH), cars; 19-35 state, damage, shooting,
+                    melee, enter/exit, player, peds, traffic (bus), police, missions, taxi, prompts;
+                    36 HUD (worldmap, flytouch), 37 camera, 38 input, 39 menus, 40 boat, 41 loop
+                    (+ interiors, followers, chunks, extras, menu, ocean, realcars, v46, extras2; closes the IIFE)
+  *.js              feature modules (one file per feature; nested ones are included by their parent)
+  ext/              generated data modules (eydata, eyroofs, eytrees, eyground, eybiz, mocap, moves, box,
+                    emotes, cars3data…), GLTFLoader, ez-tree, and tex/ (base64-inlined textures)
+  test/panel.js     test-build-only car/people panel
+  legacy/           old sources kept for reference only (NOT built); legacy/builders/ = the 94 old patchers
 www/                what the browser loads (also the asset set for publishing)
   three.min.js      three r128 for local testing
   rb/               Microsoft Rocketbox avatars converted to JSON + textures (loaded at runtime)
   env/              HDRI environment maps (Poly Haven CC0) as RGBE-ish PNG
-  tex/              asphalt / sand PBR textures (Poly Haven CC0, 1k)
+  tex/, models/     PBR textures, aircraft/car GLBs
   index.html        build output (test build)
-dist/index.html     build output (production build — this is what gets published)
-tools/mocap/        python tools used to generate src/ext/*.js from CMU BVH files
-tools/hdr/          hdr2png.py (HDRI -> env PNG)
+dist/index.html     build output (production build)
+docs/               the published PWA (GitHub Pages), written by build_app.py
+tools/              data/model generators (mocap, hdr, models, evenyehuda, tex)
 tests/              Playwright scripts (screenshots, flight/turn tests, movement tests)
 ```
 
-## Builders: what each patch adds
+To find code: `grep -rn "NAME" src --include=*.js` (skip `src/legacy`). A built line maps back to its file by searching for a unique piece of it.
 
-| builder | module(s) | adds |
+## Version history: what each version added
+
+The first column names the old patch builder (now history in `src/legacy/builders/`); the code it added lives in the module files of the second column, plus edits that are now part of the surrounding files. Newer versions are listed at the end.
+
+| old builder | module(s) | adds |
 |---|---|---|
 | build.py | cars.js | car models, traffic cars |
 | build3.py | ext/mocap.js, people2.js, anim.js | humans, Rocketbox people, mocap animation (`mocapPose`) |
@@ -155,13 +183,14 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 | build92.py | eydet.js (+ ey3d kits, index sol) | v103 phase 3 (building details): ground-floor window bars (`<kit>B` variants, ~55 % of houses / 70 % of apartments, `put` swaps on f===0), entrance pergolas on ~30 % of houses (wood / white aluminium / dark grey, `__EYPG`), real-size דוד שמש (150 l tank with domed ends and straps on a galvanised stand, two tilted collectors, copper pipes). Fewer cypresses (house share .3→.09, aerial crowns .4→.12) and faded sidewalk pavers, from the photo comparison. |
 | build93.py | ilcars.js, tools/models/ilcars.py, www/models/car_il_*.glb | v104 phase 5 (cars): six Israeli street cars built in Blender (bpy 5.3 as a Python module; `tools/models/ilcars.py [names] [--render dir]`): city hatch, family hatch, sedan, crossover, small van, double-cab pickup at real sizes; lofted cross-sections → creased Catmull-Clark subdivision, boolean wheel arches + black liners, flush tinted glass by region, inner lining, ray-cast decals for LED headlamps/DRL, grille, intakes, tail lamps (+ `brake_` copies), arch flares and sill cladding, door shut-lines, handles, mirrors, yellow plates, seats/dash/steering wheel, 10-spoke rim (one mesh, radius 1). GLB post-processed to KHR_mesh_quantization (~1.3–1.6 MB each) with root extras (wheels, tireR, rimR, eye, steer). `realcars.js` paint without a mask texture = plain clearcoat paint. `ILC` (not iOS/ultra): ~68 % of civilian traffic and ~76 % of parked cars, street colours (`carCols` replaced: white/silver/grey/black lead). |
 | build94.py | karaso2.js | v105 phase 4: מרכז קרסו (B1115) from Amit's two night videos (IMG_1030/1031, reference only) + the GovMap aerial. The footprint notch P0..P3 is a SUNKEN COURTYARD open to the south street (`b.pit`, floor `b.pitY` = street `b.pitS` − 3.4; `__KPIT(x,z)`): lower shop fronts, café tables + closed parasols, strings of bulbs (`N3.k_bulb`), a stone stair along edge 0 (from the main door) and an escalator along edge 2, low cream wall + black bar railing on the sidewalk, "שוק הרצל" banners on the gallery railing. Walkable via `__KARGY` in groundY; the terrain shader discards inside the 4 half-planes `__KHOLE` (uniform `uKH`). The old v66/v80 block is skipped when `b.pit` is set. Outline = footprint with sharp corners kept (courtyard zigzag) and the SW curve smoothed; per-edge offsets `offE(dOut,dCourt)`. Thick white slabs with a chamfered underside (`N3.k_wh`), wood-slat soffits (`N3.k_slat`, uv across/along) with linear LED strips (`N3.k_dl`), shop glass with a painted lit interior (`N3.k_shop`, emissive by night), round wood columns, rooftop PV. Street: string-light poles, flower planters, green bins on the SW terrace; plaza paving/café sets skip the courtyard, the bus shelter moves to the kerb. |
+| v106 (no builder) | build.mjs, src/page.html, src/core/*, src/page/*, src/test/panel.js | the stack change: 94 patch builders flattened into real source files with `/*@include*/`, `/*@base64*/` and `/*@if test*/` directives; byte-identical output; `npm run dev` live reload; package.json scripts. See "Source and build". |
 | build21.py | israel_gy.js, israel.js, liner.js | the eastern mainland (LLBG airport, Route 1, Jerusalem), flyable airliner, Tel Aviv street/district names, zone pedestrians, Route 1 traffic |
 
 `air.js` already contains the code formerly in `jet2.js` (F-16-like fighter) and `heli.js`. Those originals are in `src/legacy/`. **Edit `air.js`, not the legacy files.**
 
 ## Key systems and where to find them
 
-- **Main loop / globals.** These are in `index_v1.html`: `game`, `player` (`player.hum`, `player.car`, `player.veh`), `humans`, `cars`, `inp`, `act(code)` key handler, `POST` (render pipeline), `CT` car types.
+- **Main loop / globals.** These are in `src/core/*` (state in `19-state.js`, input `38-input.js`, the loop `41-loop.js`): `game`, `player` (`player.hum`, `player.car`, `player.veh`), `humans`, `cars`, `inp`, `act(code)` key handler, `POST` (render pipeline), `CT` car types.
 - **Vehicles (`air.js`, `VEH`).**
   - `planeStep` uses CFG per kind. Fields: `m, S, AR, cd0, cl0, CLa, stall, flaps, pr, rr, yr, crash, rot, vr, mb, tr, thrust, pts`.
   - Turning is **bank-to-turn with a coordinated-turn assist**. `mb` is the max bank and `tr` is the turn rate in rad/s. Current values:
@@ -341,7 +370,7 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
   - Settings: quality (localStorage `wc-quality` → `__WCQ` in head: high/low/ultra/auto), look sensitivity (`__SENS`), volume (`__VOL`), vibration (`__VIBF` from sfx), progress transfer code `WC1.<base64 save>`.
   - Touch pedals (gas/brake) replace jump/run while driving.
   - Games with friends: state rides in presence (`g` field from `__wcG()`), so view-only friends can play. Race (city ring checkpoints from `RACE`, grid start + countdown) and cops & robbers (random robber, 3 min, caught when a cop is within 6 m for 1.5 s). Wins are counted per world (`wc-sc-<code>`), and the scoreboard is shown in the J panel.
-- **Stand-alone app (v38.2).** `python build_app.py` (after build_all) → `app/` + `app.zip`: local three.js, manifest, icons (`app_src/`), service worker (page network-first, assets cache-first), install banner (Android prompt / iOS "Share → Add to Home Screen" hint). Host the folder on any free static host (Netlify Drop is easiest).
+- **Stand-alone app (v38.2).** `python build_app.py` (after `node build.mjs`) → `app/` + `app.zip`: local three.js, manifest, icons (`app_src/`), service worker (page network-first, assets cache-first), install banner (Android prompt / iOS "Share → Add to Home Screen" hint). Host the folder on any free static host (Netlify Drop is easiest).
 - **NET (`src/net.js`, before mp.js).** Serverless multiplayer for the app: public WebTorrent trackers (`wss://tracker.openwebtorrent.com`, `tracker.webtorrent.dev`, `tracker.btorrent.xyz`) swap WebRTC offers/answers; players then talk over data channels (full mesh). Same API as the Claude room (`join` → emit/on/presence/onPeers/leave); mp.js uses the Claude room when it exists, otherwise NET. Tests: `tests/tracker.js` (local tracker on :8765), `tests/nettest.js N` (N pages, 20 connect in ~20 s), `tests/mp2.js` (two full games).
 - **Friends' worlds (v38, `mp.js`).** Each player has a 6-character world code (localStorage `wc-world`). J opens the panel: copy your code, type a friend's code to join, or go back to your own world. Each world is `lobby.join('wc-world-'+code)`; max 20 players (a full world bounces you back home). Friends need access to the artifact link (Share menu).
 - **Map.**
@@ -402,13 +431,12 @@ tests/              Playwright scripts (screenshots, flight/turn tests, movement
 ## Build and run
 
 ```bash
-python build_all.py        # -> BUILD OK, dist/index.html (~3.4 MB), www/index.html
-python serve.py            # http://localhost:8080/index.html
+node build.mjs             # -> BUILD OK, dist/index.html (~6.8 MB), www/index.html
+node build.mjs --dev       # build + serve www/ on :8080 with live reload (or: python serve.py, no reload)
 ```
 
 - The page uses `#test` to expose test hooks and a separate multiplayer room: `http://localhost:8080/index.html#test`.
-- Builders call `open()` without an encoding. `build_all.py` runs them with `PYTHONUTF8=1`. **On Windows, always build via `build_all.py`** and do not run builders directly, or the Hebrew text will be corrupted.
-- Node is optional. It is only used for the `node --check` syntax check, but install it: it catches black-screen bugs.
+- Node 18+ is required to build (no packages). All sources are UTF-8; the build reads and writes UTF-8 on every OS, so Hebrew is safe on Windows too.
 
 ## Testing (Playwright)
 

@@ -7,7 +7,7 @@ const EYSH=[-1500,-4800];
 const EYG=(()=>{
   const D=EYD;D.box=[D.box[0]+EYSH[0],D.box[1]+EYSH[0],D.box[2]+EYSH[1],D.box[3]+EYSH[1]];
   const B=D.box,dm=D.dem,S=dm.s,NX=dm.nx,NZ=dm.nz;
-  const raw=atob(dm.d),H=new Float32Array(raw.length);for(let i=0;i<raw.length;i++)H[i]=dm.h0+raw.charCodeAt(i)*dm.q;
+  const raw=atob(dm.d),H=new Float32Array(raw.length);for(let i=0;i<raw.length;i++)H[i]=dm.h0+raw.charCodeAt(i)*dm.q;{const sg=15,r=38,w=[];for(let k=-r;k<=r;k++)w.push(Math.exp(-k*k/(2*sg*sg)));const T=new Float32Array(H.length);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){let s=0,ws=0;for(let k=-r;k<=r;k++){const ii=i+k;if(ii<0||ii>=NX)continue;s+=H[j*NX+ii]*w[k+r];ws+=w[k+r]}T[j*NX+i]=s/ws}for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){let s=0,ws=0;for(let k=-r;k<=r;k++){const jj=j+k;if(jj<0||jj>=NZ)continue;s+=T[jj*NX+i]*w[k+r];ws+=w[k+r]}const L=s/ws;H[j*NX+i]=L+.1*(H[j*NX+i]-L)}}
   const sm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
   const g=(i,j)=>H[(j<0?0:j>=NZ?NZ-1:j)*NX+(i<0?0:i>=NX?NX-1:i)];
   const cr=(p0,p1,p2,p3,t)=>p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)));
@@ -26,7 +26,7 @@ const EYG=(()=>{
     let h=dem(x,z);const d=[x-B[0],B[1]-x,z-B[2],B[3]-z];
     for(let e=0;e<4;e++){if(d[e]>=BL)continue;const t=eAt(e,e<2?z:x);if(t!==t)continue;h+=(t-h)*(1-sm(0,BL,d[e]))}
     // v80: מרכז קרסו stands on a levelled site (the DEM drops ~4 m across it): flat pad at the mean ground of the footprint, blended over 28 m
-    {const dx=Math.abs(x-KP[0])-KP[2],dz=Math.abs(z-KP[1])-KP[3],d=Math.max(dx,dz);if(d<28){if(KP[4]===null){let s=0,n=0;for(let u=-26;u<=26;u+=2)for(let v=-20;v<=20;v+=2){s+=dem(KP[0]+u,KP[1]+v);n++}KP[4]=s/n}h=KP[4]+(h-KP[4])*sm(0,28,d)}}
+    {const dx=Math.abs(x-KP[0])-KP[2],dz=Math.abs(z-KP[1])-KP[3],d=Math.max(dx,dz);if(d<28){if(KP[4]===null){let s=0,n=0;for(let u=-26;u<=26;u+=2)for(let v=-20;v<=20;v+=2){s+=dem(KP[0]+u,KP[1]+v);n++}KP[4]=s/n}h=KP[4]+(h-KP[4])*sm(0,28,d)}}if(window.__EYAP){const a=window.__EYAP(x,z);if(a>h)h=a}
     return h}
   const inBox=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3];
   return{y,dem,coast,inBox,B}

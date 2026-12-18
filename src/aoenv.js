@@ -8,10 +8,10 @@
     const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
     const pm=new THREE.PMREMGenerator(renderer);ENV[k]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();if(envNow===k)scene.environment=ENV[k];
   }catch(e){console.warn('hdr env',e)}};im.src=url};
-  load('env/potsdamer_platz_env.png','y',1);load('env/venice_sunset_env.png','d',.8);load('env/dikhololo_night_env.png','n',1.6);
+  load('env/german_town_street_env.png','y',.85);load('env/venice_sunset_env.png','d',.8);load('env/dikhololo_night_env.png','n',1.6);
 })();
 const AO=(()=>{
-  if(!POST)return null;
+  if(!POST||window.__WCQ==='med')return null;
   try{
     const dt=new THREE.DepthTexture(4,4);dt.type=THREE.UnsignedIntType;
     const drt=new THREE.WebGLRenderTarget(4,4,{depthTexture:dt,depthBuffer:true,stencilBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});

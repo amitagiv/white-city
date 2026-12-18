@@ -2,6 +2,8 @@
 // check, a terrazzo concourse under a skylight, shop units on both sides behind glass fronts with lit brand signs (every real shop of B1267),
 // an upper gallery with glass balustrades, an escalator pair and a glass lift, a coffee kiosk island, benches, palms and a directory board.
 // Each shop unit is furnished by category; E at its door opens the full shop interior (ESHOP), whose door leads back into the mall.
+/*@include src/classroom.js*//*@include src/inplace.js*/
+/*@include src/mall2.js*/
 function MALL(K,R,D,V){V=V||{};const SH=(D.shops&&D.shops.length?D.shops:[{name:'חנות',cat:'office',bg:'#333',fg:'#fff',sub:''}]).filter((s,i,a)=>a.findIndex(q=>q.name===s.name)===i);
   const n=SH.length,per=Math.ceil(n/2),UW=7.2,UD=8,CW=5.5,H=8.4,GY=4.3,Z0=7,L=Z0+per*UW+9,XW=CW+UD;
   // shell: terrazzo floor, walls, skylight roof

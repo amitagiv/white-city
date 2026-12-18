@@ -308,7 +308,7 @@ const LIFE=(()=>{
         for(const F of FIELDS){const alongX=F.x1-F.x0>F.z1-F.z0,s=alongX?[F.x0,F.z0-1.5,F.x1,F.z0-1.5]:[F.x0-1.5,F.z0,F.x0-1.5,F.z1];ISR.SEG.push({s,w:.5,L:Math.hypot(s[2]-s[0],s[3]-s[1])})}}}catch(e){console.error('life seg',e)}
     try{if(typeof ISR!=='undefined'&&ISR.lanes)for(const T of ROADS){if(!T.pv||T.v||T.prof.length<12)continue;const P=[];for(let i=0;i<T.prof.length;i+=3)P.push([T.prof[i].x,T.prof[i].z]);const l=ISR.lanes(P,()=>1.9);
         for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];WLN.push(L)}}}catch(e){console.error('life lanes',e)}}
-  function lanes(f){if(!WLN.length||!WILD.inLand(f.x,f.z))return null;const o=WLN.filter(L=>f.x>L.bb[0]-200&&f.x<L.bb[1]+200&&f.z>L.bb[2]-200&&f.z<L.bb[3]+200);return o.length?o:null}
+  function lanes(f){if(window.__EYC){const e=__EYC.lanes(f);if(e)return e}if(!WLN.length||!WILD.inLand(f.x,f.z))return null;const o=WLN.filter(L=>f.x>L.bb[0]-200&&f.x<L.bb[1]+200&&f.z>L.bb[2]-200&&f.z<L.bb[3]+200);return o.length?o:null}
   function mapDraw(g,X0,Z0,R){g.lineCap='round';g.lineJoin='round';for(const pv of[0,1])for(const T of ROADS){if(T.pv!==pv||!T.prof)continue;g.strokeStyle=pv?'#5d6166':'#9a7b55';g.lineWidth=Math.max(1,(pv?8:4)/R);g.beginPath();
       T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
     for(const F of FIELDS){g.fillStyle=['','#cdb062','#6d8f45','#7a5e42','#4f6d35','#7d7350','#c94a4a','#93a85c'][F.t];g.globalAlpha=.75;g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R);g.globalAlpha=1}

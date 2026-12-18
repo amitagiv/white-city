@@ -44,8 +44,11 @@ const HWYR=[],HWYR0=[[855,1068,-608,-592],[1052,1081,-2998,-592],[940,1068,-2998
 function hwyY(x,z){{const my=milY(x,z);if(my!==null)return my}if(x<850||x>1185)return null;for(const r of HWYR)if(x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3])return .15;return null}
 // ---- v40: aircraft carrier (flight deck 18 m above the sea, bow towards -x) and the "Nevatim" island airbase
 const CV={x0:-1365,x1:-1035,z0:880,z1:921,y:18,ax:-1040,az:884,bx:-1250,bz:851,hw:14};
-const AB={x0:-2470,x1:-1330,z0:-1580,z1:-700,y:.5};
-function milY(x,z){
+const AB={x0:-2470,x1:-1330,z0:-1580,z1:-700,y:.5};const SHOW={x0:-1000,x1:-400,z0:-120,z1:120,y:3,rl:60,ry:.15};const FOLP={x0:-966,x1:-510,z0:236,z1:526,y:3,bx:-900,bw:12};const FOL0=0;function folY(x,z){if(x<FOLP.x0-1||x>FOLP.x1+1||z<SHOW.z1-2||z>FOLP.z1+1)return null;if(x>=FOLP.x0&&x<=FOLP.x1&&z>=FOLP.z0&&z<=FOLP.z1)return FOLP.y;if(Math.abs(x-FOLP.bx)<=FOLP.bw/2+.3&&z>=SHOW.z1-1&&z<FOLP.z0)return FOLP.y;return null}
+// ---- v53: LLBG's new runways stand on reclaimed land: flat concrete pads (08/26, the link to the main runway, 12/30, the remote apron)
+const RWYPADS=[[25,462,-394,-346],[285,352,-346,-322],[214,266,-1006,-394],[266,362,-640,-394]];
+function rwyY(x,z){if(x<25||x>462||z<-1006||z>-322)return null;for(const p of RWYPADS)if(x>=p[0]&&x<=p[1]&&z>=p[2]&&z<=p[3])return .13;return null}
+function milY(x,z){{const r=rwyY(x,z);if(r!==null)return r}{const f=folY(x,z);if(f!==null)return f}if(x>SHOW.x0-1&&x<SHOW.x1+SHOW.rl&&z>SHOW.z0-1&&z<SHOW.z1+1){if(x<=SHOW.x1)return z>=SHOW.z0&&z<=SHOW.z1?SHOW.y:null;if(Math.abs(z)<=8)return SHOW.y+(x-SHOW.x1)/SHOW.rl*(SHOW.ry-SHOW.y);return null}
   if(x>-1400&&x<-1000&&z>820&&z<960){if(x>=CV.x0&&x<=CV.x1&&z>=CV.z0&&z<=CV.z1)return CV.y;
     const dx=CV.bx-CV.ax,dz=CV.bz-CV.az,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=x-CV.ax,pz=z-CV.az,t=px*ux+pz*uz,n=-px*uz+pz*ux;if(t>=-2&&t<=L&&Math.abs(n)<=CV.hw)return CV.y;return null}
   if(x>AB.x0-40&&x<AB.x1+40&&z>AB.z0-40&&z<AB.z1+40){const o=Math.max(AB.x0-x,x-AB.x1,AB.z0-z,z-AB.z1);if(o<=0)return AB.y;return AB.y-o*.09}

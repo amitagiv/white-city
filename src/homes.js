@@ -241,12 +241,13 @@ function landing(K,D,f){const R=rng(aptSeed(D,f,55)),floors=Math.max(2,D.floors|
   K.env=.35;K.doorsAt=pos;K.lights=[[-2,2.5,2.6],[2,2.5,2.6]];K.exit=[999,999];K.spawn=[0,1.2,0];K.name='קומה '+f+' · '+n+' דירות'}
 // ================================================================== entry point (called from INT.build)
 function scene(K,R,D,V){K.acts=K.acts||[];V=V||{};
-  if(D.k==='house'){flat(K,D,0,0,0);return}
+  if(D.k==='house'){if(HOUSE2.scene(K,R,D,V))return;flat(K,D,0,0,0);return}
   const f=V.f||0;
   if(V.a===undefined||V.a<0){if(f===0)lobby(K,D);else landing(K,D,f);
     // arriving: by the lift / stairs, or coming out of a flat
     if(V.from!==undefined&&K.doorsAt&&K.doorsAt[V.from]){const[x,z,nx,nz]=K.doorsAt[V.from];K.spawn=[x+nx*1.1,z+nz*1.1,Math.atan2(nx,nz)]}
     else if(V.by==='stairs')K.spawn=f===0?[1.9,3.9,PI]:[2.6,1.6,0];else if(V.by==='lift')K.spawn=f===0?[-1.6,6.2,PI]:[0,1.3,0];
     return}
-  flat(K,D,f,V.a,aptNum(D,f,V.a));K.back=()=>INT.enter(D,{f,a:-1,from:V.a});K.backT=f===0?'יציאה ללובי':'יציאה לחדר המדרגות'}
+  if(!HOUSE2.flat2(K,R,D,f,V.a,aptNum(D,f,V.a)))flat(K,D,f,V.a,aptNum(D,f,V.a));K.back=()=>INT.enter(D,{f,a:-1,from:V.a});K.backT=f===0?'יציאה ללובי':'יציאה לחדר המדרגות'}
+/*@include src/house2.js*/
 return{scene,family,famTitle,aptsOn}})();window.__HOMES=HOMES;

@@ -27,7 +27,7 @@ function winTex(L,doors){const c=document.createElement('canvas');c.width=2048;c
   const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(120,150,170,.25)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=gr;g.fillRect(0,0,2048,256);
   g.fillStyle='#1d2124';for(let z=0;z<L;z+=1.45){const x=z/L*2048;g.fillRect(x-7,0,14,256)}g.fillRect(0,0,2048,10);g.fillRect(0,246,2048,10);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
-function dressBus(c,oi){const op=BUSOPS[oi%BUSOPS.length],t=c.t,L=t.L,W=t.W,hw=W/2;c.op=op;stripCar(c);const B=c.b,wz=t.wb/2,body=paintMat(op.base),low=paintMat(op.low);
+function dressBus0(c,oi){const op=BUSOPS[oi%BUSOPS.length],t=c.t,L=t.L,W=t.W,hw=W/2;c.op=op;stripCar(c);const B=c.b,wz=t.wb/2,body=paintMat(op.base),low=paintMat(op.low);
   const add=(g,m,x,y,z,ry,sh)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.castShadow=sh!==false;o.receiveShadow=true;B.add(o);return o};
   add(rbox(W-.17,2.1-.17,L,.14,2),body,0,2.0,0);
   for(const[z0,z1]of[[wz+.62,L/2],[-wz+.62,wz-.62],[-L/2,-wz-.62]])add(new THREE.BoxGeometry(W,.62,z1-z0),low,0,.66,(z0+z1)/2);
@@ -54,4 +54,6 @@ function dressTruck(c){const t=c.t,L=t.L,W=t.W,hw=W/2,B=c.b,col=c.col||'#1c4f8c'
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;for(const s of[1,-1])add(new THREE.PlaneGeometry(L1-L0-.3,2.1),new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),s*(hw+.03),2.4,(L0+L1)/2,s*PI/2,false);
   add(new THREE.PlaneGeometry(W-.1,2.35),new THREE.MeshStandardMaterial({color:C('#b9bcbf'),roughness:.45,metalness:.4}),0,2.38,L0-.025,PI,false);for(const s of[1,-1])add(new THREE.BoxGeometry(.18,.3,.05),VMAT.tail,s*(hw-.2),.9,L0-.04,0,false);
   add(new THREE.BoxGeometry(W-.5,.25,L-.6),VMAT.dark,0,.66,0);for(const s of[1,-1])for(const[a,b2]of[[L0,-wz-.6],[-wz+.6,z0]])add(new THREE.BoxGeometry(.05,.35,b2-a),VMAT.dark,s*(hw-.05),.85,(a+b2)/2,0,false)}
+/*@include src/bus2.js*/
+/*@include src/seats.js*/
 window.__spawnBus=(id,x,z,h,oi)=>{const c=newCar(id,x,z,h,id==='truck'?{col:'#1c4f8c'}:{});if(id==='bus')dressBus(c,oi||0);if(id==='truck')dressTruck(c);return c};

@@ -3,7 +3,7 @@
    a picture, a bookcase, a door), different in every window (wall colour, depth, furniture, curtains), lit by daylight from the
    window and, at night, by the ceiling lamp in the lit flats. ---------- */
 const ROOMU={n:{value:0}};
-function roomGlass(lit){const m=new THREE.MeshStandardMaterial({color:C('#0b0d10'),roughness:.035,metalness:0,envMapIntensity:2.4});
+try{window.__roomGlass=roomGlass}catch(e){}function roomGlass(lit){const m=new THREE.MeshStandardMaterial({color:C('#0b0d10'),roughness:.035,metalness:0,envMapIntensity:2.4});
   const uL={value:0};m.userData.uLit=uL;
   m.onBeforeCompile=s=>{s.uniforms.uNight=ROOMU.n;s.uniforms.uLit=uL;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRP;varying vec2 vLoc,vWin;varying vec3 vIX,vIY,vIZ;varying float vSeed;')

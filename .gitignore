@@ -1,6 +1,6 @@
 node_modules/
 shots/
-dist/_check.js
+dist/_check*.js
 src/index.html
 src/test.html
 __pycache__/

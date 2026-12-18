@@ -1,0 +1,14 @@
+{
+  "name": "white-city",
+  "private": true,
+  "description": "עיר לבנה — open-world browser game on three.js r128",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "check": "node build.mjs --check",
+    "app": "node build.mjs && python3 build_app.py",
+    "serve": "python3 serve.py",
+    "shots": "node tests/shots.js"
+  }
+}

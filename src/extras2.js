@@ -51,7 +51,7 @@ const EXTRA2=(()=>{
       if(V.cat){V.v.x=Math.min(V.v.x,0)-22*dt;V.v.z=0;V.p.z+=(V.cat.z-V.p.z)*Math.min(1,dt*8);if(V.p.x<-1356||V.p.y<CV.y-2)V.cat=null}
       // arresting wires on the angled deck near the stern
       if(!V.cat&&V.onG&&V.p.y>CV.y-1&&V.p.x>-1140&&V.p.x<-1030&&V.spd>10){const sp=V.v.length(),ns=Math.max(0,sp-30*dt);V.v.multiplyScalar(sp>0?ns/sp:0);if(!wire){wire=1;toast('✔ נתפס בכבל','נחיתה על הנושאת!',2.4);sfx('pick')}}else if(!V.onG)wire=0;
-      if(!hud){hud=document.createElement('div');hud.style.cssText='position:fixed;left:10px;bottom:max(64px,env(safe-area-inset-bottom));z-index:45;font:700 14px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:9px;pointer-events:none;direction:rtl';document.body.appendChild(hud)}
+      if(!hud){hud=document.createElement('div');hud.className='wcmach';hud.style.cssText='position:fixed;left:10px;bottom:max(64px,env(safe-area-inset-bottom));z-index:45;font:700 14px system-ui;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:9px;pointer-events:none;direction:rtl';document.body.appendChild(hud)}
       const ms=V.spd||0,mach=ms/340;hud.style.display='block';hud.textContent=(V.n||'')+' · '+Math.round(ms*3.6).toLocaleString('en-US')+' קמ״ש · מאך '+mach.toFixed(2);
     }else if(hud)hud.style.display='none'}
   return{update};

@@ -77,11 +77,11 @@ function movePose(h,b,dt,car){
   h.swW=lerp(h.swW||0,h.swim?1:0,1-Math.exp(-dt*5));
   if(h.swW>.01){const sp=h.sp||0,mvw=smooth(.25,.9,sp);h.sph=(h.sph||0)+dt/(MV.swim.per*(sp>1.9?.8:1.05));h.tph=(h.tph||0)+dt/MV.tread.per;
     for(let j=0;j<16;j++){clipQ(MV.tread,h.tph,j,_vq);clipQ(MV.swim,h.sph,j,_vq2);
-      if(j>=10){clipQ(MC.walk,h.sph*2.2,j,_vq3);_vq2.identity().slerp(_vq3,j%3===1?.25:.45)} // straight legs, flutter kick
       _vq.slerp(_vq2,mvw);b[j].quaternion.slerp(_vq,h.swW)}
     b[0].quaternion.premultiply(_vq.setFromAxisAngle(_vup,SWIMYAW*mvw*h.swW));
     hipY=lerp(BP.hips[2]-1.0,SWIMH,mvw);hipW=h.swW}
   if(hipY!==null&&hipW>0)b[0].position.y=lerp(b[0].position.y,hipY,hipW);
+  if(h.slipT>0){h.slipT=Math.max(0,h.slipT-dt);const s=Math.sin(PI*(1-h.slipT/.42));_ve.set(.32*s,0,-h.slipS*.34*s);b[1].quaternion.premultiply(_vq.setFromEuler(_ve));b[0].position.y-=.2*s;for(const k of[11,14]){_ve.set(-.5*s,0,0);b[k].quaternion.premultiply(_vq.setFromEuler(_ve))}}
   // natural foot placement: each foot stays on its own line (no crossing, no wide stance) — measured on the posed skeleton
   footLines(h,b,dt);
 }

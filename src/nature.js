@@ -100,7 +100,7 @@ function initTrees(list){
 const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
   for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[2]*(1+.08*Math.sin(o[0])),o[2]));
-    TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0})}
+    TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
   initTrees(TR_);window.__TRS=TR_;
 }
 const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
@@ -112,9 +112,9 @@ function treesFrame(){
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}
   nearTrees.length=0;
   for(const t of TR_){const d=Math.hypot(t.x-cx,t.z-cz);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
-    SP.center.set(t.x,4*t.s,t.z);SP.radius=5.5*t.s;
+    SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
     if(d>62&&!FR.intersectsSphere(SP))continue;
-    const li=d<40?0:d<115?1:2,G=treeIM[t.v];if(!G)continue;const L=G[li];
+    if(d>560)continue;if(window.__LITE&&d>300)continue;const li=window.__LITE?(d<22?0:d<70?1:2):(d<40?0:d<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
     L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}
   for(const g of treeIM)if(g)for(const L of g){L.b.instanceMatrix.needsUpdate=L.l.instanceMatrix.needsUpdate=true}
 }
@@ -226,12 +226,12 @@ function addLine(A,B,sag,o){ // o: {wall:[nx,nz,px,pz], fill:0..1}
 }
 function buildLaundry(){
   // balconies: [x,y,z,nx,nz,len,dep,cols]
-  for(const b of laundryBal){const[x,y,z,nx,nz,len,dep,cols,sty]=b,rx=nz,rz=-nx,hl=len/2-(sty===0?Math.min(.55,dep*.45)+.04:.05),ly=y+2.06,d=dep-.07;
+  for(const b of laundryBal){if(window.__LITE&&rr()>.2)continue;const[x,y,z,nx,nz,len,dep,cols,sty]=b,rx=nz,rz=-nx,hl=len/2-(sty===0?Math.min(.55,dep*.45)+.04:.05),ly=y+2.06,d=dep-.07;
     const A=[x+nx*d-rx*hl,ly,z+nz*d-rz*hl],B=[x+nx*d+rx*hl,ly,z+nz*d+rz*hl];
     prism([A[0],y+1.0,A[2]],[A[0],ly+.04,A[2]],.012,METAL);prism([B[0],y+1.0,B[2]],[B[0],ly+.04,B[2]],.012,METAL);
     addLine(A,B,.025+len*.008,{wall:[nx,nz,x+nx*.12,z+nz*.12],fill:.75,cols:cols});}
   // rooftops: T-frames with three lines
-  for(const r of roofs){if(rr()>.55)continue;const{x,y,z,w,d}=r;
+  for(const r of roofs){if(rr()>.55)continue;if(window.__LITE&&rr()>.2)continue;const{x,y,z,w,d}=r;
     const cand=[];for(const s of[-1,1])for(const f of[-.25,0,.25]){cand.push({ax:1,cx:x+f*w,cz:z+s*(d/2-1.35)});cand.push({ax:0,cx:x+s*(w/2-1.35),cz:z+f*d})}
     for(let k=cand.length-1;k>0;k--){const j=Math.floor(rr()*(k+1));[cand[k],cand[j]]=[cand[j],cand[k]]}
     for(const c of cand){const L=Math.min(3.2,(c.ax?w:d)*.36);if(L<1.8)continue;
@@ -250,7 +250,7 @@ function buildLaundry(){
   }
   // rods & pins mesh
   if(lineB.p.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lineB.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(lineB.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(lineB.c,3));
-    const m=new THREE.Mesh(g,vc({roughness:.6,metalness:.2}));m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+    const m=new THREE.Mesh(g,vc({roughness:.6,metalness:.2}));m.castShadow=true;m.receiveShadow=true;scene.add(m);lineB.p=[];lineB.n=[];lineB.c=[]}
   // garments -> spatial chunks
   for(const g of CLOTH){const key=Math.floor(g.x/48)+','+Math.floor(g.z/48);let c=CH.get(key);if(!c)CH.set(key,c={list:[]});g.ch=c;g.off=c.list.length*NP;c.list.push(g)}
   CM_=new THREE.MeshStandardMaterial({map:atlas,alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.92,envMapIntensity:.25});

@@ -7,13 +7,13 @@ Open a terminal in `C:\Development\white_city`, run `claude`, and paste the foll
 You're taking over development of **White City (עיר לבנה)**. It's my GTA-style three.js browser game that I've been building with Claude in Cowork. The project is in this folder.
 
 1. Read `CLAUDE.md` fully first. It explains:
-   - the architecture: one self-contained HTML page, built by ordered string-patch builders in `src/build*.py`;
-   - the rules: never edit the build outputs, every anchor must match exactly once, bump the version label in `src/build5.py`;
+   - the architecture: one self-contained HTML page, built by `node build.mjs` from real source files in `src/` (`src/page.html` + `/*@include*/` directives);
+   - the rules: never edit the build outputs, bump the version label (page.html, menu.js, v46.js);
    - where each system lives, the test hooks, assets and licences;
    - how publishing to my claude.ai artifact works.
 2. Set up and verify the environment:
    - Check `python --version` (3.8+) and `node --version`. Tell me if either is missing.
-   - Run `python build_all.py`. It must print `BUILD OK`.
+   - Run `node build.mjs`. It must print `BUILD OK`.
    - Run `npm i -D playwright` and `npx playwright install chromium`, then `mkdir shots`.
    - Start `python serve.py` in the background. Run `node tests/v24.js` and look at the screenshots in `shots/` to confirm the game renders (jet, apron, island, sky, city). Since this machine has a GPU, you may drop the swiftshader flags in the test scripts if rendering is slow.
 3. If there is no git repo yet, initialise one. Then give me a short summary of what you found and confirm you're ready. The current version is "גרסה 32", the latest is live reflections, metallic paint and motion blur.

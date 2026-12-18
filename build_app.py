@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stand-alone app build (installable PWA) of White City.
 
-Run after build_all.py:  python build_app.py
+Run after `node build.mjs` (or build_all.py):  python build_app.py
 Output: app/  (upload the whole folder to any free static host: Netlify Drop, Cloudflare Pages, GitHub Pages)
         app.zip (same thing zipped)
 - three.js is served locally (no CDN), assets come from www/{rb,env,tex}

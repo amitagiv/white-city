@@ -15,10 +15,10 @@ const REAL=(()=>{
     fa18:{noz:[[.5,1.67,-5.0,.4],[-.5,1.67,-5.0,.4]]},
     sr71:{noz:[[4.14,2.56,-6.3,.7],[-4.14,2.56,-6.3,.7]]},
     f117:{noz:[]},c172:{},biz:{},a320:{},ec135:{}};
-  const keyOf=V=>V.type==='heli'?'ec135':V.type!=='plane'?null:V.mil?V.mil:V.kind==='jet'?'f16g':V.kind==='biz'?'biz':V.kind==='liner'?'a320':'c172';
+  const keyOf=V=>V.type==='heli'?'ec135':V.type!=='plane'?null:V.mil?V.mil:V.kind==='jet'?'f16g':V.kind==='biz'?'biz':V.kind==='liner'?(V.lt||'a320'):'c172';
   const zOf=(V,k)=>{if(!V)return 0;if(V.mil){try{return MIL.T[V.mil].gear[1][2]}catch(e){return 0}}return V.kind==='jet'?-1.2:V.kind==='biz'?-.6:V.kind==='liner'?0:-.55};
   const TPL={},LD={},MATS=[];let loader=null;
-  const nearD=ULTRA?0:LITE?240:950,farD=nearD*1.12,loadD=LITE?420:1600;
+  const nearD=ULTRA?0:LITE?600:950,farD=nearD*1.12,loadD=LITE?900:1600;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
     loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(k,g.scene)}catch(e){LD[k]='err';console.warn('model',k,e)}},undefined,e=>{LD[k]='err';console.warn('model',k,e&&e.message)})}
   const mcache=new Map();
@@ -35,13 +35,13 @@ const REAL=(()=>{
   // ---------------- attach / detach the real model on one procedural model m
   function isUnder(o,p){while(o){if(o===p)return true;o=o.parent}return false}
   function attach(V,m,k){const T=TPL[k],R=T.clone(true);R.userData={};const hub=T.userData.hub;
-    if(k==='ec135'){const hb=hub.mrotor||new THREE.Vector3();R.position.set(-hb.x,0,-.1-hb.z)}else R.position.set(0,0,zOf(V,k));
+    if(k==='ec135'){const hb=hub.mrotor||new THREE.Vector3();R.position.set(-hb.x,0,-.1-hb.z)}else if(m.lt&&LT[m.lt])R.position.set(0,LT[m.lt].lift,-LT[m.lt].zr);else R.position.set(0,0,zOf(V,k));
     const piv={};for(const p of['mrotor','trotor','prop'])if(hub[p]){const g=new THREE.Group();g.position.copy(hub[p]);R.add(g);piv[p]=g}
     let gh=null;if(m.gear){gh=new THREE.Group();gh.position.copy(R.position);m.gear.add(gh)}
     for(const o of R.children.slice()){const p=o.userData.part;if(piv[p]){o.position.sub(hub[p]);piv[p].add(o)}else if(p==='gear'&&gh)gh.add(o)}
     const keep=new Set();for(const n in m.lights||{})keep.add(m.lights[n]);
     const hid=[];m.G.traverse(o=>{if(!(o.isMesh||o.isSprite)||keep.has(o)||isUnder(o,R)||(gh&&isUnder(o,gh))||(m.pil&&isUnder(o,m.pil))||(m.abfx&&isUnder(o,m.abfx.G)))return;
-      if(o===m.disc||o===m.fl||o===m.fl2)return;if(V&&V.fp&&isUnder(o,V.fp.G))return;if(m._ck&&isUnder(o,m._ck))return;hid.push([o,o.layers.mask]);o.layers.set(HIDE)});
+      if(o===m.disc||o===m.fl||o===m.fl2)return;if((m.lt&&m.gear&&isUnder(o,m.gear))||o.userData.wckeep)return;if(V&&V.fp&&isUnder(o,V.fp.G))return;if(m._ck&&isUnder(o,m._ck))return;hid.push([o,o.layers.mask]);o.layers.set(HIDE)});
     if(m.disc&&m.disc.position&&(piv.mrotor||piv.prop)){const d=m.disc;m._dp=d.position.clone();const pv=piv.mrotor||piv.prop;d.position.copy(pv.position).add(R.position);if(piv.mrotor)d.position.y+=.05;else d.position.z+=.06}
     m.G.add(R);m.real={R,gh,piv,hid,k};m.realOn=true}
   function show(m,on){const r=m.real;if(!r||m.realOn===on)return;m.realOn=on;r.R.visible=on;if(r.gh)r.gh.visible=on;for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}

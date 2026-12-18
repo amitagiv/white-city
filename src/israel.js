@@ -60,7 +60,7 @@ const XS=[],ZS=[];   // v71: Jerusalem's streets are gone (the map is the Sharon
 for(const x of XS)for(const[z0,z1]of[[-233,-121],[-109,-8],[8,109],[121,233]]){const P=[[x,z0],[x,z1]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const z of ZS)for(const[x0,x1]of[[642,674],[686,709],[721,744],[756,833]]){const P=[[x0,z],[x1,z]];strip(P,12,.05);line(P,0,.12,WH,2,4)}
 for(const x of XS)for(const z of[0,-115,115])for(const s of[-1,1]){const zz=z+s*(z?7.5:9.5);for(let q=0;q<6;q++){const xx=x-4.4+q*1.75;line([[xx,zz-1.4],[xx,zz+1.4]],0,.85,WH,0,0,.08)}}
-/*HOODS*/
+/*@include src/hoods.js*/
 mesh(road.geo(),roadMat,false);mesh(paint.geo(),paintMat,false);
 // ---------------------------------------------------------------- LLBG: concourse, Terminal 3 hall, jet bridges, tower, parking, signs, flags
 const W1=C('#eceeef'),W2=C('#d9dcdf'),ST=C('#5d6166'),G0=.12;
@@ -224,23 +224,23 @@ const LANES=[];{const[a,b]=lanes([[256,262],[256,326],[260,338],[270,345],[462,3
   for(const P of[[[476,-152],[476,-512],[480,-518],[488,-520],[862,-520]],[[476,-152],[476,-730]],[[476,352],[476,512],[480,518],[488,520],[862,520]],[[476,352],[476,730]],[[384,-600],[862,-600]],[[384,600],[862,600]]]){const[e,f]=lanes(P,()=>2.6);LANES.push(e,f)}}
 const spd=(x,z)=>Math.abs(z||0)>352?12.5:x<478?11:x<545?16:x<640?21:11;
 function laneAt(L,k){return L[Math.max(0,Math.min(L.length-1,k))]}
-function drive(c,dt){const a=c.ai,L=a.L;
+/*@include src/traffic2.js*/function drive(c,dt){const a=c.ai,L=a.L;
   while(a.k<L.length-2){const p=L[a.k],q=L[a.k+1],dx=q.x-p.x,dz=q.z-p.z,l2=dx*dx+dz*dz||1,t=((c.x-p.x)*dx+(c.z-p.z)*dz)/l2;if(t>=1)a.k++;else break}
   const p=L[a.k],q=L[a.k+1]||p;let la=4+Math.abs(c.vf)*.42,k=a.k+1;while(k<L.length-1&&L[k].s-p.s<la)k++;const tg=L[k];
   let want=a.v*spd(tg.x,tg.z)/14;const ah=laneAt(L,k+5);const bend=Math.abs(wrap(ah.hd-p.hd));if(bend>.35)want=Math.min(want,Math.max(6,9-bend*3));
   const rem=L[L.length-1].s-p.s;
-  if(rem<14){if(L.join&&rem<8){c.ai=null;joinTraffic(c);c.traffic=true;return}want=Math.min(want,Math.sqrt(2*3*Math.max(0,rem-3)));if(rem<6&&!onScreen(c.x,c.z)&&pd(c)>25){removeCar(c);return}}
+  if(rem<16&&!L.join&&!a.noNx){const N=nextLn(c,a);if(N){a.L=N.L;a.k=N.k;return}a.noNx=1}if(rem<14){if(L.join&&rem<8){c.ai=null;joinTraffic(c);c.traffic=true;return}want=Math.min(want,Math.sqrt(2*3*Math.max(0,rem-3)));if(rem<6&&!onScreen(c.x,c.z)&&pd(c)>25){removeCar(c);return}}
   const gap=ahead(c,6+Math.abs(c.vf)*1.5,false);if(gap<60)want=Math.min(want,Math.sqrt(2*5.5*Math.max(0,gap-1.6)));
-  follow(c,tg.x,tg.z,want,dt);
+  if(a.hold>0){a.hold-=dt;want=0}else if(Math.random()<dt*.002&&Math.abs(c.vf)>6)a.hold=2+Math.random()*3.5;follow(c,tg.x,tg.z,want,dt);
   if(want>1.5&&Math.abs(c.vf)<.5)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);if(c.stuck>9&&!onScreen(c.x,c.z))removeCar(c)}
 let spT=0;
 const CLN=[];for(const P of CLANES){const[e,f]=lanes(P,()=>2.6);CLN.push(e,f)}
 function spawnRoad(){const mine=cars.filter(c=>c.ai&&c.ai.mode==='road').length;if(mine>=13)return;
-  for(let tr=0;tr<12;tr++){const L=pick(Math.abs(focus.z)>1500?CLN:LANES),i=Math.floor(Math.random()*(L.length-6)),p=L[i],d=Math.hypot(p.x-focus.x,p.z-focus.z);if(d<55||d>200||(d<120&&onScreen(p.x,p.z)))continue;
+  for(let tr=0;tr<12;tr++){const L=pick((cityName(focus.x,focus.z)&&CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400).length?CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400):null)||(window.__LIFE&&__LIFE.lanes(focus))||LANES),i=Math.floor(Math.random()*(L.length-6)),p=L[i],d=Math.hypot(p.x-focus.x,p.z-focus.z);if(d<55||d>200||(d<120&&onScreen(p.x,p.z)))continue;
     if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';
     const c=newCar(id,p.x,p.z,p.hd,id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,0);if(id==='truck')dressTruck(c);
     c.sleep=false;const v=spd(p.x,p.z)*.7;c.vx=Math.sin(p.hd)*v;c.vz=Math.cos(p.hd)*v;c.traffic=true;c.stuck=0;c.ai={mode:'road',L,k:i,v:rnd(12.5,15.5),panic:0,rude:0};return}}
-function near(){return Math.abs(focus.z)>1500||focus.x>236||(focus.z>250&&focus.x>200)}
+function near(){return!!(window.__LIFE&&__LIFE.lanes(focus))||Math.abs(focus.z)>1500||focus.x>236||(focus.z>250&&focus.x>200)}
 function update(dt){tramStep(dt);spT-=dt;if(spT<=0){spT=.5;if(near())spawnRoad()}
   const t=game.time||0;for(let k=0;k<FLAGS.length;k++){const f=FLAGS[k],p=f.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin(x*2.2-t*5.5+k)*.12*(x/2.6))}p.needsUpdate=true}}
 // ---------------------------------------------------------------- parked cars: airport lots and Jerusalem curbs
@@ -249,7 +249,7 @@ function park(){liners();for(const p of HPARK)parked.push({x:p.x,z:p.z,h:p.h,id:
   for(const z of ZS)for(const s of[-1,1])for(const[x0,x1]of XB)for(let x=x0+5;x<x1-4;x+=7.4)if(sr()<.25)parked.push({x,z:z+s*4.6,h:s<0?-PI/2:PI/2,id:parkPick(sr()),col:spick(carCols)});
   parked.push({x:489.4,z:-25.6,h:PI,id:'taxi'},{x:492.2,z:-25.6,h:PI,id:'taxi'},{x:495,z:-25.6,h:PI,id:'taxi'},{x:497.8,z:25.6,h:0,id:'minivan',col:'#f4f4ee'},{x:505,z:-150,h:PI/2,id:'jeep',col:'#3d4b35'})}
 // ---------------------------------------------------------------- names, map
-function zone(x,z){{const cn=cityName(x,z);if(cn)return cn}{const my=milY(x,z);if(my!==null&&my>0)return x>-1500?'נושאת המטוסים':'בסיס נבטים'}if(hwyY(x,z)!==null)return x>1066&&x<1082||x>1158&&x<1172?'מסילת הרכבת':(z<0?'כביש 2 · לחיפה':'כביש 90 · לאילת');if(Math.abs(z)>1000||x>1200)return z>3000?'הים התיכון':'הים התיכון';if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;{const hn=hoodName(x,z);if(hn)return hn}if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1';return'יער בן שמן'}
+function zone(x,z){{const en=window.__EYC&&__EYC.name(x,z);if(en)return en}{const wn=window.__WILD&&__WILD.name(x,z);if(wn)return wn}{const cn=cityName(x,z);if(cn)return cn}if(x>SHOW.x0-1&&x<SHOW.x1+SHOW.rl&&z>SHOW.z0-1&&z<SHOW.z1+1&&milY(x,z)!==null)return 'פלטפורמת התצוגה';if(folY(x,z)!==null)return z<FOLP.z0?'הגשר לשכונת העוקבים':'שכונת העוקבים';{const my=milY(x,z);if(my!==null&&my>0)return x>-1500?'נושאת המטוסים':'בסיס נבטים'}if(hwyY(x,z)!==null)return x>1066&&x<1082||x>1158&&x<1172?'מסילת הרכבת':(z<0?'כביש 2 · לחיפה':'כביש 90 · לאילת');if(Math.abs(z)>1000||x>1200)return z>3000?'הים התיכון':'הים התיכון';if(x>286&&x<350&&Math.abs(z)<322)return'נמל התעופה בן גוריון';const y=eastY(x,z);if(y===null||eOut(x,z)>0)return null;{const hn=hoodName(x,z);if(hn)return hn}if(x<350)return'כביש 1 · מחלף נתב״ג';if(x<545)return'נמל התעופה בן גוריון';if(x<JX0)return'כביש 1';return'יער בן שמן'}
 function zoneJ(x,z){
   if(x>OLDC.x0&&x<OLDC.x1&&z>OLDC.z0&&z<OLDC.z1)return'העיר העתיקה · ירושלים';if(x>MKT.x0-2&&x<MKT.x1+2&&z>MKT.z0&&z<MKT.z1)return'שוק מחנה יהודה';if(Math.abs(z)<10&&x<OLDC.x0)return'רחוב יפו · ירושלים';
   if(Math.abs(z)>JZ||x>JX1)return'הרי ירושלים';return'ירושלים'}
@@ -265,6 +265,4 @@ window.drawIsraelMap=(g,k,X)=>{const P=[[350,-322],[350,-350]];for(let z=-350;z>
   for(const z of[...HZN,...HZS])st([[380,z],[878,z]],10);for(const x of HX){st([[x,-735],[x,-440]],10);st([[x,440],[x,735]],10)}st([[476,-150],[476,-440]],10);st([[476,350],[476,440]],10);
   g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';for(const[n,x,z]of[['רמת גן',540,-560],['פתח תקווה',750,-560],['סביון',540,560],['מודיעין',750,560]])g.fillText(n,X(x),X(z));
   g.fillStyle='#2b2d30';g.font=`bold ${Math.round(16*k)}px Arial`;g.textAlign='center';g.fillText('יער בן שמן',X(760),X(-170));g.fillText('נתב״ג',X(470),X(-185))};
-return{update,drive,park,ped:()=>{if(Math.abs(focus.z)<1000&&focus.x<300&&!(focus.z>260&&focus.x>200))return false;return spawnZonePed()},zone,land:(x,z)=>{const cy=cityY(x,z);if(cy!==null)return cy>.05;const y=eastY(x,z);return y!==null&&eOut(x,z)<0},TRAM,LANES,SEG,PARKED_LINERS};
-})();
-window.__ISR=ISR;
+return{

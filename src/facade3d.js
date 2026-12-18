@@ -23,13 +23,16 @@ const GL=new THREE.BoxGeometry(1,1,.02);GL.translate(0,0,.025);
 const CU=new THREE.BoxGeometry(1,1,.025);CU.translate(0,-.5,.062);
 const slatT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');g.fillStyle='#d3cfc5';g.fillRect(0,0,64,256);for(let y=0;y<256;y+=8){g.fillStyle='#b9b4a9';g.fillRect(0,y+6,64,2);g.fillStyle='#e2ded5';g.fillRect(0,y,64,1)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,6);t.encoding=THREE.sRGBEncoding;return t})();
 const trimM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.05,envMapIntensity:.6});
-const glassD=new THREE.MeshStandardMaterial({color:C('#71889a'),roughness:.06,metalness:.55,envMapIntensity:2.1});
-const glassL=new THREE.MeshStandardMaterial({color:C('#7a8790'),roughness:.08,metalness:.6,envMapIntensity:1.3,emissive:C('#ffcf8a'),emissiveIntensity:0});
+/*@include src/winrooms.js*/
+const glassD=roomGlass(0);
+const glassL=roomGlass(1);
 const shopG=new THREE.MeshStandardMaterial({color:C('#c9e0e8'),roughness:.04,metalness:.3,transparent:true,opacity:.22,depthWrite:false,envMapIntensity:1.8});
 const curM=new THREE.MeshStandardMaterial({map:slatT,roughness:.75,metalness:0});
-const CAP={1:6500,4:4000,0:5500,3:1500,'3b':1500,9:900,sh:900,gD:10000,gL:6000,gS:900,cu:7000};
-const IM={};for(const k of[1,4,0,3,'3b',9,'sh'])IM[k]=new THREE.InstancedMesh(GEO[k],trimM,CAP[k]);IM.gD=new THREE.InstancedMesh(GL,glassD,CAP.gD);IM.gL=new THREE.InstancedMesh(GL,glassL,CAP.gL);IM.gS=new THREE.InstancedMesh(GL,shopG,CAP.gS);IM.cu=new THREE.InstancedMesh(CU,curM,CAP.cu);
-for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='1'||k==='4'||k==='0'||k==='9'||k==='3'||k==='3b';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
+const CAP={1:6500,4:4000,0:5500,3:1500,'3b':1500,9:900,sh:900,gD:10000,gL:6000,gS:900,cu:7000,ac:3500};
+// outdoor air-conditioner units under many windows (Israel!), with the bracket and the condensate pipe
+const ACG=U([[.84,.58,.3,0,0,.17,'#eceae5'],[.02,.5,.02,-.12,0,.325,'#bdbab3'],[.52,.48,.02,-.12,0,.322,'#4a4d50'],[.2,.4,.02,.27,0,.322,'#d9d6cf'],[.05,.05,.34,-.36,-.31,.17,'#7d8083'],[.05,.05,.34,.36,-.31,.17,'#7d8083'],[.04,.6,.04,.36,.58,.05,'#f2f1ec'],[.03,.03,.5,.3,-.28,.12,'#8a8d90']]);
+const IM={};for(const k of[1,4,0,3,'3b',9,'sh'])IM[k]=new THREE.InstancedMesh(GEO[k],trimM,CAP[k]);IM.gD=new THREE.InstancedMesh(GL,glassD,CAP.gD);IM.gL=new THREE.InstancedMesh(GL,glassL,CAP.gL);IM.gS=new THREE.InstancedMesh(GL,shopG,CAP.gS);IM.cu=new THREE.InstancedMesh(CU,curM,CAP.cu);IM.ac=new THREE.InstancedMesh(ACG,trimM,CAP.ac);
+for(const k in IM){const m=IM[k];m.count=0;m.frustumCulled=false;m.castShadow=k==='ac'||k==='1'||k==='4'||k==='0'||k==='9'||k==='3'||k==='3b';m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}
 // ---- slot capture (called from the facade batches while the city is being built)
 function addSlot(o){SL.push(o)}
 function wall(x,y,z,w,h,d,st){if(LITE3)return;const F_=3.2,rows=Math.floor(h/F_+.01);if(rows<2)return;
@@ -71,18 +74,18 @@ function init(){if(LITE3){window.__FAC3={SL:0,IM:{},arr:[]};return}
     o.M=mat(o);if(o.st===1)o.G=mat(o,0,-.08,1.62,1.72);else if(o.st===4)o.G=mat(o,0,0,2.16,2.0);else if(o.st===0)o.G=mat(o,0,0,3.2,1.18);else if(o.st===9)o.G=mat(o,0,0,.88,3.2);else o.G=mat(o,0,1.42,o.w,2.6);
     if(o.st===3){o.G=mat(o,0,-.12,1.32,1.6);if(h*31%1<.5)o.st3='3b'}
     if(o.st==='s')o.M=mat(o,0,0,o.w,1);
-    if(o.sh>.05)o.C=o.st===1?mat(o,0,.86,1.62,1.72*o.sh):mat(o,o.shx*.8,.58,1.56,1.12*o.sh);
+    if((o.st===1&&h*41%1<.3)||(o.st===0&&h*43%1<.16))o.A=mat(o,(h*47%1-.5)*.9,o.st===1?-1.47:-1.2);if(o.sh>.05)o.C=o.st===1?mat(o,0,.86,1.62,1.72*o.sh):mat(o,o.shx*.8,.58,1.56,1.12*o.sh);
     const a=Math.floor(o.x/CS),b=Math.floor(o.z/CS),key=ck2(a+2048,b+2048);let c=CELLS.get(key);if(!c)CELLS.set(key,c=[]);c.push(o)}
   for(const k in IM)scene.add(IM[k]);window.__FAC3={SL:SL.length,IM,arr:SL}}
 // ---- streaming around the camera
 let T=0,lx=1e9,lz=1e9;const R=150,near=[];
 function put(m,el){if(m.count>=m.instanceMatrix.count)return;m.instanceMatrix.array.set(el,m.count*16);m.count++}
-function update(dt){if(LITE3)return;glassL.emissiveIntensity=nightF*1.35;T-=dt;const cx=camera.position.x,cz=camera.position.z;if(INTON){for(const k in IM)IM[k].count=0;lx=1e9;return}
+function update(dt){if(LITE3)return;ROOMU.n.value=nightF;glassL.userData.uLit.value=Math.min(1,nightF*1.25);T-=dt;const cx=camera.position.x,cz=camera.position.z;if(INTON){for(const k in IM)IM[k].count=0;lx=1e9;return}
   if(T>0&&Math.abs(cx-lx)+Math.abs(cz-lz)<5)return;T=.4;lx=cx;lz=cz;near.length=0;
   const a0=Math.floor((cx-R)/CS),a1=Math.floor((cx+R)/CS),b0=Math.floor((cz-R)/CS),b1=Math.floor((cz+R)/CS);
   for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const c=CELLS.get(ck2(a+2048,b+2048));if(!c)continue;for(const o of c){const d=(o.x-cx)**2+(o.z-cz)**2;if(d<R*R){o.d=d;near.push(o)}}}
   if(near.length>8000)near.sort((p,q)=>p.d-q.d);
   for(const k in IM)IM[k].count=0;
-  for(const o of near){const t=o.st==='s'?null:IM[o.st3||o.st];if(t)put(t,o.M);else put(IM.sh,o.M);put(o.st==='s'?IM.gS:o.lit?IM.gL:IM.gD,o.G);if(o.C)put(IM.cu,o.C)}
+  for(const o of near){const t=o.st==='s'?null:IM[o.st3||o.st];if(t)put(t,o.M);else put(IM.sh,o.M);put(o.st==='s'?IM.gS:o.lit?IM.gL:IM.gD,o.G);if(o.C)put(IM.cu,o.C);if(o.A)put(IM.ac,o.A)}
   for(const k in IM)IM[k].instanceMatrix.needsUpdate=true}
 return{wall,ring,shop,balcony,init,update,get count(){return SL.length}}})();

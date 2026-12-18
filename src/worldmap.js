@@ -1,6 +1,6 @@
 /* ---------- v42: whole-world map (terrain sampled from groundY, hill-shaded) with zoom / pan, also under the minimap ---------- */
 const WM=(function(){
-  const X0=-2800,X1=1750,Z0=-3500,Z1=4650,R=window.__LITE||window.__ULTRA?10:5,W=Math.ceil((X1-X0)/R),H=Math.ceil((Z1-Z0)/R);
+  const X0=-2700,X1=5600,Z0=-9800,Z1=1300,R=window.__LITE||window.__ULTRA?10:5,W=Math.ceil((X1-X0)/R),H=Math.ceil((Z1-Z0)/R);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),D=img.data,prev=new Float32Array(W);
   let row=0,ready=false,busy=false;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -24,23 +24,23 @@ const WM=(function(){
       for(let i=0;i<W;i++){const x=X0+(i+.5)*R;let y=groundY(x,z);if(!(y>-50))y=-50;const yu=row?prev[i]:y,ll=yl===null?y:yl;const c=colAt(x,z,y,ll,yu);prev[i]=y;yl=y;
         const o=(row*W+i)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}row++}
       g.putImageData(img,0,0,0,r0,W,row-r0)}catch(e){ready=true;return}
-    if(row>=H){ready=true;try{g.fillStyle='#f3f1ea';g.strokeStyle='rgba(60,80,90,.45)';g.lineWidth=.6;for(const b of boxes){if(b.h<2||b.y0>40&&b.h<4)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.abs(cx)<MR&&Math.abs(cz)<MR)continue;if(cx<X0||cx>X1||cz<Z0||cz>Z1)continue;
+    if(row>=H){ready=true;try{if(window.__LIFE)__LIFE.mapDraw(g,X0,Z0,R)}catch(e){}try{if(window.__EYC)__EYC.mapDraw(g,X0,Z0,R)}catch(e){}try{g.fillStyle='#f3f1ea';g.strokeStyle='rgba(60,80,90,.45)';g.lineWidth=.6;for(const b of boxes){if(b.h<2||b.y0>40&&b.h<4)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.abs(cx)<MR&&Math.abs(cz)<MR)continue;if(cx<X0||cx>X1||cz<Z0||cz>Z1)continue;
         const x=(b.x0-X0)/R,y=(b.z0-Z0)/R,w=Math.max(1,(b.x1-b.x0)/R),h=Math.max(1,(b.z1-b.z0)/R);g.fillStyle=b.h>30?'#a9bdc8':'#f3f1ea';g.fillRect(x,y,w,h);if(w>3&&h>3)g.strokeRect(x,y,w,h)}}catch(e){}return}setTimeout(step,open?16:40)}
   function start(){if(busy)return;busy=true;setTimeout(step,2500)}
   // labels: [name, x, z, minimum zoom (px per m) to show]
-  const LAB=[['תל אביב',0,-60,0],['הרצליה',0,-700,0],['נתב״ג',319,-40,.18],['ירושלים',740,-40,0],['חיפה',600,-2780,0],['אילת',760,4180,0],['נושאת המטוסים',-1200,850,0],['בסיס נבטים',-1900,-1140,0],
-    ['כביש 2',1060,-1800,.09],['כביש 90',1158,2200,.09],['הים התיכון',-900,-2000,0],['מפרץ אילת',700,4520,.15],['האי הירוק',0,600,.18],['רמת גן',500,-500,.3],['פתח תקווה',760,-500,.3]];
+  const LAB=[...(window.__WLAB||[]),['תל אביב',0,-60,0],['אי הצפון',0,-700,.18],['נתב״ג',319,-40,.18],['אבן יהודה',1900,-5600,0],['נתניה',-560,-7780,0],['הרצליה',-80,-1720,0],['רעננה',1300,-1720,0],['כפר סבא',3080,-1720,0],['נושאת המטוסים',-1200,850,0],['בסיס נבטים',-1900,-1140,0],
+    ['כביש 2',-300,-3600,.09],['כביש 4',1500,-960,.09],['הים התיכון',-1700,-4500,0],['האי הירוק',0,600,.18],['רמת גן',500,-500,.3],['פתח תקווה',760,-500,.3]];
   const V={cx:0,cz:0,s:.1};let fitS=.1;
   function fit(){fitS=Math.min(880/(X1-X0),880/(Z1-Z0));V.s=fitS;V.cx=(X0+X1)/2;V.cz=(Z0+Z1)/2}
   function clampV(){V.s=Math.max(fitS*.9,Math.min(4,V.s));V.cx=Math.max(X0,Math.min(X1,V.cx));V.cz=Math.max(Z0,Math.min(Z1,V.cz))}
   function draw(){const c=$('bigmap'),q=c.getContext('2d'),s=V.s,ox=450-V.cx*s,oz=450-V.cz*s;q.setTransform(1,0,0,1,0,0);q.fillStyle='#2b8a9a';q.fillRect(0,0,900,900);
-    q.setTransform(s,0,0,s,ox,oz);q.imageSmoothingEnabled=true;q.drawImage(cv,X0,Z0,W*R,H*R);if(typeof drawMapOnce==='function')drawMapOnce();q.drawImage(mapBase,-MR,-MR,MR*2,MR*2);
+    q.setTransform(s,0,0,s,ox,oz);q.imageSmoothingEnabled=true;q.drawImage(cv,X0,Z0,W*R,H*R);try{const E=window.__EYC&&__EYC.mapImg();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}if(typeof drawMapOnce==='function')drawMapOnce();q.drawImage(mapBase,-MR,-MR,MR*2,MR*2);
     const t=target()||(offer()?offer().pos:null);if(t&&Math.abs(t.x)<MR&&Math.abs(t.z)<MR){q.strokeStyle='#ff9d3c';q.lineWidth=Math.max(3/s,2);q.lineJoin='round';q.beginPath();route(t).forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke()}
     q.setTransform(1,0,0,1,0,0);const SX=x=>x*s+ox,SZ=z=>z*s+oz;
     if(!ready){q.fillStyle='rgba(0,0,0,.45)';q.fillRect(330,10,240,30);q.fillStyle='#fff';q.font='600 15px system-ui,sans-serif';q.textAlign='center';q.fillText('משרטטים את העולם… '+Math.round(row/H*100)+'%',450,31)}
     q.textAlign='center';q.lineJoin='round';
     for(const L of LAB){if(s<L[3])continue;const x=SX(L[1]),y=SZ(L[2]);if(x<-60||x>960||y<-20||y>920)continue;const big=L[3]===0;q.font=(big?'700 ':'600 ')+(big?17:13)+'px system-ui,sans-serif';q.lineWidth=4;q.strokeStyle='rgba(16,38,46,.85)';q.strokeText(L[0],x,y);q.fillStyle=L[0].startsWith('כביש')?'#ffe9a8':'#fff';q.fillText(L[0],x,y)}
-    const br=Math.max(4,Math.min(9,s*14));
+    if(s<.35){const x=SX(3420),y=SZ(-700);q.fillStyle='#d23b3b';q.strokeStyle='#fff';q.lineWidth=2.5;q.beginPath();q.arc(x,y-22,11,PI,0);q.lineTo(x,y);q.closePath();q.fill();q.stroke();q.fillStyle='#fff';q.beginPath();q.arc(x,y-22,4,0,7);q.fill()}const br=Math.max(4,Math.min(9,s*14));
     for(const b of blips()){const x=SX(b[0]),y=SZ(b[1]);if(x<-10||x>910||y<-10||y>910)continue;const r=br*(b[3]?1.25:1);q.fillStyle='#10262e';q.beginPath();q.arc(x,y,r+2,0,7);q.fill();q.fillStyle=b[2];q.beginPath();q.arc(x,y,r,0,7);q.fill()}
     const h=player.car?player.car.h:player.hum.h;const px=SX(focus.x),py=SZ(focus.z);q.save();q.translate(Math.max(14,Math.min(886,px)),Math.max(14,Math.min(886,py)));q.rotate(PI-h);q.fillStyle='#10262e';q.beginPath();q.moveTo(0,-19);q.lineTo(14,15);q.lineTo(0,8);q.lineTo(-14,15);q.fill();q.fillStyle='#fff';q.beginPath();q.moveTo(0,-13);q.lineTo(9,10);q.lineTo(0,5);q.lineTo(-9,10);q.fill();q.restore();
     // scale bar + north arrow
@@ -67,12 +67,11 @@ const WM=(function(){
       if(tap)tap.m=Math.max(tap.m,Math.hypot(p[0]-tap.x,p[1]-tap.y));pts.set(e.pointerId,p)});
     const up=e=>{const t=tap;if(e.type==='pointerup'&&t&&pts.size===1&&t.m<9&&performance.now()-t.t<600)teleport(V.cx+(t.x-450)/V.s,V.cz+(t.y-450)/V.s);tap=null;pts.delete(e.pointerId);pinch=0};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
     const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;justify-content:center;margin:2px 0';
-    for(const[l,f]of[['+',()=>zoomAt(1.6,450,450)],['−',()=>zoomAt(1/1.6,450,450)],['כל העולם',()=>{fit();redraw()}],['איפה אני',()=>{V.s=Math.max(V.s,.6);V.cx=focus.x;V.cz=focus.z;clampV();redraw()}]]){
+    for(const[l,f]of[['+',()=>zoomAt(1.6,450,450)],['−',()=>zoomAt(1/1.6,450,450)],['כל העולם',()=>{fit();redraw()}],['אבן יהודה',()=>{V.s=Math.max(V.s,.32);V.cx=3330;V.cz=-760;clampV();redraw()}],['איפה אני',()=>{V.s=Math.max(V.s,.6);V.cx=focus.x;V.cz=focus.z;clampV();redraw()}]]){
       const b=document.createElement('button');b.textContent=l;b.style.cssText='font:700 16px system-ui,sans-serif;min-width:44px;padding:6px 12px;border-radius:10px;border:0;background:rgba(243,245,241,.9);color:#10262e;cursor:pointer';b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)}
     {const hn=document.createElement('span');hn.textContent='📍 לחיצה על המפה = שיגור למקום';hn.style.cssText='font:600 14px system-ui,sans-serif;color:#fff;align-self:center;text-shadow:0 1px 3px #000;margin-inline-start:6px';bar.appendChild(hn)}
     c.parentNode.insertBefore(bar,c.nextSibling)}
   // live refresh while the map is open (moving blips) and while the world is still being drawn
   setInterval(()=>{if(game.mode==='map')redraw()},500);
   try{bind()}catch(e){}fit();start();
-  return{open(){fit();draw()},draw,mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R)},get ready(){return ready},V,start}})();
-window.__WM=WM;
+  return{open(){fit();draw()},draw,mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R)

@@ -24,7 +24,7 @@ const EXTRA=(()=>{
     dl(1052.6,-2980,1052.6,-610,0);dl(1067.4,-2980,1067.4,-610,0);dl(1142.6,610,1142.6,3840,0);dl(1157.4,610,1157.4,3840,0);
     // guard rails: outer edges and between road and rail, open at the stations
     const rail=(x,z0,z1)=>{box(deck,x-.12,x+.12,.15,1.05,z0,z1,C('#c9ccd0'));solidBox(x,(z0+z1)/2,.3,z1-z0,1.1)};
-    rail(1052,-2935,-690);rail(1068,-2935,-690);rail(1142,690,3780);rail(1158,690,3780);rail(1081,-2935,-690);rail(1171,690,3780);
+    rail(1052,-2935,-1512);rail(1052,-1488,-690);rail(1068,-2935,-1512);rail(1068,-1488,-690);rail(1142,690,1990);rail(1142,2014,3780);rail(1158,690,1990);rail(1158,2014,3780);rail(1081,-2935,-1512);rail(1081,-1488,-690);rail(1171,690,1990);rail(1171,2014,3780);
     // lamps every 60 m
     for(let z=-2900;z<-700;z+=60){box(deck,1051.7,1051.9,.15,8,z-.1,z+.1,C('#5b6066'));box(deck,1051.8,1055,7.8,8,z-.15,z+.15,C('#5b6066'))}
     for(let z=760;z<3760;z+=60){box(deck,1141.7,1141.9,.15,8,z-.1,z+.1,C('#5b6066'));box(deck,1141.8,1145,7.8,8,z-.15,z+.15,C('#5b6066'))}
@@ -62,13 +62,19 @@ const EXTRA=(()=>{
       const st=i===0?'עלייה למטוס':i===1?'סגירת שער':i===5&&(hr%3===0)?'מתעכב':'בזמן';g.fillStyle=i%2?'#121822':'#0d131b';g.fillRect(16,y-32,992,42);
       g.textAlign='left';g.fillStyle='#fff';g.fillText(hh+':'+mm,24,y);g.fillText(f[0],140,y);g.textAlign='right';g.fillStyle='#e8f1ff';g.font='bold 32px Arial';g.fillText(f[1],620,y);g.font='bold 30px monospace';
       g.fillStyle='#ffd54a';g.fillText(f[2],720,y);g.fillStyle=st==='מתעכב'?'#ff6b5a':st==='בזמן'?'#7ee08a':'#ffd54a';g.font='bold 28px Arial';g.fillText(st,1000,y)}board_.t.needsUpdate=true}
-  const PLN=[];if(window.makeLinerStatic){for(const k of[0,1]){const m=makeLinerStatic(k,319,0,0);if(!m.G.parent)scene.add(m.G);PLN.push({m,ph:k*.5})}}
-  function planeLife(dt){const T=70;for(const p of PLN){p.ph=(p.ph+dt/T)%1;const f=p.ph,G=p.m.G;let z,y,h=PI;
-      if(p===PLN[0]){ // landing from the north end, rolling out south, then gone
-        if(f<.35){const u=f/.35;z=-1400+u*1080;y=Math.max(.12,90*(1-u)**1.4)}else if(f<.7){const u=(f-.35)/.35;z=-320+u*(1-u*.5)*900;y=.12}else{z=9999;y=-50}h=0}
-      else{ // departing: rolls north from the south end, rotates, climbs out
-        if(f<.3){const u=f/.3;z=300-u*u*520;y=.12}else if(f<.6){const u=(f-.3)/.3;z=-220-u*1500;y=.12+u*u*160}else{z=9999;y=-50}h=PI}
-      G.position.set(319,y+groundY(319,Math.max(-320,Math.min(320,z))),z);G.rotation.set(p===PLN[1]&&f>.3&&f<.6?-.12:(p===PLN[0]&&f<.35?.05:0),h,0,'YXZ');G.visible=z<9000}}
+  const PLN=window.__PLN=[];if(window.makeLinerStatic){for(const k of[0,1]){const m=makeLinerStatic(k,319,0,0);if(!m.G.parent)scene.add(m.G);PLN.push({m,ph:k*.5})}}
+  function planeLife(dt){const T=84;for(const p of PLN){p.ph=(p.ph+dt/T)%1;const f=p.ph,G=p.m.G;let x=240,z=-440,y=0,h=0,pit=0,gt=0,vis=true,air=false;
+      if(p===PLN[0]){ // lands on 12/30 from the north over the sea, gear coming down on the approach, rolls out south
+        if(f<.4){const u=f/.4;z=-1900+u*915;y=Math.max(0,110*Math.pow(1-u,1.35));air=y>0;pit=.05+.04*Math.max(0,(u-.85)/.15);gt=u<.3?1-u/.3:0}
+        else if(f<.62){const u=(f-.4)/.22;z=-985+(1-(1-u)*(1-u))*545;pit=.09*Math.max(0,1-u*5)}
+        else{z=-440;vis=f<.72}}
+      else{ // departs from 08/26 to the east: lines up, rolls, rotates, climbs out and folds the gear
+        z=-371;h=PI/2;
+        if(f<.12){x=40;vis=f>.015}
+        else if(f<.34){const u=(f-.12)/.22;x=40+u*u*320;pit=u>.9?(u-.9)*1.2:0}
+        else if(f<.66){const u=(f-.34)/.32;x=360+u*1700;y=330*(1-Math.pow(1-u,2.2));air=true;pit=.12+.06*Math.min(1,u*6);gt=Math.min(1,Math.max(0,(u-.04)/.16))}
+        else{x=9999;vis=false}}
+      G.position.set(x,y+(air?.13:groundY(Math.min(1990,x),Math.max(-1006,z))),z);G.rotation.set(-pit,h,0,'YXZ');G.visible=vis;try{GEAR.set(p.m,gt)}catch(e){}}}
   const QUEUE=[];function queue(){for(let i=0;i<9;i++){const h=newHuman(470+i*1.1,6,{state:'stand',keep:true,h:-PI/2});QUEUE.push(h)}
     const L=[];for(let i=0;i<6;i++)L.push({g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,4.9),c:C('#b8bcc2')},{g:new THREE.CylinderGeometry(.04,.06,1,8),m:T_(469.5+i*2,.65,7.1),c:C('#b8bcc2')});
     L.push({g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,4.9),c:C('#1f4fa0')},{g:new THREE.BoxGeometry(10,.06,.04),m:T_(474.5,1.05,7.1),c:C('#1f4fa0')});const m=new THREE.Mesh(merge(L),vc({roughness:.4,metalness:.5}));scene.add(m)}
@@ -94,8 +100,7 @@ const EXTRA=(()=>{
     return null}
   // ---------------------------------------------------------------- unstuck (U / ⚙️): put the character back on the nearest safe sidewalk
   const SAFE=[];for(let i=0;i<8;i++)for(let j=0;j<8;j++)SAFE.push([roadC(i)+10.2,roadC(j)+37]);
-  SAFE.push([478,-30],[700,10],[482.5,-560],[482.5,560],[642.5,-560],[642.5,560],[802.5,-560],[802.5,560],[600,-2983.5],[566.5,-2620],[800,-2620],[600,4339.5],[646.5,4100],[886.5,4100],
-    [1080,-660],[1080,-2960],[1170,660],[1170,3820],[-1120,912],[-1550,-1290]);
+  SAFE.push([478,-30],[700,10],[482.5,-560],[482.5,560],[642.5,-560],[642.5,560],[802.5,-560],[802.5,560],[-1120,912],[-1550,-1290],[1923,-5499],[2261,-6073],[1743,-4800],[2440,-4489],[1497,-6805],[-547,-7608],[-893,-7700],[-60,-1700],[-410,-1950],[1220,-1767],[1060,-2000],[2920,-1767],[3080,-2000],[4000,-7180],[4100,-4380],[4890,-5545],[3050,-500],[1950,280]);
   let unT=0;function unstuck(){if(performance.now()-unT<3000){toast('','רגע…',1);return}unT=performance.now();
     if(ride)alight(ride.t);if(INT.on){INT.exit();toast('🔄 שוחררתם','',2);return}
     if(player.veh&&VEH.exit)VEH.exit(player.veh,true);if(player.car)exitCar(true);
@@ -109,7 +114,7 @@ const EXTRA=(()=>{
     if(!SP){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:rgba(5,10,20,.6);font:600 15px system-ui,sans-serif;color:#fff;direction:rtl';
       const row='margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:space-between',btn='padding:7px 12px;border-radius:9px;border:0;color:#fff;font:600 14px system-ui;background:#3b4a5c';
       d.innerHTML='<div style="background:#14202e;border-radius:16px;padding:18px 20px;width:min(420px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box"><div style="font-size:21px">⚙️ הגדרות</div>'+
-        '<div style="'+row+'"><span>גרפיקה</span><select data-k="q" style="font:600 14px system-ui;padding:5px;border-radius:8px"><option value="">אוטומטי</option><option value="high">גבוהה</option><option value="low">נמוכה (טלפון)</option><option value="ultra">נמוכה מאוד</option></select></div>'+
+        '<div style="'+row+'"><span>גרפיקה</span><select data-k="q" style="font:600 14px system-ui;padding:5px;border-radius:8px"><option value="">אוטומטי</option><option value="max">מקסימום — סופר-דגימה (מחשב/טלפון חזק)</option><option value="high">גבוהה<option value="med">בינונית (מחשב חלש / טלפון חזק)</option><option value="low">נמוכה (טלפון)</option><option value="ultra">נמוכה מאוד</option></select></div>'+
         '<div data-k="qn" style="font-size:12px;opacity:.7;margin-top:4px"></div>'+
         '<div style="'+row+'"><span>רגישות מבט</span><input data-k="s" type="range" min="0.4" max="2.2" step="0.1" style="width:55%"></div>'+
         '<div style="'+row+'"><span>עוצמת קול</span><input data-k="v" type="range" min="0" max="1" step="0.05" style="width:55%"></div>'+

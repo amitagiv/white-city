@@ -77,8 +77,10 @@ for(const side of[-1,1])for(const[x0,x1]of XB2)for(const[z0,z1]of(side<0?ZB2N:ZB
     if(rows.length>1){lawn(x0,x1,z0+12.5,cz-6);lawn(x0,x1,cz+6,z1-12.5);for(let k=0;k<6;k++){trees.push([x0+4+sr()*(W-8),z0+14+sr()*(cz-z0-21),srr(.8,1.2)]);trees.push([x0+4+sr()*(W-8),cz+7+sr()*(z1-cz-21),srr(.8,1.2)])}}}
   else if(name==='סביון'){const n=Math.max(2,Math.floor(W/16)),pw=W/n;for(let k=0;k<n;k++){const px=x0+pw*(k+.5);if(D>40){villa(px,z0+D/4,pw,D/2,[0,-1]);villa(px,z1-D/4,pw,D/2,[0,1])}else villa(px,cz,pw,D,[0,side<0?1:(z0<420?1:-1)])}}
   else{if(D>40){cottages(x0,x1,z0,-1,10);cottages(x0,x1,z1,1,10);lawn(x0,x1,z0+16,z1-16);for(let k=0;k<5;k++)trees.push([x0+4+sr()*(W-8),cz+srr(-6,6),srr(.8,1.1)])}else cottages(x0,x1,z1,1,10)}}
+/*@include src/cities.js*/
 mesh(hRoad.geo(),roadMat,false);
 {const m=new THREE.Mesh(hWalk.geo(),weather(vc({map:gPave.map,normalMap:gPave.normalMap,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}),1));m.receiveShadow=true;scene.add(m)}
 {const m=new THREE.Mesh(hRoof.geo(),hRoofMat);m.castShadow=m.receiveShadow=true;scene.add(m)}
 {const m=new THREE.Mesh(hPool.geo(),new THREE.MeshStandardMaterial({color:C('#3fa8cf'),roughness:.04,metalness:.25,envMapIntensity:1.6}));scene.add(m)}
+for(const G of[hRoof,hWalk,hPool,hRoad]){G.p=[];G.c=[];G.u=[];G.i=[]}
 function hoodName(x,z){if(z>-398&&z<398)return null;for(const b of HBLK)if(x>b.x0-12&&x<b.x1+12&&z>b.z0-12&&z<b.z1+12)return b.name;if(x>380&&x<880)return z<0?(x<636?'רמת גן':'פתח תקווה'):(x<636?'סביון':'מודיעין');return null}

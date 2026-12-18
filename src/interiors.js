@@ -95,9 +95,9 @@ function sofa(K,x,z,ry,col){const r=ry||0,s=Math.sin(r),c=Math.cos(r),P=(dx,dz)=
   const q=(w,h,d,dx,dy,dz,cc)=>{const[px,pz]=P(dx,dz);B(K,w,h,d,px,dy,pz,cc,r)};q(2.2,.42,.9,0,.21,0,col);q(2.2,.5,.2,0,.62,-.36,col);q(.2,.6,.9,-1.0,.3,0,col);q(.2,.6,.9,1.0,.3,0,col);
   for(const dx of[-.5,.5])q(.95,.12,.7,dx,.47,.06,'#'+shadeHex(col,1.1));const sw=Math.abs(s)>.5;solid(K,x-(sw?.45:1.1),x+(sw?.45:1.1),z-(sw?1.1:.45),z+(sw?1.1:.45),.7);return P(0,.1)}
 function shadeHex(h,k){const c=C(h).multiplyScalar(k);return c.getHexString()}
-function seatNPC(K,x,z,h){const n=newHuman(IX+x,IZ+z,{state:'stand',sit:'bench',h,keep:true});K.npcs.push(n);return n}
-function standNPC(K,x,z,h){const n=newHuman(IX+x,IZ+z,{state:'stand',h,keep:true});K.npcs.push(n);return n}
-function walkNPC(K,x0,z0,x1,z1){const t=Math.random(),n=newHuman(IX+x0+(x1-x0)*t,IZ+z0+(z1-z0)*t,{spd:rnd(1,1.45),keep:true});n.ai.zone=[IX+x0,IZ+z0,IX+x1,IZ+z1];pedTarget(n);K.npcs.push(n);return n}
+function seatNPC(K,x,z,h){const n=newHuman(IX+x,IZ+z,{state:'stand',sit:'bench',h,keep:true,y:IY});K.npcs.push(n);return n}
+function standNPC(K,x,z,h){const n=newHuman(IX+x,IZ+z,{state:'stand',h,keep:true,y:IY});K.npcs.push(n);return n}
+function walkNPC(K,x0,z0,x1,z1){const t=Math.random(),n=newHuman(IX+x0+(x1-x0)*t,IZ+z0+(z1-z0)*t,{spd:rnd(1,1.45),keep:true,y:IY});n.ai.zone=[IX+x0,IZ+z0,IX+x1,IZ+z1];pedTarget(n);K.npcs.push(n);return n}
 function mezuzah(K,x,z,ry){B(K,.04,.14,.03,x,1.6,z,'#c9b37a',ry)}
 // ---------- an Israeli apartment (with or without the building lobby)
 function apartment(K,R,lobby){
@@ -260,30 +260,33 @@ function cabin(K,R,D){const LV=[['#16306b','#3d8fd6'],['#0d6c74','#e3a33a'],['#1
 // ------------------------------------------------------------------ enter / leave
 function fade(mid){if(!fadeEl){fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:60;transition:opacity .28s';document.body.appendChild(fadeEl)}
   fadeEl.style.opacity='1';setTimeout(()=>{try{mid()}finally{fadeEl.style.opacity='0'}},300)}
-function build(D){const K=newCtx(),R=(()=>{let s=Math.floor((D.seed||.5)*1e9)%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647})();
-  if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else apartment(K,R,D.k==='home');
+/*@include src/homes.js*/
+/*@include src/eshops.js*//*@include src/mall.js*/
+
+function build(D,V){V=V||{};const K=newCtx(),R=(()=>{let s=(Math.floor((D.seed||.5)*1e9)+(V.f||0)*7919+((V.a===undefined?-1:V.a)+1)*104729)%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647})();
+  if(D.k==='class')CLASSR(K,R,D,V);else if(D.k==='mall')MALL2(K,R,D,V);else if(D.k==='eshop'){ESHOP(K,R,D);if(V.mall){const M_=V.mall,ui=V.ui;K.back=()=>enter(M_,{at:ui});K.backT='חזרה לקניון ההדרים'}}else if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else HOMES.scene(K,R,D,V);
   const G=new THREE.Group();G.position.set(IX,IY,IZ);
   const add=(list,mat)=>{if(!list.length)return;const m=new THREE.Mesh(merge(list),mat);m.castShadow=m.receiveShadow=true;G.add(m)};add(K.L,M.furn);add(K.W,M.wall);add(K.S,M.stoneW);add(K.G,M.glow);for(const m of K.meshes)G.add(m);
   // exit door on the inside of the entrance wall
-  {const L=[];const b=(w,h,d,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:T_(x,y,z),c:C(c)});b(1.3,2.34,.06,0,1.17,.13,D.k==='office'||D.k==='terminal'?'#2c3e48':'#6b4a2e');b(.14,2.5,.12,-.72,1.25,.12,'#3b3530');b(.14,2.5,.12,.72,1.25,.12,'#3b3530');b(1.58,.16,.12,0,2.5,.12,'#3b3530');b(.05,.22,.05,.48,1.1,.2,'#d6c27a');
+  if(!K.noDoor){const L=[];const b=(w,h,d,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:T_(x,y,z),c:C(c)});b(1.3,2.34,.06,0,1.17,.13,D.k==='office'||D.k==='terminal'||D.k==='mall'?'#2c3e48':'#6b4a2e');b(.14,2.5,.12,-.72,1.25,.12,'#3b3530');b(.14,2.5,.12,.72,1.25,.12,'#3b3530');b(1.58,.16,.12,0,2.5,.12,'#3b3530');b(.05,.22,.05,.48,1.1,.2,'#d6c27a');
     if(D.k==='terminal'){b(3.6,.5,.05,0,3.2,.14,'#16a34a')}const m=new THREE.Mesh(merge(L),vc({roughness:.5}));G.add(m)}
-  scene.add(G);
+  scene.add(G);window.__intDim=K.bright?0:1;{const e=K.env||(K.bright?1:.4);M.wall.envMapIntensity=.55*e;M.furn.envMapIntensity=e;M.shiny.envMapIntensity=e;M.stoneW.envMapIntensity=e;G.traverse(o=>{if(o.isMesh&&o.material&&!Object.values(M).includes(o.material)&&o.material.envMapIntensity!==undefined)o.material.envMapIntensity*=e})}
   const bx=[];for(const[x0,x1,z0,z1,y1,y0]of K.COL)bx.push(solidBox(IX+(x0+x1)/2,IZ+(z0+z1)/2,x1-x0,z1-z0,IY+y1,IY+y0));
   let mx=1e9,Mx=-1e9,mz=1e9,Mz=-1e9;for(const c of K.COL){mx=Math.min(mx,c[0]);Mx=Math.max(Mx,c[1]);mz=Math.min(mz,c[2]);Mz=Math.max(Mz,c[3])}INTB.x0=IX+mx;INTB.x1=IX+Mx;INTB.z0=IZ+mz;INTB.z1=IZ+Mz;INTB.y=IY;
-  const Lp=K.lights||[];LT.forEach((l,i)=>{const p=Lp[i];if(p){l.position.set(IX+p[0],IY+p[1],IZ+p[2]);l.intensity=K.bright?.9:1.0;l.distance=K.bright?40:16}else l.intensity=0});HEMI.intensity=K.bright?.25:.45;
+  const Lp=K.lights||[];LT.forEach((l,i)=>{const p=Lp[i];if(p){l.position.set(IX+p[0],IY+p[1],IZ+p[2]);l.intensity=K.li||(K.bright?.9:1.0);l.distance=K.bright?40:16}else l.intensity=0});HEMI.intensity=K.hemi||(K.bright?.25:.45);
   return{D,G,bx,K}}
 function clear(){if(!cur)return;scene.remove(cur.G);cur.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(M).includes(o.material)){if(o.material.map&&!Object.values(TX).includes(o.material.map)&&!Object.values(VIEW).includes(o.material.map)&&o.material.map!==fidsTex)o.material.map.dispose();o.material.dispose()}});
   const S=new Set(cur.bx);for(let i=boxes.length-1;i>=0;i--)if(S.has(boxes[i]))boxes.splice(i,1);for(const c of cells.values())if(c.b.length)c.b=c.b.filter(b=>!S.has(b));
   for(const n of cur.K.npcs){const k=humans.indexOf(n);if(k>=0)humans.splice(k,1)}
   for(const l of LT)l.intensity=0;HEMI.intensity=0;cur=null;INTON=false}
-function enter(D){if(player.car||player.veh)return;fade(()=>{clear();cur=build(D);INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=0;h.sit=null;camYaw=0;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
+function enter(D,V){if(player.car||player.veh)return;fade(()=>{clear();cur=build(D,V);cur.V=V||{};INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=s[2]||0;h.sit=null;camYaw=h.h;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
 function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
-function prompt(){if(player.car||player.veh)return null;const h=player.hum;
-  if(cur){const e=cur.K.exit;if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
+function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!cur){const q=INP.prompt();if(q)return q}
+  if(cur){const e=cur.K.exit;{const ed=hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6));let ba=null,bd=9;for(const a of cur.K.acts||[]){const ax=a.n?a.n.x:IX+a.x,az=a.n?a.n.z:IZ+a.z,d=hyp(h.x-ax,h.z-az);if(d<(a.r||1.4)&&d<bd&&(d<ed||ed>1.6)){bd=d;ba=a}}if(ba)return{k:'E',t:ba.t,f:ba.f}}if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return cur.K.back?{k:'E',t:cur.K.backT,f:cur.K.back}:{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
     for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{k:'E',t:'עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
-  let best=null,bd=1.7;for(const D of LIVE){const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
+  let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{k:'E',t:'כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
-function update(dt){if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);syncFocus()}else clear()}}
+function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);syncFocus()}else clear()}}
 return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;

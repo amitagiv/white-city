@@ -22,7 +22,7 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
        float foot=1.0-smoothstep(0.0,0.9,m.y);
        float st=(1.0-smoothstep(0.16,0.27,abs(fx-0.5)))*(1.0-smoothstep(0.02,0.36,fy))*(0.55+0.45*sin(fx*157.0+hb*6.0))*step(0.35,hb);
        float dust=sfF(m*0.45+hb*3.0);
-       col*=(1.0-${amt}*(0.5*foot+0.35*st))*(0.9+0.16*dust);
+       col*=(1.0-${amt}*(0.5*foot+0.35*st))*(0.955+0.07*dust);
        col=mix(col,col*vec3(0.93,0.88,0.8),0.35*smoothstep(0.45,0.8,sfF(m*1.7+7.0))*${amt});
        ${kind===2?`
        // wood: grain that flows around knots, darker latewood rings, carved plank grooves, knots
@@ -60,6 +60,8 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
        `:`
        // plaster: fine stucco grain
        sfH+=0.0008*(sfF(m*22.0)-0.5)*nearK;
+       // v98: plinth / skirting: grey-beige stone or concrete cladding, 0.45-0.6 m, with joints, a little darker at the ground
+       {float ph=0.45+0.15*step(0.5,hb);float pb=1.0-smoothstep(ph-0.008,ph,m.y);if(pb>0.0){float bx=m.x+step(0.5,fract(m.y/0.3))*0.2;float jt=max(1.0-smoothstep(0.0,0.012,min(fract(bx/0.4),1.0-fract(bx/0.4))*0.4),step(ph-0.03,m.y));vec3 pc=mix(vec3(0.66,0.63,0.57),vec3(0.75,0.72,0.66),step(0.66,hb))*(0.9+0.18*sfN(m*vec2(2.5,6.0)+hb*7.0))*mix(0.82,1.0,smoothstep(0.0,0.25,m.y));col=mix(col,pc*(1.0-0.3*jt),pb);sfH-=0.003*jt*pb;}}
        `}
        // mould / algae: green-grey at the foot of the wall and in the drip line under sills, patchy
        float sill=(1.0-smoothstep(0.16,0.3,abs(fx-0.5)))*(1.0-smoothstep(0.0,0.12,abs(fy-0.24)))*step(0.6,hb);
@@ -75,6 +77,4 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
          vec3 sfR1=cross(sfSY,normal),sfR2=cross(normal,sfSX);float sfDet=dot(sfSX,sfR1);vec3 sfGr=sign(sfDet)*(sfHX*sfR1+sfHY*sfR2);normal=normalize(abs(sfDet)*normal-sfGr*1.5);}}`)};
       m.customProgramCacheKey=()=>key;m.needsUpdate=true}
     return{apply}})();
-  if(window.__MT0!=='1'){SURF.apply(N3.n_pl,'sf_pl',0,.42);SURF.apply(N3.n_st,'sf_st',1,.3);SURF.apply(N3.n_wd,'sf_wd',2,.35)}
-  window.__SURF=SURF;
-  window.__N3=N3;
+  if(window.__MT0!=='1'){SURF.apply(N3.n_pl,'sf_pl',0,.

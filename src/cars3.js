@@ -17,7 +17,7 @@ const CAR3=(()=>{
     ['car_sd_fmcgt4','FMC GT','x'],['car_sd_kanagawaz35gts','קנאגאווה Z','p'],['car_sd_kenji08','קנג׳י ראלי','l'],['car_sd_kongeikk8s','קונגיי','x'],
     ['car_sd_lion2m','אריה ראלי','l'],['car_sd_lynx220','לינקס 220','x'],['car_sd_milano12c36','מילאנו 1936','v'],['car_sd_murasamansx','מורסאמה','p'],
     ['car_sd_silberw25b','חץ הכסף 1935','v'],['car_sd_spirit300','ספיריט 300','p'],['car_sd_zentekz7r','זנטק Z7','r']];
-  const CLS={s:{max:42,acc:10.5,grip:8.3,m:1.2,hp:100,w:3},p:{max:58,acc:15,grip:8.9,m:1.25,hp:100,w:1.6},x:{max:76,acc:20,grip:9.6,m:1.35,hp:90,w:.5},
+  const CLS={s:{max:42,acc:10.5,grip:8.3,m:1.2,hp:100,w:5},p:{max:58,acc:15,grip:8.9,m:1.25,hp:100,w:1.6},x:{max:76,acc:20,grip:9.6,m:1.35,hp:90,w:.5},
     r:{max:82,acc:22,grip:10.4,m:.95,hp:80,w:.15},l:{max:52,acc:14,grip:8.8,m:1.15,hp:110,w:.5},v:{max:48,acc:10,grip:7.2,m:1,hp:80,w:.25},o:{max:40,acc:12,grip:7.6,m:.9,hp:120,w:.3}};
   const OPEN={car_ax2:0,car_f102:1,car_ff:1,car_gp34:1,car_t73:1,car_sd_milano12c36:1,car_sd_silberw25b:1,car_sb:1,car_c7:1};   // open wheels: body narrower than the wheels
   const IDS=[],W8=[],MAP={};
@@ -31,14 +31,14 @@ const CAR3=(()=>{
       seat:Math.max(-.6,Math.min(.4,D.eye[2]+.08)),low:sc(P.low,zlo,zhi,Lp,k2),cab:sc(P.cab,zlo,zhi,Lp,k2),roof:[D.eye[2]-.15,Math.max(.9,D.H),P.roof[2]*D.L/Lp],
       real:k,cls:c,cal:c==='x'||c==='r'?'#f2c230':undefined};
     if(k.indexOf('car_sd_')===0)CT[id].col='#ffffff';   // Speed Dreams cars keep their own painted livery
-    MAP[id]=[k];IDS.push(id);W8.push(C.w)}
+    MAP[id]=[k];IDS.push(id);W8.push(k in OPEN||c==='r'||c==='o'?0:C.w)}
   const TOT=W8.reduce((a,b)=>a+b,0);
   function rnd(){let r=Math.random()*TOT;for(let i=0;i<IDS.length;i++){r-=W8[i];if(r<=0)return IDS[i]}return IDS[0]}
   // traffic / parking: a share of the civilian cars become one of the new real models (street cars most, race cars rare)
   const CIV={sedan:1,hatch:1,mini:1,suv:1,wagon:1,ev:1,jeep:1,minivan:1,sport:1,muscle:1,super:1};
   const tp=trafficPick,pp=parkPick;
-  const SH=window.__LITE?.5:.72;   // share of civilian traffic / parked cars that are one of the new real models
+  const SH=.72;   // share of civilian traffic / parked cars that are one of the new real models
   trafficPick=function(){const t=tp();return CIV[t]&&Math.random()<SH?rnd():t};
-  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<SH?rnd():t};
+  parkPick=function(e){const t=pp(e);return CIV[t]&&Math.random()<SH?rnd():t};if(window.__MT0==='1'){const SUB={wagon:'sedan',ev:'hatch',jeep:'suv',minivan:'van',muscle:'sport',super:'sport',police2:'police',pickup:'van'};trafficPick=function(){const t=tp();return SUB[t]||t};parkPick=function(e){const t=pp(e);return SUB[t]||t}}
   return{IDS,MAP,rnd,LIST}})();
 window.__CAR3=CAR3;

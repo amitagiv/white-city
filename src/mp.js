@@ -53,19 +53,19 @@ const MP=(()=>{
     if(open){S.prev=game.mode;game.mode='world';clearInput();unlock();setTimeout(()=>S.panel.querySelector('[data-k="in"]').focus(),50)}else{if(game.mode==='world')game.mode=S.prev==='world'?'play':(S.prev||'play');canvas.focus();lock()}}
   setTimeout(start,1500);
   // ---- send my state ~20x/s (absolute, rounded)
-  function send(dt){if(!S.on)return;S.t-=dt;if(S.t>0)return;S.t=.05;const h=player.hum;if(!h)return;const c=player.car;const vp=VEH.presence();if(vp){const V=player.veh;S.room.presence({v:1,x:r2(V.p.x),y:r2(V.p.y),z:r2(V.p.z),h:r2(vp.h),sp:r2(V.spd||Math.abs(V.u||0)),o:player.outfit|0,pu:0,k:0,e:null,w:'fist',d:0,c:vp,g:window.__wcG?window.__wcG():null}).catch(()=>{});return}
+  function send(dt){if(!S.on)return;S.t-=dt;if(S.t>0)return;S.t=.05;const h=player.hum;if(!h)return;const c=player.car||(window.SEAT&&SEAT.ownCar());const vp=VEH.presence();if(vp){const V=player.veh;S.room.presence({v:1,x:r2(V.p.x),y:r2(V.p.y),z:r2(V.p.z),h:r2(vp.h),sp:r2(V.spd||Math.abs(V.u||0)),o:player.outfit|0,pu:0,k:0,e:null,w:'fist',d:0,c:vp,g:window.__wcG?window.__wcG():null}).catch(()=>{});return}
     const o={v:1,x:r2(c?c.x:h.x),y:r2(c?c.y:h.y),z:r2(c?c.z:h.z),h:r2(c?c.h:h.h),sp:r2(c?hyp(c.vx,c.vz):h.sp||0),o:player.outfit|0,pu:r2(h.punch||0),k:h.kick?1:0,e:h.emote&&!h.emote.stop?h.emote.k:null,w:player.cur||'fist',d:(game.mode==='dead'||h.dead)?1:0,
-      c:c?{t:c.id,col:typeof c.col==='string'?c.col:'#888',p:r2(c.pitch||0),r:r2(c.roll||0),s:r2(c.steer||0)}:null};
-    o.g=window.__wcG?window.__wcG():null;S.room.presence(o).catch(()=>{});}
+      c:c?{t:c.id,col:typeof c.col==='string'?c.col:'#888',p:r2(c.pitch||0),r:r2(c.roll||0),s:r2(c.steer||0),ds:window.SEAT?SEAT.ds(c):0,bo:c.opi|0,sl:window.SEAT?SEAT.sl(c):null}:null};
+    o.g=window.__wcG?window.__wcG():null;if(window.SEAT)SEAT.pres(o);S.room.presence(o).catch(()=>{});}
   // ---- drive a remote player's body
-  function step(h,dt){const r=[...S.R.values()].find(q=>q.h===h);if(!r)return;const P=r.P,k=1-Math.exp(-dt*12);
+  function step(h,dt){const r=[...S.R.values()].find(q=>q.h===h);if(!r)return;const P=r.P,k=1-Math.exp(-dt*12);if(window.SEAT&&SEAT.rstep(r,h,dt))return;
     h.hp=1e6;h.dead=false;h.down=0;
     if(P.c&&(P.c.t==='plane'||P.c.t==='boat'||P.c.t==='heli')){h.hide=true;if(r.car){const c=r.car;c.gone=true;scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);r.car=null}VEH.ghost(r.key,P);h.x=+P.x;h.z=+P.z;h.y=+P.y;r.vg=1;return}
     if(r.vg){VEH.unghost(r.key);r.vg=0}
     if(P.c){ // in a car: hide the walker, show their car
       h.hide=true;let c=r.car;if(!c||c.id!==P.c.t||c.gone){if(c){c.gone=true;scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1)}
-        try{c=r.car=newCar(CT[P.c.t]?P.c.t:'sedan',+P.x,+P.z,+P.h,{col:P.c.col,keep:true});c.remote=true;c.sleep=false;c.drv={look:h.look,sd:h.sd,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0}}catch(e){r.car=null}}
-      if(c){const far=hyp(c.x-P.x,c.z-P.z)>12;c.x=far?+P.x:lerp(c.x,+P.x,k);c.z=far?+P.z:lerp(c.z,+P.z,k);c.y=lerp(c.y,+P.y,k);c.h=c.h+wrap(+P.h-c.h)*k;c.pitch=+P.c.p||0;c.roll=+P.c.r||0;c.steer=+P.c.s||0;c.vx=Math.sin(c.h)*(+P.sp||0);c.vz=Math.cos(c.h)*(+P.sp||0);c.vf=+P.sp||0}
+        try{c=r.car=newCar(CT[P.c.t]?P.c.t:'sedan',+P.x,+P.z,+P.h,{col:P.c.col,keep:true});c.remote=true;if(P.c.t==='bus')try{dressBus(c,+P.c.bo||0)}catch(e){}c.sleep=false;c.drv={look:h.look,sd:h.sd,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0}}catch(e){r.car=null}}
+      if(c){const far=hyp(c.x-P.x,c.z-P.z)>12;c.x=far?+P.x:lerp(c.x,+P.x,k);c.z=far?+P.z:lerp(c.z,+P.z,k);c.y=lerp(c.y,+P.y,k);c.h=c.h+wrap(+P.h-c.h)*k;c.pitch=+P.c.p||0;c.roll=+P.c.r||0;c.steer=+P.c.s||0;c.vx=Math.sin(c.h)*(+P.sp||0);c.vz=Math.cos(c.h)*(+P.sp||0);c.vf=+P.sp||0;if(window.SEAT)SEAT.ownerPost(r,h,c,P)}
       h.x=+P.x;h.z=+P.z;h.y=+P.y;return}
     if(r.car){const c=r.car;c.gone=true;scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);r.car=null}
     h.hide=false;const far=hyp(h.x-P.x,h.z-P.z)>8;h.x=far?+P.x:lerp(h.x,+P.x,k);h.z=far?+P.z:lerp(h.z,+P.z,k);h.y=far?+P.y:lerp(h.y,+P.y,k);

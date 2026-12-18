@@ -88,7 +88,7 @@ function buildCk(V){const kk=ckKind(V),K=CKP[kk],e=fpEye(V),G=new THREE.Group(),
 const _fb=new THREE.Box3(),_fw=V3(0,0,0);
 function skinSides(V,inside){if(!inside){for(const o of V.fpHid||[])o.visible=true;V.fpHid=null;return}
   V.m.G.updateMatrixWorld(true);_fw.copy(fpEye(V)).applyMatrix4(V.m.G.matrixWorld);const hid=[];
-  V.m.G.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||!o.geometry.attributes.position)return;let p=o;while(p){if(p===V.m.pil||(V.fp&&p===V.fp.G))return;p=p.parent}if(o.material&&o.material.transparent)return;
+  V.m.G.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry||!o.geometry.attributes.position)return;let p=o;while(p){if(p===V.m.pil||(V.fp&&p===V.fp.G)||p.userData.wcck)return;p=p.parent}if(o.material&&o.material.transparent)return;
     _fb.setFromObject(o);_fb.expandByScalar(.05);if(_fb.containsPoint(_fw)){o.visible=false;hid.push(o)}});V.fpHid=hid}
 const _fq=new THREE.Quaternion(),_fq2=new THREE.Quaternion(),_fe=new THREE.Euler(0,0,0,'YXZ'),_fv=V3(0,0,0);
 function fpOff(V){if(!V||!V.fpOn)return;V.fpOn=false;if(V.fp)V.fp.G.visible=false;skinSides(V,false);V.m.pil.traverse(o=>{if(o.isMesh)o.visible=true});if(camera.near!==.25){camera.near=.25;camera.updateProjectionMatrix()}}

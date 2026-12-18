@@ -48,5 +48,10 @@ const IG=(()=>{const V3=(x,y,z)=>new THREE.Vector3(x,y,z);function GB(){this.p=[
    const beam=new THREE.Mesh(new THREE.ConeGeometry(6,80,20,1,true),new THREE.MeshBasicMaterial({color:C('#fff4c8'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
    beam.geometry.translate(0,-40,0);beam.geometry.rotateZ(PI/2);const bg=new THREE.Group();bg.position.set(hx,y0+19.5,hz);bg.add(beam);scene.add(bg);ISLC.beam=bg;ISLC.beamM=beam.material}
 })();
+/*@include src/forest.js*/
+/*@include src/israel.js*/lanes,update,drive,park,ped:()=>{if(Math.abs(focus.z)<1000&&focus.x<300&&!(focus.z>260&&focus.x>200)&&!(window.__WILD&&__WILD.inLand(focus.x,focus.z))&&!(window.__EYC&&__EYC.inBox(focus.x,focus.z)))return false;return spawnZonePed()},zone,land:(x,z)=>{const cy=cityY(x,z);if(cy!==null)return cy>.05;const y=eastY(x,z);return y!==null&&eOut(x,z)<0},TRAM,LANES,SEG,PARKED_LINERS};
+})();
+window.__ISR=ISR;
+
 // building ledges: a slim cornice band at every floor line gives the facades depth and catches light
 (function(){const b=bPlain;for(const L of LEDGES){const{x,y,z,w,h,d,c}=L;const tint=c.clone().multiplyScalar(.97);for(let yy=y+F;yy<y+h-.5;yy+=F)b.box(x,yy-.07,z,w+.2,.14,d+.2,tint,true)}})();

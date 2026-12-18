@@ -11,4 +11,7 @@ function rbSkel(o,A){const S=A?A.sk:MHSK;for(let i=0;i<18;i++)o.b[i].position.co
 function rbLook(L){if(!L.rbn)return null;const A=RBX.load(L.rbn);if(!A.ready)return null;A.used=game.time;A.off=false;return A}
 let rbSweepT=0;function rbSweep(){if(game.time<rbSweepT)return;rbSweepT=game.time+6;
   for(const n in RBX.cache){const A=RBX.cache[n];if(!A.ready||A.off||A.used===undefined||game.time-A.used<50)continue;A.off=true;A.geo.dispose();for(const m of A.mats)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].dispose()}}
+
+/* v52: max anisotropic filtering on desktop (runs after the world is built, again for streamed content) */
+if(!window.__ULTRA&&window.__MT0!=='1'&&window.__WCQ!=='low'){const AMX=Math.min(window.__LITE?4:16,renderer.capabilities.getMaxAnisotropy()),K=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','bumpMap'],done=new WeakSet();const af=()=>{if(AMX<=1)return;scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of K){const t=m[k];if(!t||done.has(t))continue;done.add(t);if(t.anisotropy<AMX&&(t.image||t.isDataTexture)&&t.minFilter!==THREE.NearestFilter){t.anisotropy=AMX;t.needsUpdate=true}}})};setTimeout(af,9000);setTimeout(af,30000);setInterval(af,60000)}
 setTimeout(()=>{const seen={};for(const L of LOOKS)if(L.rbn&&!seen[L.rbn]){seen[L.rbn]=1;RBX.load(L.rbn)}},300);

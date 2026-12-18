@@ -14,9 +14,10 @@ const RCAR=(()=>{
     S.updateMatrixWorld(true);
     S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0],m=o.material;o.userData.p=p;
       if(/\|paint/.test(m.name))parts.paint.push(o);else(parts[p]||parts.body).push(o);
-      if(p==='glass'){m.transparent=true;m.opacity=.38;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.5;m.color.setRGB(.55,.6,.62)}
+      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18)}
       else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
       else{m.envMapIntensity=.8}
+      if(p!=='glass')m.side=THREE.DoubleSide;
       if(m.map)m.map.anisotropy=LITE?2:8;try{XENV.push(m)}catch(e){}
       o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
     // fit data: track, wheelbase, rim radius relative to the tyre
@@ -33,7 +34,7 @@ const RCAR=(()=>{
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
     if(!src.map){m=new THREE.MeshPhysicalMaterial({color:c.clone(),roughness:.32,metalness:lum<.05?.06:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.9});   // v104: whole-paint body (Blender cars), no mask texture
       try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
-    m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:true,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85});
+    m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:true,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});
     m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;')
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
     m.customProgramCacheKey=()=>'wcpaint';try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
@@ -56,7 +57,7 @@ const RCAR=(()=>{
     const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);
     for(const o of T.parts.steer){const n=o.clone();if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*o.scale.x,-ct.y*o.scale.y,-ct.z*o.scale.z);inner.add(n)}
     sp.userData.inner=inner;return sp}
-  function attach(c,k){if(!MAP[c.id])return attachInt(c,k);const T=TPL[k],g=c.t.geo,R=new THREE.Group();
+  function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
     const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.userData.p==='brake'){n.material=brakeMat(o.material);n.visible=false;n.renderOrder=3;c._rbrake=(c._rbrake||[]).concat(n)}}};
@@ -82,7 +83,7 @@ const RCAR=(()=>{
     for(const c of cars){if(c.gone||!c.g||!c.t)continue;let k=c._rk;if(k===undefined)k=c._rk=pick(c);if(!k)continue;
       const d=Math.hypot(c.x-cp.x,c.z-cp.z),own=player.car===c;
       if(d<nearD*2.2||own)load(k);if(!TPL[k])continue;
-      if(!c._real){if(own||d<nearD)attach(c,k);continue}
+      if(!MAP[c.id]&&!(own&&(carZoom===3||FPON))){if(c._real&&c._realOn)show(c,false);continue}if(!c._real){if(own||d<nearD)attach(c,k);continue}
       show(c,own||(c._realOn?d<farD:d<nearD));if(!c._realOn)continue;
       const r=c._real;if(r.sp){const inn=r.sp.userData.inner;inn.quaternion.setFromAxisAngle(ZA,-c.steer*4).multiply(r.sp.userData.qi)}
       if(c._rbrake){const used=!!(c.driver||c.ai)&&!c.dead,brake=used&&(c.inH||c.inT*c.vf<-.4||c.inT===0&&Math.abs(c.vf)<.6&&!!c.ai);for(const b of c._rbrake)b.visible=brake}

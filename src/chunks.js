@@ -39,8 +39,8 @@ if(window.__LITE){const seen=new Map();const users=new Map();
   const visit=t=>{if(!t||!t.isTexture||t.isCubeTexture||t.isDataTexture||t.isVideoTexture||t.isRenderTargetTexture)return;const im=t.image;if(!im||!im.width||Array.isArray(im))return;if(!users.has(im))users.set(im,new Set());users.get(im).add(t)};
   scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;for(const k in m){const v=m[k];if(v&&v.isTexture)visit(v)}if(m.uniforms)for(const k in m.uniforms){const v=m.uniforms[k]&&m.uniforms[k].value;if(v&&v.isTexture)visit(v)}}
     for(const k of['customDepthMaterial','customDistanceMaterial']){const m=o[k];if(m)for(const q in m){const v=m[q];if(v&&v.isTexture)visit(v)}}});
-  let saved=0;for(const[im,ts]of users){if(Math.max(im.width,im.height)<(window.__ULTRA?512:1024))continue;if(im instanceof HTMLCanvasElement&&im.isConnected)continue;
-    const c=wcShrinkImg(im,window.__ULTRA?256:512);saved+=im.width*im.height*4-c.width*c.height*4;for(const t of ts){t.image=c;t.needsUpdate=true}if(im instanceof HTMLCanvasElement){im.width=1;im.height=1}}
+  let saved=0;for(const[im,ts]of users){if(im.__wcKeep&&!window.__ULTRA)continue;if(Math.max(im.width,im.height)<(window.__ULTRA?512:window.__TEXMAX>512?1025:1024))continue;if(im instanceof HTMLCanvasElement&&im.isConnected)continue;
+    const c=wcShrinkImg(im,window.__ULTRA?256:(window.__TEXMAX||512));saved+=im.width*im.height*4-c.width*c.height*4;for(const t of ts){t.image=c;t.needsUpdate=true}if(im instanceof HTMLCanvasElement){im.width=1;im.height=1}}
   console.log('LOG lite textures shrunk, saved MB',Math.round(saved/1e6))}
 /* phones: store vertex colours as bytes and normals as signed bytes on the big static meshes (44 -> 26 bytes per vertex on the GPU) */
 if(window.__LITE){let saved=0;const pack=(G)=>{const A=G.attributes;

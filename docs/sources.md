@@ -18,3 +18,4 @@ Every external source used to build the game world, what was taken, and what shi
 | 2026-12-15 | 1 | search-service probe | 401, API token required — stopped |
 | 2026-12-17 | 0 | API approved for amitagiv.github.io, client-side only (see permit file). Docs page www.govmap.gov.il/sites/api/index.html read once (no token, no data) | — |
 | 2026-12-17 | 3 page views (~84 map tiles) | Public GovMap viewer opened on Even Yehuda (no token, no API), 2026 orthophoto, screenshots kept in data/raw/govmap/view (not committed); host basemaps.govmap.gov.il allowed by the owner | — |
+| 2026-12-17 | 56 page views of the public viewer (~50 tiles each), 1:2000, one at a time ~15 s apart, 0 errors | Even Yehuda 2026 orthophoto mosaic (data/raw/govmap/gm_full.png, not committed) for roofs, trees, ground colours, shadow heights, new buildings; only derived numbers ship | tools/evenyehuda/gm_mosaic.py |

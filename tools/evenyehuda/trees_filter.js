@@ -5,11 +5,17 @@ const pip=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const
 const EYR=dec(D.EY[0][0]);
 // 1 m raster of buildings + roads
 const MR=1,MW=Math.ceil((B[1]-B[0])/MR),MH=Math.ceil((B[3]-B[2])/MR),M=new Uint8Array(MW*MH);
-function fill(P,bit){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
-  for(let z=Math.floor(z0);z<=z1;z++)for(let x=Math.floor(x0);x<=x1;x++)if(pip(P,x+.5,z+.5)){const i=x-B[0],j=z-B[2];if(i>=0&&j>=0&&i<MW&&j<MH)M[j*MW+i]|=bit}}
+// scanline even-odd fill of one polygon (all its rings: outer + holes)
+function fillR(R,bit){let z0=1e9,z1=-1e9;for(const P of R)for(const q of P){z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
+  for(let z=Math.max(Math.floor(z0),B[2]);z<=Math.min(z1,B[3]-1);z++){const zc=z+.5,X=[];
+    for(const P of R)for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>zc)!==(b[1]>zc))X.push((b[0]-a[0])*(zc-a[1])/(b[1]-a[1])+a[0])}
+    X.sort((a,b)=>a-b);const jj=z-B[2];
+    for(let k=0;k+1<X.length;k+=2){const i0=Math.max(0,Math.ceil(X[k]-.5-B[0])),i1=Math.min(MW-1,Math.floor(X[k+1]-.5-B[0]));for(let i=i0;i<=i1;i++)M[jj*MW+i]|=bit}}}
+const fill=(P,bit)=>fillR([P],bit);
+try{eval(fs.readFileSync('/home/user/white-city/src/ext/eyadd.js','utf8')+';global.EYADD=EYADD');for(const b of EYADD)D.B.push(b)}catch(e){}
 for(const b of D.B)fill(dec(b[8]),4);
 const polysOf=a=>a.map(p=>p.map(dec));
-let nr=0;for(const p of D.RA){const pp=Array.isArray(p[0])?p:[p];for(const r of pp){try{fill(dec(r),1);nr++}catch(e){}}}
+let nr=0;for(const p of D.RA){const pp=Array.isArray(p[0])?p:[p];try{fillR(pp.map(dec),1);nr++}catch(e){}}
 const mk=(x,z)=>{const i=Math.floor(x-B[0]),j=Math.floor(z-B[2]);return i<0||j<0||i>=MW||j>=MH?0:M[j*MW+i]};
 const T=JSON.parse(fs.readFileSync(process.argv[2]));
 const out=[],bo=[];let skip={out:0,road:0,bld:0};

@@ -180,8 +180,8 @@ const EYC=(()=>{
   const FT={};for(const k of FK){const t=ctex(facade(k),true);FT[k]=t}
   const wallMat={};for(const k of FK)wallMat[k]=new THREE.MeshStandardMaterial({map:FT[k],vertexColors:true,roughness:k==='ind'?.55:.88,metalness:k==='ind'?.25:0,envMapIntensity:.45,
     transparent:k==='gh',opacity:k==='gh'?.72:1,side:k==='gh'?THREE.DoubleSide:THREE.FrontSide,depthWrite:k!=='gh'});
-  const roofTileC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#a9482f';g.fillRect(0,0,256,256);
-    for(let r=0;r<8;r++){const y=r*32;for(let k=-1;k<9;k++){const x=k*32+(r%2)*16,sh=.85+Math.random()*.3;const gr=g.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,`rgb(${150*sh|0},${62*sh|0},${40*sh|0})`);gr.addColorStop(.75,`rgb(${196*sh|0},${92*sh|0},${62*sh|0})`);gr.addColorStop(1,`rgb(${110*sh|0},${44*sh|0},${30*sh|0})`);
+  const roofTileC=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#a05a42';g.fillRect(0,0,256,256);
+    for(let r=0;r<8;r++){const y=r*32;for(let k=-1;k<9;k++){const x=k*32+(r%2)*16,sh=.85+Math.random()*.3;const gr=g.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,`rgb(${150*sh|0},${82*sh|0},${60*sh|0})`);gr.addColorStop(.75,`rgb(${192*sh|0},${116*sh|0},${88*sh|0})`);gr.addColorStop(1,`rgb(${110*sh|0},${58*sh|0},${42*sh|0})`);
       g.fillStyle=gr;g.beginPath();g.moveTo(x+1,y);g.lineTo(x+31,y);g.quadraticCurveTo(x+32,y+30,x+16,y+31);g.quadraticCurveTo(x,y+30,x+1,y);g.fill()}}
     for(let i=0;i<400;i++){g.fillStyle=Math.random()<.5?'rgba(60,60,40,.18)':'rgba(240,200,170,.12)';g.fillRect(Math.random()*256,Math.random()*256,3,2)}
     // v73 weathering: dust and lichen blotches, rain streaks running down the courses, a few replaced brighter tiles

@@ -48,7 +48,7 @@ float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 {float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;
  vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy,a.xy,tW);
  vec3 Tv=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Bv=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);
- normal=normalize(normal+(Tv*t.x-Bv*t.y)*.4*k);}}`)};
+ normal=normalize(normal+(Tv*t.x-Bv*t.y)*.85*k);}}`)};
       terrMat.customProgramCacheKey=()=>'eyterr113';terrMat.needsUpdate=true;
       if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
       window.__EYTER=U})}

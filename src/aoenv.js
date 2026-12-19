@@ -44,7 +44,7 @@ const AO=(()=>{
         if(o.isPoints||o.isLine||o.isSprite||o.isSkinnedMesh||(Array.isArray(m)?m.some(bad):bad(m)))o.layers.set(1)});
       try{if(typeof CENV!=='undefined'&&CENV.cam)CENV.cam.children.forEach(c=>c.layers.enable(1))}catch(e){}
     }
-    const A={on:true,k:.45,a1,render(){
+    const A={on:true,k:.34,a1,render(){
       const s=renderer.getDrawingBufferSize(new THREE.Vector2()),w=Math.max(2,s.x>>1),h=Math.max(2,s.y>>1);
       if(w!==W||h!==H){W=w;H=h;drt.setSize(w,h);a1.setSize(w,h);a2.setSize(w,h)}
       if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}

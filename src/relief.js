@@ -38,5 +38,5 @@
  if(rF>0.){float e=1./256.;float hx=texture2D(uRH,pUv+vec2(e,0.)).r-texture2D(uRH,pUv-vec2(e,0.)).r,hy=texture2D(uRH,pUv+vec2(0.,e)).r-texture2D(uRH,pUv-vec2(0.,e)).r;
   float k=${(depth*(m.normalMap?.3:1)).toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
       m.needsUpdate=true};
-    relief(MATS.walk,mkH(HW),.03,'walk');relief(MATS.gpath,mkH(HP),.025,'gpath');relief(MATS.roofT,mkH(HT),.045,'roofT');
+    relief(MATS.walk,mkH(HW),.014,'walk');relief(MATS.gpath,mkH(HP),.014,'gpath');relief(MATS.roofT,mkH(HT),.035,'roofT');
     window.__RELIEF={HW,HP,HT,RU,relief}}

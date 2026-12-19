@@ -778,11 +778,32 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // lamps (own ground heights)
 /*@include src/eywalk.js*/
   const tubeG=(pts,r)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],q[1],q[2]))),12,r,6,false);
-  const lampM=merge([{g:new THREE.CylinderGeometry(.055,.09,4.6,8),m:T_(0,2.3,0),c:C('#8d9396')},{g:tubeG([[0,4.55,0],[0,5.55,.12],[0,6.05,.62],[0,5.98,1.2]],.05),m:T_(0,0,0),c:C('#8d9396')},
-    {g:new THREE.BoxGeometry(.26,.1,.62),m:T_(0,5.95,1.3),c:C('#6f7579')}]);
-  const lampO=merge([{g:new THREE.CylinderGeometry(.13,.17,.9,10),m:T_(0,.45,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.06,.09,5.2,8),m:T_(0,3.4,0),c:C('#2e4a3a')},{g:new THREE.SphereGeometry(.09,8,6),m:T_(0,6.05,0),c:C('#2e4a3a')},
-    {g:tubeG([[0,5.2,0],[0,5.9,.35],[0,6.25,.9],[0,6.2,1.3]],.035),m:T_(0,0,0),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.05,.05,.12,6),m:T_(0,6.12,1.3),c:C('#2e4a3a')},
-    {g:new THREE.CylinderGeometry(.08,.24,.3,10),m:T_(0,5.95,1.3),c:C('#2e4a3a')},{g:new THREE.CylinderGeometry(.16,.12,.2,10),m:T_(0,5.72,1.3),c:C('#efe9d6')}]);
+  // v114: detailed street lamps. lampM = modern galvanised pole: flanged base with anchor bolts and an access door, tapered octagonal shaft
+  //  with a joint collar, curved outreach arm with a clamp, flat LED luminaire (die-cast housing, cooling fins, glass panel underneath).
+  //  lampO = the green heritage lantern of the town centre: fluted cast base with mouldings, collar rings, swan neck with a scroll,
+  //  hanging lantern (crown, finial, four glazed panes, bowl). The glowing parts are the bulb instances below (night hook bulbMat).
+  const lampM=(()=>{const L=[],cG='#8d9396',cD='#6f7579',cK='#4c5154';const add=(g,m,c)=>L.push({g,m,c:C(c)});
+    add(new THREE.CylinderGeometry(.2,.22,.05,12),T_(0,.025,0),cD);for(let k=0;k<4;k++){const a=k*Math.PI/2+.785;add(new THREE.CylinderGeometry(.018,.018,.07,6),T_(Math.cos(a)*.16,.06,Math.sin(a)*.16),cK)}
+    add(new THREE.CylinderGeometry(.1,.12,1.1,8),T_(0,.6,0),cG);add(new THREE.BoxGeometry(.09,.32,.02),T_(0,.75,.105),cD);
+    add(new THREE.CylinderGeometry(.075,.1,3.5,8),T_(0,2.9,0),cG);add(new THREE.CylinderGeometry(.088,.088,.08,8),T_(0,1.18,0),cD);add(new THREE.CylinderGeometry(.08,.08,.06,8),T_(0,4.62,0),cD);
+    add(new THREE.CylinderGeometry(.058,.075,.95,8),T_(0,5.12,0),cG);
+    add(tubeG([[0,5.45,0],[0,5.85,.15],[0,6.02,.6],[0,5.99,1.08]],.045),T_(0,0,0),cG);add(new THREE.BoxGeometry(.11,.11,.14),T_(0,5.98,1.1),cD);
+    add(new THREE.BoxGeometry(.32,.09,.72),T_(0,5.96,1.38),cD);add(new THREE.BoxGeometry(.3,.03,.68),T_(0,6.02,1.38),cG);
+    for(let k=0;k<5;k++)add(new THREE.BoxGeometry(.012,.035,.5),T_(-.12+k*.06,6.05,1.38),cK);
+    add(new THREE.BoxGeometry(.27,.015,.6),T_(0,5.905,1.38),'#c9ccc8');return merge(L)})();
+  const lampO=(()=>{const L=[],cG='#2c4637',cL='#3b5a47',cB='#cdb67a';const add=(g,m,c)=>L.push({g,m,c:C(c)});
+    add(new THREE.CylinderGeometry(.24,.27,.12,16),T_(0,.06,0),cG);add(new THREE.CylinderGeometry(.16,.22,.7,16),T_(0,.47,0),cG);
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2;add(new THREE.BoxGeometry(.03,.6,.03),T_(Math.cos(a)*.17,.47,Math.sin(a)*.17),cL)}
+    add(new THREE.TorusGeometry(.17,.025,6,16),TR(0,.84,0,Math.PI/2,0,0),cG);add(new THREE.CylinderGeometry(.1,.14,.25,16),T_(0,.96,0),cG);
+    add(new THREE.CylinderGeometry(.065,.085,4.2,10),T_(0,3.18,0),cG);for(const y of[1.12,2.4,5.25])add(new THREE.TorusGeometry(.08,.018,6,14),TR(0,y,0,Math.PI/2,0,0),cG);
+    add(new THREE.SphereGeometry(.08,10,8),T_(0,5.42,0),cG);add(new THREE.ConeGeometry(.03,.14,8),T_(0,5.55,0),cG);
+    add(tubeG([[0,5.1,0],[0,5.6,.25],[0,5.95,.75],[0,6.05,1.15],[0,6.0,1.3]],.035),T_(0,0,0),cG);
+    add(new THREE.TorusGeometry(.13,.015,6,14,4.4),TR(0,5.55,.45,0,Math.PI/2,0),cG);
+    add(new THREE.CylinderGeometry(.02,.02,.14,6),T_(0,6.0,1.3),cG);
+    add(new THREE.ConeGeometry(.24,.16,8),T_(0,6.0,1.3),cG);add(new THREE.SphereGeometry(.035,8,6),T_(0,6.1,1.3),cB);
+    add(new THREE.CylinderGeometry(.2,.2,.03,8),T_(0,5.91,1.3),cG);
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+.785;add(new THREE.BoxGeometry(.022,.34,.022),T_(Math.cos(a)*.15,5.73,1.3+Math.sin(a)*.15),cG)}
+    add(new THREE.CylinderGeometry(.16,.07,.12,8),T_(0,5.5,1.3),cG);add(new THREE.SphereGeometry(.03,8,6),T_(0,5.42,1.3),cB);return merge(L)})();
   {const LO=[],LM=[];for(const o of LAMPS)(inEY(o[0],o[1])?LO:LM).push(o);
     im(lampM,vcm({roughness:.45,metalness:.4}),LM,o=>TR(o[0],o[2],o[1],0,o[3],0),true);im(lampO,vcm({roughness:.5,metalness:.3}),LO,o=>TR(o[0],o[2],o[1],0,o[3],0),true)}
   // bus stops (real positions), traffic lights, power poles
@@ -883,6 +904,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     window.__EYGY=(x,z)=>{if(x<=B[0]||x>=B[1]||z<=B[2]||z>=B[3]||x<=gx0||x>=gx1||z<=gz0||z>=gz1)return null;const h0=meshY0(x,z),m=mask(x,z);let h=h0+(m&1?.07:m&2?.17:0);
       const a=window.__EYAP?window.__EYAP(x,z):-1e9;if(a>h)h=a;const L=RBGY.get(Math.floor(x/32)*100003+Math.floor(z/32));
       if(L)for(const o of L){const dx=x-o.cx,dz=z-o.cz;if(dx*dx+dz*dz>=o.R*o.R)continue;const r=o.f(x,z,Math.sqrt(dx*dx+dz*dz),h0);if(r!==null&&r>h)h=r}return h}}
+/*@include src/eybumps.js*/
   console.log('EY built',Math.round(performance.now()-t0),'ms, buildings',BL.length,'obb',OBB.length,'tris',Math.round(tris/1000)+'k','trees',TREES.length,'palms',PALMS.length,'signs',SIGNS.length);
   // ---------------------------------------------------------------- traffic routes, sidewalks for pedestrians, parked cars, doors
   const ELN=[];
@@ -989,7 +1011,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.w_led)N3.w_led.emissiveIntensity=.15+nightF*3;if(N3.k_shop)N3.k_shop.emissiveIntensity=.12+nightF*.85;if(N3.k_bulb)N3.k_bulb.emissiveIntensity=.2+nightF*3.2;if(N3.k_ban)for(const q of N3.k_ban)q.emissiveIntensity=.1+nightF*.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1;if(N3.s_sign)N3.s_sign.emissiveIntensity=.3+nightF*1.3;if(N3.eyplate)for(const m of N3.eyplate)m.emissiveIntensity=.15+nightF*.9}catch(e){}}
     for(const m of DET){const s=m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
-    try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const g=new THREE.BoxGeometry(.24,.05,.5);g.translate(0,5.88,1.3);bulbIM=inst(g,bulbMat,LAMPS,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}}catch(e){bulbIM=1}}
+    try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const LO=LAMPS.filter(o=>inEY(o[0],o[1])),LM=LAMPS.filter(o=>!inEY(o[0],o[1]));const gO=new THREE.CylinderGeometry(.145,.12,.34,8);gO.translate(0,5.73,1.3);const gM=new THREE.BoxGeometry(.25,.02,.58);gM.translate(0,5.895,1.38);if(LO.length)inst(gO,bulbMat,LO,o=>TR(o[0],o[2],o[1],0,o[3],0),false);bulbIM=LM.length?inst(gM,bulbMat,LM,o=>TR(o[0],o[2],o[1],0,o[3],0),false):1}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420+EYSH[0],-700+EYSH[1],0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
   try{window.__WLAB=(window.__WLAB||[]).concat(lab)}catch(e){}
   return{

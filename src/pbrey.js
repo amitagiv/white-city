@@ -10,7 +10,8 @@
       if(!d)return;const a=m.map&&m.map.image?meanOf(m.map.image):null,b=meanOf(d.image);
       if(a&&b){const k=[a[0]/b[0],a[1]/b[1],a[2]/b[2]],mx=Math.max(k[0],k[1],k[2]);if(mx>1.25){k[0]*=1.25/mx;k[1]*=1.25/mx;k[2]*=1.25/mx}m.color.setRGB(m.color.r*k[0],m.color.g*k[1],m.color.b*k[2])}if(o.lift)m.color.multiplyScalar(o.lift);
       m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}m.needsUpdate=true;if(o.then)o.then()})};
-    apply(N3.n_pl,'plaster',{ns:.2,lift:1.16,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.86}});// v112: cream, smooth painted plasterapply(N3.n_st,'stone',{ns:.45});
+    apply(N3.n_pl,'plaster',{ns:.2,lift:1.16,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.86}});// v112: cream, smooth painted plaster
+    apply(N3.n_st,'stone',{ns:.3});// v114: this call had been swallowed by the comment above
     apply(MATS.roofT,'roof',{ns:1,then:()=>{if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
     apply(MATS.gwS,'stonew',{nor:false,rough:false});apply(MATS.gwP,'plasterw',{nor:false,rough:false});
     // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
@@ -27,17 +28,20 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
  vec4 texelColor=mix(texture2D(map,vUv),texture2D(map,dU2),dB);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(.9,1.07,dtN(vUv*${(fq*.27).toFixed(3)}+3.1));`)
       .replace('#include <roughnessmap_fragment>',THREE.ShaderChunk.roughnessmap_fragment.replace('vec4 texelRoughness = texture2D( roughnessMap, vUv );','vec4 texelRoughness = mix(texture2D( roughnessMap, vUv ),texture2D( roughnessMap, dU2 ),dB);'))
       .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;','vec3 mapN1=texture2D( normalMap, vUv ).xyz*2.-1.,mapN2=texture2D( normalMap, dU2 ).xyz*2.-1.;mapN2.xy=mapN2.xy*dtR;vec3 mapN=normalize(mix(mapN1,mapN2,dB));'))};m.needsUpdate=true};
+    const soften=(m,key,k)=>{const ob=m.onBeforeCompile,ok=m.customProgramCacheKey;m.customProgramCacheKey=()=>(ok?ok.call(m):'')+'_sft'+k;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`{vec3 sfM=mapTexelToLinear(texture2D(map,vUv,10.)).rgb*diffuse;diffuseColor.rgb=mix(sfM,diffuseColor.rgb,${k.toFixed(2)});}
+#include <color_fragment>`)}};
     const set=(m,name,o)=>{if(!m)return;o=o||{};const L_=['diff',o.nor===false?0:'nor',o.rough===false?0:'rough',(o.relief&&window.__RELIEF&&!ULT)?'disp':0];
       Promise.all(L_.map((k,i)=>k?ld(name+'_'+k+'.jpg',i===0):null)).then(([d,n,r,h])=>{if(!d)return;
         if(o.keepTone&&m.map&&m.map.image){const a=meanOf(m.map.image),b=meanOf(d.image);if(a&&b){const k=[a[0]/b[0],a[1]/b[1],a[2]/b[2]];m.color.setRGB(m.color.r*k[0],m.color.g*k[1],m.color.b*k[2])}}
         m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}
         if(h){const RL=__RELIEF;if(RL.RU[o.relief])RL.RU[o.relief].value=h;else RL.relief(m,h,o.depth||.02,o.relief)}
-        if(o.detile)detile(m,name,o.detile);if(o.env!==undefined)m.envMapIntensity=o.env;m.needsUpdate=true})};
-    set(MATS.asph,'asph',{ns:.9,rg:1,detile:.23,env:.5});
-    set(MATS.walk,'walk',{ns:.8,rg:1,relief:'walk',env:.45});
-    set(MATS.paver,'paver',{ns:.8,rg:1,relief:'paver',depth:.02,env:.4});
-    set(MATS.gpath,'gpav',{ns:.8,rg:1,relief:'gpath',env:.4});
-    set(MATS.dirt,'dirt',{ns:1,rg:1,detile:.3,env:.25});
+        if(o.detile)detile(m,name,o.detile);if(o.soft)soften(m,name,o.soft);if(o.env!==undefined)m.envMapIntensity=o.env;m.needsUpdate=true})};
+    set(MATS.asph,'asph',{ns:.3,rg:1,detile:.23,env:.5,soft:.28});
+    set(MATS.walk,'walk',{ns:.45,rg:1,relief:'walk',depth:.012,env:.45,soft:.6});
+    set(MATS.paver,'paver',{ns:.45,rg:1,relief:'paver',depth:.012,env:.4,soft:.6});
+    set(MATS.gpath,'gpav',{ns:.45,rg:1,relief:'gpath',depth:.012,env:.4,soft:.6});
+    set(MATS.dirt,'dirt',{ns:.5,rg:1,detile:.3,env:.25,soft:.55});
     set(MATS.curb,'curb',{nor:false,rough:false,keepTone:true});
-    set(MATS.roofF,'roofc',{ns:.6,rg:1,keepTone:true,env:.35});
+    set(MATS.roofF,'roofc',{ns:.35,rg:1,keepTone:true,env:.35,soft:.5});
     window.__PBREY=1}

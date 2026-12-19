@@ -39,7 +39,7 @@ float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
  vec4 Wq=max(W4-vec4(.12),0.);float Wq5=max(W5-.12,0.);float sw=Wq.x+Wq.y+Wq.z+Wq.w+Wq5;
  if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;tW=Wq.x;
  // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
- #define TLAY(c,m) mix(base*mix(vec3(1.),(c)/(m),near),(c)*(lb/max(tLum(m),1e-4)),.33*near)
+ #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.6),near),(c)*(lb/max(tLum(m),1e-4)),.2*near)
  vec3 col=TLAY(cL,mL)*Wq.x+TLAY(cY,mY)*Wq.y+TLAY(cS,mS)*Wq.z+TLAY(cR,mR)*Wq.w+TLAY(cD,mD)*Wq5;
  col=mix(col,col*vec3(1.1,1.02,.8),ring*.6*(1.-bare));
  col*=mix(.93,1.07,tN(w*.043));
@@ -48,7 +48,7 @@ float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 {float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;
  vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy,a.xy,tW);
  vec3 Tv=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Bv=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);
- normal=normalize(normal+(Tv*t.x-Bv*t.y)*.9*k);}}`)};
+ normal=normalize(normal+(Tv*t.x-Bv*t.y)*.4*k);}}`)};
       terrMat.customProgramCacheKey=()=>'eyterr113';terrMat.needsUpdate=true;
       if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
       window.__EYTER=U})}

@@ -9,7 +9,8 @@ function updateCamera(dt){if(window.SEAT)SEAT.sync();
   if(FPON&&!player.car&&!(window.SEAT&&SEAT.camVeh())){footFP(dt,moved);return}
   if(camera.near!==.25){camera.near=.25;camera.updateProjectionMatrix()}
   const _rc=player.car||(window.SEAT&&SEAT.camVeh());if(_rc){const c=_rc;px=c.x;pz=c.z;py=c.y+1.35+c.t.roof[1]*.3;dist=(4.2+c.t.L*.62)*[.8,1,1.45][carZoom];want=62+clamp(Math.abs(c.vf)*.35,0,16);
-    if(moved>1.1){const spd=hyp(c.vx,c.vz);let ty=c.h;if(spd>5&&c.vf>0)ty=c.h+wrap(Math.atan2(c.vx,c.vz)-c.h)*.5;camYaw=wrap(camYaw+wrap(ty-camYaw)*Math.min(1,dt*(c.vf<-1?.6:3.6)));camPitch=lerp(camPitch,-.17,Math.min(1,dt*2.4))}}
+    {// v114: the chase camera always swings back behind the car (gently while the mouse/finger just moved it, fully after .5 s)
+    const spd=hyp(c.vx,c.vz);let ty=c.h;if(spd>5&&c.vf>0)ty=c.h+wrap(Math.atan2(c.vx,c.vz)-c.h)*.35;const fr=moved>.5?1:Math.min(1,Math.abs(c.vf)/14)*.35;if(fr>0){camYaw=wrap(camYaw+wrap(ty-camYaw)*Math.min(1,dt*(c.vf<-1?.8:4.2)*fr));camPitch=lerp(camPitch,-.17,Math.min(1,dt*2.4*fr))}}}
   else{const h=player.hum;px=h.x;pz=h.z;py=h.y+(h.down>0?.8:1.52-(h.cw||0)*.45);const aim=inp.aim&&!!GUNS[player.cur];dist=aim?2.1:player.room||INTON||(window.SEAT&&SEAT.inBus())?2.4:4.1;if(h.swim)py+=.5;side=aim?.62:.3;want=aim?48:62;
     if(isTouch()&&moved>2.5&&h.sp>1)camYaw=wrap(camYaw+wrap(h.h-camYaw)*Math.min(1,dt*.8))}
   fov=lerp(fov,want,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}

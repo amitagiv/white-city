@@ -95,10 +95,10 @@
     // green 240 l wheelie bin
     const BG=C('#2f6a43');const bg=merge([{g:new THREE.BoxGeometry(.58,.92,.7),m:T_(0,.5,0),c:BG},{g:new THREE.BoxGeometry(.62,.06,.76),m:T_(0,.98,-.02),c:C('#295c3a')},{g:new THREE.BoxGeometry(.5,.05,.08),m:T_(0,.88,-.38),c:C('#244f33')},
       {g:new THREE.CylinderGeometry(.1,.1,.06,10),m:TR(.26,.1,-.3,0,0,PI/2),c:C('#1a1a1a')},{g:new THREE.CylinderGeometry(.1,.1,.06,10),m:TR(-.26,.1,-.3,0,0,PI/2),c:C('#1a1a1a')}]);
-    im(bg,vcm({roughness:.7}),BIN,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+    const binIM=im(bg,vcm({roughness:.7}),BIN,o=>TR(o[0],o[2],o[1],0,o[3],0),true);if(binIM){binIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);binIM.frustumCulled=false}
     // grey electricity cabinet on a concrete plinth
     const cg=merge([{g:new THREE.BoxGeometry(1.0,.12,.5),m:T_(0,.06,0),c:C('#a9a69e')},{g:new THREE.BoxGeometry(.92,1.25,.4),m:T_(0,.75,0),c:C('#cfd1cc')},{g:new THREE.BoxGeometry(.96,.05,.46),m:T_(0,1.4,0),c:C('#bfc1bc')},
       {g:new THREE.BoxGeometry(.01,1.1,.02),m:T_(0,.75,.21),c:C('#8e918d')},{g:new THREE.BoxGeometry(.06,.12,.02),m:T_(.12,.9,.21),c:C('#555')}]);
     im(cg,vcm({roughness:.6,metalness:.2}),CAB,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
-    if(typeof obb==='function'){for(const o of LMP)obb(o[0],o[1],0,.13,.13,o[2]+8,o[2]-1);for(const o of CAB)obb(o[0],o[1],-o[3],.47,.22,o[2]+1.45,o[2]-1);for(const o of BIN)obb(o[0],o[1],-o[3],.3,.36,o[2]+1,o[2]-1)}
-    window.__WALK={RT,LMP,BIN,CAB,CAR};console.log('EY walk v109: lamps',LMP.length,'bins',BIN.length,'cabinets',CAB.length,'parked',CAR.length,'verge',VB.length,'creepers',OVH.length,'xing',XP.length,Math.round(performance.now()-T0),'ms')}catch(e){console.warn('EY walk',e)}}
+    if(typeof obb==='function'){for(const o of LMP)obb(o[0],o[1],0,.13,.13,o[2]+8,o[2]-1);for(const o of CAB)obb(o[0],o[1],-o[3],.47,.22,o[2]+1.45,o[2]-1);for(const o of BIN){obb(o[0],o[1],-o[3],.3,.36,o[2]+1,o[2]-1);o.obb=OBB[OBB.length-1]}}
+    window.__WALK={RT,LMP,BIN,CAB,CAR,binIM};console.log('EY walk v109: lamps',LMP.length,'bins',BIN.length,'cabinets',CAB.length,'parked',CAR.length,'verge',VB.length,'creepers',OVH.length,'xing',XP.length,Math.round(performance.now()-T0),'ms')}catch(e){console.warn('EY walk',e)}}

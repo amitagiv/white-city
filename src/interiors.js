@@ -280,13 +280,13 @@ function clear(){if(!cur)return;scene.remove(cur.G);cur.G.traverse(o=>{if(o.geom
   for(const n of cur.K.npcs){const k=humans.indexOf(n);if(k>=0)humans.splice(k,1)}
   for(const l of LT)l.intensity=0;HEMI.intensity=0;cur=null;INTON=false}
 function enter(D,V){if(player.car||player.veh)return;fade(()=>{clear();cur=build(D,V);cur.V=V||{};INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=s[2]||0;h.sit=null;camYaw=h.h;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
-function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
+function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
 function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!cur){const q=INP.prompt();if(q)return q}
   if(cur){const e=cur.K.exit;{const ed=hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6));let ba=null,bd=9;for(const a of cur.K.acts||[]){const ax=a.n?a.n.x:IX+a.x,az=a.n?a.n.z:IZ+a.z,d=hyp(h.x-ax,h.z-az);if(d<(a.r||1.4)&&d<bd&&(d<ed||ed>1.6)){bd=d;ba=a}}if(ba)return{k:'E',t:ba.t,f:ba.f}}if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return cur.K.back?{k:'E',t:cur.K.backT,f:cur.K.back}:{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
     for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{k:'E',t:'עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
   let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{k:'E',t:'כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
-function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=groundY(D.tx,D.tz);syncFocus()}else clear()}}
+function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
 return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;

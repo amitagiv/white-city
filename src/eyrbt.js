@@ -11,15 +11,15 @@
     const UVX=1/(B[1]-B[0]),UVZ=1/(B[3]-B[2]),TV=(G,x,y,z)=>G.v(x,y,z,0,1,0,WHITE,(x-B[0])*UVX,(z-B[2])*UVZ);
     // ---------- aprons
     let nA=0;
-    {for(const b of BL){if(!b.base||b.cust||b.k==='greenhouse'||!b.P||b.P.length<3)continue;const P=b.P,n=P.length,top=b.base-.08;
-        let need=false;for(const q of P)if(top-meshY(q[0],q[1])>.06){need=true;break}if(!need)continue;
-        const DS=[0,.35,.8,1.4,2.4],R=DS.map(d=>d?inset(P,-d):P),G=tb(b.cx,b.cz,'apron'),K=[];
-        // vertex normals of the footprint (to test the sidewalk just outside each corner)
-        for(let k=0;k<DS.length;k++){const row=[];for(let i=0;i<n;i++){const q=R[k][i];let y;
-            if(k===DS.length-1)y=meshY(q[0],q[1])-.03;
-            else{const g=meshY(q[0],q[1]),o=R[Math.min(k+1,DS.length-1)][i],side=mask(o[0],o[1])&3;
-              y=side?g-.03:Math.max(g-.03,top-(top-g)*sm_(0,DS[DS.length-1],DS[k]))}
-            row.push(TV(G,q[0],y,q[1]))}K.push(row)}
+    {const AY=(x,z)=>{const a=window.__EYAP(x,z),g=meshY0(x,z)-.03;return a>g?a:g};
+      for(const b of BL){if(!b.base||b.cust||b.k==='greenhouse'||!b.P||b.P.length<3)continue;const P=b.P,n=P.length,top=b.base-.08;
+        let need=false;for(const q of P)if(top-meshY0(q[0],q[1])>.06){need=true;break}if(!need)continue;
+        // v108: rings out to the 6 m terrace edge; a ring vertex that falls on a road or sidewalk is pulled back to the paving edge,
+        //  so the terrace ends there in a sharp step (the garden wall / retaining wall stands on that line)
+        const DS=[0,.35,.8,1.4,2.2,3.1,4.0,4.6,5.2,5.6,6.0],R=DS.map(d=>d?inset(P,-d):P),G=tb(b.cx,b.cz,'apron'),K=[];
+        const PV=[];for(let k=0;k<DS.length;k++){const row=[],pr=[];for(let i=0;i<n;i++){let q=R[k][i];
+            if(k&&(mask(q[0],q[1])&3)){const a=PV[k-1][i];let lo=0,hi=1;for(let it=0;it<6;it++){const m=(lo+hi)/2;if(mask(a[0]+(q[0]-a[0])*m,a[1]+(q[1]-a[1])*m)&3)hi=m;else lo=m}q=[a[0]+(q[0]-a[0])*lo,a[1]+(q[1]-a[1])*lo]}
+            pr.push(q);const y=k===DS.length-1?meshY0(q[0],q[1])-.03:k===0?Math.max(top,meshY0(q[0],q[1])-.03):AY(q[0],q[1]);row.push(TV(G,q[0],y,q[1]))}PV.push(pr);K.push(row)}
         for(let k=0;k<DS.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=K[k][i],c=K[k][j],d=K[k+1][j],e=K[k+1][i];upTri(G,a,c,d);upTri(G,a,d,e)}nA++}}
     // ---------- roundabouts
     const fit=P=>{const n=P.length;let mx=0,mz=0;for(const q of P){mx+=q[0];mz+=q[1]}mx/=n;mz/=n;let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;

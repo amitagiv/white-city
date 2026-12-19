@@ -32,7 +32,8 @@
           N3.k_shop=new THREE.MeshStandardMaterial({map:t,color:C('#8d949a'),emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.15,roughness:.05,metalness:.45,envMapIntensity:1.5});try{XENV.push(N3.k_shop)}catch(e){}}
         N3.k_wh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:0,envMapIntensity:.75});
         N3.k_bulb=new THREE.MeshStandardMaterial({color:C('#fff1cf'),emissive:C('#ffc56a'),emissiveIntensity:.3,roughness:.3})}
-      const Gw=K('k_wh'),Gs=K('k_slat'),Gp=K('k_shop'),Gd=K('det'),Gr=K('k_rail'),Gl=K('k_lid');
+      if(!N3.k_sg){N3.k_sg=new THREE.MeshStandardMaterial({color:C('#a9bcc4'),roughness:.04,metalness:.25,transparent:true,opacity:.22,envMapIntensity:1.6,depthWrite:false});try{XENV.push(N3.k_sg)}catch(e){}}
+      const Gsg=K('k_sg'),Gw=K('k_wh'),Gs=K('k_slat'),Gp=K('k_shop'),Gd=K('det'),Gr=K('k_rail'),Gl=K('k_lid');
       // ---------- outline: corner-keeping smoothing (the courtyard corners P0..P3 and every corner sharper than ~57° stay sharp),
       //  edge tags: 1 = courtyard edge (P0->P1, P1->P2, P2->P3)
       let Q=P.map(p=>p.slice()),TG=P.map((p,i)=>i<3?1:0),FX=P.map((p,i)=>i<4?1:0);
@@ -57,9 +58,9 @@
       // glass with shop-interior uv (u: 4 m, v: 0..1 floor..ceiling)
       const glassR=(G,A,y0,y1,only)=>{let s=0;for(let i=0;i<A.length;i++){const a=A[i],c=A[(i+1)%A.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1e-4)continue;if(only&&!only(i)){s+=L;continue}const[nx,nz]=outN(a,c);
           G.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],nx,0,nz,WHITE,[s/4,0,(s+L)/4,0,(s+L)/4,1,s/4,1]);s+=L}};
-      const H1=5.2,S1=.9,H2=10.0,LID=1.4,Y1=y+H1+S1,notch=i=>TG[i]===1;
+      const H1=5.9,S1=.9,H2=11.5,LID=1.4,Y1=y+H1+S1,notch=i=>TG[i]===1;
       // ---------- ground floor (shop glass where the shop doors are: same ring as eyshops.js), stone plinth, wood piers, dark fascia
-      const g0=chaikin(inset(chaikin(P,2),1.2),1);glassR(Gp,g0,y,y+H1-.6);ring(Gd,g0,y-.4,y+.18,STONE);ring(Gd,chaikin(inset(chaikin(P,2),1.15),1),y+H1-.6,y+H1,C('#2b2e31'));
+      const g0=chaikin(inset(chaikin(P,2),1.2),1);glassR(Gsg,g0,y,y+H1-.6);ring(Gd,g0,y-.4,y+.18,STONE);ring(Gd,chaikin(inset(chaikin(P,2),1.15),1),y+H1-.6,y+H1,C('#2b2e31'));
       for(const q of along(g0,2.0,.6))Gd.box(q[0]+q[2]*.04,y,q[1]+q[3]*.04,.07,H1-.6,.09,Math.atan2(q[2],q[3]),MET);
       for(const q of along(g0,6.4,2))Gd.box(q[0]+q[2]*.22,y,q[1]+q[3]*.22,.85,H1,.45,Math.atan2(q[2],q[3]),WOOD);
       // street-level gallery floor along the courtyard (between the courtyard edge and the shop glass)
@@ -68,11 +69,53 @@
       const f1=offE(1.7,1.0),f1b=offE(1.25,.6),f1i=offE(-1.2,-1.2);
       band(Gw,f1b,f1,y+H1,y+H1+.3,WHS,[.55,-.83]);ring(Gw,f1,y+H1+.3,Y1,WH2);cap(Gl,f1,Y1,C('#cbc5b8'),3);
       band(Gs,f1b,f1i,y+H1,y+H1,WHITE,[0,-1],1);
-      const f1r=offE(1.55,.85);ring(Gr,f1r,Y1,Y1+1.1,WHITE);ring(Gd,f1r,Y1+1.08,Y1+1.15,MET);for(const q of along(f1r,1.5,.3))Gd.box(q[0],Y1,q[1],.05,1.1,.05,0,MET);
+      const f1r=offE(1.55,.85);
       // ---------- upper floor: shop glass, wood piers, dark fascia
-      const g1=offE(-1.8,-1.8);glassR(Gp,g1,Y1,y+H2-.5);ring(Gd,offE(-1.75,-1.75),y+H2-.5,y+H2,C('#2b2e31'));
+      const g1=offE(-1.8,-1.8);glassR(Gsg,g1,Y1,y+H2-.5);ring(Gd,offE(-1.75,-1.75),y+H2-.5,y+H2,C('#2b2e31'));
       for(const q of along(g1,2.0,.4))Gd.box(q[0]+q[2]*.04,Y1,q[1]+q[3]*.04,.07,H2-H1-S1,.09,Math.atan2(q[2],q[3]),MET);
       for(const q of along(g1,7.6,3))Gd.box(q[0]+q[2]*.22,Y1,q[1]+q[3]*.22,1.0,H2-H1-S1,.45,Math.atan2(q[2],q[3]),WOODD);
+      // ---------- v108: shop interiors behind the (now clear) glass on both floors: floor, ceiling, a painted stocked back wall 5 m in (eyshops.js adds each shop's own fit-out)
+      {const ceil0=y+H1-.6,ceil1=y+H2-.5,FLc=C('#d9d3c7'),CLc=C('#f3f1ec');
+        for(const[R,yf,yc,D]of[[g0,y,ceil0,5.2],[g1,Y1,ceil1,4.6]]){const I=inset(R,D);
+          for(let i=0;i<R.length;i++){const j=(i+1)%R.length,a=R[i],c=R[j],a2=I[i],c2=I[j];if(Math.hypot(c[0]-a[0],c[1]-a[1])<.3)continue;
+            Gw.quad([a[0],yf+.03,a[1]],[a2[0],yf+.03,a2[1]],[c2[0],yf+.03,c2[1]],[c[0],yf+.03,c[1]],0,1,0,FLc);
+            Gw.quad([a[0],yc,a[1]],[c[0],yc,c[1]],[c2[0],yc,c2[1]],[a2[0],yc,a2[1]],0,-1,0,CLc)}
+          glassR(Gp,I,yf,yc)}
+        b.kG0=g0;b.kG1=g1;b.kY1=Y1;window.__KARB=b}
+      // ---------- v108: the outdoor stair up to the upper gallery (Super-Pharm, Maccabi, Bouquet are upstairs) on the longest street edge
+      let ST=null;{let bi=-1,bl=0,de=-1,dd=1e9;for(let i=0;i<m;i++){const q=segD(b.door[0],b.door[1],Q[i],Q[(i+1)%m]);if(q[0]<dd){dd=q[0];de=i}}
+        for(let i=0;i<m;i++){if(notch(i)||i===de)continue;const a=Q[i],c=Q[(i+1)%m],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>bl){bl=L;bi=i}}
+        if(bi>=0&&bl>9){const a=Q[bi],c=Q[(bi+1)%m],L=bl,tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,[nx,nz]=EN[bi],V0=1.9,V1=3.7,SWd=V1-V0;
+          const P_=(u,v)=>[a[0]+tx*u+nx*v,a[1]+tz*u+nz*v],sm0=P_(L/2,(V0+V1)/2),ys0=meshY(sm0[0],sm0[1]);
+          const NS=Math.max(8,Math.round((Y1-ys0)/.172)),RS=(Y1-ys0)/NS,RN=Math.min(.3,(L-2.2)/NS),STL=NS*RN,u0=Math.max(.2,(L-STL-1.9)/2),uT=u0+STL,uE=uT+1.9,ry=Math.atan2(tx,tz);
+          const SIDE=C('#ebe8e1'),TRD=C('#cfc6b4');
+          for(let k=0;k<NS;k++){const u=u0+k*RN+RN/2,top=ys0+(k+1)*RS,q=P_(u,(V0+V1)/2);Gd.box(q[0],ys0-.4,q[1],SWd,top-ys0+.4,RN+.002,ry,SIDE,TRD)}
+          {const q=P_((uT+uE)/2,(1.3+V1)/2);Gd.box(q[0],Y1-.35,q[1],V1-1.3,.35,uE-uT,ry,SIDE,TRD);const q2=P_(uT+.4,(V0+V1)/2);Gd.box(q2[0],ys0-.4,q2[1],SWd*.9,Y1-.35-ys0+.4,.5,ry,SIDE)}
+          // glass balustrades with a steel handrail on both sides, round the landing
+          const gq=(p0,p1,y0,y1)=>{const dx=p1[0]-p0[0],dz=p1[1]-p0[1],l=Math.hypot(dx,dz)||1;Gr.quad([p0[0],y0+.05,p0[1]],[p1[0],y1+.05,p1[1]],[p1[0],y1+1.0,p1[1]],[p0[0],y0+1.0,p0[1]],-dz/l,0,dx/l,WHITE);
+            Gd.quad([p0[0],y0+1.0,p0[1]],[p1[0],y1+1.0,p1[1]],[p1[0],y1+1.07,p1[1]],[p0[0],y0+1.07,p0[1]],-dz/l,0,dx/l,MET);Gd.quad([p1[0],y1+1.0,p1[1]],[p0[0],y0+1.0,p0[1]],[p0[0],y0+1.07,p0[1]],[p1[0],y1+1.07,p1[1]],dz/l,0,-dx/l,MET)};
+          for(const v of[V0+.05,V1-.05])gq(P_(u0,v),P_(uT,v),ys0+RS,Y1);gq(P_(uT,V1-.05),P_(uE,V1-.05),Y1,Y1);gq(P_(uE,V1-.05),P_(uE,1.3),Y1,Y1);
+          for(let k=0;k<=NS;k+=4)for(const v of[V0+.05,V1-.05]){const q=P_(u0+k*RN,v);Gd.box(q[0],ys0+k*RS,q[1],.05,1.07,.05,ry,MET)}
+          ST={a,tx,tz,nx,nz,u0,uT,uE,V0,V1,ys0,STL,bi};b.kST=ST;
+          if(typeof obb==='function'){for(const v of[V0-.05,V1+.05]){const q=P_((u0+uT)/2,v);obb(q[0],q[1],Math.atan2(tz,tx),STL/2,.08,Y1+1.1,ys0+.8)}{const q=P_(uE+.05,(1.3+V1)/2);obb(q[0],q[1],Math.atan2(tz,tx),.08,(V1-1.3)/2,Y1+1.1,Y1-.3)}}}}
+      const gapR=(x,z)=>{if(!ST)return false;const rx=x-ST.a[0],rz=z-ST.a[1],u=rx*ST.tx+rz*ST.tz,v=rx*ST.nx+rz*ST.nz;return u>ST.uT-.1&&u<ST.uE+.1&&v>.8&&v<2.4};
+      // gallery railing (glass + steel cap + posts) with the gap where the stair lands; OBBs so nobody falls off
+      {for(let i=0;i<m;i++){const a=f1r[i],c=f1r[(i+1)%m],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1e-3)continue;const[nx,nz]=outN(a,c),k=Math.max(1,Math.ceil(L/.5));let s0=-1;
+          const flush=(k0,k1)=>{const p0=[a[0]+(c[0]-a[0])*k0/k,a[1]+(c[1]-a[1])*k0/k],p1=[a[0]+(c[0]-a[0])*k1/k,a[1]+(c[1]-a[1])*k1/k],l=L*(k1-k0)/k;
+            Gr.quad([p0[0],Y1,p0[1]],[p1[0],Y1,p1[1]],[p1[0],Y1+1.1,p1[1]],[p0[0],Y1+1.1,p0[1]],nx,0,nz,WHITE);
+            Gd.quad([p0[0],Y1+1.08,p0[1]],[p1[0],Y1+1.08,p1[1]],[p1[0],Y1+1.15,p1[1]],[p0[0],Y1+1.15,p0[1]],nx,0,nz,MET);Gd.quad([p0[0],Y1+1.15,p0[1]],[p1[0],Y1+1.15,p1[1]],[p1[0]-nx*.06,Y1+1.15,p1[1]-nz*.06],[p0[0]-nx*.06,Y1+1.15,p0[1]-nz*.06],0,1,0,MET);
+            for(let u=0;u<l;u+=1.5){const t=u/l;Gd.box(p0[0]+(p1[0]-p0[0])*t,Y1,p0[1]+(p1[1]-p0[1])*t,.05,1.1,.05,0,MET)}
+            if(typeof obb==='function')obb((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,Math.atan2(c[1]-a[1],c[0]-a[0]),l/2,.1,Y1+1.1,Y1)};
+          for(let j=0;j<=k;j++){const t=(j+.5)/k,g=j<k&&gapR(a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t);if(j<k&&!g){if(s0<0)s0=j}else if(s0>=0){flush(s0,j);s0=-1}}}}
+      // collision: ground floor up to the gallery, upper floor from the gallery up (y-ranged OBBs), the stair + gallery are walkable floors (window.__KARF)
+      {const cP=(poly,top,gnd)=>{let cx=0,cz=0,A=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];A+=p[0]*q[1]-q[0]*p[1];cx+=p[0];cz+=p[1]}collide({P:poly,cx:cx/poly.length,cz:cz/poly.length,A:Math.abs(A)/2},top,gnd)};
+        cP(g0,Y1-.05,Math.min(b.kGnd,b.pitY));cP(g1,y+H2+LID,Y1+1);b.kCol=1;
+        let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of f1r){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}x0-=6;x1+=6;z0-=6;z1+=6;
+        window.__KARF=(x,z,yy)=>{if(x<x0||x>x1||z<z0||z>z1)return -99;
+          if(ST){const rx=x-ST.a[0],rz=z-ST.a[1],u=rx*ST.tx+rz*ST.tz,v=rx*ST.nx+rz*ST.nz;
+            if(v>ST.V0&&v<ST.V1&&u>ST.u0-.05&&u<ST.uT)return ST.ys0+Math.max(0,(u-ST.u0)/ST.STL)*(Y1-ST.ys0);
+            if(u>=ST.uT&&u<ST.uE&&v>1.0&&v<ST.V1)return Y1}
+          if(yy>Y1-1.6&&pip(f1r,x,z)&&!pip(g1,x,z))return Y1;return -99}}
       // ---------- the roof slab: chamfered white edge, slat soffit, top, parapet
       const l0=offE(2.7,1.0),l1=offE(3.2,1.45),lt=offE(2.9,1.15),l0i=offE(-1.8,-1.8);
       band(Gw,l0,l1,y+H2,y+H2+.5,WHS,[.7,-.71]);ring(Gw,l1,y+H2+.5,y+H2+LID,WH2);cap(Gl,lt,y+H2+LID,C('#d8d4cb'),4);ring(Gw,lt,y+H2+LID,y+H2+LID+.3,WH2);
@@ -183,4 +226,4 @@
       // terrain hole over the courtyard (terrain shader discards inside these half-planes)
       {const H=window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))};const cx=(A0[0]+A2[0])/2,cz=(A0[1]+A2[1])/2;
         for(let e=0;e<4;e++){const a=PIT[e],c=PIT[(e+1)%4];let nx=c[1]-a[1],nz=-(c[0]-a[0]);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if((cx-a[0])*nx+(cz-a[1])*nz>0){nx=-nx;nz=-nz}H.value[e].set(nx,nz,nx*a[0]+nz*a[1],0)}}
-      console.log('EY karaso v105: courtyard',yP.toFixed(2),'street',ys.toFixed(2),'tables',b.kT,'bulbs',b.kB,'LED',LED.length,'columns',COL.length,'PV',b.kPV,'street',JSON.stringify(b.kPL),Math.round(performance.now()-T0),'ms')}catch(e){console.warn('karaso v105',e)}}
+      console.log('EY karaso v105: courtyard',yP.toFixed(2),'street',ys.toFixed(2),'tables',b.kT,'bulbs',b.kB,'LED',LED.length,'columns',COL.length,'PV',b.kPV,'street',JSON.stringify(b.kPL),Math.round(performance.now()-T0),'ms','stair',ST&&ST.bi)}catch(e){console.warn('karaso v105',e);if(!b.kCol)collide(b,b.top,b.kGnd)}}

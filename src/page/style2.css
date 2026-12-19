@@ -102,3 +102,5 @@ button:disabled{opacity:.4;cursor:default}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){#wcrot{display:flex;position:fixed;inset:0;z-index:999998;background:#0d1622;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;direction:rtl;font:700 20px system-ui,sans-serif;padding:24px}
  #wcrot i{font-style:normal;font-size:64px;display:block;margin-bottom:14px;animation:wcr 1.6s ease-in-out infinite}@keyframes wcr{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}}
 @media(prefers-reduced-motion:reduce){#stars.evade i.on{animation:none;opacity:.5}}
+
+#buildtag{animation:wcbtf 1.2s 12s forwards}@keyframes wcbtf{to{opacity:0;visibility:hidden}}

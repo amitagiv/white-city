@@ -68,7 +68,7 @@
         const ci=inst(colG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),cols,o=>T_(o[0],y,o[1]),true);ci.userData.ey=1;
         const dl=new THREE.CylinderGeometry(.12,.12,.04,8);const di=inst(dl,new THREE.MeshStandardMaterial({color:C('#fff2d8'),emissive:C('#fff0d0'),emissiveIntensity:1.6,roughness:.4}),DL,o=>T_(o[0],o[1],o[2]),false);di.userData.ey=1;N3.k_dl=di.material;
         console.log('EY karaso centre: columns',cols.length,'downlights',DL.length)}}
-/*@include src/karaso2.js*/
+/*@include src/karaso2.js*//*@include src/eystrip.js*/
     // ---------- American school: round hall dome + sand roofs
     {const b=BL[66];if(b&&b.top){const R=b.P.reduce((m,q)=>Math.max(m,Math.hypot(q[0]-b.cx,q[1]-b.cz)),0),RE=R+2.2,rise=Math.max(4,R*.22),y=b.top,G=tb(b.cx,b.cz,'roofF'),Gd=tb(b.cx,b.cz,'det');
         const SAND=C('#d7c6a3'),NS=48,NR=9,r0=2.4,k0=G.p.length/3;

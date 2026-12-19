@@ -47,7 +47,7 @@
     const EXT=[],GLW=[],POS=[];const xb=(w,h,d,x,y,z,ry,c,L)=>(L||EXT).push({g:new THREE.BoxGeometry(w,h,d),m:TR(x,y+h/2,z,0,ry,0),c:C(c)});
     const xc=(rt,rb,h,x,y,z,c,seg,L)=>(L||EXT).push({g:new THREE.CylinderGeometry(rt,rb,h,seg||10),m:T_(x,y+h/2,z),c:C(c)});
     const MET=C('#2f3236');let nS=0;
-    /*@include src/mallx.js*/    for(const bi of[1115,1267,...EYBIZB]){const b=BL[bi];if(!b||b.de===undefined)continue;const kar=bi===1115&&b.cust;
+    /*@include src/mallx.js*/    for(const bi of[1115,1267,...EYBIZB]){const b=BL[bi];if(!b||b.de===undefined||b.strip)continue;const kar=bi===1115&&b.cust;
       const Q=kar?chk(inset(chk(b.P,2),1.2),1):b.P,c=cum(Q),Lp=c[c.length-1],y=b.base;
       const list=SH.map((S,i)=>[S,i]).filter(q=>q[0][0]===bi);
       const ban=[proj(Q,c,b.door[0],b.door[1])];

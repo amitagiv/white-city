@@ -24,15 +24,15 @@ const PHY=(()=>{
     const L=LOOKS[look.g],sex=L&&L.def&&L.def.sex,cop=LK.cop.includes(look.g),me=LK.player.includes(look.g);
     const r=rng(((h.sd||0)*7919+(seedN++)*104729)%2147483646+1);
     let B=BUILD[0];{let t=r();for(const b of BUILD){t-=b.p;if(t<0){B=b;break}}}
-    if(me)B=BUILD[2];if(cop&&B.n==='thin')B=BUILD[1];
+    const CH=me&&window.__WCCH||{};if(me)B=BUILD.find(b=>b.n===(CH.b||'ath'))||BUILD[2];if(cop&&B.n==='thin')B=BUILD[1];
     const j=k=>1+gauss(r)*k;
     const P={b:B.n,hgt:me?1:Math.max(.9,Math.min(1.1,B.h*j(.045)*(sex==='f'?.985:1))),g:B.g*j(.03),s:B.s*j(.025)*(sex==='f'?.95:1),d:B.d*j(.03),w:B.w*j(.025)*(sex==='f'?1.05:1),
       hx:j(.03),hy:j(.025),hz:j(.03)};
     if(sex==='f'){P.g=Math.min(P.g,1.18)}
-    const sk=me?[1,1,1]:SKIN[wpick(r,SKW)];P.skin=new THREE.Vector3(sk[0],sk[1],sk[2]);
-    const top=lin(TOPS[Math.floor(r()*TOPS.length)]),bot=lin(BOTS[Math.floor(r()*BOTS.length)]);const dress=sex==='f'&&r()<.2;
-    const amt=me||cop?0:.78+r()*.14;P.top=new THREE.Vector4(top.r,top.g,top.b,amt);P.bot=dress?P.top.clone():new THREE.Vector4(bot.r,bot.g,bot.b,amt);
-    const old=r()<.12,hc=lin(old?HAIR[9+Math.floor(r()*2)]:HAIR[Math.floor(r()*(sex==='f'?9:7))]);P.hair=new THREE.Vector4(hc.r,hc.g,hc.b,me?0:.85);
+    const sk=me?(CH.skn!=null&&SKIN[+CH.skn]?SKIN[+CH.skn]:[1,1,1]):SKIN[wpick(r,SKW)];P.skin=new THREE.Vector3(sk[0],sk[1],sk[2]);
+    const top=lin(me&&CH.tp||TOPS[Math.floor(r()*TOPS.length)]),bot=lin(me&&CH.bt||BOTS[Math.floor(r()*BOTS.length)]);const dress=sex==='f'&&r()<.2;
+    const amt=me||cop?0:.78+r()*.14;P.top=new THREE.Vector4(top.r,top.g,top.b,me?(CH.tp?.86:0):amt);P.bot=dress&&!me?P.top.clone():new THREE.Vector4(bot.r,bot.g,bot.b,me?(CH.bt?.86:0):amt);
+    const old=r()<.12,hc=lin(old?HAIR[9+Math.floor(r()*2)]:HAIR[Math.floor(r()*(sex==='f'?9:7))]);const hc2=me&&CH.hr?lin(CH.hr):hc;P.hair=new THREE.Vector4(hc2.r,hc2.g,hc2.b,me?(CH.hr?.85:0):.85);
     return h._phy=P}
   const GL_COMMON=`uniform vec3 uSkin;uniform vec4 uTop;uniform vec4 uBot;uniform vec4 uHair;varying float vBY;
 vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}
@@ -60,4 +60,4 @@ vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/P.s,hs*P.hy,hs*P.hz/P.d);
     if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair)}
     return P.hgt}
-  const api={of,mats,apply,BUILD};window.__PHY=api;return api})();
+  const api={of,mats,apply,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();

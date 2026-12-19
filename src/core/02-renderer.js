@@ -10,6 +10,8 @@ vec2 wcD = wcW.xz - cameraPosition.xz;
 wcW.y -= dot( wcD, wcD ) * 0.0000785 * smoothstep( 250.0, 3000.0, cameraPosition.y );
 mvPosition = viewMatrix * wcW;
 gl_Position = projectionMatrix * mvPosition;`;
+/* v111: less flat ambient fill from the sky probe -> deeper shade sides, more depth */
+THREE.ShaderChunk.envmap_physical_pars_fragment=THREE.ShaderChunk.envmap_physical_pars_fragment.replace('return PI * envMapColor.rgb * envMapIntensity;','return PI * envMapColor.rgb * envMapIntensity * 0.72;');
 
 
 if(window.__MT0==='1'){const ND=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,'needsUpdate'),SH=new WeakMap();

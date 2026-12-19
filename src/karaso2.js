@@ -161,35 +161,42 @@
           Gd.quad([p1[0],yP,p1[1]],[p0[0],yP,p0[1]],[p0[0],yc(t0)+.45,p0[1]],[p1[0],yc(t1)+.45,p1[1]],-onx,0,-onz,CREAM);
           Gd.quad([p0[0]+onx*.3,yc(t0)-.3,p0[1]+onz*.3],[p1[0]+onx*.3,yc(t1)-.3,p1[1]+onz*.3],[p1[0]+onx*.3,yc(t1)+.45,p1[1]+onz*.3],[p0[0]+onx*.3,yc(t0)+.45,p0[1]+onz*.3],onx,0,onz,CREAM);
           const m_=[(p0[0]+p1[0])/2+onx*.15,(p0[1]+p1[1])/2+onz*.15];Gd.box(m_[0],(yc(t0)+yc(t1))/2+.45,m_[1],LO/12+.02,.08,.42,ory,STONE)}
-        const uEnd=LO-SW-.2;for(let u=.1;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
-        for(let u=0;u<uEnd;u+=1.6){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.06,1.0,.06,ory,MET)}
-        {const t0=0,t1=uEnd/LO,x0=A3[0]+onx*.15,z0=A3[1]+onz*.15,x1=A3[0]+ox*t1+onx*.15,z1=A3[1]+oz*t1+onz*.15;Gd.quad([x0,yc(t0)+1.46,z0],[x1,yc(t1)+1.46,z1],[x1,yc(t1)+1.52,z1],[x0,yc(t0)+1.52,z0],onx,0,onz,MET);
+        const uEnd=LO-SW-.2,uBeg=SW+.2;for(let u=uBeg;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
+        for(let u=uBeg;u<uEnd;u+=1.6){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.06,1.0,.06,ory,MET)}
+        {const t0=uBeg/LO,t1=uEnd/LO,x0=A3[0]+ox*t0+onx*.15,z0=A3[1]+oz*t0+onz*.15,x1=A3[0]+ox*t1+onx*.15,z1=A3[1]+oz*t1+onz*.15;Gd.quad([x0,yc(t0)+1.46,z0],[x1,yc(t1)+1.46,z1],[x1,yc(t1)+1.52,z1],[x0,yc(t0)+1.52,z0],onx,0,onz,MET);
           Gd.quad([x0,yc(t0)+1.52,z0],[x1,yc(t1)+1.52,z1],[x1-onx*.05,yc(t1)+1.52,z1-onz*.05],[x0-onx*.05,yc(t0)+1.52,z0-onz*.05],0,1,0,MET)}
-        if(typeof obb==='function'){const mx=A3[0]+ox*(uEnd/2/LO),mz=A3[1]+oz*(uEnd/2/LO);obb(mx+onx*.15,mz+onz*.15,Math.atan2(otz,otx),uEnd/2,.22,Math.max(yw0,yw1)+1.6,yP-1)}}
+        if(typeof obb==='function'){const mx=A3[0]+ox*((uBeg+uEnd)/2/LO),mz=A3[1]+oz*((uBeg+uEnd)/2/LO);obb(mx+onx*.15,mz+onz*.15,Math.atan2(otz,otx),(uEnd-uBeg)/2,.22,Math.max(yw0,yw1)+1.6,yP-1)}}
       // stair down along edge 0 (from the street at P0 into the courtyard), stone steps, cheek wall + rail on the courtyard side
       const NST=Math.max(4,Math.round((ys-yP)/.17)),RISE=(ys-yP)/NST,RUN=.3,STL=NST*RUN;
       for(let k=0;k<NST;k++){const u=k*RUN+RUN/2,yy=ys-(k+1)*RISE,x=A0[0]+u0x*u+in0[0]*SW/2,z=A0[1]+u0z*u+in0[1]*SW/2;Gd.box(x,yP,z,SW,yy-yP+.02,RUN,Math.atan2(u0x,u0z),C('#cfc6b4'),C('#d8d0bf'))}
       {const x0=A0[0]+in0[0]*(SW+.1),z0=A0[1]+in0[1]*(SW+.1),x1=x0+u0x*STL,z1=z0+u0z*STL;Gd.quad([x1,yP,z1],[x0,yP,z0],[x0,ys+.3,z0],[x1,yP+.3,z1],in0[0],0,in0[1],CREAM);
         for(let u=.2;u<STL;u+=.13){const x=x0+u0x*u,z=z0+u0z*u,yy=ys-(u/STL)*(ys-yP)+.3;Gd.box(x,yy,z,.025,.9,.025,0,MET)}}
-      // escalator along edge 2 rising towards the street end (P3): silver truss, black steps, glass balustrades, handrails
-      const EW=1.2,ER=ys-yP,ERUN=ER/Math.tan(PI/6),EU1=L2-.6,EU0=EU1-ERUN,EO=.5;
-      {const P_=(u,o)=>[A2[0]+u2x*u+in2[0]*o,A2[1]+u2z*u+in2[1]*o],ry=Math.atan2(u2x,u2z),sl=Math.atan2(ER,ERUN),len=Math.hypot(ER,ERUN);
-        const ES=[];{const c=P_((EU0+EU1)/2,EO+EW/2);ES.push({c,ry,sl,len})}
-        for(const so of[-.08,EW+.08]){const a=P_(EU0-1.2,EO+so),c=P_(EU1+1.2,EO+so);
-          Gd.quad([a[0],yP,a[1]],[c[0],ys-.05,c[1]],[c[0],ys+.25,c[1]],[a[0],yP+.25,a[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#a7adb2'));
-          const b0=P_(EU0,EO+so),b1=P_(EU1,EO+so);Gd.quad([b0[0],yP-.6,b0[1]],[b1[0],ys-.6,b1[1]],[b1[0],ys+.25,b1[1]],[b0[0],yP+.25,b0[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#b8bec3'));
-          Gr.quad([b0[0],yP+.25,b0[1]],[b1[0],ys+.25,b1[1]],[b1[0],ys+1.15,b1[1]],[b0[0],yP+1.15,b0[1]],in2[0],0,in2[1],WHITE);
-          Gd.quad([b0[0],yP+1.15,b0[1]],[b1[0],ys+1.15,b1[1]],[b1[0],ys+1.24,b1[1]],[b0[0],yP+1.24,b0[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#111214'))}
-        for(let k=0;k<Math.ceil(ERUN/.4);k++){const u=EU0+k*.4+.2,yy=yP+(u-EU0)/ERUN*ER,c=P_(u,EO+EW/2);Gd.box(c[0],yy-.2,c[1],EW-.1,.22,.42,ry,C('#3b3e42'),C('#55595d'))}
-        {const a=P_(EU0-1.2,EO+EW/2),c=P_(EU0,EO+EW/2);Gd.box((a[0]+c[0])/2,yP,(a[1]+c[1])/2,EW,.04,1.2,ry,C('#9ea4a9'))}
-        {const a=P_(EU1,EO+EW/2),c=P_(EU1+.6,EO+EW/2);Gd.box((a[0]+c[0])/2,ys-.04,(a[1]+c[1])/2,EW,.08,.6,ry,C('#9ea4a9'))}
-        // the escalator ends on a small landing at street level joining the sidewalk at P3
-        {const a=P_(EU1,0),c=P_(L2,0),d_=P_(L2,EO+EW+.3),e_=P_(EU1,EO+EW+.3);Gd.quad([a[0],ys+.02,a[1]],[c[0],ys+.02,c[1]],[d_[0],ys+.02,d_[1]],[e_[0],ys+.02,e_[1]],0,1,0,C('#a19d96'))}
-        b.kESC={P_,EU0,EU1,EO,EW,ER,ERUN}}
+      // v110: the second little stair, mirrored on edge 2: from the street at P3 down into the courtyard (was an escalator), cheek wall + rail
+      const S2=(u,o)=>[A3[0]-u2x*u+in2[0]*o,A3[1]-u2z*u+in2[1]*o];
+      for(let k=0;k<NST;k++){const u=k*RUN+RUN/2,yy=ys-(k+1)*RISE,q=S2(u,SW/2);Gd.box(q[0],yP,q[1],SW,yy-yP+.02,RUN,Math.atan2(u2x,u2z),C('#cfc6b4'),C('#d8d0bf'))}
+      {const p0=S2(0,SW+.1),p1=S2(STL,SW+.1);Gd.quad([p0[0],yP,p0[1]],[p1[0],yP,p1[1]],[p1[0],yP+.3,p1[1]],[p0[0],ys+.3,p0[1]],in2[0],0,in2[1],CREAM);
+        for(let u=.2;u<STL;u+=.13){const q=S2(u,SW+.1),yy=ys-(u/STL)*(ys-yP)+.3;Gd.box(q[0],yy,q[1],.025,.9,.025,0,MET)}
+        if(typeof obb==='function'){const q=S2(STL/2,SW+.12);obb(q[0],q[1],Math.atan2(u2z,u2x),STL/2,.08,ys+1.2,yP-.5);const q0=S2(STL/2,SW*0+.0);void q0}}
+      if(typeof obb==='function'){const q=[A0[0]+u0x*STL/2+in0[0]*(SW+.12),A0[1]+u0z*STL/2+in0[1]*(SW+.12)];obb(q[0],q[1],Math.atan2(u0z,u0x),STL/2,.08,ys+1.2,yP-.5)}
+      // v110: the shop-management area at the back of the courtyard (edge 1): reception counter, screens, chair, lit board "ניהול מרכז קרסו"
+      {const a=PIT[1],c=PIT[2],L=Math.hypot(c[0]-a[0],c[1]-a[1]),tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,[nx,nz]=outN(a,c),mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,ry=Math.atan2(nx,nz);
+        const P2=(u,v)=>[mx+tx*u+nx*v,mz+tz*u+nz*v],DK=C('#2b2e33'),WD=C('#8a6040'),WHc=C('#ecebe6');
+        // counter: wood front, white top, side return; behind it a back desk with two screens and an office chair
+        {const q=P2(0,2.6);Gd.box(q[0],yP,q[1],3.6,1.05,.6,ry,WD,WHc);const q1=P2(1.95,2.15);Gd.box(q1[0],yP,q1[1],.6,1.05,1.5,ry,WD,WHc);
+          const q2=P2(0,1.2);Gd.box(q2[0],yP,q2[1],2.6,.74,.7,ry,WHc,WHc);for(const u of[-.55,.55]){const s_=P2(u,1.25);Gd.box(s_[0],yP+.76,s_[1],.62,.38,.04,ry,C('#121417'));const st=P2(u,1.32);Gd.box(st[0],yP+.74,st[1],.06,.14,.06,ry,DK)}
+          const ch=P2(0,1.85);Gd.box(ch[0],yP+.25,ch[1],.5,.42,.5,ry,DK,DK);const cb=P2(0,1.62);Gd.box(cb[0],yP+.5,cb[1],.5,.6,.08,ry,DK)}
+        // screens glow (one emissive quad each, facing the counter)
+        {const sm=new THREE.MeshStandardMaterial({color:C('#204a7a'),emissive:C('#3d8bff'),emissiveIntensity:.9,roughness:.3});for(const u of[-.55,.55]){const q=P2(u,1.273),pl=new THREE.Mesh(new THREE.PlaneGeometry(.56,.32),sm);pl.position.set(q[0],yP+.95,q[1]);pl.rotation.y=ry;pl.userData.ey=1;scene.add(pl)}}
+        // lit board on the shop front behind
+        {const cv=cvs(1024,256),g=cv.getContext('2d');g.fillStyle='#0f2f4a';g.fillRect(0,0,1024,256);g.strokeStyle='#e8c46a';g.lineWidth=8;g.strokeRect(6,6,1012,244);g.direction='rtl';g.textAlign='center';g.fillStyle='#fff';g.font='bold 96px Arial';g.fillText('ניהול מרכז קרסו',512,130);
+          g.fillStyle='#e8c46a';g.font='44px Arial';g.fillText('השכרה · שדרוג · הכנסות החנויות',512,205);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+          const bm=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshStandardMaterial({map:t,emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.35,roughness:.6}));const q=P2(0,.16);bm.position.set(q[0],y-1.45,q[1]);bm.rotation.y=ry;bm.userData.ey=1;scene.add(bm)}
+        if(typeof obb==='function'){const q=P2(0,2.6);obb(q[0],q[1],Math.atan2(tz,tx),1.8,.3,yP+1.1,yP-.5);const q1=P2(1.95,2.15);obb(q1[0],q1[1],Math.atan2(tz,tx),.3,.75,yP+1.1,yP-.5)}
+        const cP_=P2(0,3.4);window.__KARMGR={x:cP_[0],z:cP_[1],y:yP,ry:ry+PI,desk:P2(0,2.6),n:[nx,nz]};b.kMGR=window.__KARMGR}
       // café tables (round tops, four chairs) and closed cream parasols down in the courtyard; strings of bulbs across it
       {const T=[],U=[];const freeAt=(x,z)=>{for(let e=0;e<4;e++){const a=PIT[e],c=PIT[(e+1)%4];if(segD(x,z,a,c)[0]<1.5)return false}
           const r0=x-A0[0],r0z=z-A0[1],uu=r0*u0x+r0z*u0z,vv=r0*in0[0]+r0z*in0[1];if(uu>-.5&&uu<STL+1&&vv<SW+.8)return false;
-          const r2=x-A2[0],r2z=z-A2[1],u2=r2*u2x+r2z*u2z,v2=r2*in2[0]+r2z*in2[1];if(u2>EU0-2&&v2<EO+EW+1)return false;return true};
+          const r2=x-A3[0],r2z=z-A3[1],u2=-(r2*u2x+r2z*u2z),v2=r2*in2[0]+r2z*in2[1];if(u2>-.5&&u2<STL+1&&v2<SW+.8)return false;const M_=window.__KARMGR;if(M_&&Math.hypot(x-M_.desk[0],z-M_.desk[1])<4.2)return false;return true};
         const r=minRect(PIT);const ca=Math.cos(r.ang),sa=Math.sin(r.ang);let k=0;
         for(let v=-r.d/2+1;v<r.d/2;v+=2.5)for(let u=-r.w/2+1;u<r.w/2;u+=2.6){const x=r.cx+u*ca-v*sa,z=r.cz+u*sa+v*ca;if(!pip(PIT,x,z)||!freeAt(x,z))continue;T.push([x,z,hs(x,z,3)*PI]);if((k++)%3===0)U.push([x+.6,z+.6])}
         const L=[{g:new THREE.CylinderGeometry(.38,.38,.04,16),m:T_(0,.74,0),c:C('#e9e5db')},{g:new THREE.CylinderGeometry(.03,.03,.72,6),m:T_(0,.37,0),c:C('#2c2f31')}];
@@ -217,11 +224,13 @@
         if(BIN.length){const g=merge([{g:new THREE.CylinderGeometry(.3,.27,.95,14),m:T_(0,.475,0),c:C('#5d9a6e')},{g:new THREE.CylinderGeometry(.31,.31,.06,14),m:T_(0,.97,0),c:C('#4b8a5c')}]);inst(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),BIN,o=>T_(o[0],o[1],o[2]),true).userData.ey=1}
         b.kPL=[PL.length,FLW.length,BIN.length]}
       {const im=inst(new THREE.SphereGeometry(.04,6,4),N3.k_bulb,BULB,o=>T_(o[0],o[1],o[2]),false);im.userData.ey=1;b.kB=BULB.length}
+      // v110: the cable the bulbs hang on (they looked like floating balls by day)
+      {const V=[];for(let j=0;j+1<BULB.length;j++){const p=BULB[j],q=BULB[j+1];if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<.9)V.push(p[0],p[1]+.03,p[2],q[0],q[1]+.03,q[2])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1a1a1a}));ls.userData.ey=1;scene.add(ls)}
       // ---------- walkable courtyard: floor, stair and escalator (groundY hook)
-      {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of PIT){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}const E=b.kESC;
+      {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of PIT){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
         window.__KARGY=(x,z)=>{if(x<x0-1||x>x1+1||z<z0-1||z>z1+1||!pip(PIT,x,z))return null;
           {const rx=x-A0[0],rz=z-A0[1],u=rx*u0x+rz*u0z,v=rx*in0[0]+rz*in0[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
-          {const rx=x-A2[0],rz=z-A2[1],u=rx*u2x+rz*u2z,v=rx*in2[0]+rz*in2[1];if(v>E.EO&&v<E.EO+E.EW&&u>E.EU0){return u>=E.EU1?ys:yP+(u-E.EU0)/E.ERUN*E.ER}}
+          {const rx=x-A3[0],rz=z-A3[1],u=-(rx*u2x+rz*u2z),v=rx*in2[0]+rz*in2[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
           return yP}}
       // terrain hole over the courtyard (terrain shader discards inside these half-planes)
       {const H=window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))};const cx=(A0[0]+A2[0])/2,cz=(A0[1]+A2[1])/2;

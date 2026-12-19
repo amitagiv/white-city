@@ -42,7 +42,7 @@ function tick(t){
 parkCars();try{FOLW.init()}catch(e){console.warn('FOLW',e)}try{SHOWCARS()}catch(e){console.warn('show',e)}ISR.park();WILD.park();LIFE.park();INT.init();EYC.park();FAC3.init();initPicks();
 for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,bInt,bTile,bWood,bGlow,bRed,bLum,bShopSign,bAtlas,bLeaf]){b.p=[];b.n=[];b.u=[];b.c=[];b.i=[]}
 /*@include src/chunks.js*/
-/*@include src/extras.js*//*@include src/menu.js*/
+/*@include src/extras.js*//*@include src/karmgr.js*//*@include src/menu.js*/
 /*@include src/ocean.js*/
 /*@include src/realcars.js*/Object.assign(RCAR.MAP,CAR3.MAP);if(window.__ILC)Object.assign(RCAR.MAP,__ILC.MAP);
 

@@ -780,7 +780,7 @@ function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window
     const M=(fs,u)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
     const bright=M('varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=min(texture2D(t,v+vec2(x,y)*p*.6).rgb,vec3(8.));c/=9.;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.35,2.6,l),1.);}',{t:{value:null},p:{value:px}});
     const blur=M('varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*.196;c+=(texture2D(t,v+p*1.41).rgb+texture2D(t,v-p*1.41).rgb)*.297;c+=(texture2D(t,v+p*3.29).rgb+texture2D(t,v-p*3.29).rgb)*.094;c+=(texture2D(t,v+p*5.2).rgb+texture2D(t,v-p*5.2).rgb)*.0103;gl_FragColor=vec4(c,1.);}',{t:{value:null},p:{value:new THREE.Vector2()}});
-    const comp=M('varying vec2 v;uniform sampler2D t,b,ao;uniform float e,n,ti,aoK;uniform vec2 rp,sp;uniform float sI,mbK,fD,cN,cF;uniform sampler2D dT;uniform mat4 iVP,pVP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c0=texture2D(t,v).rgb;if(mbK>.001){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);w/=w.w;vec4 pp=pVP*w;vec2 pv=pp.xy/pp.w*.5+.5;vec2 vel=(v-pv)*mbK;float lv=length(vec2(vel.x/rp.x,vel.y/rp.y));  float zv=2.*cN*cF/(cF+cN-(d*2.-1.)*(cF-cN));float wt=smoothstep(fD+3.,fD+14.,zv)*step(d,.99999)+step(.99999,d);if(lv>1.5&&wt>.01){vel*=min(1.,22./lv);vec3 s=c0;for(int i=1;i<14;i++){float f=float(i)/13.-.5;s+=texture2D(t,clamp(v+vel*f,0.,1.)).rgb;}c0=mix(c0,s/14.,wt);}}vec3 nb=texture2D(t,v+vec2(rp.x,0.)).rgb+texture2D(t,v-vec2(rp.x,0.)).rgb+texture2D(t,v+vec2(0.,rp.y)).rgb+texture2D(t,v-vec2(0.,rp.y)).rgb;vec3 c=max(c0+(c0-nb*.25)*.4,0.);c*=mix(1.,texture2D(ao,v).r,aoK);c+=texture2D(b,v).rgb*.55;if(sI>.001){vec2 dl=(v-sp)/18.,u=v;float w=1.;vec3 gr=vec3(0.);for(int i=0;i<18;i++){u-=dl;gr+=texture2D(b,clamp(u,0.,1.)).rgb*w;w*=.93;}c+=gr*sI*.07*vec3(1.,.93,.8);}c*=e;c=aces(c*.95);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.97);float d=1.-n;c=mix(c,c*vec3(1.07,1.,.9),smoothstep(.35,.95,l)*d);c=mix(c,c*vec3(.9,.99,1.1),(1.-smoothstep(0.,.32,l))*d*.85);c=(c-.45)*1.07+.45;c*=mix(vec3(1.),vec3(.92,.97,1.08),n);vec2 q=v-.5;c*=1.-dot(q,q)*.55;c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h(v+ti)-.5)/150.;gl_FragColor=vec4(c,1.);}',{t:{value:rt.texture},b:{value:b1.texture},ao:{value:null},aoK:{value:0},e:{value:1},n:{value:0},ti:{value:0},rp:{value:new THREE.Vector2(1/1024,1/768)},sp:{value:new THREE.Vector2(.5,.5)},sI:{value:0},mbK:{value:0},fD:{value:6},cN:{value:.25},cF:{value:1100},dT:{value:rt.depthTexture},iVP:{value:new THREE.Matrix4()},pVP:{value:new THREE.Matrix4()}});
+    const comp=M('varying vec2 v;uniform sampler2D t,b,ao;uniform float e,n,ti,aoK;uniform vec2 rp,sp;uniform float sI,mbK,fD,cN,cF;uniform sampler2D dT;uniform mat4 iVP,pVP;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c0=texture2D(t,v).rgb;if(mbK>.001){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);w/=w.w;vec4 pp=pVP*w;vec2 pv=pp.xy/pp.w*.5+.5;vec2 vel=(v-pv)*mbK;float lv=length(vec2(vel.x/rp.x,vel.y/rp.y));  float zv=2.*cN*cF/(cF+cN-(d*2.-1.)*(cF-cN));float wt=smoothstep(fD+3.,fD+14.,zv)*step(d,.99999)+step(.99999,d);if(lv>1.5&&wt>.01){vel*=min(1.,22./lv);vec3 s=c0;for(int i=1;i<14;i++){float f=float(i)/13.-.5;s+=texture2D(t,clamp(v+vel*f,0.,1.)).rgb;}c0=mix(c0,s/14.,wt);}}vec3 nb=texture2D(t,v+vec2(rp.x,0.)).rgb+texture2D(t,v-vec2(rp.x,0.)).rgb+texture2D(t,v+vec2(0.,rp.y)).rgb+texture2D(t,v-vec2(0.,rp.y)).rgb;vec3 c=max(c0+(c0-nb*.25)*.4,0.);c*=mix(1.,texture2D(ao,v).r,aoK);c+=texture2D(b,v).rgb*.4;if(sI>.001){vec2 dl=(v-sp)/18.,u=v;float w=1.;vec3 gr=vec3(0.);for(int i=0;i<18;i++){u-=dl;gr+=texture2D(b,clamp(u,0.,1.)).rgb*w;w*=.93;}c+=gr*sI*.07*vec3(1.,.93,.8);}c*=e;c=aces(c*.95);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.97);float d=1.-n;c=mix(c,c*vec3(1.07,1.,.9),smoothstep(.35,.95,l)*d);c=mix(c,c*vec3(.9,.99,1.1),(1.-smoothstep(0.,.32,l))*d*.85);c=(c-.45)*1.05+.45;c=mix(c,c*c*(3.-2.*c),.28);c*=mix(vec3(1.),vec3(.92,.97,1.08),n);vec2 q=v-.5;c*=1.-dot(q,q)*.55;c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h(v+ti)-.5)/150.;gl_FragColor=vec4(c,1.);}',{t:{value:rt.texture},b:{value:b1.texture},ao:{value:null},aoK:{value:0},e:{value:1},n:{value:0},ti:{value:0},rp:{value:new THREE.Vector2(1/1024,1/768)},sp:{value:new THREE.Vector2(.5,.5)},sI:{value:0},mbK:{value:0},fD:{value:6},cN:{value:.25},cF:{value:1100},dT:{value:rt.depthTexture},iVP:{value:new THREE.Matrix4()},pVP:{value:new THREE.Matrix4()}});
     POST={rt,b1,b2,px,cam,sc2,quad,bright,blur,comp,on:true};postResize();
   }catch(e){POST=null}
 })();
@@ -5783,35 +5783,42 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
           Gd.quad([p1[0],yP,p1[1]],[p0[0],yP,p0[1]],[p0[0],yc(t0)+.45,p0[1]],[p1[0],yc(t1)+.45,p1[1]],-onx,0,-onz,CREAM);
           Gd.quad([p0[0]+onx*.3,yc(t0)-.3,p0[1]+onz*.3],[p1[0]+onx*.3,yc(t1)-.3,p1[1]+onz*.3],[p1[0]+onx*.3,yc(t1)+.45,p1[1]+onz*.3],[p0[0]+onx*.3,yc(t0)+.45,p0[1]+onz*.3],onx,0,onz,CREAM);
           const m_=[(p0[0]+p1[0])/2+onx*.15,(p0[1]+p1[1])/2+onz*.15];Gd.box(m_[0],(yc(t0)+yc(t1))/2+.45,m_[1],LO/12+.02,.08,.42,ory,STONE)}
-        const uEnd=LO-SW-.2;for(let u=.1;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
-        for(let u=0;u<uEnd;u+=1.6){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.06,1.0,.06,ory,MET)}
-        {const t0=0,t1=uEnd/LO,x0=A3[0]+onx*.15,z0=A3[1]+onz*.15,x1=A3[0]+ox*t1+onx*.15,z1=A3[1]+oz*t1+onz*.15;Gd.quad([x0,yc(t0)+1.46,z0],[x1,yc(t1)+1.46,z1],[x1,yc(t1)+1.52,z1],[x0,yc(t0)+1.52,z0],onx,0,onz,MET);
+        const uEnd=LO-SW-.2,uBeg=SW+.2;for(let u=uBeg;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
+        for(let u=uBeg;u<uEnd;u+=1.6){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.06,1.0,.06,ory,MET)}
+        {const t0=uBeg/LO,t1=uEnd/LO,x0=A3[0]+ox*t0+onx*.15,z0=A3[1]+oz*t0+onz*.15,x1=A3[0]+ox*t1+onx*.15,z1=A3[1]+oz*t1+onz*.15;Gd.quad([x0,yc(t0)+1.46,z0],[x1,yc(t1)+1.46,z1],[x1,yc(t1)+1.52,z1],[x0,yc(t0)+1.52,z0],onx,0,onz,MET);
           Gd.quad([x0,yc(t0)+1.52,z0],[x1,yc(t1)+1.52,z1],[x1-onx*.05,yc(t1)+1.52,z1-onz*.05],[x0-onx*.05,yc(t0)+1.52,z0-onz*.05],0,1,0,MET)}
-        if(typeof obb==='function'){const mx=A3[0]+ox*(uEnd/2/LO),mz=A3[1]+oz*(uEnd/2/LO);obb(mx+onx*.15,mz+onz*.15,Math.atan2(otz,otx),uEnd/2,.22,Math.max(yw0,yw1)+1.6,yP-1)}}
+        if(typeof obb==='function'){const mx=A3[0]+ox*((uBeg+uEnd)/2/LO),mz=A3[1]+oz*((uBeg+uEnd)/2/LO);obb(mx+onx*.15,mz+onz*.15,Math.atan2(otz,otx),(uEnd-uBeg)/2,.22,Math.max(yw0,yw1)+1.6,yP-1)}}
       // stair down along edge 0 (from the street at P0 into the courtyard), stone steps, cheek wall + rail on the courtyard side
       const NST=Math.max(4,Math.round((ys-yP)/.17)),RISE=(ys-yP)/NST,RUN=.3,STL=NST*RUN;
       for(let k=0;k<NST;k++){const u=k*RUN+RUN/2,yy=ys-(k+1)*RISE,x=A0[0]+u0x*u+in0[0]*SW/2,z=A0[1]+u0z*u+in0[1]*SW/2;Gd.box(x,yP,z,SW,yy-yP+.02,RUN,Math.atan2(u0x,u0z),C('#cfc6b4'),C('#d8d0bf'))}
       {const x0=A0[0]+in0[0]*(SW+.1),z0=A0[1]+in0[1]*(SW+.1),x1=x0+u0x*STL,z1=z0+u0z*STL;Gd.quad([x1,yP,z1],[x0,yP,z0],[x0,ys+.3,z0],[x1,yP+.3,z1],in0[0],0,in0[1],CREAM);
         for(let u=.2;u<STL;u+=.13){const x=x0+u0x*u,z=z0+u0z*u,yy=ys-(u/STL)*(ys-yP)+.3;Gd.box(x,yy,z,.025,.9,.025,0,MET)}}
-      // escalator along edge 2 rising towards the street end (P3): silver truss, black steps, glass balustrades, handrails
-      const EW=1.2,ER=ys-yP,ERUN=ER/Math.tan(PI/6),EU1=L2-.6,EU0=EU1-ERUN,EO=.5;
-      {const P_=(u,o)=>[A2[0]+u2x*u+in2[0]*o,A2[1]+u2z*u+in2[1]*o],ry=Math.atan2(u2x,u2z),sl=Math.atan2(ER,ERUN),len=Math.hypot(ER,ERUN);
-        const ES=[];{const c=P_((EU0+EU1)/2,EO+EW/2);ES.push({c,ry,sl,len})}
-        for(const so of[-.08,EW+.08]){const a=P_(EU0-1.2,EO+so),c=P_(EU1+1.2,EO+so);
-          Gd.quad([a[0],yP,a[1]],[c[0],ys-.05,c[1]],[c[0],ys+.25,c[1]],[a[0],yP+.25,a[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#a7adb2'));
-          const b0=P_(EU0,EO+so),b1=P_(EU1,EO+so);Gd.quad([b0[0],yP-.6,b0[1]],[b1[0],ys-.6,b1[1]],[b1[0],ys+.25,b1[1]],[b0[0],yP+.25,b0[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#b8bec3'));
-          Gr.quad([b0[0],yP+.25,b0[1]],[b1[0],ys+.25,b1[1]],[b1[0],ys+1.15,b1[1]],[b0[0],yP+1.15,b0[1]],in2[0],0,in2[1],WHITE);
-          Gd.quad([b0[0],yP+1.15,b0[1]],[b1[0],ys+1.15,b1[1]],[b1[0],ys+1.24,b1[1]],[b0[0],yP+1.24,b0[1]],in2[0]*(so<0?-1:1),0,in2[1]*(so<0?-1:1),C('#111214'))}
-        for(let k=0;k<Math.ceil(ERUN/.4);k++){const u=EU0+k*.4+.2,yy=yP+(u-EU0)/ERUN*ER,c=P_(u,EO+EW/2);Gd.box(c[0],yy-.2,c[1],EW-.1,.22,.42,ry,C('#3b3e42'),C('#55595d'))}
-        {const a=P_(EU0-1.2,EO+EW/2),c=P_(EU0,EO+EW/2);Gd.box((a[0]+c[0])/2,yP,(a[1]+c[1])/2,EW,.04,1.2,ry,C('#9ea4a9'))}
-        {const a=P_(EU1,EO+EW/2),c=P_(EU1+.6,EO+EW/2);Gd.box((a[0]+c[0])/2,ys-.04,(a[1]+c[1])/2,EW,.08,.6,ry,C('#9ea4a9'))}
-        // the escalator ends on a small landing at street level joining the sidewalk at P3
-        {const a=P_(EU1,0),c=P_(L2,0),d_=P_(L2,EO+EW+.3),e_=P_(EU1,EO+EW+.3);Gd.quad([a[0],ys+.02,a[1]],[c[0],ys+.02,c[1]],[d_[0],ys+.02,d_[1]],[e_[0],ys+.02,e_[1]],0,1,0,C('#a19d96'))}
-        b.kESC={P_,EU0,EU1,EO,EW,ER,ERUN}}
+      // v110: the second little stair, mirrored on edge 2: from the street at P3 down into the courtyard (was an escalator), cheek wall + rail
+      const S2=(u,o)=>[A3[0]-u2x*u+in2[0]*o,A3[1]-u2z*u+in2[1]*o];
+      for(let k=0;k<NST;k++){const u=k*RUN+RUN/2,yy=ys-(k+1)*RISE,q=S2(u,SW/2);Gd.box(q[0],yP,q[1],SW,yy-yP+.02,RUN,Math.atan2(u2x,u2z),C('#cfc6b4'),C('#d8d0bf'))}
+      {const p0=S2(0,SW+.1),p1=S2(STL,SW+.1);Gd.quad([p0[0],yP,p0[1]],[p1[0],yP,p1[1]],[p1[0],yP+.3,p1[1]],[p0[0],ys+.3,p0[1]],in2[0],0,in2[1],CREAM);
+        for(let u=.2;u<STL;u+=.13){const q=S2(u,SW+.1),yy=ys-(u/STL)*(ys-yP)+.3;Gd.box(q[0],yy,q[1],.025,.9,.025,0,MET)}
+        if(typeof obb==='function'){const q=S2(STL/2,SW+.12);obb(q[0],q[1],Math.atan2(u2z,u2x),STL/2,.08,ys+1.2,yP-.5);const q0=S2(STL/2,SW*0+.0);void q0}}
+      if(typeof obb==='function'){const q=[A0[0]+u0x*STL/2+in0[0]*(SW+.12),A0[1]+u0z*STL/2+in0[1]*(SW+.12)];obb(q[0],q[1],Math.atan2(u0z,u0x),STL/2,.08,ys+1.2,yP-.5)}
+      // v110: the shop-management area at the back of the courtyard (edge 1): reception counter, screens, chair, lit board "ניהול מרכז קרסו"
+      {const a=PIT[1],c=PIT[2],L=Math.hypot(c[0]-a[0],c[1]-a[1]),tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,[nx,nz]=outN(a,c),mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,ry=Math.atan2(nx,nz);
+        const P2=(u,v)=>[mx+tx*u+nx*v,mz+tz*u+nz*v],DK=C('#2b2e33'),WD=C('#8a6040'),WHc=C('#ecebe6');
+        // counter: wood front, white top, side return; behind it a back desk with two screens and an office chair
+        {const q=P2(0,2.6);Gd.box(q[0],yP,q[1],3.6,1.05,.6,ry,WD,WHc);const q1=P2(1.95,2.15);Gd.box(q1[0],yP,q1[1],.6,1.05,1.5,ry,WD,WHc);
+          const q2=P2(0,1.2);Gd.box(q2[0],yP,q2[1],2.6,.74,.7,ry,WHc,WHc);for(const u of[-.55,.55]){const s_=P2(u,1.25);Gd.box(s_[0],yP+.76,s_[1],.62,.38,.04,ry,C('#121417'));const st=P2(u,1.32);Gd.box(st[0],yP+.74,st[1],.06,.14,.06,ry,DK)}
+          const ch=P2(0,1.85);Gd.box(ch[0],yP+.25,ch[1],.5,.42,.5,ry,DK,DK);const cb=P2(0,1.62);Gd.box(cb[0],yP+.5,cb[1],.5,.6,.08,ry,DK)}
+        // screens glow (one emissive quad each, facing the counter)
+        {const sm=new THREE.MeshStandardMaterial({color:C('#204a7a'),emissive:C('#3d8bff'),emissiveIntensity:.9,roughness:.3});for(const u of[-.55,.55]){const q=P2(u,1.273),pl=new THREE.Mesh(new THREE.PlaneGeometry(.56,.32),sm);pl.position.set(q[0],yP+.95,q[1]);pl.rotation.y=ry;pl.userData.ey=1;scene.add(pl)}}
+        // lit board on the shop front behind
+        {const cv=cvs(1024,256),g=cv.getContext('2d');g.fillStyle='#0f2f4a';g.fillRect(0,0,1024,256);g.strokeStyle='#e8c46a';g.lineWidth=8;g.strokeRect(6,6,1012,244);g.direction='rtl';g.textAlign='center';g.fillStyle='#fff';g.font='bold 96px Arial';g.fillText('ניהול מרכז קרסו',512,130);
+          g.fillStyle='#e8c46a';g.font='44px Arial';g.fillText('השכרה · שדרוג · הכנסות החנויות',512,205);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+          const bm=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshStandardMaterial({map:t,emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.35,roughness:.6}));const q=P2(0,.16);bm.position.set(q[0],y-1.45,q[1]);bm.rotation.y=ry;bm.userData.ey=1;scene.add(bm)}
+        if(typeof obb==='function'){const q=P2(0,2.6);obb(q[0],q[1],Math.atan2(tz,tx),1.8,.3,yP+1.1,yP-.5);const q1=P2(1.95,2.15);obb(q1[0],q1[1],Math.atan2(tz,tx),.3,.75,yP+1.1,yP-.5)}
+        const cP_=P2(0,3.4);window.__KARMGR={x:cP_[0],z:cP_[1],y:yP,ry:ry+PI,desk:P2(0,2.6),n:[nx,nz]};b.kMGR=window.__KARMGR}
       // café tables (round tops, four chairs) and closed cream parasols down in the courtyard; strings of bulbs across it
       {const T=[],U=[];const freeAt=(x,z)=>{for(let e=0;e<4;e++){const a=PIT[e],c=PIT[(e+1)%4];if(segD(x,z,a,c)[0]<1.5)return false}
           const r0=x-A0[0],r0z=z-A0[1],uu=r0*u0x+r0z*u0z,vv=r0*in0[0]+r0z*in0[1];if(uu>-.5&&uu<STL+1&&vv<SW+.8)return false;
-          const r2=x-A2[0],r2z=z-A2[1],u2=r2*u2x+r2z*u2z,v2=r2*in2[0]+r2z*in2[1];if(u2>EU0-2&&v2<EO+EW+1)return false;return true};
+          const r2=x-A3[0],r2z=z-A3[1],u2=-(r2*u2x+r2z*u2z),v2=r2*in2[0]+r2z*in2[1];if(u2>-.5&&u2<STL+1&&v2<SW+.8)return false;const M_=window.__KARMGR;if(M_&&Math.hypot(x-M_.desk[0],z-M_.desk[1])<4.2)return false;return true};
         const r=minRect(PIT);const ca=Math.cos(r.ang),sa=Math.sin(r.ang);let k=0;
         for(let v=-r.d/2+1;v<r.d/2;v+=2.5)for(let u=-r.w/2+1;u<r.w/2;u+=2.6){const x=r.cx+u*ca-v*sa,z=r.cz+u*sa+v*ca;if(!pip(PIT,x,z)||!freeAt(x,z))continue;T.push([x,z,hs(x,z,3)*PI]);if((k++)%3===0)U.push([x+.6,z+.6])}
         const L=[{g:new THREE.CylinderGeometry(.38,.38,.04,16),m:T_(0,.74,0),c:C('#e9e5db')},{g:new THREE.CylinderGeometry(.03,.03,.72,6),m:T_(0,.37,0),c:C('#2c2f31')}];
@@ -5839,11 +5846,13 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
         if(BIN.length){const g=merge([{g:new THREE.CylinderGeometry(.3,.27,.95,14),m:T_(0,.475,0),c:C('#5d9a6e')},{g:new THREE.CylinderGeometry(.31,.31,.06,14),m:T_(0,.97,0),c:C('#4b8a5c')}]);inst(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),BIN,o=>T_(o[0],o[1],o[2]),true).userData.ey=1}
         b.kPL=[PL.length,FLW.length,BIN.length]}
       {const im=inst(new THREE.SphereGeometry(.04,6,4),N3.k_bulb,BULB,o=>T_(o[0],o[1],o[2]),false);im.userData.ey=1;b.kB=BULB.length}
+      // v110: the cable the bulbs hang on (they looked like floating balls by day)
+      {const V=[];for(let j=0;j+1<BULB.length;j++){const p=BULB[j],q=BULB[j+1];if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<.9)V.push(p[0],p[1]+.03,p[2],q[0],q[1]+.03,q[2])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1a1a1a}));ls.userData.ey=1;scene.add(ls)}
       // ---------- walkable courtyard: floor, stair and escalator (groundY hook)
-      {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of PIT){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}const E=b.kESC;
+      {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of PIT){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
         window.__KARGY=(x,z)=>{if(x<x0-1||x>x1+1||z<z0-1||z>z1+1||!pip(PIT,x,z))return null;
           {const rx=x-A0[0],rz=z-A0[1],u=rx*u0x+rz*u0z,v=rx*in0[0]+rz*in0[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
-          {const rx=x-A2[0],rz=z-A2[1],u=rx*u2x+rz*u2z,v=rx*in2[0]+rz*in2[1];if(v>E.EO&&v<E.EO+E.EW&&u>E.EU0){return u>=E.EU1?ys:yP+(u-E.EU0)/E.ERUN*E.ER}}
+          {const rx=x-A3[0],rz=z-A3[1],u=-(rx*u2x+rz*u2z),v=rx*in2[0]+rz*in2[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
           return yP}}
       // terrain hole over the courtyard (terrain shader discards inside these half-planes)
       {const H=window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))};const cx=(A0[0]+A2[0])/2,cz=(A0[1]+A2[1])/2;
@@ -7749,11 +7758,11 @@ function drawPeople(dt){
   if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
-    const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?A.geo:d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g){m.geometry=g;m.material=A?A.mats:PM;rbSkel(o,A)}m.castShadow=d<42*42;
+    const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?A.geo:d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
-    applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(o.hipOff)o.b[0].position.y+=o.hipOff;
+    applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
     {const tt=game.time+(h.sd||0)*3.7,per=2.6+(((h.sd||0)*13)%3.4),ph=tt%per,bl=ph<.17?Math.sin(ph/.17*PI):0;m.morphTargetInfluences[0]=h.dead?.92:h.down>0?.6:bl;m.morphTargetInfluences[1]=c?1:(h.fistW||.22);
       const sq=Math.floor(tt*.8+(h.sd||0));let ey=Math.sin(sq*12.9898)*.22,ex=Math.sin(sq*78.233)*.07-.02;
       if(d<9*9&&!c){const a=Math.atan2(cp.x-h.x,cp.z-h.z);m.updateMatrixWorld(true);const he=o.b[3].matrixWorld.elements,hy=Math.atan2(he[8],he[10]);ey=clamp(wrap(a-hy),-.5,.5);ex=clamp(-Math.atan2(cp.y-(h.y+1.64),Math.sqrt(d))*.6,-.3,.3)}
@@ -7856,6 +7865,70 @@ let rbSweepT=0;function rbSweep(){if(game.time<rbSweepT)return;rbSweepT=game.tim
 /* v52: max anisotropic filtering on desktop (runs after the world is built, again for streamed content) */
 if(!window.__ULTRA&&window.__MT0!=='1'&&window.__WCQ!=='low'){const AMX=Math.min(window.__LITE?4:16,renderer.capabilities.getMaxAnisotropy()),K=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','bumpMap'],done=new WeakSet();const af=()=>{if(AMX<=1)return;scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of K){const t=m[k];if(!t||done.has(t))continue;done.add(t);if(t.anisotropy<AMX&&(t.image||t.isDataTexture)&&t.minFilter!==THREE.NearestFilter){t.anisotropy=AMX;t.needsUpdate=true}}})};setTimeout(af,9000);setTimeout(af,30000);setInterval(af,60000)}
 setTimeout(()=>{const seen={};for(const L of LOOKS)if(L.rbn&&!seen[L.rbn]){seen[L.rbn]=1;RBX.load(L.rbn)}},300);
+
+/* ---------- v110: every character is a different person (PHY).
+   Each human gets its own physique and appearance, made once from a seed and kept on the human object:
+   - anatomy: height, build (thin / average / athletic / heavy / stocky), shoulder width, chest/belly depth, hip + leg thickness, head shape;
+     applied as bone scales on the pooled Rocketbox skeleton every frame (hips, spine, chest, head), feet stay on the ground (the root is at the feet).
+   - appearance: skin tone, hair colour, a top and a bottom clothing colour from realistic palettes. Applied in the avatar shaders: skin pixels
+     (hue/saturation test on the photo texture) take the tone, cloth pixels are re-coloured with their folds kept, split at the waist by the
+     bind-pose height of the vertex; hair (the alpha hair cards) is re-coloured. Every pool slot has its own material clones (same programs), so
+     the uniforms change per person.
+   Police/security keep their uniforms; the player keeps the chosen outfit with a fixed athletic build. */
+const PHY=(()=>{
+  const lin=h=>{const c=new THREE.Color(h);c.convertSRGBToLinear();return c};
+  const TOPS=['#1c2433','#f2f0ea','#2b2b2d','#7b1f2a','#3f5f3a','#c9b48a','#5b6f8f','#b8452f','#e7d9b5','#3a6f8f','#8a8f94','#d9a43b','#6a4a7a','#20405f','#e5e5e0','#9c2f45','#4c5a3a','#c7c9cc','#2f6f6a','#f0c9b0','#101012','#d05b2a'],
+    BOTS=['#2c3e5c','#1c2a44','#3a4a66','#151518','#55585c','#8b7a5a','#c2b08a','#3e3a33','#6b6f74','#24324f','#4a3b2c','#e8e4da'],
+    HAIR=['#0d0b0a','#1a1310','#2a1d15','#3b2a1d','#5a3f28','#7a5534','#a8814f','#c9a86b','#6e2f1b','#9a9a98','#c8c8c4'],
+    SKIN=[[1.10,1.05,1.00],[1.04,.98,.92],[.98,.91,.83],[.90,.80,.70],[.80,.68,.57],[.66,.54,.45],[.52,.41,.34]],SKW=[.12,.22,.24,.18,.12,.08,.04];
+  const BUILD=[ // p, belly, shoulders, depth, hips/legs, height bias
+    {n:'thin',p:.2,g:.88,s:.92,d:.9,w:.92,h:1.02},{n:'avg',p:.34,g:1,s:1,d:1,w:1,h:1},{n:'ath',p:.2,g:.97,s:1.09,d:1.04,w:1.03,h:1.01},
+    {n:'heavy',p:.16,g:1.34,s:1.07,d:1.26,w:1.14,h:.99},{n:'stocky',p:.1,g:1.1,s:1.1,d:1.08,w:1.08,h:.96}];
+  const rng=s=>()=>{s=(s*16807+11)%2147483647;return s/2147483647};
+  const wpick=(r,W)=>{let t=r(),i=0;for(;i<W.length-1;i++){t-=W[i];if(t<0)break}return i};
+  const gauss=r=>(r()+r()+r()-1.5)/1.5;
+  let seedN=1;
+  function of(h,look){if(h._phy)return h._phy;
+    const L=LOOKS[look.g],sex=L&&L.def&&L.def.sex,cop=LK.cop.includes(look.g),me=LK.player.includes(look.g);
+    const r=rng(((h.sd||0)*7919+(seedN++)*104729)%2147483646+1);
+    let B=BUILD[0];{let t=r();for(const b of BUILD){t-=b.p;if(t<0){B=b;break}}}
+    if(me)B=BUILD[2];if(cop&&B.n==='thin')B=BUILD[1];
+    const j=k=>1+gauss(r)*k;
+    const P={b:B.n,hgt:me?1:Math.max(.9,Math.min(1.1,B.h*j(.045)*(sex==='f'?.985:1))),g:B.g*j(.03),s:B.s*j(.025)*(sex==='f'?.95:1),d:B.d*j(.03),w:B.w*j(.025)*(sex==='f'?1.05:1),
+      hx:j(.03),hy:j(.025),hz:j(.03)};
+    if(sex==='f'){P.g=Math.min(P.g,1.18)}
+    const sk=me?[1,1,1]:SKIN[wpick(r,SKW)];P.skin=new THREE.Vector3(sk[0],sk[1],sk[2]);
+    const top=lin(TOPS[Math.floor(r()*TOPS.length)]),bot=lin(BOTS[Math.floor(r()*BOTS.length)]);const dress=sex==='f'&&r()<.2;
+    const amt=me||cop?0:.78+r()*.14;P.top=new THREE.Vector4(top.r,top.g,top.b,amt);P.bot=dress?P.top.clone():new THREE.Vector4(bot.r,bot.g,bot.b,amt);
+    const old=r()<.12,hc=lin(old?HAIR[9+Math.floor(r()*2)]:HAIR[Math.floor(r()*(sex==='f'?9:7))]);P.hair=new THREE.Vector4(hc.r,hc.g,hc.b,me?0:.85);
+    return h._phy=P}
+  const GL_COMMON=`uniform vec3 uSkin;uniform vec4 uTop;uniform vec4 uBot;uniform vec4 uHair;varying float vBY;
+vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}
+`;
+  const SKINF=`{vec3 phS=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.4545));vec3 hv=phyHSV(phS);float hu=hv.x<.5?hv.x:hv.x-1.;
+ float phK=smoothstep(-.05,-.005,hu)*(1.-smoothstep(.1,.15,hu))*smoothstep(.12,.22,hv.y)*(1.-smoothstep(.72,.82,hv.y))*smoothstep(.12,.28,hv.z);
+ diffuseColor.rgb*=mix(vec3(1.),uSkin,phK);
+#ifdef PHYCLOTH
+ float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec4 T=mix(uBot,uTop,smoothstep(.93,1.03,vBY));float tl=max(dot(T.rgb,vec3(.2126,.7152,.0722)),.02);
+ vec3 cz=clamp(T.rgb*clamp(.38+.62*pow(l/.16,.7),0.,1.7),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,cz,(1.-phK)*T.a*smoothstep(.07,.15,vBY));
+#endif
+}`;
+  const HAIRF=`{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 cz=clamp(uHair.rgb*clamp(.35+.65*pow(l/.12,.75),0.,1.8),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,cz,uHair.a);}`;
+  function cloneMat(m0,kind){const c=m0.clone(),ob=m0.onBeforeCompile,key=m0.customProgramCacheKey?m0.customProgramCacheKey():'';
+    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)}};c.userData.U=U;c.userData.phy=kind;
+    c.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m0,sh,r);Object.assign(sh.uniforms,U);
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
+      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF))};
+    c.customProgramCacheKey=()=>key+'|phy'+kind;return c}
+  const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'?'hair':null};
+  function mats(o,A){const M=o._pm||(o._pm=new Map());let a=M.get(A);if(!a){a=A.mats.map(m=>{const k=kindOf(m);return k?cloneMat(m,k):m});M.set(A,a)}o._pa=a;return a}
+  function apply(o,h,look,A){const b=o.b;
+    if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
+    const P=of(h,look);b[0].scale.set(P.w,1,P.w);b[1].scale.set(P.g/P.w,1,P.g/P.w);b[2].scale.set(P.s/P.g,1,P.d/P.g);
+    const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/P.s,hs*P.hy,hs*P.hz/P.d);
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair)}
+    return P.hgt}
+  const api={of,mats,apply,BUILD};window.__PHY=api;return api})();
 
 /* ---------- NET: free serverless multiplayer for the stand-alone app (no Claude "room" there).
    Players find each other through public WebTorrent trackers (plain WebSocket, used only to swap WebRTC offers/answers),
@@ -15219,7 +15292,7 @@ function target(){{const ft=window.__wcTarget&&window.__wcTarget();if(ft)return 
 function offer(){return!mission&&!taxi&&player.done<MISSIONS.length?MISSIONS[player.done]:null}
 let prompt=null;
 function updatePrompt(){
-  prompt=null;const kb=k=>isTouch()?'פעולה':k;{const sp_=window.SEAT&&SEAT.prompt();if(sp_){prompt=sp_;return}}{const ep=window.__EXTRA&&window.__EXTRA.prompt();if(ep){prompt=ep;return}}
+  prompt=null;const kb=k=>isTouch()?'פעולה':k;{const sp_=window.SEAT&&SEAT.prompt();if(sp_){prompt=sp_;return}}{const ep=window.__EXTRA&&window.__EXTRA.prompt();if(ep){prompt=ep;return}}{const H=window.__wcPH;if(H)for(const f of H){const r=f();if(r){prompt=r;return}}}
   const o=offer();
   if(o&&near(o.pos,player.car?6:2.6)&&(!player.car||Math.abs(player.car.vf)<4)){prompt=player.stars?{t:'התחמקו מהמשטרה לפני שמתחילים משימה'}:{k:'E',t:'התחלת המשימה: '+o.t,f:()=>startMission(player.done)};return}
   if(player.seq)return;
@@ -17865,6 +17938,60 @@ const EXTRA=(()=>{
   return{update,prompt,settings,unstuck,JOBS,TR,FG,board:b=>board(b),get ride(){return ride}};
 })();
 window.__EXTRA=EXTRA;
+/* ---------- v110: ניהול מרכז קרסו — manage the shops of the Karaso centre.
+   The management counter stands at the back of the sunken courtyard (karaso2.js, window.__KARMGR); the two little stairs on the left and right
+   lead down to it. E at the counter opens the panel: every Karaso shop (the eshop LIVE entries of B1115, ground floor and upstairs) can be bought,
+   upgraded (levels 1–5), given a price level (low / normal / high) and staff; owned shops earn money in real time (capped at 8 h) that you collect
+   at the counter. Saved in localStorage `wc-karmgr`. Debug: window.__KMG. */
+const KMG=(()=>{
+  const KEY='wc-karmgr';let S={s:{},t:Date.now()};try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.s)S=j}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+  const CATB={super:90,pharm:80,clinic:70,cafe:55,rest:60,pizza:50,fast:50,fish:55,deli:45,fashion:50,sport:50,barber:30,bank:75,office:40,florist:30,books:30,cinema:70,bakery:40,grill:50,bar:55,photo:30,gym:45,laundry:30};
+  const PR=[{n:'זול',m:.75,c:1.25},{n:'רגיל',m:1,c:1},{n:'יקר',m:1.35,c:.72}];
+  let shops=null;
+  function list(){if(shops&&shops.length)return shops;const B=window.__KARB;if(!B||!window.__INT)return[];const seen=new Set();
+    shops=__INT.LIVE().filter(d=>d.k==='eshop'&&d.sh&&Math.hypot(d.x-B.cx,d.z-B.cz)<70&&!seen.has(d.sh.name)&&seen.add(d.sh.name)).map(d=>({name:d.sh.name,cat:d.sh.cat||'office',sub:d.sh.sub||'',up:!!d.up,bg:d.sh.bg||'#345'}));return shops}
+  const st=n=>S.s[n];
+  const base=sh=>CATB[sh.cat]||45;
+  const buyCost=sh=>Math.round(base(sh)*150/50)*50;
+  const upCost=(sh,o)=>Math.round(base(sh)*40*o.lv*o.lv/50)*50;
+  const staffCost=(sh,o)=>Math.round(base(sh)*12*(o.st+1)/10)*10;
+  const rate=(sh,o)=>o?base(sh)*o.lv*PR[o.pr].m*PR[o.pr].c*(1+.25*o.st)*(sh.up?.9:1):0; // ₪ per real minute
+  function tick(){const now=Date.now(),dm=Math.min(480,(now-S.t)/60000);S.t=now;if(dm<=0)return;for(const sh of list()){const o=st(sh.name);if(o)o.acc=Math.min(rate(sh,o)*480,(o.acc||0)+rate(sh,o)*dm)}save()}
+  setInterval(()=>{if(shops)tick()},15000);
+  // ---- panel
+  let el=null;
+  const css=`#wckmg{position:fixed;inset:0;z-index:9000;background:rgba(6,12,20,.72);display:flex;align-items:center;justify-content:center;font:15px system-ui,Arial,sans-serif;direction:rtl}
+#wckmg .bx{background:#f6f3ec;color:#1d2228;width:min(860px,94vw);max-height:88vh;overflow:auto;border-radius:14px;box-shadow:0 10px 40px #0008}
+#wckmg .hd{position:sticky;top:0;background:#0f2f4a;color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:4px solid #e8c46a}
+#wckmg .hd b{font-size:20px}#wckmg .hd .m{color:#e8c46a;font-weight:700}
+#wckmg button{font:inherit;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;background:#0f2f4a;color:#fff}#wckmg button:disabled{opacity:.35;cursor:default}
+#wckmg button.g{background:#2e7d4f}#wckmg button.y{background:#c8922a}#wckmg button.x{background:#9a2a2a}
+#wckmg .row{display:grid;grid-template-columns:1.6fr 1fr 1fr 2.6fr;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid #ddd6c8}
+#wckmg .nm{font-weight:700}#wckmg .sb{font-size:12px;color:#6b6457}#wckmg .tag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px;vertical-align:middle}
+#wckmg .ac{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}#wckmg .ft{padding:12px 16px;font-size:12px;color:#6b6457}`;
+  const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+  function render(){if(!el)return;tick();const L=list();let tot=0,acc=0;for(const sh of L){const o=st(sh.name);if(o){tot+=rate(sh,o)*60;acc+=o.acc||0}}
+    const rows=L.map((sh,i)=>{const o=st(sh.name);const own=!!o;
+      const act=own?`<button data-a="up" data-i="${i}" ${o.lv>=5||player.money<upCost(sh,o)?'disabled':''}>שדרוג ${o.lv<5?fmt(upCost(sh,o)):'(מקס׳)'}</button><button class="y" data-a="pr" data-i="${i}">מחיר: ${PR[o.pr].n}</button><button data-a="st" data-i="${i}" ${o.st>=4||player.money<staffCost(sh,o)?'disabled':''}>עובד/ת +${o.st<4?' '+fmt(staffCost(sh,o)):''}</button>`
+        :`<button class="g" data-a="buy" data-i="${i}" ${player.money<buyCost(sh)?'disabled':''}>קנייה ${fmt(buyCost(sh))}</button>`;
+      return`<div class="row"><div><span class="tag" style="background:${sh.bg}"></span><span class="nm"></span><div class="sb">${sh.up?'קומה עליונה':'קומת קרקע'}</div></div><div>${own?'רמה '+o.lv+' · '+o.st+' עובדים':'<span class="sb">לא בבעלותך</span>'}</div><div>${own?fmt(rate(sh,o)*60)+' לשעה':'<span class="sb">~'+fmt(base(sh)*60*1)+' לשעה</span>'}</div><div class="ac">${act}</div></div>`}).join('');
+    el.innerHTML=`<div class="bx"><div class="hd"><div><b>ניהול מרכז קרסו</b><div style="font-size:13px;opacity:.85">הכנסות: ${fmt(tot)} לשעה · בקופה: <span class="m">${fmt(acc)}</span> · בכיס: <span class="m">${fmt(player.money)}</span></div></div><div style="display:flex;gap:8px"><button class="g" data-a="col" ${acc<1?'disabled':''}>גביית הכנסות</button><button class="x" data-a="close">✕</button></div></div>${rows||'<div class="row">טוען את רשימת החנויות…</div>'}<div class="ft">חנויות שבבעלותך מרוויחות גם כשאתה לא כאן (עד 8 שעות). מחיר זול מביא יותר לקוחות, יקר מרוויח יותר על כל לקוח.</div></div>`;
+    const nms=el.querySelectorAll('.nm');L.forEach((sh,i)=>{if(nms[i])nms[i].textContent=sh.name})}
+  function click(e){const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,sh=list()[+b.dataset.i];
+    if(a==='close'){close();return}
+    if(a==='col'){let acc=0;for(const s2 of list()){const o=st(s2.name);if(o){acc+=o.acc||0;o.acc=0}}if(acc>=1){money(Math.round(acc));toast('גבית הכנסות',fmt(acc)+' ממרכז קרסו',2.6)}}
+    else if(a==='buy'&&sh&&!st(sh.name)&&player.money>=buyCost(sh)){money(-buyCost(sh));S.s[sh.name]={lv:1,pr:1,st:0,acc:0};toast('קנית את '+sh.name,'החנות מרוויחה בשבילך',2.6)}
+    else if(sh&&st(sh.name)){const o=st(sh.name);if(a==='up'&&o.lv<5&&player.money>=upCost(sh,o)){money(-upCost(sh,o));o.lv++}else if(a==='pr'){o.pr=(o.pr+1)%3}else if(a==='st'&&o.st<4&&player.money>=staffCost(sh,o)){money(-staffCost(sh,o));o.st++}}
+    save();render()}
+  function key(e){if(!KMG.on)return;e.stopPropagation();if(e.code==='Escape'||(e.code==='KeyE'&&!e.repeat)){e.preventDefault();close()}}
+  function open(){tick();if(!el){if(!document.getElementById('wckmgcss')){const s=document.createElement('style');s.id='wckmgcss';s.textContent=css;document.head.appendChild(s)}el=document.createElement('div');el.id='wckmg';el.addEventListener('click',click);document.body.appendChild(el)}
+    el.style.display='flex';if(typeof unlock==='function')unlock();setTimeout(()=>window.addEventListener('keydown',key,true),50);render();KMG.on=true}
+  function close(){if(el)el.style.display='none';window.removeEventListener('keydown',key,true);KMG.on=false}
+  function prompt(){const M=window.__KARMGR;if(!M||player.car||player.veh||!player.hum||KMG.on)return null;const h=player.hum;if(Math.hypot(h.x-M.x,h.z-M.z)>2.2||Math.abs(h.y-M.y)>1.5)return null;
+    return{k:'E',t:'ניהול החנויות של מרכז קרסו',f:open}}
+  (window.__wcPH=window.__wcPH||[]).push(prompt);
+  const api={open,close,list,S,on:false,rate};window.__KMG=api;return api})();
 /* ---------- v50: start menu — a slow cinematic flight along the coast behind a glass panel; play / continue / character / settings / controls ---------- */
 const MENU=(()=>{
   const st=document.createElement('style');st.textContent=`
@@ -17886,7 +18013,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 109 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 110 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -18219,7 +18346,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 109';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 110';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -18295,4 +18422,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 109 · הדרך מבית אבי למעלה הרתמים אחד לאחד: פנסי לד ירוקים גבוהים, פחי אשפה ירוקים, ארונות חשמל, מכוניות חונות לאורך המדרכות, ערוגות שיחים, צמחים שגולשים מעל הקירות, עמודי מעבר חצייה, שלט מחזור, מגרש עפר וגדר אתר בסוף · גרסה 108 · גובה אמיתי בכל העיר: מדרגות, טרסות וקירות תמך, הקירות והגדרות בעצמאות מבית אבי עד מעלה הרתמים, מרכז קרסו גדול יותר עם גרם מדרגות לקומה העליונה (סופר-פארם, מכבי, בוקה) וחנויות אמיתיות מאחורי הזכוכית · גרסה 107 · החנויות אחרי קרסו מהסרטון: גוטלה עם דק עץ ופרגולה ונורות, MATCH עם סוכך שחור וכיסאות כתומים, הכובס, סופר לחיות מחמד, תריסים, קיוסק עץ, מדרכת אבן משתלבת · גרסה 106 · מבנה קוד חדש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 110 · כל דמות שונה: גובה, מבנה גוף (רזה, ממוצע, אתלטי, כבד, מוצק), כתפיים, בטן, ראש, גוון עור, צבע שיער ובגדים · מרכז קרסו: שני גרמי מדרגות קטנים משני הצדדים לחצר, ושם עמדת ניהול החנויות (קנייה, שדרוג, מחירים, עובדים, גביית הכנסות) · צבעים ותאורה מציאותיים יותר · גרסה 109 · הדרך מבית אבי למעלה הרתמים אחד לאחד: פנסי לד ירוקים גבוהים, פחי אשפה ירוקים, ארונות חשמל, מכוניות חונות לאורך המדרכות, ערוגות שיחים, צמחים שגולשים מעל הקירות, עמודי מעבר חצייה, שלט מחזור, מגרש עפר וגדר אתר בסוף · גרסה 108 · גובה אמיתי בכל העיר: מדרגות, טרסות וקירות תמך, הקירות והגדרות בעצמאות מבית אבי עד מעלה הרתמים, מרכז קרסו גדול יותר עם גרם מדרגות לקומה העליונה (סופר-פארם, מכבי, בוקה) וחנויות אמיתיות מאחורי הזכוכית · גרסה 107 · החנויות אחרי קרסו מהסרטון: גוטלה עם דק עץ ופרגולה ונורות, MATCH עם סוכך שחור וכיסאות כתומים, הכובס, סופר לחיות מחמד, תריסים, קיוסק עץ, מדרכת אבן משתלבת · גרסה 106 · מבנה קוד חדש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

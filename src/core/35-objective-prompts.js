@@ -6,7 +6,7 @@ function target(){{const ft=window.__wcTarget&&window.__wcTarget();if(ft)return 
 function offer(){return!mission&&!taxi&&player.done<MISSIONS.length?MISSIONS[player.done]:null}
 let prompt=null;
 function updatePrompt(){
-  prompt=null;const kb=k=>isTouch()?'פעולה':k;{const sp_=window.SEAT&&SEAT.prompt();if(sp_){prompt=sp_;return}}{const ep=window.__EXTRA&&window.__EXTRA.prompt();if(ep){prompt=ep;return}}
+  prompt=null;const kb=k=>isTouch()?'פעולה':k;{const sp_=window.SEAT&&SEAT.prompt();if(sp_){prompt=sp_;return}}{const ep=window.__EXTRA&&window.__EXTRA.prompt();if(ep){prompt=ep;return}}{const H=window.__wcPH;if(H)for(const f of H){const r=f();if(r){prompt=r;return}}}
   const o=offer();
   if(o&&near(o.pos,player.car?6:2.6)&&(!player.car||Math.abs(player.car.vf)<4)){prompt=player.stars?{t:'התחמקו מהמשטרה לפני שמתחילים משימה'}:{k:'E',t:'התחלת המשימה: '+o.t,f:()=>startMission(player.done)};return}
   if(player.seq)return;

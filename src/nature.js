@@ -67,7 +67,7 @@ function prepLeaves(g,ctr,rad){
 function buildVariant(V){
   const t=new EZT.Tree();t.loadFromJson(EZT.loadPreset(V[0]));t.options.seed=V[1];
   // v82: fuller crowns like the real street trees (ficus, oak, ash): ~1.8x the leaf clusters, a bit smaller each
-  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*1.6);t.options.leaves.size*=1.22;t.generate()}
+  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*1.8);t.options.leaves.size*=1.22;t.generate()}
   const geos=LODD.map(d=>t.createGeometry(d));
   const hb=new THREE.Box3().setFromBufferAttribute(geos[0].branches.attributes.position).union(new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position));
   const H=hb.max.y-hb.min.y,W=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z)/2;
@@ -79,7 +79,7 @@ function buildVariant(V){
 }
 const barkMat=windShader(new THREE.MeshStandardMaterial({map:barkC,normalMap:barkN,normalScale:new THREE.Vector2(1.2,1.2),color:C('#a89c8f'),roughness:.93,envMapIntensity:.25}),0,0,false);
 barkC.repeat.set(1,1/8);barkN.repeat.set(1,1/8);
-const VCOL=['#9fb38c','#b9c79e','#c6d4a6','#b7bda2'];
+const VCOL=['#8fab78','#a6bf88','#b5cb92','#a7b38e'];   // v115: a touch richer green
 function leafMatFor(type,depth,vi){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});

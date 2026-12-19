@@ -31,7 +31,7 @@
     const STEPC=new Set(['steps','footway','path','pedestrian']);let nSt=0;
     for(const R of ROADS){if(!STEPC.has(R.cls))continue;for(let i=0;i+1<R.P.length;i++){const a=R.P[i],b=R.P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<2.5)continue;
         if(!inTown(a[0],a[1])&&R.cls!=='steps')continue;
-        const ya=meshY0(a[0],a[1])+.12,yb=meshY0(b[0],b[1])+.12,dh=yb-ya;if(R.cls!=='steps'&&Math.abs(dh)/l<1/6)continue;if(Math.abs(dh)<.3)continue;
+        const ya=meshY0(a[0],a[1])+.12,yb=meshY0(b[0],b[1])+.12,dh=yb-ya;if(R.cls!=='steps'&&Math.abs(dh)/l<1/9)continue;if(Math.abs(dh)<.35)continue;
         const n=Math.max(2,Math.round(Math.abs(dh)/.16)),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l,ry=Math.atan2(dx,dz),w=Math.max(1.6,R.w),tr=l/n;
         const o={x0:a[0],z0:a[1],dx,dz,l,w,ya,yb,n};STP.push(o);reg(o,Math.min(a[0],b[0])-w,Math.min(a[1],b[1])-w,Math.max(a[0],b[0])+w,Math.max(a[1],b[1])+w);nSt++;
         for(let k=0;k<n;k++){const yt=ya+dh*(dh>0?(k+1)/n:k/n),cx=a[0]+dx*tr*(k+.5),cz=a[1]+dz*tr*(k+.5),gb=Math.min(meshY0(cx,cz),yt)-.4;

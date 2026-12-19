@@ -34,7 +34,7 @@ const PHY=(()=>{
     const amt=me||cop?0:.78+r()*.14;P.top=new THREE.Vector4(top.r,top.g,top.b,me?(CH.tp?.86:0):amt);P.bot=dress&&!me?P.top.clone():new THREE.Vector4(bot.r,bot.g,bot.b,me?(CH.bt?.86:0):amt);
     const old=r()<.12,hc=lin(old?HAIR[9+Math.floor(r()*2)]:HAIR[Math.floor(r()*(sex==='f'?9:7))]);const hc2=me&&CH.hr?lin(CH.hr):hc;P.hair=new THREE.Vector4(hc2.r,hc2.g,hc2.b,me?(CH.hr?.85:0):.85);
     return h._phy=P}
-  const GL_COMMON=`uniform vec3 uSkin;uniform vec4 uTop;uniform vec4 uBot;uniform vec4 uHair;varying float vBY;
+  const GL_COMMON=`uniform vec3 uSkin;uniform vec4 uTop;uniform vec4 uBot;uniform vec4 uHair;varying float vBY;float phCl=0.;
 vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-6)),d/(q.x+1e-6),q.x);}
 `;
   const SKINF=`{vec3 phS=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.4545));vec3 hv=phyHSV(phS);float hu=hv.x<.5?hv.x:hv.x-1.;
@@ -43,15 +43,31 @@ vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),
 #ifdef PHYCLOTH
  float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec4 T=mix(uBot,uTop,smoothstep(.93,1.03,vBY));float tl=max(dot(T.rgb,vec3(.2126,.7152,.0722)),.02);
  vec3 cz=clamp(T.rgb*clamp(.38+.62*pow(l/.16,.7),0.,1.7),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,cz,(1.-phK)*T.a*smoothstep(.07,.15,vBY));
+ phCl=(1.-phK)*smoothstep(.07,.15,vBY);
 #endif
 }`;
   const HAIRF=`{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 cz=clamp(uHair.rgb*clamp(.35+.65*pow(l/.12,.75),0.,1.8),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,cz,uHair.a);}`;
+
+  // v115: clothes read as real fabric instead of paint: a fine knit/twill bump from the uv (fades out where it would alias), cloth roughness and a soft sheen at grazing angles
+  const FABN=`#ifdef PHYCLOTH
+{float fq=520.;vec2 fu=vUv*fq;float tw=sin(fu.x*6.2832+fu.y*3.1416)*.5+.5,kn=sin(fu.y*6.2832)*.5+.5;float h=mix(tw,kn,step(1.02,vBY))*.6+.4*sin(fu.x*2.1+fu.y*1.3);
+ float fw=fwidth(fu.x)+fwidth(fu.y);vec2 dH=vec2(dFdx(h),dFdy(h))*(phCl*(1.-smoothstep(.35,.9,fw))*.00045);
+ vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}
+#endif`;
+  const FABR=`#ifdef PHYCLOTH
+roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
+#endif`;
+  const FABS=`#ifdef PHYCLOTH
+{float sv=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(sv,3.)*.35*phCl;}
+#endif`;
   function cloneMat(m0,kind){const c=m0.clone(),ob=m0.onBeforeCompile,key=m0.customProgramCacheKey?m0.customProgramCacheKey():'';
     const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)}};c.userData.U=U;c.userData.phy=kind;
     c.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m0,sh,r);Object.assign(sh.uniforms,U);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
-      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF))};
-    c.customProgramCacheKey=()=>key+'|phy'+kind;return c}
+      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
+      if(kind==='body'&&window.__MT0!=='1'&&!window.__ULTRA&&/vViewPosition/.test(sh.fragmentShader)&&sh.fragmentShader.includes('#include <normal_fragment_maps>')){sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FABN).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+FABR).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FABS)}};
+    if(kind==='body')c.extensions=Object.assign({},c.extensions||{},{derivatives:true});
+    c.customProgramCacheKey=()=>key+'|phy'+kind+'|fab115';return c}
   const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'?'hair':null};
   function mats(o,A){const M=o._pm||(o._pm=new Map());let a=M.get(A);if(!a){a=A.mats.map(m=>{const k=kindOf(m);return k?cloneMat(m,k):m});M.set(A,a)}o._pa=a;return a}
   function apply(o,h,look,A){const b=o.b;

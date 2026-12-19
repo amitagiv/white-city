@@ -10,10 +10,12 @@
       if(!d)return;const a=m.map&&m.map.image?meanOf(m.map.image):null,b=meanOf(d.image);
       if(a&&b){const k=[a[0]/b[0],a[1]/b[1],a[2]/b[2]],mx=Math.max(k[0],k[1],k[2]);if(mx>1.25){k[0]*=1.25/mx;k[1]*=1.25/mx;k[2]*=1.25/mx}m.color.setRGB(m.color.r*k[0],m.color.g*k[1],m.color.b*k[2])}if(o.lift)m.color.multiplyScalar(o.lift);
       m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}m.needsUpdate=true;if(o.then)o.then()})};
-    apply(N3.n_pl,'plaster',{ns:.45,lift:1.16,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.86}});// v112: cream, smooth painted plaster
-    apply(N3.n_st,'stone',{ns:.75});// v114: this call had been swallowed by the comment above
-    apply(MATS.roofT,'roof',{ns:1,then:()=>{if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
-    apply(MATS.gwS,'stonew',{nor:false,rough:false});apply(MATS.gwP,'plasterw',{nor:false,rough:false});
+    // v117: the textures are a new procedural set (tools/tex/gen117.py, `<name>2_*`): skip-trowel stucco, Jerusalem stone courses with
+    // chiselled pillow faces, barrel clay tiles; creamy colours, strong height/normal/AO.
+    apply(N3.n_pl,'plaster2',{ns:1.1,lift:1.12,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.88}});
+    apply(N3.n_st,'stone2',{ns:1.2});
+    apply(MATS.roofT,'roof2',{ns:1.2,then:()=>{if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof2_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
+    apply(MATS.gwS,'stonew2',{nor:false,rough:false});apply(MATS.gwP,'plaster2',{nor:false,rough:false});
     // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
     // interlocking sidewalk pavers, grey I-pavers on footways and garden paths, dirt, kerbs, flat roofs. Colour + normal + roughness, and on PC the
     // scan's displacement drives the v100 parallax relief (pavers stand out of their joints). Asphalt and dirt are de-tiled: a second sample on a
@@ -37,10 +39,10 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
         m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}
         if(h){const RL=__RELIEF;if(RL.RU[o.relief])RL.RU[o.relief].value=h;else RL.relief(m,h,o.depth||.02,o.relief)}
         if(o.detile)detile(m,name,o.detile);if(o.soft)soften(m,name,o.soft);if(o.env!==undefined)m.envMapIntensity=o.env;m.needsUpdate=true})};
-    set(MATS.asph,'asph',{ns:.75,rg:1,detile:.23,env:.5,soft:.28});
-    set(MATS.walk,'walk',{ns:.95,rg:1,relief:'walk',depth:.028,env:.45,soft:.6});
-    set(MATS.paver,'paver',{ns:.95,rg:1,relief:'paver',depth:.028,env:.4,soft:.6});
-    set(MATS.gpath,'gpav',{ns:.95,rg:1,relief:'gpath',depth:.028,env:.4,soft:.6});
+    set(MATS.asph,'asph2',{ns:1,rg:1,detile:.23,env:.45});
+    set(MATS.walk,'walk2',{ns:1.2,rg:1,relief:'walk',depth:.04,env:.45});
+    set(MATS.paver,'paver2',{ns:1.2,rg:1,relief:'paver',depth:.035,env:.4});
+    set(MATS.gpath,'gpav2',{ns:1.2,rg:1,relief:'gpath',depth:.04,env:.4});
     set(MATS.dirt,'dirt',{ns:1,rg:1,detile:.3,env:.25,soft:.55});
     set(MATS.curb,'curb',{nor:false,rough:false,keepTone:true});
     set(MATS.roofF,'roofc',{ns:.8,rg:1,keepTone:true,env:.35,soft:.5});

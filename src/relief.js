@@ -33,9 +33,10 @@
    vec2 prv=cuv+dUv;float af=hm-lh,bf=(1.-texture2D(uRH,prv).r)-lh+ls;float w=af/(af-bf+1e-5);pUv=mix(cuv,prv,clamp(w,0.,1.));}}
  float rH=texture2D(uRH,pUv).r;
  vec4 texelColor=texture2D(map,pUv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(1.,.8+.2*rH,rF);`)
-        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        .replace('#include <roughnessmap_fragment>',THREE.ShaderChunk.roughnessmap_fragment.replace(/vUv/g,'pUv'))
+        .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace(/vUv/g,'pUv')+`
  if(rF>0.){float e=1./256.;float hx=texture2D(uRH,pUv+vec2(e,0.)).r-texture2D(uRH,pUv-vec2(e,0.)).r,hy=texture2D(uRH,pUv+vec2(0.,e)).r-texture2D(uRH,pUv-vec2(0.,e)).r;
-  float k=${depth.toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
+  float k=${(depth*(m.normalMap?.3:1)).toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
       m.needsUpdate=true};
     relief(MATS.walk,mkH(HW),.03,'walk');relief(MATS.gpath,mkH(HP),.025,'gpath');relief(MATS.roofT,mkH(HT),.045,'roofT');
-    window.__RELIEF={HW,HP,HT,RU}}
+    window.__RELIEF={HW,HP,HT,RU,relief}}

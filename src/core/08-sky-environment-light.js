@@ -1,6 +1,6 @@
 /* ---------- sky, environment, light ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.DirectionalLight(0xffffff,1);
-sun.castShadow=true;sun.shadow.mapSize.set(window.__MAC||window.__WCQ==='med'?2048:4096,window.__MAC||window.__WCQ==='med'?2048:4096);sun.shadow.radius=3;const sc=sun.shadow.camera;sc.left=sc.bottom=-75;sc.right=sc.top=75;sc.near=10;sc.far=340;sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;
+sun.castShadow=true;sun.shadow.mapSize.set(window.__MAC||window.__WCQ==='med'?2048:4096,window.__MAC||window.__WCQ==='med'?2048:4096);sun.shadow.radius=1.6;const sc=sun.shadow.camera;sc.left=sc.bottom=-105;sc.right=sc.top=105;sc.near=10;sc.far=420;sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;
 scene.add(hemi,sun,sun.target);
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()}};
@@ -30,8 +30,8 @@ function updateSky(hour,px,pz){
   scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;scene.fog.near=lerp(FM?150:280,90,nightF);scene.fog.far=lerp(FM?800:1900,600,nightF)}
   let dx=Math.cos(a),dy=e,dz=.45;if(e<-.02){dx=.35;dy=.8;dz=-.4}const l=hyp(dx,dy,dz);dx/=l;dy=Math.max(dy/l,.12);dz/=l;
   skyU.sd.value.set(dx,e<-.02?-1:dy,dz);
-  sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.8,1.95,smooth(0,.4,e)));
-  hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.5,.5,nightF)*(INTON&&window.__intDim?.3:1);
+  sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.9,2.55,smooth(0,.4,e)));
+  hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.36,.5,nightF)*(INTON&&window.__intDim?.3:1);
   // v112: snap the shadow camera to whole shadow texels in light space (the 3 m world grid made edges crawl)
   {const l=Math.hypot(dx,dy,dz)||1,zx=dx/l,zy=dy/l,zz=dz/l;let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
     const T=(sc.right-sc.left)/sun.shadow.mapSize.x,u=Math.round((px*xx+pz*xz)/T)*T,w=Math.round((px*yx+pz*yz)/T)*T,dd=px*zx+pz*zz;

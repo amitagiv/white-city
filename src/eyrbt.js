@@ -48,16 +48,19 @@
     const kill=(cx,cz,r0,r1)=>{for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[bushes,FLOW])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][2]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[LAMPS,benches])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d<r1)L.splice(i,1)}};
-    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY0(cx,cz)+.07,AS=(x,z)=>meshY0(x,z)+.07,N=Math.max(24,Math.round(ri*6)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
+    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY0(cx,cz)+.07,AS=(x,z)=>meshY0(x,z)+.07,N=Math.max(48,Math.round(ri*10)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
       const circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
       const ann=(GG,r0,r1,ya,yb,col,cob)=>{const k=GG.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
           GG.v(x0,AS(x0,z0)+ya-y0,z0,0,1,0,col,cob?x0/1.2:0,cob?z0/1.2:0);GG.v(x1,AS(x1,z1)+yb-y0,z1,0,1,0,col,cob?x1/1.2:0,cob?z1/1.2:0)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GG,A,A+1,A+3);upTri(GG,A,A+3,A+2)}};
       kill(cx,cz,ri-1.2,rc+w/2+1.5);
       // outer kerb: red / white blocks, sloped top
       const big=ri>=6.5,ap=big?Math.min(2,ri*.2):0,rb=ri-ap;
-      for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(ri-.13),kz=cz+Math.sin(a)*(ri-.13);G.box(kx,meshY0(kx,kz)+.04,kz,2*PI*ri/N+.01,.23,.26,-a+PI/2,(Math.floor(i*2*PI*ri/N/1))%2?RED:WHT)}
+      {const NK=Math.max(48,Math.round(2*PI*ri/.45));for(let i=0;i<NK;i++){const a=(i+.5)/NK*PI*2,kx=cx+Math.cos(a)*(ri-.13),kz=cz+Math.sin(a)*(ri-.13);G.box(kx,meshY0(kx,kz)+.04,kz,2*PI*(ri-.01)/NK+.004,.23,.26,-a+PI/2,(Math.floor(i*2*PI*ri/NK))%2?RED:WHT)}}
+      // v113: asphalt skirt from the kerb out under the road: the OSM ring polygon's inner edge is not the island edge, the gap showed bare soil
+      {const GA=tb(cx,cz,'asph'),k=GA.p.length/3,r0=ri-.2,r1=ri+2.2;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
+        GA.v(x0,AS(x0,z0)-.012,z0,0,1,0,WHITE,x0/6,z0/6);GA.v(x1,AS(x1,z1)-.012,z1,0,1,0,WHITE,x1/6,z1/6)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GA,A,A+1,A+3);upTri(GA,A,A+3,A+2)}}
       if(big){// truck apron: cobbles, a little lower than the kerb, and a low grey inner kerb
-        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(rb+.1),kz=cz+Math.sin(a)*(rb+.1);G.box(kx,meshY0(kx,kz)+.08,kz,2*PI*rb/N+.01,.22,.2,-a+PI/2,CON)}}
+        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);{const NK=Math.max(48,Math.round(2*PI*rb/.45));for(let i=0;i<NK;i++){const a=(i+.5)/NK*PI*2,kx=cx+Math.cos(a)*(rb+.1),kz=cz+Math.sin(a)*(rb+.1);G.box(kx,meshY0(kx,kz)+.08,kz,2*PI*rb/NK+.004,.22,.2,-a+PI/2,CON)}}}
       // the bed: terrain material (lawn shader) over a painted disc, gently domed, edged by a concrete ring
       const rise_=Math.min(.6,.12+(rb-(big?.2:.26))*.04);{const bed=rb-(big?.2:.26),Ga=tb(cx,cz,'apron'),M=5,rise=rise_,k0=Ga.p.length/3;const ctr=TV(Ga,cx,y0+.17+rise,cz);let prev=null;
         for(let j=1;j<=M;j++){const t=j/M,r=bed*t,yy=.17+rise*Math.cos(t*PI/2),row=[];for(let i=0;i<N;i++){const a=i/N*PI*2,vx=cx+Math.cos(a)*r,vz=cz+Math.sin(a)*r;row.push(TV(Ga,vx,AS(vx,vz)+yy,vz))}

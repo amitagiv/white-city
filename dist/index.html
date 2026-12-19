@@ -731,7 +731,7 @@ const frontUV=k=>[k/4+.004,.01,(k+1)/4-.004,.99];
 
 /* ---------- sky, environment, light ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.DirectionalLight(0xffffff,1);
-sun.castShadow=true;sun.shadow.mapSize.set(window.__MAC||window.__WCQ==='med'?2048:4096,window.__MAC||window.__WCQ==='med'?2048:4096);sun.shadow.radius=3;const sc=sun.shadow.camera;sc.left=sc.bottom=-75;sc.right=sc.top=75;sc.near=10;sc.far=340;sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;
+sun.castShadow=true;sun.shadow.mapSize.set(window.__MAC||window.__WCQ==='med'?2048:4096,window.__MAC||window.__WCQ==='med'?2048:4096);sun.shadow.radius=1.6;const sc=sun.shadow.camera;sc.left=sc.bottom=-105;sc.right=sc.top=105;sc.near=10;sc.far=420;sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;
 scene.add(hemi,sun,sun.target);
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()}};
@@ -761,8 +761,8 @@ function updateSky(hour,px,pz){
   scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;scene.fog.near=lerp(FM?150:280,90,nightF);scene.fog.far=lerp(FM?800:1900,600,nightF)}
   let dx=Math.cos(a),dy=e,dz=.45;if(e<-.02){dx=.35;dy=.8;dz=-.4}const l=hyp(dx,dy,dz);dx/=l;dy=Math.max(dy/l,.12);dz/=l;
   skyU.sd.value.set(dx,e<-.02?-1:dy,dz);
-  sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.8,1.95,smooth(0,.4,e)));
-  hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.5,.5,nightF)*(INTON&&window.__intDim?.3:1);
+  sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.9,2.55,smooth(0,.4,e)));
+  hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.36,.5,nightF)*(INTON&&window.__intDim?.3:1);
   // v112: snap the shadow camera to whole shadow texels in light space (the 3 m world grid made edges crawl)
   {const l=Math.hypot(dx,dy,dz)||1,zx=dx/l,zy=dy/l,zz=dz/l;let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
     const T=(sc.right-sc.left)/sun.shadow.mapSize.x,u=Math.round((px*xx+pz*xz)/T)*T,w=Math.round((px*yx+pz*yz)/T)*T,dd=px*zx+pz*zz;
@@ -4787,6 +4787,61 @@ const EYGND={w:1167,h:2134,r:"Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Aw
  vec3 so=mapTexelToLinear(texture2D(tSoil,vEyW.xz*.42)).rgb*mix(.85,1.1,d1);
  diffuseColor.rgb=mix(base*mix(.85,1.15,d1)*mix(.92,1.08,d2),L,gr);diffuseColor.rgb=mix(diffuseColor.rgb,so,bare);}`)};
   terrMat.customProgramCacheKey=()=>'eyterr';
+  // ---------------------------------------------------------------- v113: the Even Yehuda ground from scanned CC0 layers (Poly Haven, tools/tex/ph2_prep.py).
+  // The painted ground canvas (aerial classes + landuse, blurred) stays the colour guide; per pixel it decides how much lawn, dry grass, sand,
+  // red soil and dark soil there is, and each layer's real scan adds its detail tinted to that colour (so the far view still matches the aerial
+  // photo and neighbouring classes fade into each other, never a hard edge). Layer weights are height-blended with the scans' brightness
+  // (grass blades / pebbles poke through instead of a cross-fade), the lawn is de-tiled with a rotated second sample, and the lawn / ground
+  // normal maps light the relief by the sun. The worn bare patches (dmAt) take the soil scan, the Karaso hole still discards.
+  // The shell-grass carpet takes the same lawn scan and mean, so blades and ground are one colour.
+  if(!window.__ULTRA&&!window.__MIN){
+    const TL=new THREE.TextureLoader(),B_=(window.__MODEL_BASE||'')+'tex/ey/',AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy());
+    const ld=(f,srgb)=>new Promise(res=>TL.load(B_+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
+    const mean=img=>{try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;const s=[0,0,0];
+      const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return new THREE.Vector3(s[0]/n,s[1]/n,s[2]/n)}catch(e){return new THREE.Vector3(.2,.2,.2)}};
+    Promise.all([ld('t_lawn_diff.jpg',1),ld('t_leaf_diff.jpg',1),ld('t_sand_diff.jpg',1),ld('t_red_diff.jpg',1),ld('dirt_diff.jpg',1),ld('t_lawn_nor.jpg'),ld('dirt_nor.jpg')]).then(T=>{
+      if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
+      const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
+      terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
+        s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
+        s.vertexShader='varying vec3 vEyW;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvEyW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+        s.fragmentShader=`uniform vec4 uKH[4];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
+const mat2 tRo=mat2(.8,-.6,.6,.8);
+float tN(vec2 p){return texture2D(tDet,p).r;}
+float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+`+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(uKH[0].xy,vEyW.xz)<uKH[0].z&&dot(uKH[1].xy,vEyW.xz)<uKH[1].z&&dot(uKH[2].xy,vEyW.xz)<uKH[2].z&&dot(uKH[3].xy,vEyW.xz)<uKH[3].z)discard;')
+        .replace('#include <map_fragment>',`#include <map_fragment>
+{vec3 base=diffuseColor.rgb;vec2 w=vEyW.xz;float camD=distance(cameraPosition,vEyW);float near=1.-smoothstep(90.,520.,camD)*.75;
+ float mx=max(max(base.r,base.g),base.b),lb=tLum(base);
+ float wG=smoothstep(1.03,1.22,base.g/max(max(base.r,base.b),1e-4));
+ float wR=smoothstep(1.45,1.95,base.r/max(base.g,1e-4))*(1.-wG);
+ float wY=smoothstep(.86,.66,base.b/max(base.g,1e-4))*(1.-wG-wR);
+ float rest=max(0.,1.-wG-wR-wY),wS=rest*smoothstep(.16,.3,lb),wD=rest-wS;
+ float dm=texture2D(tDM,w/23.).r*.6+texture2D(tDM,w.yx/61.+.37).r*.4,bare=smoothstep(.635,.665,dm)*wG,ring=smoothstep(.57,.64,dm)*wG;
+ wD+=bare;wG-=bare;
+ float lb2=smoothstep(.3,.7,tN(w*.021+.13));
+ vec3 cL=mix(mapTexelToLinear(texture2D(tL,w/2.51)).rgb,mapTexelToLinear(texture2D(tL,tRo*w/3.3+.41)).rgb,lb2);
+ vec3 cY=mapTexelToLinear(texture2D(tY,w/2.)).rgb,cS=mapTexelToLinear(texture2D(tS,w/1.8)).rgb,cR=mapTexelToLinear(texture2D(tR,w/2.)).rgb,cD=mapTexelToLinear(texture2D(tD,w/6.)).rgb;
+ // height blend: the scans' brightness relative to their mean is the height
+ float hL=tLum(cL)/tLum(mL),hY=tLum(cY)/tLum(mY),hS=tLum(cS)/tLum(mS),hR=tLum(cR)/tLum(mR),hD=tLum(cD)/tLum(mD);
+ vec4 W4=vec4(wG*(.35+hL),wY*(.35+hY),wS*(.35+hS),wR*(.35+hR));float W5=wD*(.35+hD);
+ vec4 Wq=max(W4-vec4(.12),0.);float Wq5=max(W5-.12,0.);float sw=Wq.x+Wq.y+Wq.z+Wq.w+Wq5;
+ if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;tW=Wq.x;
+ // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
+ #define TLAY(c,m) mix(base*mix(vec3(1.),(c)/(m),near),(c)*(lb/max(tLum(m),1e-4)),.33*near)
+ vec3 col=TLAY(cL,mL)*Wq.x+TLAY(cY,mY)*Wq.y+TLAY(cS,mS)*Wq.z+TLAY(cR,mR)*Wq.w+TLAY(cD,mD)*Wq5;
+ col=mix(col,col*vec3(1.1,1.02,.8),ring*.6*(1.-bare));
+ col*=mix(.93,1.07,tN(w*.043));
+ diffuseColor.rgb=col;}`)
+        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;
+ vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy,a.xy,tW);
+ vec3 Tv=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Bv=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);
+ normal=normalize(normal+(Tv*t.x-Bv*t.y)*.9*k);}}`)};
+      terrMat.customProgramCacheKey=()=>'eyterr113';terrMat.needsUpdate=true;
+      if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
+      window.__EYTER=U})}
+
   const TERR=[];
   {const tw=40;for(let j0=0;j0<TNZ-1;j0+=tw)for(let i0=0;i0<TNX-1;i0+=tw){const i1=Math.min(TNX-1,i0+tw),j1=Math.min(TNZ-1,j0+tw);let any=false;
       for(let j=j0;j<=j1&&!any;j++)for(let i=i0;i<=i1;i++)if(TH[j*TNX+i]>-1.5){any=true;break}if(!any)continue;
@@ -4822,7 +4877,7 @@ const EYGND={w:1167,h:2134,r:"Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Aw
     o[3296]={skip:1};o[3294]={skip:1};o[1103]={skip:1};o[1114]={skip:1};/* v108/v112: inside the bigger Karaso */return o})();
   {let w=0,mv=0;for(const p of RA){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of p[0]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
       if(HADIN(x0,z0)&&HADIN(x1,z1)){SWp.push(p);mv++}else RA[w++]=p}RA.length=w;window.__HADMV=mv}
-  surface(RA,.07,'asph',WHITE,7);surface(RDp,.05,'dirt',WHITE,6);surface(RPp,.11,'paver',WHITE,4);surface(SWp,.17,'walk',WHITE,2);
+  surface(RA,.07,'asph',WHITE,6);surface(RDp,.05,'dirt',WHITE,6);surface(RPp,.11,'paver',WHITE,4);surface(SWp,.17,'walk',WHITE,2);
   // v81: soft soil / dust / gravel fringe where a sidewalk, paving or a road without kerb meets grass or soil (no more razor-sharp edges)
   const fringeMat=(()=>{const N=256,c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,n=WILD.fbmT(N,5,5),n2=WILD.fbmT(N,3,24);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,v=1-j/(N-1),t=.38+.55*n[k],a=Math.max(Math.min(1,Math.max(0,(t-v)/.2)),Math.max(0,1-(v-.2)*3.5))*Math.min(1,(1-v)/.12)*Math.min(1,.3+v*3.5*(.6+.6*n2[k])),s=.8+.4*n2[k]+(Math.random()-.5)*.3;
@@ -4832,23 +4887,34 @@ const EYGND={w:1167,h:2134,r:"Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Aw
     const t=ctex(c,true);t.wrapT=THREE.ClampToEdgeWrapping;
     return new THREE.MeshStandardMaterial({map:t,vertexColors:true,transparent:true,depthWrite:false,roughness:1,envMapIntensity:.2,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})})();
   const EDG=window.__EDG=new Map();// v82: paving edges facing a lawn, per 8 m cell: [x0,z0,x1,z1,nx,nz] for the grass tufts that overhang them
+  // v113: roundabout islands (same fit as eyrbt.js): no gutter strip, soil fringe or sidewalk curbs inside the ring's inner edge
+  const RBZ=[];{const fit=P=>{const n=P.length;let mx=0,mz=0;for(const q of P){mx+=q[0];mz+=q[1]}mx/=n;mz/=n;let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;
+      for(const q of P){const u=q[0]-mx,v=q[1]-mz;Suu+=u*u;Svv+=v*v;Suv+=u*v;Suuu+=u*u*u;Svvv+=v*v*v;Suvv+=u*v*v;Svuu+=v*u*u}
+      const det=Suu*Svv-Suv*Suv;if(Math.abs(det)<1e-9)return null;const a=(Suuu+Suvv)/2,b=(Svvv+Svuu)/2,uc=(a*Svv-b*Suv)/det,vc=(b*Suu-a*Suv)/det,r=Math.sqrt(uc*uc+vc*vc+(Suu+Svv)/n),cx=mx+uc,cz=mz+vc;
+      let e=0,ang=0;for(const q of P)e=Math.max(e,Math.abs(Math.hypot(q[0]-cx,q[1]-cz)-r));
+      for(let i=1;i<n;i++){let d=Math.atan2(P[i][1]-cz,P[i][0]-cx)-Math.atan2(P[i-1][1]-cz,P[i-1][0]-cx);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;ang+=d}return{cx,cz,r,e,ang:Math.abs(ang)}};
+    const CL=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street']),RB=[];
+    for(const R of ROADS){if(!CL.has(R.cls)||R.P.length<4)continue;const f=fit(R.P);if(!f||f.r<4.5||f.r>27||f.e>f.r*.08||f.ang<1)continue;
+      let c=RB.find(c=>Math.hypot(c.cx-f.cx,c.cz-f.cz)<8);if(!c){c={cx:0,cz:0,rs:0,n:0,ang:0,w:0};RB.push(c)}c.cx=(c.cx*c.n+f.cx)/(c.n+1);c.cz=(c.cz*c.n+f.cz)/(c.n+1);c.rs+=f.r;c.n++;c.ang+=f.ang;c.w=Math.max(c.w,R.w)}
+    for(const c of RB)if(c.ang>3.5&&inTown(c.cx,c.cz))RBZ.push([c.cx,c.cz,c.rs/c.n-c.w/2+1.2])}
+  const inRBZ=(x,z)=>{for(const c of RBZ){const dx=x-c[0],dz=z-c[1];if(dx*dx+dz*dz<c[2]*c[2])return true}return false};window.__RBZ=RBZ;
   {const FRW=.95,FRS=window.__MT0==='1'?8:5,pipP=(poly,x,z)=>{let c=false;for(const r of poly)if(r.length>2&&pip(r,x,z))c=!c;return c};let nF=0;
     const fringe=(polys,lift,col,bad)=>{for(const poly of polys)for(const r of poly){if(r.length<3)continue;
       let li=0,ll=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ll){ll=l;li=i}}if(ll<.3)continue;
       const a0=r[li],b0=r[(li+1)%r.length],ex=(b0[1]-a0[1])/ll,ez=-(b0[0]-a0[0])/ll,sg=pipP(poly,(a0[0]+b0[0])/2+ex*.05,(a0[1]+b0[1])/2+ez*.05)?-1:1;
       let ua=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=uz*sg,nz=-ux*sg,n=Math.max(1,Math.ceil(L/FRS));
         for(let k=0;k<n;k++){const x0=a[0]+ux*L*k/n,z0=a[1]+uz*L*k/n,x1=a[0]+ux*L*(k+1)/n,z1=a[1]+uz*L*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,l=L/n;
-          const m1=mask(mx+nx*1.3,mz+nz*1.3),m2=mask(mx+nx*2.2,mz+nz*2.2);if(bad(m1,m2)){ua+=l;continue}
+          const m1=mask(mx+nx*1.3,mz+nz*1.3),m2=mask(mx+nx*2.2,mz+nz*2.2);if(bad(m1,m2)||inRBZ(mx,mz)){ua+=l;continue}
           if(lift>.06){const ck_=Math.floor(mx/8)*100003+Math.floor(mz/8);let A=EDG.get(ck_);if(!A)EDG.set(ck_,A=[]);A.push(x0,z0,x1,z1,nx,nz)}
           const e=.15,ox0=x0-ux*e,oz0=z0-uz*e,ox1=x1+ux*e,oz1=z1+uz*e,G=tb(mx,mz,'fringe'),U0=ua/4,U1=(ua+l)/4;
           G.quad([ox0-nx*.3,meshY0(x0,z0)+lift+.006,oz0-nz*.3],[ox1-nx*.3,meshY0(x1,z1)+lift+.006,oz1-nz*.3],[ox1+nx*FRW,meshY0(ox1+nx*FRW,oz1+nz*FRW)+.04,oz1+nz*FRW],[ox0+nx*FRW,meshY0(ox0+nx*FRW,oz0+nz*FRW)+.04,oz0+nz*FRW],0,1,0,col,[U0,0,U1,0,U1,1,U0,1]);ua+=l;nF++}}}};
     fringe(SWp,.17,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));fringe(RPp,.11,C('#d8d2c8'),(a,b)=>(a|b)&5||(a&b&2));
     fringe(RA,.07,C('#aaa49a'),(a,b)=>(a|b)&6||(a&b&1));
-    {const GW=.75,GC=C('#7c776e');for(const poly of RA)for(const r of poly){if(r.length<3)continue;let li=0,ll=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ll){ll=l;li=i}}if(ll<.3)continue;
+    {const GW=.75,GC=C('#9a958c');for(const poly of RA)for(const r of poly){if(r.length<3)continue;let li=0,ll=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ll){ll=l;li=i}}if(ll<.3)continue;
       const a0=r[li],b0=r[(li+1)%r.length],ex=(b0[1]-a0[1])/ll,ez=-(b0[0]-a0[0])/ll,sg=pipP(poly,(a0[0]+b0[0])/2+ex*.05,(a0[1]+b0[1])/2+ez*.05)?-1:1;let ua=0;
       for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=uz*sg,nz=-ux*sg,n=Math.max(1,Math.ceil(L/FRS));
         for(let k=0;k<n;k++){const x0=a[0]+ux*L*k/n,z0=a[1]+uz*L*k/n,x1=a[0]+ux*L*(k+1)/n,z1=a[1]+uz*L*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,l=L/n;
-          if(!(mask(mx+nx*.8,mz+nz*.8)&2)||(mask(mx-nx*1.5,mz-nz*1.5)&2)){ua+=l;continue}const G=tb(mx,mz,'fringe'),U0=ua/4,U1=(ua+l)/4,y0=meshY0(x0,z0)+.078,y1=meshY0(x1,z1)+.078;
+          if(!(mask(mx+nx*.8,mz+nz*.8)&2)||(mask(mx-nx*1.5,mz-nz*1.5)&2)||inRBZ(mx,mz)){ua+=l;continue}const G=tb(mx,mz,'fringe'),U0=ua/4,U1=(ua+l)/4,y0=meshY0(x0,z0)+.078,y1=meshY0(x1,z1)+.078;
           G.quad([x0+nx*.06,y0,z0+nz*.06],[x1+nx*.06,y1,z1+nz*.06],[x1-nx*GW,meshY0(x1-nx*GW,z1-nz*GW)+.078,z1-nz*GW],[x0-nx*GW,meshY0(x0-nx*GW,z0-nz*GW)+.078,z0-nz*GW],0,1,0,GC,[U0,0,U1,0,U1,1,U0,1]);ua+=l;nF++}}}}fringe(RDp,.05,C('#cdb898'),(a,b)=>(a|b)&5||(a&b&2));console.log('EY fringe',nF)}
   // curbs on every sidewalk edge (v84 Israeli code): red-white = no parking (junctions, both sides of every crosswalk, bus stops, main roads),
   // blue-white = paid parking bays in the town centre, plain grey = free parking. Runs after the crosswalks so they are known.
@@ -6592,16 +6658,19 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     const kill=(cx,cz,r0,r1)=>{for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[bushes,FLOW])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][2]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[LAMPS,benches])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d<r1)L.splice(i,1)}};
-    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY0(cx,cz)+.07,AS=(x,z)=>meshY0(x,z)+.07,N=Math.max(24,Math.round(ri*6)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
+    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY0(cx,cz)+.07,AS=(x,z)=>meshY0(x,z)+.07,N=Math.max(48,Math.round(ri*10)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
       const circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
       const ann=(GG,r0,r1,ya,yb,col,cob)=>{const k=GG.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
           GG.v(x0,AS(x0,z0)+ya-y0,z0,0,1,0,col,cob?x0/1.2:0,cob?z0/1.2:0);GG.v(x1,AS(x1,z1)+yb-y0,z1,0,1,0,col,cob?x1/1.2:0,cob?z1/1.2:0)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GG,A,A+1,A+3);upTri(GG,A,A+3,A+2)}};
       kill(cx,cz,ri-1.2,rc+w/2+1.5);
       // outer kerb: red / white blocks, sloped top
       const big=ri>=6.5,ap=big?Math.min(2,ri*.2):0,rb=ri-ap;
-      for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(ri-.13),kz=cz+Math.sin(a)*(ri-.13);G.box(kx,meshY0(kx,kz)+.04,kz,2*PI*ri/N+.01,.23,.26,-a+PI/2,(Math.floor(i*2*PI*ri/N/1))%2?RED:WHT)}
+      {const NK=Math.max(48,Math.round(2*PI*ri/.45));for(let i=0;i<NK;i++){const a=(i+.5)/NK*PI*2,kx=cx+Math.cos(a)*(ri-.13),kz=cz+Math.sin(a)*(ri-.13);G.box(kx,meshY0(kx,kz)+.04,kz,2*PI*(ri-.01)/NK+.004,.23,.26,-a+PI/2,(Math.floor(i*2*PI*ri/NK))%2?RED:WHT)}}
+      // v113: asphalt skirt from the kerb out under the road: the OSM ring polygon's inner edge is not the island edge, the gap showed bare soil
+      {const GA=tb(cx,cz,'asph'),k=GA.p.length/3,r0=ri-.2,r1=ri+2.2;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
+        GA.v(x0,AS(x0,z0)-.012,z0,0,1,0,WHITE,x0/6,z0/6);GA.v(x1,AS(x1,z1)-.012,z1,0,1,0,WHITE,x1/6,z1/6)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GA,A,A+1,A+3);upTri(GA,A,A+3,A+2)}}
       if(big){// truck apron: cobbles, a little lower than the kerb, and a low grey inner kerb
-        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(rb+.1),kz=cz+Math.sin(a)*(rb+.1);G.box(kx,meshY0(kx,kz)+.08,kz,2*PI*rb/N+.01,.22,.2,-a+PI/2,CON)}}
+        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);{const NK=Math.max(48,Math.round(2*PI*rb/.45));for(let i=0;i<NK;i++){const a=(i+.5)/NK*PI*2,kx=cx+Math.cos(a)*(rb+.1),kz=cz+Math.sin(a)*(rb+.1);G.box(kx,meshY0(kx,kz)+.08,kz,2*PI*rb/NK+.004,.22,.2,-a+PI/2,CON)}}}
       // the bed: terrain material (lawn shader) over a painted disc, gently domed, edged by a concrete ring
       const rise_=Math.min(.6,.12+(rb-(big?.2:.26))*.04);{const bed=rb-(big?.2:.26),Ga=tb(cx,cz,'apron'),M=5,rise=rise_,k0=Ga.p.length/3;const ctr=TV(Ga,cx,y0+.17+rise,cz);let prev=null;
         for(let j=1;j<=M;j++){const t=j/M,r=bed*t,yy=.17+rise*Math.cos(t*PI/2),row=[];for(let i=0;i<N;i++){const a=i/N*PI*2,vx=cx+Math.cos(a)*r,vz=cz+Math.sin(a)*r;row.push(TV(Ga,vx,AS(vx,vz)+yy,vz))}
@@ -6934,12 +7003,13 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
    vec2 prv=cuv+dUv;float af=hm-lh,bf=(1.-texture2D(uRH,prv).r)-lh+ls;float w=af/(af-bf+1e-5);pUv=mix(cuv,prv,clamp(w,0.,1.));}}
  float rH=texture2D(uRH,pUv).r;
  vec4 texelColor=texture2D(map,pUv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(1.,.8+.2*rH,rF);`)
-        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        .replace('#include <roughnessmap_fragment>',THREE.ShaderChunk.roughnessmap_fragment.replace(/vUv/g,'pUv'))
+        .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace(/vUv/g,'pUv')+`
  if(rF>0.){float e=1./256.;float hx=texture2D(uRH,pUv+vec2(e,0.)).r-texture2D(uRH,pUv-vec2(e,0.)).r,hy=texture2D(uRH,pUv+vec2(0.,e)).r-texture2D(uRH,pUv-vec2(0.,e)).r;
-  float k=${depth.toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
+  float k=${(depth*(m.normalMap?.3:1)).toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};
       m.needsUpdate=true};
     relief(MATS.walk,mkH(HW),.03,'walk');relief(MATS.gpath,mkH(HP),.025,'gpath');relief(MATS.roofT,mkH(HT),.045,'roofT');
-    window.__RELIEF={HW,HP,HT,RU}}
+    window.__RELIEF={HW,HP,HT,RU,relief}}
   // ---------------------------------------------------------------- v102 phase 2: photo-scanned CC0 PBR materials (Poly Haven) for Even Yehuda.
   // Colour + normal + roughness for the near plaster and Jerusalem-stone walls, the clay roof tiles (its displacement map also drives the
   // v100 roof relief), garden walls. Loaded after start; the procedural canvases stay until each set arrives. Each colour map is scaled so its
@@ -6955,6 +7025,33 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     apply(N3.n_pl,'plaster',{ns:.2,lift:1.16,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.86}});// v112: cream, smooth painted plasterapply(N3.n_st,'stone',{ns:.45});
     apply(MATS.roofT,'roof',{ns:1,then:()=>{if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
     apply(MATS.gwS,'stonew',{nor:false,rough:false});apply(MATS.gwP,'plasterw',{nor:false,rough:false});
+    // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
+    // interlocking sidewalk pavers, grey I-pavers on footways and garden paths, dirt, kerbs, flat roofs. Colour + normal + roughness, and on PC the
+    // scan's displacement drives the v100 parallax relief (pavers stand out of their joints). Asphalt and dirt are de-tiled: a second sample on a
+    // rotated, shifted uv is blended in by a slow noise, plus a broad brightness drift, so a 3 m scan never repeats visibly on a long road.
+    const ULT=window.__ULTRA;
+    const DT=`float dtH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float dtN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dtH(i),dtH(i+vec2(1.,0.)),f.x),mix(dtH(i+vec2(0.,1.)),dtH(i+vec2(1.,1.)),f.x),f.y);}
+const mat2 dtR=mat2(.8,-.6,.6,.8);`;
+    const detile=(m,key,fq)=>{const ob=m.onBeforeCompile;m.customProgramCacheKey=()=>'dtl_'+key;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+DT)
+      .replace('#include <map_fragment>',`vec2 dU2=dtR*vUv+vec2(.37,.71);float dB=smoothstep(.3,.7,dtN(vUv*${fq.toFixed(3)}));
+ vec4 texelColor=mix(texture2D(map,vUv),texture2D(map,dU2),dB);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(.9,1.07,dtN(vUv*${(fq*.27).toFixed(3)}+3.1));`)
+      .replace('#include <roughnessmap_fragment>',THREE.ShaderChunk.roughnessmap_fragment.replace('vec4 texelRoughness = texture2D( roughnessMap, vUv );','vec4 texelRoughness = mix(texture2D( roughnessMap, vUv ),texture2D( roughnessMap, dU2 ),dB);'))
+      .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;','vec3 mapN1=texture2D( normalMap, vUv ).xyz*2.-1.,mapN2=texture2D( normalMap, dU2 ).xyz*2.-1.;mapN2.xy=mapN2.xy*dtR;vec3 mapN=normalize(mix(mapN1,mapN2,dB));'))};m.needsUpdate=true};
+    const set=(m,name,o)=>{if(!m)return;o=o||{};const L_=['diff',o.nor===false?0:'nor',o.rough===false?0:'rough',(o.relief&&window.__RELIEF&&!ULT)?'disp':0];
+      Promise.all(L_.map((k,i)=>k?ld(name+'_'+k+'.jpg',i===0):null)).then(([d,n,r,h])=>{if(!d)return;
+        if(o.keepTone&&m.map&&m.map.image){const a=meanOf(m.map.image),b=meanOf(d.image);if(a&&b){const k=[a[0]/b[0],a[1]/b[1],a[2]/b[2]];m.color.setRGB(m.color.r*k[0],m.color.g*k[1],m.color.b*k[2])}}
+        m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}
+        if(h){const RL=__RELIEF;if(RL.RU[o.relief])RL.RU[o.relief].value=h;else RL.relief(m,h,o.depth||.02,o.relief)}
+        if(o.detile)detile(m,name,o.detile);if(o.env!==undefined)m.envMapIntensity=o.env;m.needsUpdate=true})};
+    set(MATS.asph,'asph',{ns:.9,rg:1,detile:.23,env:.5});
+    set(MATS.walk,'walk',{ns:.8,rg:1,relief:'walk',env:.45});
+    set(MATS.paver,'paver',{ns:.8,rg:1,relief:'paver',depth:.02,env:.4});
+    set(MATS.gpath,'gpav',{ns:.8,rg:1,relief:'gpath',env:.4});
+    set(MATS.dirt,'dirt',{ns:1,rg:1,detile:.3,env:.25});
+    set(MATS.curb,'curb',{nor:false,rough:false,keepTone:true});
+    set(MATS.roofF,'roofc',{ns:.6,rg:1,keepTone:true,env:.35});
     window.__PBREY=1}
 
 
@@ -7048,7 +7145,7 @@ if(cat==='bakery'){{const[x,z]=out(fo+.5,1.6);if(!(mask(x,z)&1)){const gy=meshY(
     const SN=256,sC=cvs(SN),sg=sC.getContext('2d'),sim=sg.createImageData(SN,SN);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     for(let k=0;k<SN*SN;k++){const v=r();sim.data[k*4]=v<.12?0:Math.min(255,60+Math.pow(r(),.55)*195);sim.data[k*4+1]=r()*255;sim.data[k*4+2]=r()<.15?255:r()*90;sim.data[k*4+3]=255}sg.putImageData(sim,0,0);
     const sT=new THREE.CanvasTexture(sC);sT.wrapS=sT.wrapT=THREE.RepeatWrapping;sT.flipY=false;sT.magFilter=THREE.LinearFilter;sT.minFilter=THREE.LinearMipmapLinearFilter;
-    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},tLawn:{value:LAWN.t},uLM:{value:LAWN.mean},tS:{value:sT},uT:{value:0},uH:{value:H},uR:{value:R},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))})};
+    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},tLawn:{value:LAWN.t},uLM:{value:LAWN.mean},tS:{value:sT},uT:{value:0},uH:{value:H},uR:{value:R},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))})};window.__EYGRU=U;if(window.__EYTER){U.tLawn.value=__EYTER.tL.value;U.uLM.value=__EYTER.mL.value}
     const mat=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
       sh.vertexShader='uniform float uH;varying vec3 vSW;varying float vHL;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvHL=instanceMatrix[3].y/uH;vSW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#endif');
@@ -18085,7 +18182,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 112 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 113 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -18431,7 +18528,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 112';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 113';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -18507,4 +18604,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 112 · מראה רך ונקי: אור אחר־צהריים חמים, טיח קרם חלק, בלי גרגר ובלי ריצוד (FXAA, צללים יציבים) · תיקונים באבן יהודה: מעקות ומדרגות בקרסו, כיכרות עם התנגשות וגובה, מדרכות בגובה הנכון, רכבים חונים בלי חפיפה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 113 · גרפיקה וטקסטורות מחדש: אספלט, מדרכות, אבני ריצוף, אדמה, אבני שפה וגגות שטוחים מסריקות אמיתיות בתלת־ממד · דשא, אדמה, חול ואדמה אדומה מתמזגים בלי מעברים חדים · שמש חזקה יותר וצללים חדים · כיכרות עגולות באמת</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

@@ -32,8 +32,8 @@
        float st=(1.0-smoothstep(0.16,0.27,abs(fx-0.5)))*(1.0-smoothstep(0.02,0.36,fy))*(0.55+0.45*sin(fx*157.0+h*6.0))*step(0.35,h);
        float pat=0.5+0.5*sin(q.x*0.83+q.y*1.37+h)*sin(q.x*0.31-q.y*0.57);
        diffuseColor.rgb*=(1.0-${amt}*(0.55*foot+0.35*st))*(0.94+0.08*pat);}`)};m.customProgramCacheKey=()=>k};
-    if(window.__MT0!=='1'){WEATH(N3.n_pl,'n3pl',.2);WEATH(N3.n_st,'n3st',.18);N3.n_pl.envMapIntensity=.95;N3.n_st.envMapIntensity=.85}
-/*@include src/surf.js*/17);SURF.apply(N3.n_st,'sf_st',1,.2);SURF.apply(N3.n_wd,'sf_wd',2,.35)}
+    if(window.__MT0!=='1'){/* v112: WEATH dropped on purpose: SURF (below) replaced its onBeforeCompile anyway, so it never ran */N3.n_pl.envMapIntensity=.95;N3.n_st.envMapIntensity=.85}
+/*@include src/surf.js*/09);SURF.apply(N3.n_st,'sf_st',1,.1);SURF.apply(N3.n_wd,'sf_wd',2,.35)}
   window.__SURF=SURF;
   window.__N3=N3;
 

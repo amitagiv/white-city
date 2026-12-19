@@ -33,7 +33,7 @@
         N3.k_wh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:0,envMapIntensity:.75});
         N3.k_bulb=new THREE.MeshStandardMaterial({color:C('#fff1cf'),emissive:C('#ffc56a'),emissiveIntensity:.3,roughness:.3})}
       if(!N3.k_sg){N3.k_sg=new THREE.MeshStandardMaterial({color:C('#a9bcc4'),roughness:.04,metalness:.25,transparent:true,opacity:.22,envMapIntensity:1.6,depthWrite:false});try{XENV.push(N3.k_sg)}catch(e){}}
-      const Gsg=K('k_sg'),Gw=K('k_wh'),Gs=K('k_slat'),Gp=K('k_shop'),Gd=K('det'),Gr=K('k_rail'),Gl=K('k_lid');
+      const Gsg=K('k_sg'),Gw=K('k_wh'),Gs=K('k_slat'),Gp=K('k_shop'),Gd=K('k_det'),Gr=K('k_rail'),Gl=K('k_lid');
       // ---------- outline: corner-keeping smoothing (the courtyard corners P0..P3 and every corner sharper than ~57° stay sharp),
       //  edge tags: 1 = courtyard edge (P0->P1, P1->P2, P2->P3)
       let Q=P.map(p=>p.slice()),TG=P.map((p,i)=>i<3?1:0),FX=P.map((p,i)=>i<4?1:0);
@@ -114,7 +114,7 @@
         window.__KARF=(x,z,yy)=>{if(x<x0||x>x1||z<z0||z>z1)return -99;
           if(ST){const rx=x-ST.a[0],rz=z-ST.a[1],u=rx*ST.tx+rz*ST.tz,v=rx*ST.nx+rz*ST.nz;
             if(v>ST.V0&&v<ST.V1&&u>ST.u0-.05&&u<ST.uT)return ST.ys0+Math.max(0,(u-ST.u0)/ST.STL)*(Y1-ST.ys0);
-            if(u>=ST.uT&&u<ST.uE&&v>1.0&&v<ST.V1)return Y1}
+            if(u>=ST.uT&&u<ST.uE&&v>1.3&&v<ST.V1&&yy>Y1-1.6)return Y1}
           if(yy>Y1-1.6&&pip(f1r,x,z)&&!pip(g1,x,z))return Y1;return -99}}
       // ---------- the roof slab: chamfered white edge, slat soffit, top, parapet
       const l0=offE(2.7,1.0),l1=offE(3.2,1.45),lt=offE(2.9,1.15),l0i=offE(-1.8,-1.8);
@@ -147,6 +147,7 @@
         for(let u=1;u<L;u+=2)Gd.box(a[0]+tx*u+ix*.05,yP,a[1]+tz*u+iz*.05,.08,y-.75-yP,.08,ry,MET);
         // black bar railing on the gallery edge above (on edge 1 with the banner)
         const yR=y+.02;for(let u=.06;u<L;u+=.13)Gd.box(a[0]+tx*u+ix*.08,yR,a[1]+tz*u+iz*.08,.025,1.0,.025,ry,MET);Gd.box(a[0]+tx*L/2+ix*.08,yR+1.0,a[1]+tz*L/2+iz*.08,L,.05,.06,ry,MET);
+        if(typeof obb==='function')obb(a[0]+tx*L/2+ix*.06,a[1]+tz*L/2+iz*.06,Math.atan2(tz,tx),L/2,.07,yR+1.05,yR-1);
         if(e===1||e===2){const bw=Math.min(L-1,e===1?7.2:9),cv=cvs(1024,128),g=cv.getContext('2d');g.fillStyle='#fbfaf5';g.fillRect(0,0,1024,128);g.strokeStyle='#d9d4c8';g.lineWidth=6;g.strokeRect(3,3,1018,122);
           g.direction='rtl';g.textAlign='center';g.fillStyle='#2e6b2f';g.font='bold 74px Arial';g.fillText('שוק הרצל',380,86);g.fillStyle='#7a6a55';g.font='28px Arial';g.fillText('ירקות · פירות · מעדנייה',380,118);
           const FR=['#d7261e','#f2b01e','#e8721c','#3f8f2e','#9c1f4f','#f4d03f'];let s=3;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let k=0;k<22;k++){g.fillStyle=FR[k%FR.length];g.beginPath();g.arc(650+r()*350,20+r()*90,10+r()*12,0,7);g.fill()}
@@ -157,11 +158,13 @@
       const ox=A0[0]-A3[0],oz=A0[1]-A3[1],LO=Math.hypot(ox,oz),otx=ox/LO,otz=oz/LO;let onx=-otz,onz=otx;{const cx=(A1[0]+A2[0])/2,cz=(A1[1]+A2[1])/2;if((cx-A3[0])*onx+(cz-A3[1])*onz>0){onx=-onx;onz=-onz}} // onx/onz: towards the street
       const SW=2.3,ory=Math.atan2(onx,onz);
       {const yw0=meshY(A3[0]+onx*.6,A3[1]+onz*.6),yw1=meshY(A0[0]+onx*.6,A0[1]+onz*.6),yc=t=>yw0+(yw1-yw0)*t;
-        for(let k=0;k<12;k++){const t0=k/12,t1=(k+1)/12,p0=[A3[0]+ox*t0,A3[1]+oz*t0],p1=[A3[0]+ox*t1,A3[1]+oz*t1];
-          Gd.quad([p1[0],yP,p1[1]],[p0[0],yP,p0[1]],[p0[0],yc(t0)+.45,p0[1]],[p1[0],yc(t1)+.45,p1[1]],-onx,0,-onz,CREAM);
+        const uEnd=LO-SW-.2,uBeg=SW+.2;for(let k=0;k<12;k++){const t0=(uBeg+(uEnd-uBeg)*k/12)/LO,t1=(uBeg+(uEnd-uBeg)*(k+1)/12)/LO,p0=[A3[0]+ox*t0,A3[1]+oz*t0],p1=[A3[0]+ox*t1,A3[1]+oz*t1];
+          Gd.quad([p1[0],yP,p1[1]],[p0[0],yP,p0[1]],[p0[0],yc(t0)+.45,p0[1]],[p1[0],yc(t1)+.45,p1[1]],-onx,0,-onz,CREAM);// v112: Karaso details live in their own batch k_det (in the tile's shared det batch they vanished with it)
           Gd.quad([p0[0]+onx*.3,yc(t0)-.3,p0[1]+onz*.3],[p1[0]+onx*.3,yc(t1)-.3,p1[1]+onz*.3],[p1[0]+onx*.3,yc(t1)+.45,p1[1]+onz*.3],[p0[0]+onx*.3,yc(t0)+.45,p0[1]+onz*.3],onx,0,onz,CREAM);
-          const m_=[(p0[0]+p1[0])/2+onx*.15,(p0[1]+p1[1])/2+onz*.15];Gd.box(m_[0],(yc(t0)+yc(t1))/2+.45,m_[1],LO/12+.02,.08,.42,ory,STONE)}
-        const uEnd=LO-SW-.2,uBeg=SW+.2;for(let u=uBeg;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
+          const m_=[(p0[0]+p1[0])/2+onx*.15,(p0[1]+p1[1])/2+onz*.15];Gd.box(m_[0],(yc(t0)+yc(t1))/2+.45,m_[1],(uEnd-uBeg)/12+.02,.08,.42,ory,STONE)}
+        // v112: end caps of the low wall at both stair gaps
+        for(const u of[uBeg,uEnd]){const t=u/LO,x=A3[0]+ox*t,z=A3[1]+oz*t,sg=u===uBeg?-1:1;Gd.quad([x,yP,z],[x+onx*.3,yP,z+onz*.3],[x+onx*.3,yc(t)+.45,z+onz*.3],[x,yc(t)+.45,z],otx*sg,0,otz*sg,CREAM);Gd.quad([x+onx*.3,yP,z+onz*.3],[x,yP,z],[x,yc(t)+.45,z],[x+onx*.3,yc(t)+.45,z+onz*.3],otx*sg,0,otz*sg,CREAM)}
+        for(let u=uBeg;u<uEnd;u+=.13){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.025,.95,.025,ory,MET)}
         for(let u=uBeg;u<uEnd;u+=1.6){const t=u/LO,x=A3[0]+ox*t+onx*.15,z=A3[1]+oz*t+onz*.15;Gd.box(x,yc(t)+.53,z,.06,1.0,.06,ory,MET)}
         {const t0=uBeg/LO,t1=uEnd/LO,x0=A3[0]+ox*t0+onx*.15,z0=A3[1]+oz*t0+onz*.15,x1=A3[0]+ox*t1+onx*.15,z1=A3[1]+oz*t1+onz*.15;Gd.quad([x0,yc(t0)+1.46,z0],[x1,yc(t1)+1.46,z1],[x1,yc(t1)+1.52,z1],[x0,yc(t0)+1.52,z0],onx,0,onz,MET);
           Gd.quad([x0,yc(t0)+1.52,z0],[x1,yc(t1)+1.52,z1],[x1-onx*.05,yc(t1)+1.52,z1-onz*.05],[x0-onx*.05,yc(t0)+1.52,z0-onz*.05],0,1,0,MET)}
@@ -228,7 +231,9 @@
       {const V=[];for(let j=0;j+1<BULB.length;j++){const p=BULB[j],q=BULB[j+1];if(Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<.9)V.push(p[0],p[1]+.03,p[2],q[0],q[1]+.03,q[2])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x1a1a1a}));ls.userData.ey=1;scene.add(ls)}
       // ---------- walkable courtyard: floor, stair and escalator (groundY hook)
       {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of PIT){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
-        window.__KARGY=(x,z)=>{if(x<x0-1||x>x1+1||z<z0-1||z>z1+1||!pip(PIT,x,z))return null;
+        // v112: the street-level gallery / arcade floor between the outline and the shop glass is at base+.02 (feet used to sink 0.3-0.4 m)
+        let qx0=1e9,qx1=-1e9,qz0=1e9,qz1=-1e9;for(const q of Q){qx0=Math.min(qx0,q[0]);qx1=Math.max(qx1,q[0]);qz0=Math.min(qz0,q[1]);qz1=Math.max(qz1,q[1])}
+        window.__KARGY=(x,z)=>{if(x>qx0&&x<qx1&&z>qz0&&z<qz1&&!pip(PIT,x,z)&&pip(Q,x,z))return y+.02;if(x<x0-1||x>x1+1||z<z0-1||z>z1+1||!pip(PIT,x,z))return null;
           {const rx=x-A0[0],rz=z-A0[1],u=rx*u0x+rz*u0z,v=rx*in0[0]+rz*in0[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
           {const rx=x-A3[0],rz=z-A3[1],u=-(rx*u2x+rz*u2z),v=rx*in2[0]+rz*in2[1];if(v<SW&&u<STL+.05)return ys-Math.max(0,Math.min(STL,u))/STL*(ys-yP)}
           return yP}}

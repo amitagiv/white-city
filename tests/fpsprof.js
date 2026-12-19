@@ -5,9 +5,10 @@ const {chromium}=require('playwright');
 (async()=>{const mode=process.argv[2]||'drive',page=process.argv[3]||'index.html',secs=+(process.argv[4]||8);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:480,height:300}});p.on('pageerror',e=>{if(!/uniform3fv|@@iterator/.test(e.message))console.log('PAGEERR',e.message)});
-await p.goto('http://localhost:8080/'+page+'#test',{waitUntil:'domcontentloaded',timeout:300000});await p.waitForFunction(()=>window.__go,null,{timeout:300000});
-await p.evaluate(m=>{__go(9);const W=__wc;W.exitCar(true);W.game.hour=11;const h=W.player.hum;h.x=-60;h.z=40;h.y=W.groundY(-60,40);
-  if(m==='drive'){const c=W.newCar('sedan',-60,46,0,{keep:true});W.enterCar(c);W.inp.k.KeyW=true}
+await p.goto('http://localhost:8080/'+page+(process.env.EY?'?ey':'')+'#test',{waitUntil:'domcontentloaded',timeout:300000});await p.waitForFunction(()=>window.__go,null,{timeout:300000});
+if(process.env.EY)await p.evaluate(()=>{const R=__EYR.find(r=>r.n==='העצמאות'),q=R.P[Math.floor(R.P.length/2)];window.__EYPROF=q});
+await p.evaluate(m=>{__go(9);const W=__wc;W.exitCar(true);W.game.hour=11;const h=W.player.hum,E=window.__EYPROF,X=E?E[0]:-60,Z=E?E[1]:40;h.x=X;h.z=Z;h.y=W.groundY(X,Z);
+  if(m==='drive'){const c=W.newCar('sedan',X,Z+6,0,{keep:true});W.enterCar(c);W.inp.k.KeyW=true}
   if(m==='fly'){const V=__veh.J0;__veh.enter(V);V.x=0;V.z=0;V.y=300;V.spd=180;W.inp.k.ShiftLeft=true}
   if(m==='walk')W.inp.k.KeyW=true},mode);
 await p.waitForTimeout(6000);

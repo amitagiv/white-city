@@ -94,7 +94,10 @@
         {const k=G.p.length/3,M=6,mr=ri*.28,mh=1.1;for(let j=0;j<=M;j++){const t=j/M,r=mr*(1-t),h=mh*Math.sin(t*PI/2);for(let i=0;i<=N;i++){const a=i/N*PI*2;G.v(cx+Math.cos(a)*r,y+.08+h,cz+Math.sin(a)*r,Math.cos(a)*.5,1,Math.sin(a)*.5,j%2?GR:GR2)}}
           for(let j=0;j<M;j++)for(let i=0;i<N;i++){const A=k+j*(N+1)+i;G.tri(A,A+N+1,A+1);G.tri(A+1,A+N+1,A+N+2)}}
         // sculpture: stone plinth and three tilted steel blades
-        G.box(cx,y+.9,cz,2.4,.6,2.4,PI/4,C('#d3cab8'));const ST=C('#c9ced2');for(let k=0;k<3;k++){const a=k*PI*2/3;G.box(cx+Math.cos(a)*.35,y+1.45,cz+Math.sin(a)*.35,.18,4.2-k*.7,.9,-a,ST)}
+        G.box(cx,y+.9,cz,2.4,.6,2.4,PI/4,C('#d3cab8'));
+        // v112: collision (kerb ring: cars bump, walkers step up; the plinth + blades are solid) and the island ground (lawn + mound) for groundY
+        {const nk=Math.round(2*PI*(ri-.4)/.9);for(let i=0;i<nk;i++){const a=i/nk*PI*2,kx=cx+Math.cos(a)*(ri-.4),kz=cz+Math.sin(a)*(ri-.4);solidCirc(kx,kz,.5,meshY0(kx,kz)+.16)}
+          solidCirc(cx,cz,1.55,y+6);const mr=ri*.28;rbAdd(cx,cz,ri+.15,(x,z,d)=>{if(d<mr)return y+.08+1.1*Math.sin((1-d/mr)*PI/2);return y+.04})}const ST=C('#c9ced2');for(let k=0;k<3;k++){const a=k*PI*2/3;G.box(cx+Math.cos(a)*.35,y+1.45,cz+Math.sin(a)*.35,.18,4.2-k*.7,.9,-a,ST)}
         // the real island has no palms or trees: clear the generic ones
         for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const q=L[i];if(Math.hypot(q[0]-cx,q[1]-cz)<ri+.5)L.splice(i,1)}
         // shrubs and flower rings

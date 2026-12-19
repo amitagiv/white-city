@@ -7,7 +7,7 @@
     //  front is herringbone pavers; green lamp posts with white globes.
     {const b=BL[1104];if(b&&b.strip)try{const T0=performance.now();
       const P=b.P,y=b.base,H=b.h,A=P[1],E=P[2],L=Math.hypot(E[0]-A[0],E[1]-A[1]),tx=(E[0]-A[0])/L,tz=(E[1]-A[1])/L,[nx,nz]=outN(A,E),ry=Math.atan2(nx,nz),ang=Math.atan2(tz,tx);
-      const W=(s,o)=>[A[0]+tx*s+nx*o,A[1]+tz*s+nz*o],K=nm=>tb(b.cx,b.cz,nm),Gd=K('det'),Gp=N3.k_shop?K('k_shop'):Gd,Gs=N3.k_slat?K('k_slat'):Gd,Gv=K('walk');
+      const W=(s,o)=>[A[0]+tx*s+nx*o,A[1]+tz*s+nz*o],K=nm=>tb(b.cx,b.cz,nm),Gd=K('k_det'),Gp=N3.k_shop?K('k_shop'):Gd,Gs=N3.k_slat?K('k_slat'):Gd,Gv=K('walk');
       const CREAM=C('#e7e0d0'),FR=C('#b9bec2'),BLK=C('#1b1c1e'),WOOD=C('#8a5a36'),WOODD=C('#5f3d24'),GRN=C('#2f5a3c'),EXT=[];
       const xe=(g,m,c)=>EXT.push({g,m,c:C(c)});
       // ---------- materials: sign atlas (own cells), roller shutter ribs
@@ -77,8 +77,12 @@
           for(let f=0;f<8;f++)xe(new THREE.BoxGeometry(.13,.015,.85).translate(0,0,.42),TR(x,gy+.85,z,-.45-(f%2)*.3,f*.8,0),'#4a8f3f')}}
       // ---------- גוטלה: wooden deck, slatted fence, timber pergola with strings of bulbs, tables; kiosk hut + artificial grass beyond the end
       const BULB=[];
-      {const s0=25.5,s1=L+1.6,o0=.25,o1=5.2,gyA=Math.max(...[[s0,o1],[s1,o1],[s0,o0],[s1,o0]].map(([s,o])=>{const[x,z]=W(s,o);return meshY(x,z)+.17})),dy=Math.max(gyA+.18,y-.02);
+      // v112: keep the deck, kiosk and grass >= 4.5 m from מרכז קרסו (B1115): they used to run in under its slab and roof
+      const KB=BL[1115],kd=(x,z)=>{if(!KB||!KB.P)return 1e9;const P_=KB.P;if(pip(P_,x,z))return 0;let d=1e18;for(let i=0,n=P_.length;i<n;i++){const a=P_[i],c=P_[(i+1)%n],ex=c[0]-a[0],ez=c[1]-a[1],l2=ex*ex+ez*ez;let t=l2>0?((x-a[0])*ex+(z-a[1])*ez)/l2:0;t=t<0?0:t>1?1:t;const dx=x-a[0]-ex*t,dz=z-a[1]-ez*t;d=Math.min(d,dx*dx+dz*dz)}return Math.sqrt(d)};
+      let sMax=L+9;for(let sq=L-2;sq<=L+9;sq+=.25){let bad=false;for(const oq of[0,1.3,2.8,4.3,5.6]){const[x,z]=W(sq,oq);if(kd(x,z)<4.5){bad=true;break}}if(bad){sMax=sq;break}}
+      {const s0=25.5,s1=Math.max(25.5+3.5,Math.min(L+1.6,sMax-.1)),o0=.25,o1=5.2,gyA=Math.max(...[[s0,o1],[s1,o1],[s0,o0],[s1,o0]].map(([s,o])=>{const[x,z]=W(s,o);return meshY(x,z)+.17})),dy=Math.max(gyA+.18,y-.02);
         {const[x,z]=W((s0+s1)/2,(o0+o1)/2);let gl=1e9;for(const[s,o]of[[s0,o1],[s1,o1],[s0,o0],[s1,o0]]){const[a,c]=W(s,o);gl=Math.min(gl,meshY(a,c)+.1)}Gd.box(x,gl,z,s1-s0,dy-gl-.02,o1-o0,ry,WOODD)}
+        window.__STRIPGY=(x,z)=>{const rx=x-A[0],rz=z-A[1],u=rx*tx+rz*tz,v=rx*nx+rz*nz;return u>s0&&u<s1&&v>o0&&v<o1?dy:null};b.sDeck=[s0,s1,sMax];
         {const q=[W(s0,o0),W(s1,o0),W(s1,o1),W(s0,o1)];Gs.quad(...q.map(([x,z])=>[x,dy,z]),0,1,0,C('#c08a5a'),[o0/1.9,s0/4,o0/1.9,s1/4,o1/1.9,s1/4,o1/1.9,s0/4])}
         // fence: front (gap for the entrance at the middle) and the far end
         const slat=(sA,oA,sB,oB,gap)=>{const n=Math.round(Math.hypot(sB-sA,oB-oA)/.12);for(let k=0;k<=n;k++){const t=k/n,s=sA+(sB-sA)*t,o=oA+(oB-oA)*t;if(gap&&Math.abs(s-gap)<.65)continue;const[x,z]=W(s,o);Gd.box(x,dy,z,.09,1.05,.03,sA===sB?ry+Math.PI/2:ry,k%2?C('#a8774a'):C('#9a6b40'))}
@@ -92,13 +96,13 @@
         for(const[s,o]of[[s0+1.4,2.2],[s0+3.4,2.2],[s0+1.4,4.0],[s0+3.4,4.0]]){if(s>s1-.8)continue;const[x,z]=W(s,o);Gd.box(x,dy+.74,z,.8,.05,.8,ry,C('#8b5e3c'));Gd.box(x,dy,z,.08,.74,.08,ry,C('#2b2b2b'));
           for(const db of[-.62,.62]){const[a,c]=[x+nx*db,z+nz*db];Gd.box(a,dy+.44,c,.4,.05,.4,ry,C('#2f2f2f'));Gd.box(a+nx*Math.sign(db)*.18,dy+.46,c+nz*Math.sign(db)*.18,.4,.45,.04,ry,C('#2f2f2f'))}}
         // kiosk hut + artificial grass + A-frame board
-        {const[x,z]=W(s1+2.4,2.8),gy=meshY(x,z)+.17;Gd.box(x,gy,z,1.7,2.15,1.6,ry,C('#b07a46'));Gd.box(x+nx*.81,gy+.95,z+nz*.81,1.2,.75,.02,ry,C('#2a1d12'));Gd.box(x+nx*.9,gy+.9,z+nz*.9,1.4,.06,.25,ry,C('#c58e55'));
+        if(s1+3.4<=sMax){const[x,z]=W(s1+2.4,2.8),gy=meshY(x,z)+.17;Gd.box(x,gy,z,1.7,2.15,1.6,ry,C('#b07a46'));Gd.box(x+nx*.81,gy+.95,z+nz*.81,1.2,.75,.02,ry,C('#2a1d12'));Gd.box(x+nx*.9,gy+.9,z+nz*.9,1.4,.06,.25,ry,C('#c58e55'));
           for(const sd of[-1,1]){const e0=[x+tx*sd*1.0,z+tz*sd*1.0],q=[[e0[0]+nx*1.0,gy+2.15,e0[1]+nz*1.0],[e0[0]-nx*1.0,gy+2.15,e0[1]-nz*1.0],[x-nx*1.0,gy+2.75,z-nz*1.0],[x+nx*1.0,gy+2.75,z+nz*1.0]];
             Gd.quad(q[0],q[1],q[2],q[3],tx*sd*.7,.7,tz*sd*.7,C('#7a5232'))}
           for(const sd of[-1,1]){const p0=[x+tx*.85+nx*sd*.8,gy+2.15,z+tz*.85+nz*sd*.8],p1=[x-tx*.85+nx*sd*.8,gy+2.15,z-tz*.85+nz*sd*.8],ap=[x+nx*sd*.8,gy+2.72,z+nz*sd*.8];Gd.quad(p0,p1,ap,ap,nx*sd,0,nz*sd,C('#b07a46'))}
           obb(x,z,ang,.9,.85,gy+2.8,gy-1)}
-        {const q=[W(s1+.3,.3),W(s1+5,.3),W(s1+5,1.9),W(s1+.3,1.9)].map(([x,z])=>[x,meshY(x,z)+.2,z]);Gd.quad(q[0],q[1],q[2],q[3],0,1,0,C('#4f8f3a'))}
-        {const[x,z]=W(s1+.9,4.3),gy=meshY(x,z)+.17;Gd.box(x,gy,z,.62,.95,.05,ry+.25,C('#f4f4f2'));Gd.box(x+nx*.03,gy+.15,z+nz*.03,.52,.7,.02,ry+.25,C('#2d4a2b'))}}
+        if(sMax-s1>1){const sg=Math.min(s1+5,sMax),q=[W(s1+.3,.3),W(sg,.3),W(sg,1.9),W(s1+.3,1.9)].map(([x,z])=>[x,meshY(x,z)+.2,z]);Gd.quad(q[0],q[1],q[2],q[3],0,1,0,C('#4f8f3a'))}
+        if(s1+1.4<=sMax){const[x,z]=W(s1+.9,4.3),gy=meshY(x,z)+.17;Gd.box(x,gy,z,.62,.95,.05,ry+.25,C('#f4f4f2'));Gd.box(x+nx*.03,gy+.15,z+nz*.03,.52,.7,.02,ry+.25,C('#2d4a2b'))}}
       // ---------- green lamp posts with white globes along the walk
       for(const s of[2.6,12.2,20.5]){const[x,z]=W(s,4.5),gy=meshY(x,z)+.17;Gd.box(x,gy,z,.12,3.9,.12,ry,GRN);Gd.box(x,gy,z,.24,.5,.24,ry,GRN);Gd.box(x-nx*.3,gy+3.85,z-nz*.3,.06,.06,.7,ry,GRN);BULB.push([x-nx*.62,gy+3.7,z-nz*.62,1]);obb(x,z,ang,.13,.13,gy+4,gy-1)}
       // ---------- collision for the terrace furniture blocks

@@ -16,7 +16,7 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
         sh.fragmentShader=sh.fragmentShader.replace('void main() {',LIB+'void main() {\n float sfH=0.0,sfR=0.0;')
         .replace('#include <map_fragment>',`#include <map_fragment>
       {vec2 q=vUv;vec2 m=q*vec2(3.4,3.05);float fx=fract(q.x),fy=fract(q.y);float hb=sfHa(floor(q));
-       float d=length(vViewPosition);float nearK=1.0-smoothstep(30.0,80.0,d);
+       float d=length(vViewPosition);float nearK=1.0-smoothstep(8.0,20.0,d);
        vec3 col=diffuseColor.rgb;
        // dust + tonal patches + splash zone at the foot + streaks under windows (v73)
        float foot=1.0-smoothstep(0.0,0.9,m.y);
@@ -47,7 +47,7 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
        col*=1.0-0.32*cr;sfH-=0.0015*cr;sfR+=0.15*cr;
        // chips and small holes (anchors, old pipe holes): one per few square metres
        vec2 cc=floor(m*1.6);float ch=sfHa(cc+hb);
-       if(ch>${kind===1?'0.9':'0.94'}){vec2 cp=(cc+0.2+0.6*vec2(sfHa(cc+1.7),sfHa(cc+4.3)))/1.6;float r=0.012+0.035*sfHa(cc+8.1);float dd=length(m-cp)+0.01*sfN(m*60.0);
+       if(ch>${kind===1?'0.9':'0.94'}){vec2 cp=(cc+0.2+0.6*vec2(sfHa(cc+1.7),sfHa(cc+4.3)))/1.6;float r=0.012+0.035*sfHa(cc+8.1);float dd=length(m-cp);
          float hole=1.0-smoothstep(r*0.6,r,dd);float rim=smoothstep(r*0.6,r,dd)*(1.0-smoothstep(r,r*1.6,dd));
          col=mix(col,col*vec3(0.62,0.6,0.56),hole);col*=1.0+0.08*rim;sfH-=0.008*hole*nearK;sfR+=0.15*hole;}
        ${kind===1?`
@@ -59,7 +59,6 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
        sfH+=0.0012*(sfF(m*9.0)-0.5)*nearK;
        `:`
        // plaster: fine stucco grain
-       sfH+=0.0008*(sfF(m*22.0)-0.5)*nearK;
        // v98: plinth / skirting: grey-beige stone or concrete cladding, 0.45-0.6 m, with joints, a little darker at the ground
        {float ph=0.45+0.15*step(0.5,hb);float pb=1.0-smoothstep(ph-0.008,ph,m.y);if(pb>0.0){float bx=m.x+step(0.5,fract(m.y/0.3))*0.2;float jt=max(1.0-smoothstep(0.0,0.012,min(fract(bx/0.4),1.0-fract(bx/0.4))*0.4),step(ph-0.03,m.y));vec3 pc=mix(vec3(0.66,0.63,0.57),vec3(0.75,0.72,0.66),step(0.66,hb))*(0.9+0.18*sfN(m*vec2(2.5,6.0)+hb*7.0))*mix(0.82,1.0,smoothstep(0.0,0.25,m.y));col=mix(col,pc*(1.0-0.3*jt),pb);sfH-=0.003*jt*pb;}}
        `}
@@ -72,9 +71,9 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
        diffuseColor.rgb=col;}`)
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=min(1.0,roughnessFactor+sfR);')
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      {float sfFade=1.0-smoothstep(25.0,60.0,length(vViewPosition));
+      {float sfFade=1.0-smoothstep(4.0,10.0,length(vViewPosition));
        if(sfFade>0.0){vec3 sfSX=dFdx(-vViewPosition),sfSY=dFdy(-vViewPosition);float sfHX=dFdx(sfH)*sfFade,sfHY=dFdy(sfH)*sfFade;
-         vec3 sfR1=cross(sfSY,normal),sfR2=cross(normal,sfSX);float sfDet=dot(sfSX,sfR1);vec3 sfGr=sign(sfDet)*(sfHX*sfR1+sfHY*sfR2);normal=normalize(abs(sfDet)*normal-sfGr*1.5);}}`)};
+         vec3 sfR1=cross(sfSY,normal),sfR2=cross(normal,sfSX);float sfDet=dot(sfSX,sfR1);vec3 sfGr=sign(sfDet)*(sfHX*sfR1+sfHY*sfR2);normal=normalize(abs(sfDet)*normal-sfGr*.5);}}`)};
       m.customProgramCacheKey=()=>key;m.needsUpdate=true}
     return{apply}})();
   if(window.__MT0!=='1'){SURF.apply(N3.n_pl,'sf_pl',0,.

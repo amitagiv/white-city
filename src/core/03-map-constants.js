@@ -45,6 +45,7 @@ function groundY(x,z){
   {const ig=window.__INPGY;if(ig){const r=ig(x,z);if(r!==null)return r}}
   {const mg=window.__MALLGY;if(mg){const r=mg(x,z);if(r!==null)return r}}
   {const kg=window.__KARGY;if(kg){const r=kg(x,z);if(r!==null)return r}}
+  {const sg=window.__STRIPGY;if(sg){const r=sg(x,z);if(r!==null)return r}}
   const ax=Math.abs(x),az=Math.abs(z);
   if(ax<HALF+RH&&az<HALF+RH){
     const u=((x+HALF)%P+P)%P,v=((z+HALF)%P+P)%P;
@@ -53,6 +54,7 @@ function groundY(x,z){
   if(ax<272&&az<272)return .15;
   if(x>286&&x<350&&z>-322&&z<322)return .12;
   {const hy=hwyY(x,z);if(hy!==null)return hy}
+  {const eg=window.__EYGY;if(eg){const r=eg(x,z);if(r!==null)return r}}
   {const yy=EYG.y(x,z);if(yy!==null)return yy}
   {const wy=wildY(x,z);if(wy!==null){if(WLG.mg(x,z)){let m=wy;const ey=eastY(x,z);if(ey!==null&&ey>m)m=ey;const fy=forestY(x,z);if(fy!==null&&fy>m)m=fy;const cy=cityY(x,z);if(cy!==null&&cy>m)m=cy;return m}return wy}}
   {const ey=eastY(x,z);if(ey!==null)return ey}

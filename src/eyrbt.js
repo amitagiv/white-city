@@ -17,7 +17,10 @@
         // v108: rings out to the 6 m terrace edge; a ring vertex that falls on a road or sidewalk is pulled back to the paving edge,
         //  so the terrace ends there in a sharp step (the garden wall / retaining wall stands on that line)
         const DS=[0,.35,.8,1.4,2.2,3.1,4.0,4.6,5.2,5.6,6.0],R=DS.map(d=>d?inset(P,-d):P),G=tb(b.cx,b.cz,'apron'),K=[];
-        const PV=[];for(let k=0;k<DS.length;k++){const row=[],pr=[];for(let i=0;i<n;i++){let q=R[k][i];
+        // v112: at concave corners the offset ring folds back over the house (spikes): a ring vertex closer to the footprint than 60 % of its
+        //  ring distance (or inside it) keeps the previous ring's vertex
+        const pd=(x,z)=>{if(pip(P,x,z))return 0;let d=1e18;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],ex=c[0]-a[0],ez=c[1]-a[1],l2=ex*ex+ez*ez;let t=l2>0?((x-a[0])*ex+(z-a[1])*ez)/l2:0;t=t<0?0:t>1?1:t;const dx=x-a[0]-ex*t,dz=z-a[1]-ez*t;d=Math.min(d,dx*dx+dz*dz)}return Math.sqrt(d)};
+        const PV=[];for(let k=0;k<DS.length;k++){const row=[],pr=[];for(let i=0;i<n;i++){let q=R[k][i];if(k&&pd(q[0],q[1])<DS[k]*.6)q=PV[k-1][i];
             if(k&&(mask(q[0],q[1])&3)){const a=PV[k-1][i];let lo=0,hi=1;for(let it=0;it<6;it++){const m=(lo+hi)/2;if(mask(a[0]+(q[0]-a[0])*m,a[1]+(q[1]-a[1])*m)&3)hi=m;else lo=m}q=[a[0]+(q[0]-a[0])*lo,a[1]+(q[1]-a[1])*lo]}
             pr.push(q);const y=k===DS.length-1?meshY0(q[0],q[1])-.03:k===0?Math.max(top,meshY0(q[0],q[1])-.03):AY(q[0],q[1]);row.push(TV(G,q[0],y,q[1]))}PV.push(pr);K.push(row)}
         for(let k=0;k<DS.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=K[k][i],c=K[k][j],d=K[k+1][j],e=K[k+1][i];upTri(G,a,c,d);upTri(G,a,d,e)}nA++}}
@@ -45,33 +48,36 @@
     const kill=(cx,cz,r0,r1)=>{for(const L of[palms,trees])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[bushes,FLOW])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][2]-cz);if(d>r0&&d<r1)L.splice(i,1)}
       for(const L of[LAMPS,benches])for(let i=L.length-1;i>=0;i--){const d=Math.hypot(L[i][0]-cx,L[i][1]-cz);if(d<r1)L.splice(i,1)}};
-    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY(cx,cz)+.07,N=Math.max(24,Math.round(ri*6)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
+    for(const c of ALL){const rc=c.rs/c.n,w=c.w,cx=c.cx,cz=c.cz,ri=rc-w/2-.25;if(ri<1.2)continue;const y0=meshY0(cx,cz)+.07,AS=(x,z)=>meshY0(x,z)+.07,N=Math.max(24,Math.round(ri*6)),G=tb(cx,cz,'det'),h_=hs(cx*.13,cz*.17);
       const circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
       const ann=(GG,r0,r1,ya,yb,col,cob)=>{const k=GG.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),x0=cx+cs*r0,z0=cz+sn*r0,x1=cx+cs*r1,z1=cz+sn*r1;
-          GG.v(x0,ya,z0,0,1,0,col,cob?x0/1.2:0,cob?z0/1.2:0);GG.v(x1,yb,z1,0,1,0,col,cob?x1/1.2:0,cob?z1/1.2:0)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GG,A,A+1,A+3);upTri(GG,A,A+3,A+2)}};
+          GG.v(x0,AS(x0,z0)+ya-y0,z0,0,1,0,col,cob?x0/1.2:0,cob?z0/1.2:0);GG.v(x1,AS(x1,z1)+yb-y0,z1,0,1,0,col,cob?x1/1.2:0,cob?z1/1.2:0)}for(let i=0;i<N;i++){const A=k+i*2;upTri(GG,A,A+1,A+3);upTri(GG,A,A+3,A+2)}};
       kill(cx,cz,ri-1.2,rc+w/2+1.5);
       // outer kerb: red / white blocks, sloped top
       const big=ri>=6.5,ap=big?Math.min(2,ri*.2):0,rb=ri-ap;
-      for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*(ri-.13),y0+.07,cz+Math.sin(a)*(ri-.13),2*PI*ri/N+.01,.2,.26,-a+PI/2,(Math.floor(i*2*PI*ri/N/1))%2?RED:WHT)}
+      for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(ri-.13),kz=cz+Math.sin(a)*(ri-.13);G.box(kx,meshY0(kx,kz)+.04,kz,2*PI*ri/N+.01,.23,.26,-a+PI/2,(Math.floor(i*2*PI*ri/N/1))%2?RED:WHT)}
       if(big){// truck apron: cobbles, a little lower than the kerb, and a low grey inner kerb
-        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*(rb+.1),y0+.14,cz+Math.sin(a)*(rb+.1),2*PI*rb/N+.01,.2,.2,-a+PI/2,CON)}}
+        ann(tb(cx,cz,'gpath'),rb,ri-.26,y0+.15,y0+.13,h_<.5?COB1:COB2,1);for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2,kx=cx+Math.cos(a)*(rb+.1),kz=cz+Math.sin(a)*(rb+.1);G.box(kx,meshY0(kx,kz)+.08,kz,2*PI*rb/N+.01,.22,.2,-a+PI/2,CON)}}
       // the bed: terrain material (lawn shader) over a painted disc, gently domed, edged by a concrete ring
-      {const bed=rb-(big?.2:.26),Ga=tb(cx,cz,'apron'),M=5,rise=Math.min(.6,.12+bed*.04),k0=Ga.p.length/3;const ctr=TV(Ga,cx,y0+.24+rise,cz);let prev=null;
-        for(let j=1;j<=M;j++){const t=j/M,r=bed*t,yy=y0+.24+rise*Math.cos(t*PI/2),row=[];for(let i=0;i<N;i++){const a=i/N*PI*2;row.push(TV(Ga,cx+Math.cos(a)*r,yy,cz+Math.sin(a)*r))}
+      const rise_=Math.min(.6,.12+(rb-(big?.2:.26))*.04);{const bed=rb-(big?.2:.26),Ga=tb(cx,cz,'apron'),M=5,rise=rise_,k0=Ga.p.length/3;const ctr=TV(Ga,cx,y0+.17+rise,cz);let prev=null;
+        for(let j=1;j<=M;j++){const t=j/M,r=bed*t,yy=.17+rise*Math.cos(t*PI/2),row=[];for(let i=0;i<N;i++){const a=i/N*PI*2,vx=cx+Math.cos(a)*r,vz=cz+Math.sin(a)*r;row.push(TV(Ga,vx,AS(vx,vz)+yy,vz))}
           for(let i=0;i<N;i++){const i2=(i+1)%N;if(!prev)upTri(Ga,ctr,row[i],row[i2]);else{upTri(Ga,prev[i],row[i],row[i2]);upTri(Ga,prev[i],row[i2],prev[i2])}}prev=row}
-        ann(G,bed,bed+.02,y0+.26,y0+.26,CON);{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a);G.v(cx+cs*(bed+.02),y0+.26,cz+sn*(bed+.02),cs,0,sn,CON);G.v(cx+cs*(bed+.02),y0+.05,cz+sn*(bed+.02),cs,0,sn,CON)}for(let i=0;i<N;i++){const A=k+i*2;G.i.push(A,A+1,A+3,A,A+3,A+2)}}
+        ann(G,bed,bed+.02,y0+.19,y0+.19,CON);{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,cs=Math.cos(a),sn=Math.sin(a),vx=cx+cs*(bed+.02),vz=cz+sn*(bed+.02),ya=AS(vx,vz);G.v(vx,ya+.19,vz,cs,0,sn,CON);G.v(vx,ya-.02,vz,cs,0,sn,CON)}for(let i=0;i<N;i++){const A=k+i*2;G.i.push(A,A+1,A+3,A,A+3,A+2)}}
         // paint: lawn, a mulch or gravel ring, a darker centre bed
         const style=h_<.3?0:h_<.55?1:h_<.8?2:3,hasT=trees.some(t=>Math.hypot(t[0]-cx,t[1]-cz)<bed);
         gctx.save();gctx.fillStyle='#5f7f3c';gctx.beginPath();gctx.arc(gx(cx),gz(cz),bed/GRr,0,PI*2);gctx.fill();
         if(bed>3.5){gctx.strokeStyle=style===3?'#cbbfa6':'#5b4331';gctx.lineWidth=Math.max(1,.9/GRr);gctx.beginPath();gctx.arc(gx(cx),gz(cz),bed*.72/GRr,0,PI*2);gctx.stroke()}
         gctx.restore();painted=true;
         // planting
-        const by=y0+.3;
-        if(style===0&&!hasT){palms.push([cx,cz,1.15,by]);if(bed>5)for(let k=0;k<2;k++){const a=h_*20+k*PI;palms.push([cx+Math.cos(a)*bed*.45,cz+Math.sin(a)*bed*.45,.9,by])}}
-        else if(style===1&&!hasT)trees.push([cx,cz,Math.min(1.3,.75+bed*.05)]);
-        else if(style===3){for(let k=0;k<Math.min(7,2+Math.round(bed/2));k++){const a=k*2.4+h_*9,d=bed*(.15+.5*hs(k,cx));G.box(cx+Math.cos(a)*d,by+.15,cz+Math.sin(a)*d,.6+hs(cz,k)*.7,.5,.5+hs(k,cz)*.6,a,C(pk(['#cfc4ad','#bfb39a','#d9cfba'])))}}
-        const nb=Math.round(bed*2.2);for(let i=0;i<nb;i++){const a=i/nb*PI*2+h_;bushes.push([cx+Math.cos(a)*bed*.85,by+.2,cz+Math.sin(a)*bed*.85,.35+hs(i,cz)*.25])}
-        if(style!==3&&bed>3)for(let i=0;i<Math.round(bed*1.6);i++){const a=(i+.5)/Math.round(bed*1.6)*PI*2;FLOW.push([cx+Math.cos(a)*bed*.6,by,cz+Math.sin(a)*bed*.6,.5])}}
+        const by=y0+.3,BY=(x,z)=>AS(x,z)+.17+rise*Math.cos(Math.min(1,Math.hypot(x-cx,z-cz)/bed)*PI/2);
+        if(style===0&&!hasT){palms.push([cx,cz,1.15,BY(cx,cz)]);solidCirc(cx,cz,.28,BY(cx,cz)+6);if(bed>5)for(let k=0;k<2;k++){const a=h_*20+k*PI,px=cx+Math.cos(a)*bed*.45,pz=cz+Math.sin(a)*bed*.45;palms.push([px,pz,.9,BY(px,pz)]);solidCirc(px,pz,.25,BY(px,pz)+6)}}
+        else if(style===1&&!hasT){trees.push([cx,cz,Math.min(1.3,.75+bed*.05)]);solidCirc(cx,cz,.3,BY(cx,cz)+6)}
+        else if(style===3){for(let k=0;k<Math.min(7,2+Math.round(bed/2));k++){const a=k*2.4+h_*9,d=bed*(.15+.5*hs(k,cx)),bx=cx+Math.cos(a)*d,bz=cz+Math.sin(a)*d,bw=.6+hs(cz,k)*.7;solidCirc(bx,bz,bw*.45,BY(bx,bz)+.45);G.box(bx,BY(bx,bz)-.1,bz,bw,.6,.5+hs(k,cz)*.6,a,C(pk(['#cfc4ad','#bfb39a','#d9cfba'])))}}
+        const nb=Math.round(bed*2.2);for(let i=0;i<nb;i++){const a=i/nb*PI*2+h_;const qx=cx+Math.cos(a)*bed*.85,qz=cz+Math.sin(a)*bed*.85;bushes.push([qx,BY(qx,qz)+.2,qz,.35+hs(i,cz)*.25])}
+        if(style!==3&&bed>3)for(let i=0;i<Math.round(bed*1.6);i++){const a=(i+.5)/Math.round(bed*1.6)*PI*2;const qx=cx+Math.cos(a)*bed*.6,qz=cz+Math.sin(a)*bed*.6;FLOW.push([qx,BY(qx,qz),qz,.5])}}
+      // v112: the kerb is a ring of low solids (each 0.09 m over the local asphalt: a car is stopped, a walker steps up), the island is walkable ground
+      {const nk=Math.max(10,Math.round(2*PI*(ri-.45)/.9));for(let i=0;i<nk;i++){const a=i/nk*PI*2,kx=cx+Math.cos(a)*(ri-.45),kz=cz+Math.sin(a)*(ri-.45);const sl=Math.hypot(meshY0(kx+1,kz)-meshY0(kx-1,kz),meshY0(kx,kz+1)-meshY0(kx,kz-1))/2;solidCirc(kx,kz,.5,AS(kx,kz)+.09+sl*1.1)}
+        const bedR=rb-(big?.2:.26);rbAdd(cx,cz,ri,(x,z,d,h0)=>{const a=h0+.07;if(d<bedR)return a+.17+rise_*Math.cos(Math.min(1,d/bedR)*PI/2);if(d<rb)return a+(big?.07:.2);return a+.2})}
       // approaches: roads that end on the ring and lead away from it
       const ringSet=new Set(c.ring),ap_=[];
       for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
@@ -83,9 +89,9 @@
         // splitter island on the wider approaches
         if(R.w>=8){const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.w>=9.5?.85:.5,W1=.15;
           for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}
-          const yy=meshY(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
-              for(let k=0;k<nb;k++){const t0=(k+.5)/nb;Gs.box(a[0]+(b2[0]-a[0])*t0,yy+.07,a[1]+(b2[1]-a[1])*t0,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?RED:WHT)}}
-          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],yy+.16,p[1],0,1,0,SPL);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
+          const yy=meshY0(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
+              for(let k=0;k<nb;k++){const t0=(k+.5)/nb,kx=a[0]+(b2[0]-a[0])*t0,kz=a[1]+(b2[1]-a[1])*t0;Gs.box(kx,meshY0(kx,kz)+.04,kz,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?RED:WHT)}}
+          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
         // the sign post on the sidewalk to the right of the entering lane
         let sx=0,sz=0,ok=false;for(const al of[3,5,7,9])for(let s=hw;s<hw+4&&!ok;s+=.5){const px=ex+dx*al+rx*s,pz=ez+dz*al+rz*s,m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)){sx=px;sz=pz;ok=true}}
         if(ok){const yy=meshY(sx,sz),hw2=.34;for(let k=0;k<10;k++)PG.box(sx,yy+k*.27,sz,.07,k===9?.2:.27,.07,0,k%2?C('#f2f2f2'):C('#1b1b1b'));

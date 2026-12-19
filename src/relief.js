@@ -29,10 +29,10 @@
   float dist=length(vViewPosition);rF=1.-smoothstep(20.,32.,dist);
   if(rF>0.){vec3 V=normalize(vViewPosition);vec3 Vt=vec3(dot(V,rT),dot(V,rB),dot(V,Nn));
    const int NS=12;float ls=1./float(NS);vec2 dUv=Vt.xy/max(Vt.z,.22)*${depth.toFixed(4)}*rUpm*rF*ls;float lh=0.;vec2 cuv=vUv;float hm=1.-texture2D(uRH,cuv).r;
-   for(int i=0;i<NS;i++){if(lh>=hm)break;cuv-=dUv;hm=1.-texture2D(uRH,cuv).r;lh+=ls;}
+   for(int i=0;i<NS;i++){vec2 nuv=cuv-dUv;float nh=1.-texture2D(uRH,nuv).r,go=1.-step(hm,lh);cuv=mix(cuv,nuv,go);hm=mix(hm,nh,go);lh+=ls*go;}
    vec2 prv=cuv+dUv;float af=hm-lh,bf=(1.-texture2D(uRH,prv).r)-lh+ls;float w=af/(af-bf+1e-5);pUv=mix(cuv,prv,clamp(w,0.,1.));}}
  float rH=texture2D(uRH,pUv).r;
- vec4 texelColor=texture2D(map,pUv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(1.,.6+.4*rH,rF);`)
+ vec4 texelColor=texture2D(map,pUv);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(1.,.8+.2*rH,rF);`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  if(rF>0.){float e=1./256.;float hx=texture2D(uRH,pUv+vec2(e,0.)).r-texture2D(uRH,pUv-vec2(e,0.)).r,hy=texture2D(uRH,pUv+vec2(0.,e)).r-texture2D(uRH,pUv-vec2(0.,e)).r;
   float k=${depth.toFixed(4)}*rUpm*128.*rF;normal=normalize(normal-(rT*hx+rB*hy)*k*faceDirection);}`)};

@@ -29,10 +29,10 @@ const AO=(()=>{
         vec3 C=vp(v);float z=-C.z;if(z>150.){gl_FragColor=vec4(1.);return;}
         vec3 l=vp(v-vec2(px.x,0.)),r=vp(v+vec2(px.x,0.)),b=vp(v-vec2(0.,px.y)),t=vp(v+vec2(0.,px.y));
         vec3 dx=abs(r.z-C.z)<abs(C.z-l.z)?r-C:C-l,dy=abs(t.z-C.z)<abs(C.z-b.z)?t-C:C-b;vec3 N=normalize(cross(dx,dy));
-        float rad=min(R*pr.y*.5/z,.12),asp=px.y/px.x,ang=h(gl_FragCoord.xy)*6.2832,a=0.;
+        float rad=min(R*pr.y*.5/z,.12),asp=px.y/px.x,ang=(mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.)+h(floor(gl_FragCoord.xy/4.))*.5)*.3927,a=0.;
         for(int i=0;i<16;i++){float f=(float(i)+.5)/16.;float an=ang+f*43.98;vec2 off=vec2(cos(an)/asp,sin(an))*rad*f;
           vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z)/(vv+.01)*max(0.,1.-vv/(R*R*2.25));}
-        a=clamp(1.-a*.5/16.*R*6.,0.,1.);a=a*a;float fade=smoothstep(150.,90.,z);gl_FragColor=vec4(vec3(mix(1.,a,fade)),1.);}`});
+        a=clamp(1.-a*.5/16.*R*6.,0.,1.);float fade=smoothstep(150.,90.,z);gl_FragColor=vec4(vec3(mix(1.,a,fade)),1.);}`});
     const blM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{aT:{value:null},dir:{value:new THREE.Vector2()}}),
       fragmentShader:`varying vec2 v;${com}uniform sampler2D aT;uniform vec2 dir;
       void main(){float z0=vz(v),s=0.,w=0.;for(int i=-4;i<=4;i++){vec2 u=v+dir*float(i);float zz=vz(u);float ww=exp(-abs(zz-z0)/(z0*.04+.05))*(1.-abs(float(i))/5.);s+=texture2D(aT,u).r*ww;w+=ww;}gl_FragColor=vec4(vec3(s/max(w,1e-4)),1.);}`});
@@ -44,7 +44,7 @@ const AO=(()=>{
         if(o.isPoints||o.isLine||o.isSprite||o.isSkinnedMesh||(Array.isArray(m)?m.some(bad):bad(m)))o.layers.set(1)});
       try{if(typeof CENV!=='undefined'&&CENV.cam)CENV.cam.children.forEach(c=>c.layers.enable(1))}catch(e){}
     }
-    const A={on:true,k:.85,a1,render(){
+    const A={on:true,k:.45,a1,render(){
       const s=renderer.getDrawingBufferSize(new THREE.Vector2()),w=Math.max(2,s.x>>1),h=Math.max(2,s.y>>1);
       if(w!==W||h!==H){W=w;H=h;drt.setSize(w,h);a1.setSize(w,h);a2.setSize(w,h)}
       if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}
@@ -53,7 +53,7 @@ const AO=(()=>{
       const e=camera.projectionMatrix.elements;
       for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
       const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
-      pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1/h);pass(blM,a1);
+      pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1.5/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1.5/h);pass(blM,a1);
     }};
     window.__AO=A;return A;
   }catch(e){console.warn('ao',e);return null}

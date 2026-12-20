@@ -44,6 +44,7 @@ lin = lambda v: np.where(v / 255 <= .04045, v / 255 / 12.92, ((v / 255 + .055) /
 F = 300 / math.tan(math.radians(20)); W, H = 960, 600
 CATS = ['asphalt', 'sidewalk', 'roof_flat', 'roof_tile', 'roof_pv', 'tree', 'pool'] + ['gnd%d' % c for c in range(1, 8)]
 acc = {c: ([], []) for c in CATS}
+tex = {c: ([], []) for c in CATS}; shifts = []; canopy = []; trad = []
 for arg in sys.argv[1:]:
     nm, gx, gz = arg.split(':')[:3]; gx = float(gx); gz = float(gz)
     ox, oz = gx + 1500, gz + 4800
@@ -94,6 +95,32 @@ for arg in sys.argv[1:]:
     er = lambda m, k=2: cv2.erode(m, np.ones((3, 3), np.uint8), iterations=k)
     keep = np.zeros((H, W), bool); keep[20:H - 20, 20:W - 20] = True; keep[0:60, 0:220] = False; keep[H - 210:, W - 230:] = False; keep[:70, W - 360:] = False   # HUD
     masks = {}
+    Lp = PH.astype(np.float32) @ np.array([.3, .59, .11], np.float32); Lg = GM.astype(np.float32) @ np.array([.3, .59, .11], np.float32)
+    HPp = Lp - cv2.GaussianBlur(Lp, (0, 0), 5.5); HPg = Lg - cv2.GaussianBlur(Lg, (0, 0), 5.5)   # detail finer than ~2 m
+    # alignment: phase correlation of gradient images per 160 px tile
+    gp = cv2.magnitude(cv2.Sobel(Lp, cv2.CV_32F, 1, 0), cv2.Sobel(Lp, cv2.CV_32F, 0, 1)); gg = cv2.magnitude(cv2.Sobel(Lg, cv2.CV_32F, 1, 0), cv2.Sobel(Lg, cv2.CV_32F, 0, 1))
+    hn = np.hanning(256)[:, None] * np.hanning(256)[None, :]
+    for ty in range(70, H - 256 - 60, 64):
+        for tx in range(230, W - 256 - 230, 64):
+            (dx, dy), resp = cv2.phaseCorrelate(gp[ty:ty + 256, tx:tx + 256].copy(), gg[ty:ty + 256, tx:tx + 256].copy(), hn.astype(np.float32))
+            if resp > .03: shifts.append((dx * 300 / F, dy * 300 / F, resp))
+    def green(I):
+        I = I.astype(np.int16); r, g_, b = I[..., 0], I[..., 1], I[..., 2]; return (g_ > r + 2) & (g_ > b + 10) & ((r + g_ + b) < 330)
+    canopy.append((green(PH)[keep].mean(), green(GM)[keep].mean()))
+    GP_, GG_ = green(PH), green(GM)
+    for k in range(0, len(TR), 3):
+        x = BX[0] + TR[k] / 10; zz = BX[2] + TR[k + 1] / 10; r = TR[k + 2] / 10
+        if r < 1.8 or abs(x - ox) > hw - 25 or abs(zz - oz) > hh - 25: continue
+        def rad(G, c, ppm_):
+            cx, cy = c; out = None
+            for rr in np.arange(.5, 3.0, .1) * r:
+                n = 24; a = np.linspace(0, 6.283, n, endpoint=False); xs_ = (cx + np.cos(a) * rr * ppm_).astype(int); ys_ = (cy + np.sin(a) * rr * ppm_).astype(int)
+                ok_ = (xs_ >= 0) & (ys_ >= 0) & (xs_ < W) & (ys_ < H)
+                if ok_.sum() < 12: return None
+                if G[ys_[ok_], xs_[ok_]].mean() < .5: return rr
+            return None
+        a_ = rad(GP_, ph(x, zz), ppm); b_ = rad(GG_, gm(x, zz, 6), gpm * 300 / 294)
+        if a_ and b_: trad.append((r, a_, b_))
     masks['asphalt'] = (er(mk(ra, ph), 3), er(mk(ra, gm), 3))
     masks['sidewalk'] = (er(mk(sw, ph), 1), er(mk(sw, gm), 1))
     for k in bset:
@@ -118,7 +145,9 @@ for arg in sys.argv[1:]:
     for c in range(1, 8): m = (er((CL == c).astype(np.uint8), 2).astype(bool) & ~other).astype(np.uint8); masks['gnd%d' % c] = (m, m)
     for k, (mp, mg) in masks.items():
         mp = mp.astype(bool) & keep; mg = mg.astype(bool) & keep
-        if mp.sum() > 30 and mg.sum() > 30: acc[k][0].append(PH[mp]); acc[k][1].append(GM[mg])
+        if mp.sum() > 30 and mg.sum() > 30:
+            acc[k][0].append(PH[mp]); acc[k][1].append(GM[mg])
+            tex[k][0].append(HPp[mp]); tex[k][1].append(HPg[mg])
     if nm == sys.argv[1].split(':')[0]:
         dbg = GM.copy(); dbg[masks['asphalt'][1].astype(bool)] = (255, 0, 0); dbg[masks['roof_flat'][1].astype(bool)] = (0, 255, 255); dbg[masks['tree'][1].astype(bool)] = (0, 255, 0); dbg[masks['sidewalk'][1].astype(bool)] = (255, 0, 255)
         dp = PH.copy(); dp[masks['asphalt'][0].astype(bool)] = (255, 0, 0); dp[masks['roof_flat'][0].astype(bool)] = (0, 255, 255); dp[masks['tree'][0].astype(bool)] = (0, 255, 0); dp[masks['sidewalk'][0].astype(bool)] = (255, 0, 255)
@@ -130,4 +159,14 @@ for k in CATS:
     p = np.median(np.vstack(acc[k][0]), 0); q = np.median(np.vstack(acc[k][1]), 0); n = sum(len(v) for v in acc[k][0])
     r = lin(p) / np.maximum(lin(q), 1e-4); res[k] = [p.tolist(), q.tolist(), r.tolist()]
     print('%-10s %6d  %-15s %-15s %s' % (k, n, p.astype(int), q.astype(int), np.round(r, 2)))
+print('\ntexture (std of detail < 2 m, luminance):')
+for k in CATS:
+    if not tex[k][0]: continue
+    a = np.std(np.concatenate(tex[k][0])); b = np.std(np.concatenate(tex[k][1])); res.setdefault(k, []).append([float(a), float(b)])
+    print('%-10s photo %5.1f  game %5.1f  ratio %.2f' % (k, a, b, a / max(b, 1e-3)))
+S = np.array(shifts)
+if len(S): print('\nalignment game->photo (m), %d tiles: median dx %.2f dz %.2f, |d| median %.2f, p90 %.2f' % (len(S), np.median(S[:, 0]), np.median(S[:, 1]), np.median(np.hypot(S[:, 0], S[:, 1])), np.percentile(np.hypot(S[:, 0], S[:, 1]), 90)))
+T_ = np.array(trad)
+if len(T_): print('tree crown radius: data r median %.2f, photo %.2f, game %.2f m, game/photo median %.2f (n=%d)' % (np.median(T_[:, 0]), np.median(T_[:, 1]), np.median(T_[:, 2]), np.median(T_[:, 2] / T_[:, 1]), len(T_)))
+print('canopy cover photo/game per shot:', ' '.join('%.3f/%.3f' % c for c in canopy))
 json.dump(res, open(SP + 'colcal.json', 'w'))

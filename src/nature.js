@@ -112,7 +112,7 @@ function addTrees(list){
     CRN=new THREE.InstancedMesh(g,m,Math.min(TR_.length,24000));CRN.count=0;CRN.frustumCulled=false;CRN.castShadow=false;CRN.receiveShadow=true;CRN.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     {const c=new THREE.Color();for(let i=0;i<CRN.instanceMatrix.count;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;c.setRGB(.82+.3*h,.86+.22*h,.8+.2*((h*7)%1));CRN.setColorAt(i,c)}}
     scene.add(CRN);
-    for(let vi=0;vi<TV.length;vi++){const G=TV[vi];if(!G){CRNV[vi]=new THREE.Matrix4();continue}const bb=new THREE.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).multiplyScalar(.42);
+    for(let vi=0;vi<TV.length;vi++){const G=TV[vi];if(!G){CRNV[vi]=new THREE.Matrix4();continue}const bb=new THREE.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).multiply(new THREE.Vector3(.31,.38,.31));
       CRNV[vi]=new THREE.Matrix4().compose(c,new THREE.Quaternion(),sz)}window.__CRN=CRN}}catch(e){console.error('crowns',e)}
 }
 const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
@@ -126,7 +126,7 @@ function treesFrame(){
   nearTrees.length=0;
   for(const t of TR_){const d=Math.hypot(t.x-cx,t.z-cz);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
-    if(d>62&&!FR.intersectsSphere(SP))continue;
+    if(d>62&&!window.__cam&&!FR.intersectsSphere(SP))continue;
     if(d>560)continue;if(window.__LITE&&d>300)continue;const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
     if(li===2&&CRN){if(!t.cm){const q=CRNV[t.v];t.cm=new THREE.Matrix4().multiplyMatrices(t.m,q)}if(CRN.count<CRN.instanceMatrix.count)CRN.setMatrixAt(CRN.count++,t.cm);L.b.setMatrixAt(L.b.count++,t.m);continue}
     L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}

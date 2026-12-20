@@ -13,13 +13,15 @@
     Promise.all([ld('t_lawn_diff.jpg',1),ld('t_leaf_diff.jpg',1),ld('t_sand_diff.jpg',1),ld('t_red_diff.jpg',1),ld('dirt_diff.jpg',1),ld('t_lawn_nor.jpg'),ld('dirt_nor.jpg')]).then(T=>{
       if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
       const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
-      terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
-        s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
+      terrMat.extensions=Object.assign(terrMat.extensions||{},{derivatives:true});terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
+        s.uniforms.uEYN=(window.__EYTN=window.__EYTN||{value:__EYCAL.tn.slice()});s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
         s.vertexShader='varying vec3 vEyW;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvEyW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
+        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform float uEYN[6];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
 const mat2 tRo=mat2(.8,-.6,.6,.8);
 float tN(vec2 p){return texture2D(tDet,p).r;}
 float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+float eyH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH(i),eyH(i+vec2(1.,0.)),f.x),mix(eyH(i+vec2(0.,1.)),eyH(i+vec2(1.,1.)),f.x),f.y)-.5;}
 `+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(uKH[0].xy,vEyW.xz)<uKH[0].z&&dot(uKH[1].xy,vEyW.xz)<uKH[1].z&&dot(uKH[2].xy,vEyW.xz)<uKH[2].z&&dot(uKH[3].xy,vEyW.xz)<uKH[3].z)discard;')
         .replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 base=diffuseColor.rgb;vec2 w=vEyW.xz;float camD=distance(cameraPosition,vEyW);float near=1.-smoothstep(90.,520.,camD)*.75;
@@ -43,6 +45,7 @@ float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
  vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*uEYK[0];
  col=mix(col,col*vec3(1.1,1.02,.8),ring*.6*(1.-bare));
  col*=mix(.93,1.07,tN(w*.043));
+ {float na=Wq.x*uEYN[1]+Wq.y*uEYN[2]+Wq.z*uEYN[3]+Wq.w*uEYN[4]+Wq5*uEYN[5];vec2 fw=fwidth(w);float px=max(fw.x,fw.y);col*=max(.2,1.+na*(eyVN(w*.55)*.55*smoothstep(1.4,.5,px)+eyVN(tRo*w*1.3+7.1)*.45*smoothstep(.6,.2,px)+eyVN(w*3.1+3.3)*.3*smoothstep(.25,.08,px)));}
  diffuseColor.rgb=col;}`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;

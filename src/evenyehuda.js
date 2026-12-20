@@ -895,6 +895,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
         Pp.box(x-ux*1.6,y,z-uz*1.6,.12,3,.12,0,C('#9aa0a3'));Pp.box(x+ux*1.6,y,z+uz*1.6,.12,3,.12,0,C('#9aa0a3'));const h=y+1.6;G.quad([x+ux*2,h,z+uz*2],[x-ux*2,h,z-uz*2],[x-ux*2,h+2,z-uz*2],[x+ux*2,h+2,z+uz*2],-uz,0,ux,WHITE,[1,0,0,0,0,1,1,1]);solidCirc(x,z,.5,4)}}
     if(G.p.length){scene.add(new THREE.Mesh(G.geo(),M));const m=new THREE.Mesh(Pp.geo(),metMat);m.castShadow=true;scene.add(m)}}
   // ---------------------------------------------------------------- turn tile batches into meshes
+  setTimeout(()=>{try{window.__EYMATS=MATS}catch(e){}},0);
   const MATS={apron:terrMat,asph:new THREE.MeshStandardMaterial({map:asphT,roughness:.9,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
     dirt:new THREE.MeshStandardMaterial({map:dirtT,roughness:.97,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),
     gpath:new THREE.MeshStandardMaterial({map:paverT,vertexColors:true,roughness:.85,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),paver:new THREE.MeshStandardMaterial({map:brickT,roughness:.85,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),

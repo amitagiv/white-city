@@ -8,12 +8,7 @@
     if(!BUS.length)return null;window.__EYBS=BUS;
     // place each shelter on its real sidewalk: exact point-in-polygon on the road (RA) and sidewalk (SWp) polygons, probed outward from the
     //  road axis: the roof's front edge 0.45 m behind the kerb, the back wall inside the sidewalk's outer edge when it is wide enough
-    {const rings=[],G=new Map(),key=(i,j)=>i*100003+j;let pid=0;
-      const addP=(polys,bit)=>{for(const P of polys){const id=pid++;for(const r of P){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of r){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}
-        const o={x0,x1,z0,z1,r,id,bit};for(let i=Math.floor(x0/32);i<=Math.floor(x1/32);i++)for(let j=Math.floor(z0/32);j<=Math.floor(z1/32);j++){const k=key(i,j);if(!G.has(k))G.set(k,[]);G.get(k).push(o)}}}};
-      addP(RA,1);addP(SWp,2);
-      const inR=(r,x,z)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-      const at=(x,z)=>{const L=G.get(key(Math.floor(x/32),Math.floor(z/32)));if(!L)return mask(x,z)&3;const par=new Map();for(const o of L){if(x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;if(inR(o.r,x,z))par.set(o.id,(par.get(o.id)||0)^o.bit)}let m=0;for(const v of par.values())m|=v;return m};
+    {const at=paveAt;
       for(const q of BUS){if(q.length<10)continue;const rx=q[5],rz=q[6],nx=q[7],nz=q[8];let kb=-1,ou=-1;
         let ss=-1;for(let d=Math.max(1,q[9]/2-2.5);d<q[9]/2+10;d+=.1){const m=at(rx+nx*d,rz+nz*d);if(kb<0){if(!(m&1))kb=d}else if(ss<0){if(m&2)ss=d;else if(d>kb+1.6)break}else if(!(m&2)||(mask(rx+nx*d,rz+nz*d)&4)){ou=d;break}}
         if(kb<0)continue;if(ss<0)ou=kb;else if(ou<0)ou=kb+3;const sw=ou-kb;let o=sw>0?kb+Math.max(1.05,Math.min(sw-.95,2.1)):kb+1.55;

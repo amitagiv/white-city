@@ -22,7 +22,7 @@
         const pd=(x,z)=>{if(pip(P,x,z))return 0;let d=1e18;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],ex=c[0]-a[0],ez=c[1]-a[1],l2=ex*ex+ez*ez;let t=l2>0?((x-a[0])*ex+(z-a[1])*ez)/l2:0;t=t<0?0:t>1?1:t;const dx=x-a[0]-ex*t,dz=z-a[1]-ez*t;d=Math.min(d,dx*dx+dz*dz)}return Math.sqrt(d)};
         const PV=[];for(let k=0;k<DS.length;k++){const row=[],pr=[];for(let i=0;i<n;i++){let q=R[k][i];if(k&&pd(q[0],q[1])<DS[k]*.6)q=PV[k-1][i];
             if(k&&(mask(q[0],q[1])&3)){const a=PV[k-1][i];let lo=0,hi=1;for(let it=0;it<6;it++){const m=(lo+hi)/2;if(mask(a[0]+(q[0]-a[0])*m,a[1]+(q[1]-a[1])*m)&3)hi=m;else lo=m}q=[a[0]+(q[0]-a[0])*lo,a[1]+(q[1]-a[1])*lo]}
-            pr.push(q);const y=k===DS.length-1?meshY0(q[0],q[1])-.03:k===0?Math.max(top,meshY0(q[0],q[1])-.03):AY(q[0],q[1]);row.push(TV(G,q[0],y,q[1]))}PV.push(pr);K.push(row)}
+            pr.push(q);const y=k===DS.length-1?meshY0(q[0],q[1])-.03:k===0?Math.max(AY(R[1][i][0],R[1][i][1]),meshY0(q[0],q[1])-.03):AY(q[0],q[1]);row.push(TV(G,q[0],y,q[1]))}PV.push(pr);K.push(row)}
         for(let k=0;k<DS.length-1;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=K[k][i],c=K[k][j],d=K[k+1][j],e=K[k+1][i];upTri(G,a,c,d);upTri(G,a,d,e)}nA++}}
     // ---------- roundabouts
     const fit=P=>{const n=P.length;let mx=0,mz=0;for(const q of P){mx+=q[0];mz+=q[1]}mx/=n;mz/=n;let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;

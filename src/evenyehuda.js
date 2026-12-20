@@ -68,6 +68,13 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const RG=new Map(),rk=(x,z)=>Math.floor(x/30)*100000+Math.floor(z/30);
   ROADS.forEach((R,ri)=>{for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=L;s+=15){const x=a[0]+(b[0]-a[0])*s/L,z=a[1]+(b[1]-a[1])*s/L,k=rk(x,z);if(!RG.has(k))RG.set(k,new Set());RG.get(k).add(ri)}}});
   function segD(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=((px-a[0])*dx+(pz-a[1])*dz)/l2;t=t<0?0:t>1?1:t;const x=a[0]+dx*t,z=a[1]+dz*t;return[Math.hypot(px-x,pz-z),x,z,dx,dz]}
+  // v128: exact paving test on the real polygons (the 2 m mask is too coarse for kerb-to-kerb work): bit 1 asphalt (RA), bit 2 sidewalk (SWp);
+  //  even-odd per polygon over the rings whose bbox holds the point (32 m grid, built on first use)
+  let PVG=null;const paveAt=(x,z)=>{if(!PVG){PVG=new Map();let pid=0;const addP=(polys,bit)=>{for(const P of polys){const id=pid++;for(const r of P){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of r){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}
+        const o={x0,x1,z0,z1,r,id,bit};for(let i=Math.floor(x0/32);i<=Math.floor(x1/32);i++)for(let j=Math.floor(z0/32);j<=Math.floor(z1/32);j++){const k=i*100003+j;let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}}};addP(RA,1);addP(SWp,2)}
+    const L=PVG.get(Math.floor(x/32)*100003+Math.floor(z/32));if(!L)return mask(x,z)&3;let m=0,acc=0,last=-1;const par={};
+    for(const o of L){if(x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;const r=o.r;let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)par[o.id]=(par[o.id]||0)^o.bit}
+    for(const k in par)m|=par[k];return m};
   function nearRoad(x,z,maxd,filt){let best=null,bd=maxd;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(!S)continue;for(const ri of S){const R=ROADS[ri];if(filt&&!filt(R))continue;for(let i=0;i<R.P.length-1;i++){const q=segD(x,z,R.P[i],R.P[i+1]);if(q[0]<bd){bd=q[0];best={R,d:q[0],x:q[1],z:q[2],dx:q[3],dz:q[4]}}}}}return best}
   // ---------------------------------------------------------------- textures
   const noiseC=(N,cols,freq,oct,dots)=>{const n=WILD.fbmT(N,oct||5,freq||6),c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,cs=cols.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
@@ -415,9 +422,17 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     //  every junction approach); same zebra build as before, spanning the real asphalt
     const zebra=(cx,cz,dx,dz,sL,sR)=>{for(let s=-sL+.6;s<sR-.4;s+=1){const x=cx-dz*s,z=cz+dx*s;const G=tb(x,z,'mark'),hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
           G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}};
-    if(typeof EYMK!=='undefined'){for(const q of EYMK.X){const cx=B[0]+q[0]/10,cz=B[2]+q[1]/10;let dx=q[2]/1000,dz=q[3]/1000;{const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
-        if(!(mask(cx,cz)&1)||XW.some(p=>Math.abs(p[0]-cx)<5&&Math.abs(p[1]-cz)<5))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<3)continue;
-        XW.push([cx,cz]);nZ++;zebra(cx,cz,dx,dz,sL,sR)}}
+    // v128: each photo crossing is snapped onto its road: centred on the axis, stripes parallel to the road (the photo direction was often
+    //  skewed), spanning the real asphalt kerb to kerb (exact polygons, capped at the road's half width + 1.5 m so it never runs on into a
+    //  side street), every stripe fully on asphalt, 0.5 m stripes / 0.5 m gaps centred between the kerbs, no crossing within 8 m of another
+    const zebra2=(cx,cz,dx,dz,eL,eR)=>{const W=eL+eR-.6,n=Math.max(1,Math.floor((W+.5)/1)),s0=-eL+.3+(W-(n*1-.5))/2+.25;let k=0;
+      for(let i=0;i<n;i++){const s=s0+i,x=cx-dz*s,z=cz+dx*s,hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5;let ok=true;for(const c of[[-1,-1],[1,-1],[1,1],[-1,1]])if(!(paveAt(x+hx*c[0]+ax*c[1],z+hz*c[0]+az*c[1])&1)){ok=false;break}if(!ok)continue;
+        const G=tb(x,z,'mark'),Y=(px,pz)=>[px,meshY0(px,pz)+.105,pz];G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_);k++}return k};
+    if(typeof EYMK!=='undefined'){for(const q of EYMK.X){const px=B[0]+q[0]/10,pz=B[2]+q[1]/10;const r=nearRoad(px,pz,9,R=>DRIVE.has(R.cls)&&R.cls!=='service');if(!r)continue;
+        let dx=r.dx,dz=r.dz;{const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}const cx=r.x,cz=r.z,hw=r.R.w/2;
+        if(XW.some(p=>Math.abs(p[0]-cx)<8&&Math.abs(p[1]-cz)<8&&Math.hypot(p[0]-cx,p[1]-cz)<8))continue;
+        let eL=0,eR=0;while(eL<hw+1.5&&(paveAt(cx+dz*(eL+.1),cz-dx*(eL+.1))&1))eL+=.1;while(eR<hw+1.5&&(paveAt(cx-dz*(eR+.1),cz+dx*(eR+.1))&1))eR+=.1;if(eL+eR<3.5)continue;
+        if(zebra2(cx,cz,dx,dz,eL,eR)>=3){XW.push([cx,cz]);nZ++}}}
     else for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
       if(!L.some(q=>q.R.w>=10||MAINC.has(q.R.cls)))continue;
       for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);

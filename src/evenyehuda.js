@@ -128,7 +128,9 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     for(let k=0;k<n;k++){const y0=Math.round(k*ph+5),y1=Math.round(k*ph+ph-6);for(let y=y0;y<y1;y++){const e=y===y0?1.12:y>=y1-3?.72:1;for(let x=0;x<W;x++){const i=(y*W+x)*4,l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/mL,v=Math.min(255,236*Math.pow(l,1.15)*e);P[i]=P[i+1]=P[i+2]=v;P[i+3]=255}}}
     g.putImageData(O,0,0);slatMat.map.needsUpdate=true;slatMat.userData.depth.map.needsUpdate=true}catch(e){}};im.src=(window.__MODEL_BASE||'')+'tex/ey/slat3_diff.jpg'}
   // fake round 'panel' for railings and slats: a double-sided quad along a line, texture height = panel height, uw = metres per texture tile
-  function panel(L,x0,z0,x1,z1,y0,h,col,uw){const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
+/*@include src/eyfence3d.js*/
+  // v126: railings and slat fences are real 3D modules now (FEN3); the old alpha quad stays only as the fallback when FEN3 is off
+  function panel(L,x0,z0,x1,z1,y0,h,col,uw){if(FEN3){FEN3.add(L,x0,z0,x1,z1,y0,h,col);return}const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
   // facade tiles: one bay (3.4 m) x one floor (3.05 m); vertex colours tint the plaster
   function facade(kind){const W=256,H=256,c=cvs(W,H),g=c.getContext('2d');
     const base=kind==='stone'?['#d9cdb3','#e3d8c0','#cfc2a6']:kind==='ind'?['#c9ccce','#d6d8d9','#bfc3c6']:['#f4f2ee','#fbfaf7','#ecebe6'];
@@ -574,15 +576,19 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       // v95 (bus video): tall sand block wall, fieldstone base with white plaster top, white slats on stone, construction hoarding, green shade-cloth fence, black steel fence on a white plinth, brick wall with rail
       {w:'P',h:1.75,cap:1,col:'#d6c29c'},{w:'S',h:.85,cap:0,up:.85,col:'#b49a76'},{w:'S',h:.5,slat:1.2,rcol:'#f1f1ec'},{w:'P',h:2.3,col:'#e6e7e3',hoard:1},{w:'P',h:.12,slat:1.75,rcol:'#2f8a42'},{w:'P',h:.6,cap:1,rail:1.3,col:'#f2f1ec',rcol:'#1e2022'},{w:'P',h:.7,cap:1,rail:.9,col:'#9c4f39',rcol:'#3a3e42'},
       // v108 (walk video): stepped grey concrete-block retaining wall with planting on the ledges and a steel railing on top
-      {w:'S',h:.45,terr:1,rail:1.0,col:'#a9a59b',rcol:'#c9ccce'}];
+      {w:'S',h:.45,terr:1,rail:1.0,col:'#a9a59b',rcol:'#c9ccce'},
+      // v126: fences where a fence belongs (rear plots on open land, yards): galvanised / green welded mesh on a low kerb, dark bar fence on a low kerb
+      {w:'S',h:.25,cap:1,mesh:1.55,rcol:'#8e989c'},{w:'S',h:.25,cap:1,mesh:1.45,rcol:'#3f5a48'},{w:'S',h:.3,cap:1,rail:1.35,rcol:'#2b2f32'}];
     const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c'].map(C),ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
     const STEP=LITE?3.2:2.2;let nW=0,nKV=0,nRW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
 /*@include src/eylotw.js*/
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
-      for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;
+      for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0,lastE=null;
+        // v126: a post / pillar where a fenced run ends, so railings and slats never stop in mid-air
+        const capEnd=()=>{if(!lastE)return;const[ex,ez,ey,T,c,ry,ys]=lastE;lastE=null;const top=T.h+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);if(T.slat){tb(ex,ez,'gwS').box(ex,ys-.3,ez,.4,top+.12+ey-ys+.3,.4,ry,STC[1]);tb(ex,ez,'gwS').box(ex,ey+top+.12,ez,.48,.08,.48,ry,STC[1])}else if(T.rail||T.mesh)tb(ex,ez,'det').box(ex,ey,ez,.07,top,.07,ry,c)};
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
           for(let t=STEP/2;t<L;t+=STEP){let o_=R.w/2-1;{const bx=a[0]+dx*t,bz=a[1]+dz*t;while(o_<R.w/2+7&&(mask(bx+nx*o_,bz+nz*o_)&3))o_+=.25;o_=o_>=R.w/2+7?off:o_+.18}const x=a[0]+dx*t+nx*o_,z=a[1]+dz*t+nz*o_;
-            if(lotNear(x,z)){run=-1;continue}// v123: this stretch belongs to a plot wall
+            if(lotNear(x,z)){capEnd();run=-1;continue}// v123: this stretch belongs to a plot wall
             let ok=!(mask(x,z)&13)&&!(mask(x-nx*.6,z-nz*.6)&1)&&!(mask(x+nx*.8,z+nz*.8)&9);const lf=ok?kvLab(x,z,dx,dz):null,frc=FORCE.has(lf);if(!frc)ok=ok&&inTown(x,z);
             const nb_=ok&&!frc?nearB(x+nx*6,z+nz*6,16):null;if(ok&&!frc&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'||nb_.k==='commercial'||EYBIZB.has(nb_.i)))ok=false;
             const gate=ok&&gateDoor(x,z,dx,dz,nx,nz);if(gate)(window.__EYGATE=window.__EYGATE||[]).push(x,z);
@@ -591,15 +597,15 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
                 {const ys2=meshY0(x-nx*.35,z-nz*.35)+.02,yl2=meshY(x+nx*.6,z+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(x+nx*.6,z+nz*.6)&3)){const n=Math.min(6,Math.ceil(dh/.17)),rs=dh/n,ry0=Math.atan2(nx,nz);for(let k=0;k<n;k++)G.box(x-nx*(k*.3-.15),ys2-.2,z-nz*(k*.3-.15),2*h2-.1,dh-k*rs+.2,.3,ry0,STC[1])}}// v108: steps up from the sidewalk into a raised garden
                 {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
                 for(const s of[-1,1])obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1);{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
-            const lab=ok?kvLab(x,z,dx,dz):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab])run=-1;
-            if(!ok){run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
+            const lab=ok?kvLab(x,z,dx,dz):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab]){capEnd();run=-1}
+            if(!ok){capEnd();run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
               if(!(mask(x,z)&13)&&inTown(x,z)){const ys=meshY0(x-nx*.35,z-nz*.35)+.02,yl=meshY(x+nx*.6,z+nz*.6);if(yl-ys>.2&&!(mask(x+nx*.6,z+nz*.6)&3)){const ry0=Math.atan2(nx,nz);tb(x,z,'gwS').box(x+nx*.1,ys-.3,z+nz*.1,STEP+.05,yl-ys+.38,.3,ry0,STC[1]);obb(x+nx*.1,z+nz*.1,Math.atan2(dz,dx),STEP/2+.03,.15,yl+.08,ys-1);nRW++}}
               continue}
             if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=lab?GTC[lab]:Math.floor(hh*NGT0);if(lab)nKV++;const h2=hs(Math.round(z/9),Math.round(x/5));cW=GT[typ].col?C(GT[typ].col):PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].rcol?C(GT[typ].rcol):GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
             // v108: sidewalk level ys and garden level yl; where the garden terrace is higher the wall retains it (its foot on the sidewalk, the fence on the garden level)
             const ys=meshY0(x-nx*.35,z-nz*.35)+.15,yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15,up_=yl>ys+.1,y=up_?yl:ys,bot=Math.min(ys,yl)-.3;
             const T=GT[typ],ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
-            {const top=T.hedge===2?y+1.3:y+T.h+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||0);obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,bot-1)}
+            {const top=T.hedge===2?y+1.3:y+T.h+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,bot-1)}
             if(T.hedge===2&&up_){tb(x,z,'gwS').box(x-nx*.3,bot,z-nz*.3,STEP+.05,yl-bot+.05,.3,ry,cS)}
             if(T.terr){const nt=Math.max(2,Math.min(5,Math.round((yl-ys+.9)/.48))),th=(yl-ys+.45)/nt,TG_=tb(x,z,'gwS');
               for(let k=0;k<nt;k++){const o=k*.34,yt=ys-.15+(k+1)*th;TG_.box(x+nx*(o+.2),bot,z+nz*(o+.2),STEP+.04,yt-bot,.42,ry,k%2?C('#a29d93'):cW);
@@ -611,10 +617,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
             if(T.cap)tb(x,z,'gwS').box(x,y+T.h,z,STEP+.06,.07,.32,ry,STC[1]);
             // pillars every third bay on the masonry walls
             if(seg%3===1&&(T.cap||T.slat)){const ph=T.h+(T.rail||T.slat||0)+.12,px=x-dx*STEP/2,pz=z-dz*STEP/2;tb(px,pz,T.w==='S'||T.slat?'gwS':'gwP').box(px,bot,pz,.4,ph+y-bot,.4,ry,T.w==='S'?cS:cW);tb(px,pz,'gwS').box(px,y+ph,pz,.48,.08,.48,ry,STC[1])}
-            if(T.rail){const yb=y+T.h+(T.cap?.07:0);panel('rail',x0,z0,x1,z1,yb,T.rail,cR,1.2);if(seg%3!==1)tb(x,z,'det').box(x-dx*STEP/2,yb,z-dz*STEP/2,.06,T.rail,.06,ry,cR)}
+            if(T.rail){const yb=y+T.h+(T.cap?.07:0);panel('rail',x0,z0,x1,z1,yb,T.rail,cR,1.2);if(seg%3!==1||!T.cap)tb(x,z,'det').box(x-dx*STEP/2,yb,z-dz*STEP/2,.06,T.rail,.06,ry,cR)}
             if(T.slat){const yb=y+T.h;panel('slat',x0,z0,x1,z1,yb,T.slat,cR,2.4)}
+            if(T.mesh){const yb=y+T.h+(T.cap?.07:0);panel('mesh',x0,z0,x1,z1,yb,T.mesh,cR,2);tb(x,z,'det').box(x0,yb-.05,z0,.06,T.mesh+.05,.06,ry,cR)}
+            if(T.rail||T.slat||T.mesh)lastE=[x1,z1,y,T,cR,ry,ys];else lastE=null;
             if(T.hedge){if(HB)HQW.push([x+nx*.45,y+T.h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+T.h,z+nz*.4,STEP+.05,.5,.5,ry,C('#ffffff'))}
-            nW++}}}}
+            nW++}}capEnd()}}
     console.log('EY walls',nW,'photo runs',nKV,'retaining',nRW)}
   // ---------------------------------------------------------------- schools, parks, playgrounds, courts, pools, cemetery, forests
   const TREES=[],PALMS=[],BUSH=[],BENCH=[],LAMPS=[],ORCH=[],STONES=[],FLOW=[];
@@ -628,12 +636,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   function scatter(P,dens,fn,maxN){const[x0,x1,z0,z1]=bbox(P),A=polyArea(P),n=Math.min(maxN||1e9,Math.round(A*dens));let k=0,tries=0;while(k<n&&tries<n*4){tries++;const x=rr(x0,x1),z=rr(z0,z1);if(!pip(P,x,z))continue;if(fn(x,z)!==false)k++}}
   function fence(P,h,col,G,post){for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const ry=Math.atan2(c[0]-a[0],c[1]-a[1])+PI/2,n=Math.ceil(L/3);
       for(let k=0;k<n;k++){const t=(k+.5)/n,x=a[0]+(c[0]-a[0])*t,z=a[1]+(c[1]-a[1])*t;if(mask(x,z)&1)continue;const y=meshY(x,z);const g=G||tb(x,z,'fence');g.box(x,y,z,L/n,h,.05,ry,col);if(post!==false)tb(x,z,'det').box(x+(a[0]-c[0])/n/2,y,z+(a[1]-c[1])/n/2,.08,h+.05,.08,0,C('#3d4245'))}}}
-  const fenceMat=railMat;
+  const fenceMat=railMat,FBC=C('#2f3437'),FMC=C('#8e989c');
   const meshFenceMat=(()=>{const c=cvs(128),g=c.getContext('2d');g.strokeStyle='#c4c9cb';g.lineWidth=1.1;for(let k=-128;k<256;k+=8){g.beginPath();g.moveTo(k,0);g.lineTo(k+128,128);g.stroke();g.beginPath();g.moveTo(k+128,0);g.lineTo(k,128);g.stroke()}
     g.fillStyle='rgba(196,201,203,.9)';g.fillRect(0,0,128,3);
     const t=ctex(c,true);return new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,roughness:.45,metalness:.6,vertexColors:true})})();
   function fenceUV(P,h,mat,list){for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const n=Math.ceil(L/3),[nx,nz]=[(c[1]-a[1])/L,-(c[0]-a[0])/L];
-      for(let k=0;k<n;k++){const x0=a[0]+(c[0]-a[0])*k/n,z0=a[1]+(c[1]-a[1])*k/n,x1=a[0]+(c[0]-a[0])*(k+1)/n,z1=a[1]+(c[1]-a[1])*(k+1)/n;if(mask((x0+x1)/2,(z0+z1)/2)&1)continue;const y0=meshY(x0,z0),y1=meshY(x1,z1),G=tb(x0,z0,list);
+      for(let k=0;k<n;k++){const x0=a[0]+(c[0]-a[0])*k/n,z0=a[1]+(c[1]-a[1])*k/n,x1=a[0]+(c[0]-a[0])*(k+1)/n,z1=a[1]+(c[1]-a[1])*(k+1)/n;if(mask((x0+x1)/2,(z0+z1)/2)&1)continue;const y0=meshY(x0,z0),y1=meshY(x1,z1);if(FEN3){FEN3.add(list==='fbar'?'rail':'mesh',x0,z0,x1,z1,Math.min(y0,y1),h,list==='fbar'?FBC:FMC);tb(x0,z0,'det').box(x0,Math.min(y0,y1),z0,list==='fbar'?.07:.06,h+.04,list==='fbar'?.07:.06,0,list==='fbar'?FBC:FMC);continue}const G=tb(x0,z0,list);
         const V=list==='fbar'?1:h/1.2,fc=list==='fbar'?C('#3a3f42'):WHITE;G.quad([x0,y0,z0],[x1,y1,z1],[x1,y1+h,z1],[x0,y0+h,z0],nx,0,nz,fc,[0,0,L/n/1.2,0,L/n/1.2,V,0,V]);if(k===0)tb(x0,z0,'det').box(x0,y0,z0,.09,h+.05,.09,0,C('#3d4245'))}}}
   const named=[];
   for(const l of LU){for(const p of l.polys){const P=p[0];if(P.length<3)continue;const A=polyArea(P);
@@ -936,7 +944,7 @@ const n=1+Math.floor(rc()*1.6);
       //  across every garden. Gardens are level ground: light them as flat (the banks are only 1.6 m wide)
       if(name==='apron'){const na=m.geometry.attributes.normal;if(na){const A=na.array,st=na.itemSize,one=na.normalized?(A instanceof Int8Array?127:A instanceof Int16Array?32767:A instanceof Uint8Array?255:1):1,zero=na.normalized&&A instanceof Uint8Array?128:0;
         for(let i=0;i<na.count;i++){A[i*st]=zero;A[i*st+1]=one;A[i*st+2]=zero}na.needsUpdate=true}}
-      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.bs=m.geometry.boundingSphere.clone();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
+      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.bs=m.geometry.boundingSphere.clone();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();try{FEN3.build()}catch(e){console.error('fen3',e)}
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}
   // v112: groundY inside the town = the rendered terrain (meshY0, linear on the mesh grid), the asphalt (+.07) / sidewalk (+.17) lift, the garden
@@ -1052,6 +1060,7 @@ const n=1+Math.floor(rc()*1.6);
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.w_led)N3.w_led.emissiveIntensity=.15+nightF*3;if(N3.k_shop)N3.k_shop.emissiveIntensity=.12+nightF*.85;if(N3.k_bulb)N3.k_bulb.emissiveIntensity=.2+nightF*3.2;if(N3.k_ban)for(const q of N3.k_ban)q.emissiveIntensity=.1+nightF*.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1;if(N3.s_sign)N3.s_sign.emissiveIntensity=.3+nightF*1.3;if(N3.eyplate)for(const m of N3.eyplate)m.emissiveIntensity=.15+nightF*.9}catch(e){}}
     for(const m of DET){const s=m.userData.bs||m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}/* v123: chunks.js swaps big batches (>30k verts) for an empty geometry + chunk children, so keep the original sphere (those batches used to vanish) */m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
+    try{FEN3.vis(cx,cz,far)}catch(e){}
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const LO=LAMPS.filter(o=>inEY(o[0],o[1])),LM=LAMPS.filter(o=>!inEY(o[0],o[1]));const gO=new THREE.CylinderGeometry(.145,.12,.34,8);gO.translate(0,5.73,1.3);const gM=new THREE.BoxGeometry(.25,.02,.58);gM.translate(0,5.895,1.38);if(LO.length)inst(gO,bulbMat,LO,o=>TR(o[0],o[2],o[1],0,o[3],0),false);bulbIM=LM.length?inst(gM,bulbMat,LM,o=>TR(o[0],o[2],o[1],0,o[3],0),false):1}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420+EYSH[0],-700+EYSH[1],0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
   try{window.__WLAB=(window.__WLAB||[]).concat(lab)}catch(e){}

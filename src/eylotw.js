@@ -12,15 +12,17 @@
       const res=b=>b&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')&&!EYBIZB.has(b.i);
       // neighbour walls (sides / rears): plaster block walls most, then stone, hedges, stone + rail, slat fences
       const SGT=[{w:'P',h:1.6,cap:1},{w:'P',h:1.35,cap:1},{w:'S',h:1.45,cap:1},{hedge:2},{w:'S',h:.55,cap:1,rail:1.0},{w:'P',h:.45,slat:1.25,wood:1},{w:'P',h:1.8,cap:1}],SGW=[.3,.2,.14,.12,.1,.08,.06];
+      // v126: rear boundaries on open land are fences (welded mesh x2, bar fence) more often than block walls
+      const RGT=[18,18,19,20,20,0];
       const sgPick=h=>{let a=0;for(let k=0;k<SGW.length;k++){a+=SGW[k];if(h<a)return k}return 0};
-      const lotT=new Map(),tyOf=b=>{let t=lotT.get(b.i);if(!t){const h2=hs(b.i*.29,b.i*1.7);t={typ:Math.floor(hs(b.i*.731,b.i*.173)*NGT0),cW:PLC[Math.floor(h2*PLC.length)],cS:STC[Math.floor(h2*7)%STC.length],side:sgPick(hs(b.i*1.31,b.i*.57)),h2};lotT.set(b.i,t)}return t};
+      const lotT=new Map(),tyOf=b=>{let t=lotT.get(b.i);if(!t){const h2=hs(b.i*.29,b.i*1.7);t={typ:Math.floor(hs(b.i*.731,b.i*.173)*NGT0),cW:PLC[Math.floor(h2*PLC.length)],cS:STC[Math.floor(h2*7)%STC.length],side:sgPick(hs(b.i*1.31,b.i*.57)),rear:Math.floor(hs(b.i*.47,b.i*2.3)*RGT.length),h2};lotT.set(b.i,t)}return t};
       const rcol=(T,h2)=>T.rcol?C(T.rcol):T.wood?WDC[Math.floor(h2*11)%WDC.length]:T.slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];
       const BAY=LITE?4.4:3.0;let nL=0,nLF=0,nLG=0;
       // one wall piece from (ax,az) to (bx,bz); n = towards the garden of the owner (front) or either side; ys street level, yl garden level
       const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15)return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;
         let ys,yl;if(front){ys=meshY0(x-nx*.35,z-nz*.35)+.15;yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15}else{const y1=meshY(x+nx*.5,z+nz*.5),y2=meshY(x-nx*.5,z-nz*.5);ys=Math.min(y1,y2)+.12;yl=Math.max(y1,y2)+.12}
         const y=yl>ys+.1?yl:ys,bot=Math.min(ys,yl)-.3;
-        {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
+        {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
         if(T.hedge===2){if(yl>ys+.1)tb(x,z,'gwS').box(x-nx*.3,bot,z-nz*.3,len,yl-bot+.05,.3,ry,cS);
           if(HB){const n=Math.max(1,Math.round(L/1.5));for(let k=0;k<n;k++){const t=(k+.5)/n;HQW.push([ax+(bx-ax)*t,y+.5,az+(bz-az)*t,1.0+hs(x+k,z)*.35])}}else tb(x,z,'hedge').box(x,y-.3,z,len,1.75,.7,ry,C('#ffffff'));return}
         const W=T.w==='S'?tb(x,z,'gwS'):tb(x,z,'gwP'),wc=T.col?C(T.col):T.w==='S'?cS:cW,h=T.terr?yl-y+.45:T.h;
@@ -29,11 +31,12 @@
         const yb=y+h+(T.up||0)+(T.cap?.07:0);
         if(T.rail)panel('rail',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,yb,T.rail,cR,1.2);
         if(T.slat)panel('slat',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,y+h,T.slat,cR,2.4);
+        if(T.mesh)panel('mesh',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,yb,T.mesh,cR,2);
         if(T.hedge){if(HB)HQW.push([x+nx*.45,y+h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+h,z+nz*.4,len,.5,.5,ry,C('#ffffff'))}
         if(T.hoard)tb(x,z,'det').box(x-nx*.16,y-.3,z-nz*.16,.08,h+.35,.08,ry,C('#8d9193'))};
       // pillar on a corner / run end (masonry and fences; hedges need none)
-      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2)return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||0)+.12;
-        const metal=!T.cap&&!T.slat&&T.rail;tb(x,z,metal?'det':T.w==='S'||T.slat?'gwS':'gwP').box(x,bot,z,metal?.08:.4,ph+y-bot,metal?.08:.4,ry,metal?cR:T.w==='S'?cS:(T.col?C(T.col):cW));if(!metal)tb(x,z,'gwS').box(x,y+ph,z,.48,.08,.48,ry,STC[1])};
+      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2)return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;
+        const metal=(T.mesh||(!T.cap&&!T.slat&&T.rail))&&!T.slat;tb(x,z,metal?'det':T.w==='S'||T.slat?'gwS':'gwP').box(x,bot,z,metal?.08:.4,ph+y-bot,metal?.08:.4,ry,metal?cR:T.w==='S'?cS:(T.col?C(T.col):cW));if(!metal)tb(x,z,'gwS').box(x,y+ph,z,.48,.08,.48,ry,STC[1])};
       // the front gate of each plot: the point of its front lines nearest to the house door
       const GP=new Map();
       EYLOT.L.forEach((e,li)=>{if(e[0]!==0)return;const o=BI.get(e[1]);if(!res(o))return;const P=dec(e[3]);for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],r=segD(o.door[0],o.door[1],a,c);if(r[0]<28&&(!GP.has(o.i)||r[0]<GP.get(o.i).d))GP.set(o.i,{d:r[0],li,i,x:r[1],z:r[2]})}});
@@ -48,7 +51,7 @@
             if(front){const lab=kvLab(x,z,dx,dz);if(lab==='O'){segN=0;continue}T=GT[lab?GTC[lab]:t.typ];
               for(let q=0;q<bl;q+=1)(LOTN.get(lnk(ax+dx*q,az+dz*q))||LOTN.set(lnk(ax+dx*q,az+dz*q),[]).get(lnk(ax+dx*q,az+dz*q))).push(ax+dx*q,az+dz*q);
               if(T.col)cW=C(T.col)}
-            else T=SGT[t.side];
+            else T=kind===2?GT[RGT[t.rear]]:SGT[t.side];
             cR=rcol(T,t.h2);
             const ry=Math.atan2(nx,nz),gs=gate?(g.x-a[0])*dx+(g.z-a[1])*dz:-1;
             if(gate&&gs>=bl*k-.01&&gs<=bl*(k+1)+.01){// the gate: 1.5 m opening with stone pillars and a rail leaf swung open into the yard, path to the door
@@ -63,5 +66,5 @@
               segN=0;continue}
             piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;
             if(segN===0||k===0||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
-          if(i===P.length-2){const T=front?GT[t.typ]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
+          if(i===P.length-2){const T=front?GT[t.typ]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
       console.log('EY plot walls',nL,'front',nLF,'gates',nLG)}

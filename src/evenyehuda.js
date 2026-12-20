@@ -472,7 +472,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     else{const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
       if((fk==='mod'||fk==='modw')&&b.roof===1)b.roof=0}
-    const RC=typeof EYRC!=='undefined'?EYRC[b.i]:0;const rfC=RF&&RF[0]===3?C(0x34404f):RC&&RC[0]?C(RC[0]):RC?null:RF?C(RF[0]===2?RF[7]:RF[1]):null,rtC=RC&&RC[1]?C(RC[1]):RC?null:RF&&(RF[0]===1||RF[0]===2)?muteT(C(RF[1])):null;
+    const RC=typeof EYRC!=='undefined'?EYRC[b.i]:0;const rfC=RF&&RF[0]===3?C(0x34404f):RC&&RC[0]?C(RC[0]):RC?null:RF?C(RF[0]===2?RF[7]:RF[1]):null,rtC=RC&&RC[1]?C(RC[1]):RC?(RF&&(RF[0]===1||RF[0]===2)?C(RC[0]||0x9a7e6c):null):RF&&(RF[0]===1||RF[0]===2)?muteT(C(RF[1])):null;
     const aisCap=fk==='ais'&&b.roof!==1&&b.i!==66;
     const flat=b.roof!==1&&b.roof!==4,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
     const shopGF=b.k==='commercial'||(b.k==='public'&&b.A>500&&hs(b.cx,1)<.4);b.sgf=shopGF;

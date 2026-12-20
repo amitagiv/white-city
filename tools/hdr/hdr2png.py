@@ -19,8 +19,9 @@ def read_hdr(path):
 def to_rgbe(rgb):
     v=rgb.max(-1);m,e=np.frexp(v);sc=np.where(v>1e-32,m*256/np.maximum(v,1e-32),0)
     out=np.zeros(rgb.shape[:2]+(4,),np.uint8);out[...,:3]=np.clip(rgb*sc[...,None],0,255);out[...,3]=np.where(v>1e-32,e+128,0);return out
-for name in sys.argv[1:]:
-    rgb=read_hdr(name+'.hdr');print(name,rgb.shape,rgb.max(),rgb.mean())
-    # downsample 2x (area) to 512x256
-    h,w,_=rgb.shape;r=rgb.reshape(h//2,2,w//2,2,3).mean((1,3))
-    Image.fromarray(to_rgbe(r),'RGBA').save(name+'_rgbe.png',optimize=True)
+if __name__=='__main__':
+    for name in sys.argv[1:]:
+        rgb=read_hdr(name+'.hdr');print(name,rgb.shape,rgb.max(),rgb.mean())
+        # downsample 2x (area) to 512x256
+        h,w,_=rgb.shape;r=rgb.reshape(h//2,2,w//2,2,3).mean((1,3))
+        Image.fromarray(to_rgbe(r),'RGBA').save(name+'_rgbe.png',optimize=True)

@@ -8,7 +8,7 @@
     const t=new THREE.DataTexture(f,w,h,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;
     const pm=new THREE.PMREMGenerator(renderer);ENV[k]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();if(envNow===k)scene.environment=ENV[k];
   }catch(e){console.warn('hdr env',e)}};im.src=url};
-  load('env/german_town_street_env.png','y',.85);load('env/venice_sunset_env.png','d',.8);load('env/dikhololo_night_env.png','n',1.6);
+  load('env/bloem_olive_house_env.png','y',window.__ENVMUL||.85);/* v129: sunny suburban midday (Poly Haven CC0, sun rolled to the game's afternoon sun) */load('env/venice_sunset_env.png','d',.8);load('env/dikhololo_night_env.png','n',1.6);
 })();
 const AO=(()=>{
   if(!POST||window.__WCQ==='med')return null;

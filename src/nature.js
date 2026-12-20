@@ -97,25 +97,40 @@ function initTrees(list){
       for(const m of[b,l]){m.count=0;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=li<2;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
       l.customDepthMaterial=mats[V[2]][1];b.customDepthMaterial=barkDepth;return{b,l}})});
 }
-const TR_=[];   // {x,z,s,v,m:Matrix4,y}
+let CRN=null;const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
   for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[2]*(1+.08*Math.sin(o[0])),o[2]));
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
   initTrees(TR_);window.__TRS=TR_;
+  // v119: far trees (LOD 2) are solid leafy crowns instead of alpha cards: the cards' leaves thin out in the mipmaps, so from the air or a few
+  // hundred metres away the town looked almost treeless next to the photo. One InstancedMesh of a lumpy icosphere sized to each variant's crown.
+  try{if(!window.__ULTRA){const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,col=new Float32Array(p.count*3);
+    for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.16*Math.sin(x*5.1+z*3.3)+.12*Math.sin(y*6.3+x*2.1)+.08*Math.sin(z*8.7-y*4.4);p.setXYZ(k,x*n,y*n*(y<0?.7:1),z*n);
+      const sh=.55+.45*Math.max(0,y*.5+.5)+.08*Math.sin(x*11+z*7);col[k*3]=sh*.9;col[k*3+1]=sh;col[k*3+2]=sh*.8}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.MeshStandardMaterial({color:C('#263618'),vertexColors:true,roughness:.9,envMapIntensity:.3});
+    CRN=new THREE.InstancedMesh(g,m,Math.min(TR_.length,24000));CRN.count=0;CRN.frustumCulled=false;CRN.castShadow=false;CRN.receiveShadow=true;CRN.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    {const c=new THREE.Color();for(let i=0;i<CRN.instanceMatrix.count;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;c.setRGB(.82+.3*h,.86+.22*h,.8+.2*((h*7)%1));CRN.setColorAt(i,c)}}
+    scene.add(CRN);
+    for(let vi=0;vi<TV.length;vi++){const G=TV[vi];if(!G){CRNV[vi]=new THREE.Matrix4();continue}const bb=new THREE.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).multiplyScalar(.42);
+      CRNV[vi]=new THREE.Matrix4().compose(c,new THREE.Quaternion(),sz)}window.__CRN=CRN}}catch(e){console.error('crowns',e)}
 }
 const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
 let nearTrees=[];
 function treesFrame(){
   if(!TV.length)return;
   PM_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM_);
-  const cx=camera.position.x,cz=camera.position.z;
+  const CP=window.__cam?window.__cam(THREE)[0]:camera.position,cx=CP.x,cz=CP.z,cy=CP.y;
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}
+  if(CRN)CRN.count=0;
   nearTrees.length=0;
   for(const t of TR_){const d=Math.hypot(t.x-cx,t.z-cz);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
     if(d>62&&!FR.intersectsSphere(SP))continue;
-    if(d>560)continue;if(window.__LITE&&d>300)continue;const li=window.__LITE?(d<22?0:d<70?1:2):(d<40?0:d<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
+    if(d>560)continue;if(window.__LITE&&d>300)continue;const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
+    if(li===2&&CRN){if(!t.cm){const q=CRNV[t.v];t.cm=new THREE.Matrix4().multiplyMatrices(t.m,q)}if(CRN.count<CRN.instanceMatrix.count)CRN.setMatrixAt(CRN.count++,t.cm);L.b.setMatrixAt(L.b.count++,t.m);continue}
     L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}
+  if(CRN)CRN.instanceMatrix.needsUpdate=true;
   for(const g of treeIM)if(g)for(const L of g){L.b.instanceMatrix.needsUpdate=L.l.instanceMatrix.needsUpdate=true}
 }
 // bushes: legacy foliage cards, now with photographic oak sprigs + flutter

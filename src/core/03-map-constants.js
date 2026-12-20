@@ -38,7 +38,7 @@ function forestY(x,z){
 /*@include src/israel_gy.js*/let INTON=false,FPON=false;const INTB={x0:0,x1:0,z0:0,z1:0,y:60};
 /*@include src/wild_gy.js*/
 /*@include src/ext/eydata.js*//*@include src/ey_gy.js*/
-/*@include src/ext/eyroofs.js*//*@include src/ext/eyroofc.js*/
+/*@include src/ext/eyroofs.js*//*@include src/ext/eyroofc.js*//*@include src/eycal.js*/
 /*@include src/preup.js*/
 function groundY(x,z){
   if(INTON&&x>2900)return INTB.y;

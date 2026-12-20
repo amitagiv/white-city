@@ -84,7 +84,7 @@ function leafMatFor(type,depth,vi){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
   windShader(m,0,0,true);
-  if(!depth){const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('')}}
+  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('')}}
   return m}
 const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
@@ -108,7 +108,7 @@ function addTrees(list){
     for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.16*Math.sin(x*5.1+z*3.3)+.12*Math.sin(y*6.3+x*2.1)+.08*Math.sin(z*8.7-y*4.4);p.setXYZ(k,x*n,y*n*(y<0?.7:1),z*n);
       const sh=.55+.45*Math.max(0,y*.5+.5)+.08*Math.sin(x*11+z*7);col[k*3]=sh*.9;col[k*3+1]=sh;col[k*3+2]=sh*.8}
     g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
-    const m=new THREE.MeshStandardMaterial({color:C('#263618'),vertexColors:true,roughness:.9,envMapIntensity:.3});
+    const m=new THREE.MeshStandardMaterial({color:C('#263618'),vertexColors:true,roughness:.9,envMapIntensity:.3});window.__EYCALREG(m,'crn');
     CRN=new THREE.InstancedMesh(g,m,Math.min(TR_.length,24000));CRN.count=0;CRN.frustumCulled=false;CRN.castShadow=false;CRN.receiveShadow=true;CRN.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     {const c=new THREE.Color();for(let i=0;i<CRN.instanceMatrix.count;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;c.setRGB(.82+.3*h,.86+.22*h,.8+.2*((h*7)%1));CRN.setColorAt(i,c)}}
     scene.add(CRN);

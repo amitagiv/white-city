@@ -14,9 +14,9 @@
       if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
       const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
       terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
-        s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
+        s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
         s.vertexShader='varying vec3 vEyW;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvEyW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-        s.fragmentShader=`uniform vec4 uKH[4];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
+        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
 const mat2 tRo=mat2(.8,-.6,.6,.8);
 float tN(vec2 p){return texture2D(tDet,p).r;}
 float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
@@ -40,7 +40,7 @@ float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
  if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;tW=Wq.x;
  // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
  #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.6),near),(c)*(lb/max(tLum(m),1e-4)),.2*near)
- vec3 col=TLAY(cL,mL)*Wq.x+TLAY(cY,mY)*Wq.y+TLAY(cS,mS)*Wq.z+TLAY(cR,mR)*Wq.w+TLAY(cD,mD)*Wq5;
+ vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*uEYK[0];
  col=mix(col,col*vec3(1.1,1.02,.8),ring*.6*(1.-bare));
  col*=mix(.93,1.07,tN(w*.043));
  diffuseColor.rgb=col;}`)

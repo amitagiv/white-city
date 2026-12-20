@@ -204,10 +204,10 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const roofFlatMat=new THREE.MeshStandardMaterial({map:roofFlatT,vertexColors:true,roughness:.92,envMapIntensity:.35});
   // v119: roofs carry the measured photo colour itself (EYRC, absolute sRGB); the roof materials are divided by their texture's own mean so the
   // average rendered roof colour is the photo's, whatever texture is loaded (pbrey calls __EYRCN again when the scanned/procedural set arrives).
-  const RCG=.55;window.__EYRCN=(m,img)=>{try{if(typeof EYRC==='undefined'||!m||!img)return;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);
+  const RCG=.55;window.__EYRCN=(m,img,ck)=>{try{if(typeof EYRC==='undefined'||!m||!img)return;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);
     const d=g.getImageData(0,0,32,32).data,lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},s=[0,0,0];for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}
-    const n=d.length/4;m.color.setRGB(RCG*n/Math.max(s[0],1e-3),RCG*n/Math.max(s[1],1e-3),RCG*n/Math.max(s[2],1e-3))}catch(e){}};
-  window.__EYRCN(roofTileMat,roofTileT.image);window.__EYRCN(roofFlatMat,roofFlatT.image);
+    const n=d.length/4;m.color.setRGB(RCG*n/Math.max(s[0],1e-3),RCG*n/Math.max(s[1],1e-3),RCG*n/Math.max(s[2],1e-3));if(ck)__EYCALREG(m,ck)}catch(e){}};
+  window.__EYRCN(roofTileMat,roofTileT.image,'roofT');window.__EYRCN(roofFlatMat,roofFlatT.image,'roofF');
   const vcm=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.4},o));
   const detMat=triMat(ctex(gwPlC,true),'d',.5,{roughness:.85,envMapIntensity:.4}),metMat=vcm({roughness:.45,metalness:.5});// v81: every detail box gets plaster grain
   const glassMat=new THREE.MeshStandardMaterial({color:C('#2c3a44'),roughness:.06,metalness:.5,envMapIntensity:1.3});try{XENV.push(glassMat)}catch(e){}
@@ -472,7 +472,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     else{const want=fk==='tus'||fk==='old'||(fk==='ais'&&b.A>60&&b.i!==66),r=want||fk==='mod'||fk==='modw'?minRect(P):null;
       if(want&&b.roof!==1&&r&&b.A/r.A>(fk==='ais'?.7:.84)&&Math.min(r.w,r.d)<(fk==='ais'?40:17)){b.roof=1;b.rect=[b.cx+0*r.cx,b.cz,r.w,r.d,r.ang];b.rect[0]=r.cx;b.rect[1]=r.cz}
       if((fk==='mod'||fk==='modw')&&b.roof===1)b.roof=0}
-    const RC=typeof EYRC!=='undefined'?EYRC[b.i]:0;const rfC=RF&&RF[0]===3?C(0x34404f):RC&&RC[0]?C(RC[0]):RC?null:RF?C(RF[0]===2?RF[7]:RF[1]):null,rtC=RC&&RC[1]?C(RC[1]):RC?(RF&&(RF[0]===1||RF[0]===2)?C(RC[0]||0x9a7e6c):null):RF&&(RF[0]===1||RF[0]===2)?muteT(C(RF[1])):null;
+    const RC=typeof EYRC!=='undefined'?EYRC[b.i]:0;const rfC=RF&&RF[0]===3?C(0x56606a):RC&&RC[0]?C(RC[0]):RC?null:RF?C(RF[0]===2?RF[7]:RF[1]):null,rtC=RC&&RC[1]?C(RC[1]):RC?(RF&&(RF[0]===1||RF[0]===2)?C(RC[0]||0x9a7e6c):null):RF&&(RF[0]===1||RF[0]===2)?muteT(C(RF[1])):null;
     const aisCap=fk==='ais'&&b.roof!==1&&b.i!==66;
     const flat=b.roof!==1&&b.roof!==4,para=!aisCap&&flat&&b.k!=='greenhouse'&&b.k!=='industrial'&&b.k!=='shed'&&b.k!=='sports'?.65:0;
     const shopGF=b.k==='commercial'||(b.k==='public'&&b.A>500&&hs(b.cx,1)<.4);b.sgf=shopGF;

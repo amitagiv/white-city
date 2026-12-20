@@ -85,10 +85,10 @@
     // ---------- roundabout on דרך רבין by the American school
     {const cx=3257.5+EYSH[0],cz=-422.5+EYSH[1];let rmin=1e9;for(const R_ of ROADS){if(!DRIVE.has(R_.cls))continue;for(const q of R_.P){const d=Math.hypot(q[0]-cx,q[1]-cz);if(d<45)rmin=Math.min(rmin,d-R_.w/2)}}
       if(rmin>6&&rmin<40){const ri=rmin-.6,y=meshY(cx,cz)+.12,G=tb(cx,cz,'det'),N=64,circ=r=>{const Q=[];for(let i=0;i<N;i++){const a=i/N*PI*2;Q.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return Q};
-        const ann=(r0,r1,yy,col)=>{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,c=Math.cos(a),s=Math.sin(a);G.v(cx+c*r0,yy,cz+s*r0,0,1,0,col);G.v(cx+c*r1,yy,cz+s*r1,0,1,0,col)}for(let i=0;i<N;i++){const A=k+i*2;G.tri(A,A+1,A+2);G.tri(A+1,A+3,A+2)}};
+        const ann=(r0,r1,yy,col)=>{const k=G.p.length/3;for(let i=0;i<=N;i++){const a=i/N*PI*2,c=Math.cos(a),s=Math.sin(a),o=yy-y+.1;/* v123: follow the sloping ground (the flat disc sank into the terrain on the high side) */G.v(cx+c*r0,Math.max(yy,meshY0(cx+c*r0,cz+s*r0)+o),cz+s*r0,0,1,0,col);G.v(cx+c*r1,Math.max(yy,meshY0(cx+c*r1,cz+s*r1)+o),cz+s*r1,0,1,0,col)}for(let i=0;i<N;i++){const A=k+i*2;G.tri(A,A+1,A+2);G.tri(A+1,A+3,A+2)}};
         // curb: alternating red / white blocks
-        for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*ri,y-.25,cz+Math.sin(a)*ri,2*PI*ri/N+.02,.42,.3,-a+PI/2,i%2?C('#c8302a'):C('#f1efe9'))}
-        const GR=C('#6d8f3c'),GR2=C('#7b9b45'),MUL=C('#7a4a30'),MUL2=C('#5e3a26');
+        for(let i=0;i<N;i++){const a=(i+.5)/N*PI*2;G.box(cx+Math.cos(a)*ri,Math.max(y,meshY0(cx+Math.cos(a)*ri,cz+Math.sin(a)*ri)+.1)-.25,cz+Math.sin(a)*ri,2*PI*ri/N+.02,.42,.3,-a+PI/2,i%2?C('#c8302a'):C('#f1efe9'))}
+        const GR=C('#3a4a28'),GR2=C('#40512c'),MUL=C('#4f3526'),MUL2=C('#3f2e22');
         ann(0,ri-.15,y+.02,GR);ann(ri*.78,ri*.88,y+.05,MUL);ann(ri*.52,ri*.62,y+.06,MUL2);ann(ri*.3,ri*.38,y+.07,MUL);
         // mound in the centre
         {const k=G.p.length/3,M=6,mr=ri*.28,mh=1.1;for(let j=0;j<=M;j++){const t=j/M,r=mr*(1-t),h=mh*Math.sin(t*PI/2);for(let i=0;i<=N;i++){const a=i/N*PI*2;G.v(cx+Math.cos(a)*r,y+.08+h,cz+Math.sin(a)*r,Math.cos(a)*.5,1,Math.sin(a)*.5,j%2?GR:GR2)}}

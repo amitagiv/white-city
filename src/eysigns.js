@@ -20,6 +20,10 @@
         for(let k=0;k<9;k++)PG.box(x,y+k*.26,z,.07,k===8?.2:.26,.07,0,k%2?C('#f2f2f2'):C('#1b1b1b'));
         const fx=x+dx*.05,fz=z+dz*.05;SG.quad([fx+rx*hw,y0,fz+rz*hw],[fx-rx*hw,y0,fz-rz*hw],[fx-rx*hw,y1,fz-rz*hw],[fx+rx*hw,y1,fz+rz*hw],dx,0,dz,WHITE,[u0,1,u1,1,u1,0,u0,0]);
         const bx=x+dx*.04,bz=z+dz*.04;SG.quad([bx-rx*hw,y0,bz-rz*hw],[bx+rx*hw,y0,bz+rz*hw],[bx+rx*hw,y1,bz+rz*hw],[bx-rx*hw,y1,bz-rz*hw],-dx,0,-dz,BACK,[u0,1,u1,1,u1,0,u0,0]);
-        solidCirc(x,z,.12,3);POS.push([x,z,dx,dz,stop?1:0]);nS++}}
+        solidCirc(x,z,.12,3);POS.push([x,z,dx,dz,stop?1:0]);nS++;
+        // v123: the line on the road (as on the photo): solid stop line or dashed give-way line across the lane that arrives, at the main road's kerb
+        {const al=Math.max(...mains.map(m=>m.R.w))/2+1.4,ex=q.e[0]+dx*al,ez=q.e[1]+dz*al;if(mask(ex,ez)&1){let sR=0;while(sR<8&&(mask(ex+rx*(sR+.4),ez+rz*(sR+.4))&1))sR+=.4;const Gm=tb(ex,ez,'mark'),W2=WHITE,lw=stop?.4:.3;
+          for(let s=.15;s<sR-.1;s+=stop?.5:1){const s1=Math.min(sR-.1,s+(stop?.52:.55)),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,y0=meshY0(p0x,p0z)+.1,y1=meshY0(p1x,p1z)+.1;
+            Gm.quad([p0x,y0,p0z],[p1x,y1,p1z],[p1x+dx*lw,y1,p1z+dz*lw],[p0x+dx*lw,y0,p0z+dz*lw],0,1,0,W2,[0,0,1,0,1,1,0,1])}}}}}
     if(SG.p.length){const m=new THREE.Mesh(SG.geo(),SM);m.castShadow=true;m.userData.ey=1;scene.add(m);DET.push(m);const p=new THREE.Mesh(PG.geo(),metMat);p.castShadow=true;p.userData.ey=1;scene.add(p);DET.push(p)}
     window.__EYTS=nS;console.log('EY traffic signs',nS,Math.round(performance.now()-T0),'ms')}catch(e){console.warn('ey signs',e)}}

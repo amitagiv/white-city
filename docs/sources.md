@@ -20,5 +20,6 @@ Every external source used to build the game world, what was taken, and what shi
 | 2026-12-17 | 3 page views (~84 map tiles) | Public GovMap viewer opened on Even Yehuda (no token, no API), 2026 orthophoto, screenshots kept in data/raw/govmap/view (not committed); host basemaps.govmap.gov.il allowed by the owner | — |
 | 2026-12-17 | 56 page views of the public viewer (~50 tiles each), 1:2000, one at a time ~15 s apart, 0 errors | Even Yehuda 2026 orthophoto mosaic (data/raw/govmap/gm_full.png, not committed) for roofs, trees, ground colours, shadow heights, new buildings; only derived numbers ship | tools/evenyehuda/gm_mosaic.py |
 
+| 2026-12-20 | 0 new requests (reuses the cached 2026-12-17 mosaic) | v123 road paint: crosswalk positions/directions and dashed centre-line pieces measured on data/raw/govmap/gm_full.png; only those positions ship (src/ext/eymarks.js) | tools/evenyehuda/gm_marks.py |
 ## Poly Haven textures (v102, 2026-12-18)
 - white_stucco_02, white_sandstone_blocks_02, clay_roof_tiles_02 (CC0, https://polyhaven.com), 1k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org. Raw downloads in data/raw/ph (not committed); `tools/tex/ph_prep.py` writes the shipped 1k tiles in www/tex/ey/.

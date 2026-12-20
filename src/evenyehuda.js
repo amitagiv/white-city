@@ -20,7 +20,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const EYR=dec(D.EY[0][0]);
   function pip(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
   const inEY=(x,z)=>x>3e3-1100&&pip(EYR,x,z);
-  /*@include src/ext/eyadd.js*/
+  /*@include src/ext/eyadd.js*//*@include src/ext/eymarks.js*//*@include src/ext/eylots.js*/
   if(typeof EYADD!=='undefined'&&!D.N0){D.N0=D.B.length;for(const r of EYADD)D.B.push(r);if(typeof EYRF!=='undefined'&&EYRF.length===D.N0)for(const r of EYADDRF)EYRF.push(r)}
   const BL=(window.__MT0==='1'&&D.NIN?D.B.slice(0,D.NIN).concat(D.N0?D.B.slice(D.N0):[]):D.B).map((b,i)=>{const P=dec(b[8]);let A=0,cx=0,cz=0;for(let k=0,j=P.length-1;k<P.length;j=k++){const f=P[j][0]*P[k][1]-P[k][0]*P[j][1];A+=f;cx+=(P[j][0]+P[k][0])*f;cz+=(P[j][1]+P[k][1])*f}
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
@@ -394,14 +394,23 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
             G.quad([x0+nx*.002,y0a+.02,z0+nz*.002],[x0+ux*j+nx*.002,y0a+.02,z0+uz*j+nz*.002],[x0+ux*j+nx*.002,y0a+.193,z0+uz*j+nz*.002],[x0+nx*.002,y0a+.193,z0+nz*.002],nx,0,nz,JNT)}}}}};
   // centre dashes on the main streets, zebra crossings at junctions
   {const W_=C('#ecebe4');
-    for(const R of ROADS){if(!DRIVE.has(R.cls)||R.w<10||!R.P.some(q=>inEY(q[0],q[1])))continue;let s=0;
+    // v123: plus the centre lines the GovMap photo shows on narrower roads (EYMK.C: road, from, to in dm along it)
+    const MKC=new Map();if(typeof EYMK!=='undefined')for(const c of EYMK.C){if(!MKC.has(c[0]))MKC.set(c[0],[]);MKC.get(c[0]).push([c[1]/10,c[2]/10])}
+    ROADS.forEach((R,ri)=>{const pc=MKC.get(ri);if(!DRIVE.has(R.cls)||(R.w<10&&!pc)||!R.P.some(q=>inEY(q[0],q[1])))return;let s=0;const tot=R.P.reduce((a,q,i)=>i?a+Math.hypot(q[0]-R.P[i-1][0],q[1]-R.P[i-1][1]):0,0);
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-        for(let t=0;t<L;t+=1){const g=(s+t)%9;if(g<4.5&&s+t>10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY0(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY0(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY0(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}}
+        for(let t=0;t<L;t+=1){const g=(s+t)%9;if(R.w<10&&!pc.some(q=>s+t>=q[0]&&s+t<q[1]))continue;if(g<4.5&&s+t>10&&s+t<tot-10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY0(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY0(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY0(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}});
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
     // v81: crosswalks only where Even Yehuda has them: junctions on the main streets, with a sidewalk at both ends, at least 45 m from the next junction's crossings
     const MAINC=new Set(['trunk','primary','secondary','tertiary']),ZB=new Map(),zk=(x,z)=>Math.floor(x/45)*100000+Math.floor(z/45);let nZ=0,nZ0=0,ji=0;
     const nearZ=(x,z,id)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=ZB.get(zk(x+a*45,z+c*45));if(L)for(const p of L)if(p[2]!==id&&Math.hypot(p[0]-x,p[1]-z)<45)return true}return false};
-    for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
+    // v123: crosswalks where the GovMap 2026 photo shows them (EYMK.X, tools/evenyehuda/gm_marks.py: zebra boxes found along every road and
+    //  every junction approach); same zebra build as before, spanning the real asphalt
+    const zebra=(cx,cz,dx,dz,sL,sR)=>{for(let s=-sL+.6;s<sR-.4;s+=1){const x=cx-dz*s,z=cz+dx*s;const G=tb(x,z,'mark'),hx=-dz*.25,hz=dx*.25,ax=dx*1.5,az=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
+          G.quad(Y(x-hx-ax,z-hz-az),Y(x+hx-ax,z+hz-az),Y(x+hx+ax,z+hz+az),Y(x-hx+ax,z-hz+az),0,1,0,W_)}};
+    if(typeof EYMK!=='undefined'){for(const q of EYMK.X){const cx=B[0]+q[0]/10,cz=B[2]+q[1]/10;let dx=q[2]/1000,dz=q[3]/1000;{const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
+        if(!(mask(cx,cz)&1)||XW.some(p=>Math.abs(p[0]-cx)<5&&Math.abs(p[1]-cz)<5))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<3)continue;
+        XW.push([cx,cz]);nZ++;zebra(cx,cz,dx,dz,sL,sR)}}
+    else for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
       if(!L.some(q=>q.R.w>=10||MAINC.has(q.R.cls)))continue;
       for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
         // v80: span the real asphalt (probe the road raster to both kerbs) instead of the nominal OSM width
@@ -562,10 +571,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       {w:'S',h:.45,terr:1,rail:1.0,col:'#a9a59b',rcol:'#c9ccce'}];
     const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c'].map(C),ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
     const STEP=LITE?3.2:2.2;let nW=0,nKV=0,nRW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
+/*@include src/eylotw.js*/
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
       for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
           for(let t=STEP/2;t<L;t+=STEP){let o_=R.w/2-1;{const bx=a[0]+dx*t,bz=a[1]+dz*t;while(o_<R.w/2+7&&(mask(bx+nx*o_,bz+nz*o_)&3))o_+=.25;o_=o_>=R.w/2+7?off:o_+.18}const x=a[0]+dx*t+nx*o_,z=a[1]+dz*t+nz*o_;
+            if(lotNear(x,z)){run=-1;continue}// v123: this stretch belongs to a plot wall
             let ok=!(mask(x,z)&13)&&!(mask(x-nx*.6,z-nz*.6)&1)&&!(mask(x+nx*.8,z+nz*.8)&9);const lf=ok?kvLab(x,z,dx,dz):null,frc=FORCE.has(lf);if(!frc)ok=ok&&inTown(x,z);
             const nb_=ok&&!frc?nearB(x+nx*6,z+nz*6,16):null;if(ok&&!frc&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'||nb_.k==='commercial'||EYBIZB.has(nb_.i)))ok=false;
             const gate=ok&&gateDoor(x,z,dx,dz,nx,nz);if(gate)(window.__EYGATE=window.__EYGATE||[]).push(x,z);
@@ -915,7 +926,7 @@ const n=1+Math.floor(rc()*1.6);
 
   const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
-      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
+      const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.bs=m.geometry.boundingSphere.clone();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}
   // v112: groundY inside the town = the rendered terrain (meshY0, linear on the mesh grid), the asphalt (+.07) / sidewalk (+.17) lift, the garden
@@ -1030,7 +1041,7 @@ const n=1+Math.floor(rc()*1.6);
     {const nd=LITE?190:340,hi=cy>260,nr=new Set();if(!hi&&N3TILE){const ks=new Set(N3TILE.keys());for(const m of NEARM)ks.add(m.userData.tk);for(const k of ks){const ix=Math.floor(k/100),iz=k-ix*100,x0=B[0]+ix*TS,z0=B[2]+iz*TS,ddx=Math.max(x0-cx,0,cx-x0-TS),ddz=Math.max(z0-cz,0,cz-z0-TS);if(Math.hypot(ddx,ddz)<nd)nr.add(k)}}
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.w_led)N3.w_led.emissiveIntensity=.15+nightF*3;if(N3.k_shop)N3.k_shop.emissiveIntensity=.12+nightF*.85;if(N3.k_bulb)N3.k_bulb.emissiveIntensity=.2+nightF*3.2;if(N3.k_ban)for(const q of N3.k_ban)q.emissiveIntensity=.1+nightF*.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1;if(N3.s_sign)N3.s_sign.emissiveIntensity=.3+nightF*1.3;if(N3.eyplate)for(const m of N3.eyplate)m.emissiveIntensity=.15+nightF*.9}catch(e){}}
-    for(const m of DET){const s=m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
+    for(const m of DET){const s=m.userData.bs||m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}/* v123: chunks.js swaps big batches (>30k verts) for an empty geometry + chunk children, so keep the original sphere (those batches used to vanish) */m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
     try{if(!bulbIM&&LAMPS.length&&typeof bulbMat!=='undefined'){const LO=LAMPS.filter(o=>inEY(o[0],o[1])),LM=LAMPS.filter(o=>!inEY(o[0],o[1]));const gO=new THREE.CylinderGeometry(.145,.12,.34,8);gO.translate(0,5.73,1.3);const gM=new THREE.BoxGeometry(.25,.02,.58);gM.translate(0,5.895,1.38);if(LO.length)inst(gO,bulbMat,LO,o=>TR(o[0],o[2],o[1],0,o[3],0),false);bulbIM=LM.length?inst(gM,bulbMat,LM,o=>TR(o[0],o[2],o[1],0,o[3],0),false):1}}catch(e){bulbIM=1}}
   const lab=[['אבן יהודה',3420+EYSH[0],-700+EYSH[1],0],...NAMED.filter(q=>/בי"ס|ביה"ס|בית ספר|תיכון|שמורת|פארק|גן /.test(q.n)).slice(0,24).map(q=>{const b=bbox(q.P);return[q.n,(b[0]+b[1])/2,(b[2]+b[3])/2,.22]})];
   try{window.__WLAB=(window.__WLAB||[]).concat(lab)}catch(e){}

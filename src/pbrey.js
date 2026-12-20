@@ -48,7 +48,7 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     set(MATS.walk,'walk3',{cal:'walk',ns:1,rg:1,relief:'walk',depth:.03,env:.45});
     set(MATS.paver,'paver3',{cal:'paver',ns:1,rg:1,relief:'paver',depth:.03,env:.4});
     set(MATS.gpath,'gpav3',{cal:'gpath',ns:1,rg:1,relief:'gpath',depth:.03,env:.4});
-    set(MATS.dirt,'dirt3',{ns:1,rg:1,detile:.3,env:.25});
+    set(MATS.dirt,'dirt3',{ns:.6,rg:1,detile:.3,env:.25,soft:.6});
     set(MATS.curb,'curb',{cal:'curb',nor:false,rough:false,keepTone:true});
     set(MATS.roofF,'roofc',{ns:.9,rg:1,keepTone:true,env:.35,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofF,MATS.roofF.map.image,'roofF')}});
     window.__PBREY=1}

@@ -11,5 +11,5 @@ window.__EYCALAPPLY=()=>{for(const m of __EYCALM)m.color.copy(m.userData.cal0).m
   if(window.__EYK)__EYCAL.terr.forEach((v,i)=>__EYK.value[i].fromArray(v))};
 // v122: tn = amplitude of 0.3-2 m procedural patch noise per terrain layer [-, lawn, straw, sand, red, dark] (eyterrain uEYN): the photo's
 // ground has 1.5-2x the game's fine detail from above (shrubs, dry patches); a world-space hash noise adds it back (faded by pixel size, no shimmer).
-window.__EYCAL.tn=[0,1.2,2.5,2.5,2.5,2.5];
+window.__EYCAL.tn=[0,.35,.6,.6,.6,.6];// v124: calmer (was 1.2/2.5: blotchy)
 {const ap=window.__EYCALAPPLY;window.__EYCALAPPLY=()=>{ap();if(window.__EYTN)__EYCAL.tn.forEach((v,i)=>__EYTN.value[i]=v)}}

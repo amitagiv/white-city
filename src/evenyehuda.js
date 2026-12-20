@@ -932,6 +932,10 @@ const n=1+Math.floor(rc()*1.6);
 
   const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
+      // v124: yard terraces are drawn as offset rings round each house; where neighbours' rings meet, the interpolated normals made wavy dark bands
+      //  across every garden. Gardens are level ground: light them as flat (the banks are only 1.6 m wide)
+      if(name==='apron'){const na=m.geometry.attributes.normal;if(na){const A=na.array,st=na.itemSize,one=na.normalized?(A instanceof Int8Array?127:A instanceof Int16Array?32767:A instanceof Uint8Array?255:1):1,zero=na.normalized&&A instanceof Uint8Array?128:0;
+        for(let i=0;i<na.count;i++){A[i*st]=zero;A[i*st+1]=one;A[i*st+2]=zero}na.needsUpdate=true}}
       const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.bs=m.geometry.boundingSphere.clone();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}

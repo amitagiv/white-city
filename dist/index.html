@@ -513,7 +513,7 @@ window.__EYCALAPPLY=()=>{for(const m of __EYCALM)m.color.copy(m.userData.cal0).m
   if(window.__EYK)__EYCAL.terr.forEach((v,i)=>__EYK.value[i].fromArray(v))};
 // v122: tn = amplitude of 0.3-2 m procedural patch noise per terrain layer [-, lawn, straw, sand, red, dark] (eyterrain uEYN): the photo's
 // ground has 1.5-2x the game's fine detail from above (shrubs, dry patches); a world-space hash noise adds it back (faded by pixel size, no shimmer).
-window.__EYCAL.tn=[0,1.2,2.5,2.5,2.5,2.5];
+window.__EYCAL.tn=[0,.35,.6,.6,.6,.6];// v124: calmer (was 1.2/2.5: blotchy)
 {const ap=window.__EYCALAPPLY;window.__EYCALAPPLY=()=>{ap();if(window.__EYTN)__EYCAL.tn.forEach((v,i)=>__EYTN.value[i]=v)}}
 
 // v73 (PREUP): the world's static geometry drops its CPU copy once it is on the GPU (onUpload -> array=null), but a mesh is only uploaded
@@ -852,7 +852,7 @@ const AO=(()=>{
         vec3 dx=abs(r.z-C.z)<abs(C.z-l.z)?r-C:C-l,dy=abs(t.z-C.z)<abs(C.z-b.z)?t-C:C-b;vec3 N=normalize(cross(dx,dy));
         float rad=min(R*pr.y*.5/z,.12),asp=px.y/px.x,ang=(mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.)+h(floor(gl_FragCoord.xy/4.))*.5)*.3927,a=0.;
         for(int i=0;i<16;i++){float f=(float(i)+.5)/16.;float an=ang+f*43.98;vec2 off=vec2(cos(an)/asp,sin(an))*rad*f;
-          vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z)/(vv+.01)*max(0.,1.-vv/(R*R*2.25));}
+          vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z-.3*sqrt(vv))/(vv+.01)/* v124: horizon-angle bias (~17 deg): gentle ground undulations no longer darken into wavy bands, corners still do */*max(0.,1.-vv/(R*R*2.25));}
         a=clamp(1.-a*.5/16.*R*6.,0.,1.);float fade=smoothstep(150.,90.,z);gl_FragColor=vec4(vec3(mix(1.,a,fade)),1.);}`});
     const blM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{aT:{value:null},dir:{value:new THREE.Vector2()}}),
       fragmentShader:`varying vec2 v;${com}uniform sampler2D aT;uniform vec2 dir;
@@ -4878,21 +4878,21 @@ float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH
  // height blend: the scans' brightness relative to their mean is the height
  float hL=tLum(cL)/tLum(mL),hY=tLum(cY)/tLum(mY),hS=tLum(cS)/tLum(mS),hR=tLum(cR)/tLum(mR),hD=tLum(cD)/tLum(mD);
  vec4 W4=vec4(wG*(.35+hL),wY*(.35+hY),wS*(.35+hS),wR*(.35+hR));float W5=wD*(.35+hD);
- vec4 Wq=max(W4-vec4(.12),0.);float Wq5=max(W5-.12,0.);float sw=Wq.x+Wq.y+Wq.z+Wq.w+Wq5;
+ vec4 Wq=max(W4-vec4(.05),0.);float Wq5=max(W5-.05,0.);float sw=Wq.x+Wq.y+Wq.z+Wq.w+Wq5;
  if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;tW=Wq.x;
  // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
- #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.6),near),(c)*(lb/max(tLum(m),1e-4)),.2*near)
+ #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.4),near),(c)*(lb/max(tLum(m),1e-4)),.14*near)
  vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*uEYK[0];
- col=mix(col,col*vec3(1.1,1.02,.8),ring*.6*(1.-bare));
- col*=mix(.93,1.07,tN(w*.043));
+ col=mix(col,col*vec3(1.06,1.02,.88),ring*.35*(1.-bare));
+ col*=mix(.96,1.04,tN(w*.043));
  {float na=Wq.x*uEYN[1]+Wq.y*uEYN[2]+Wq.z*uEYN[3]+Wq.w*uEYN[4]+Wq5*uEYN[5];vec2 fw=fwidth(w);float px=max(fw.x,fw.y);col*=max(.2,1.+na*(eyVN(w*.55)*.55*smoothstep(1.4,.5,px)+eyVN(tRo*w*1.3+7.1)*.45*smoothstep(.6,.2,px)+eyVN(w*3.1+3.3)*.3*smoothstep(.25,.08,px)));}
  diffuseColor.rgb=col;}`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;
- vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy,a.xy,tW);
+ vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy*.35,a.xy,tW);
  vec3 Tv=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Bv=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);
- normal=normalize(normal+(Tv*t.x-Bv*t.y)*.85*k);}}`)};
-      terrMat.customProgramCacheKey=()=>'eyterr113';terrMat.needsUpdate=true;
+ normal=normalize(normal+(Tv*t.x-Bv*t.y)*.45*k);}}`)};
+      terrMat.customProgramCacheKey=()=>'eyterr124';terrMat.needsUpdate=true;
       if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
       window.__EYTER=U})}
 
@@ -7235,7 +7235,7 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     set(MATS.walk,'walk3',{cal:'walk',ns:1,rg:1,relief:'walk',depth:.03,env:.45});
     set(MATS.paver,'paver3',{cal:'paver',ns:1,rg:1,relief:'paver',depth:.03,env:.4});
     set(MATS.gpath,'gpav3',{cal:'gpath',ns:1,rg:1,relief:'gpath',depth:.03,env:.4});
-    set(MATS.dirt,'dirt3',{ns:1,rg:1,detile:.3,env:.25});
+    set(MATS.dirt,'dirt3',{ns:.6,rg:1,detile:.3,env:.25,soft:.6});
     set(MATS.curb,'curb',{cal:'curb',nor:false,rough:false,keepTone:true});
     set(MATS.roofF,'roofc',{ns:.9,rg:1,keepTone:true,env:.35,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofF,MATS.roofF.map.image,'roofF')}});
     window.__PBREY=1}
@@ -7243,6 +7243,10 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
 
   const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.i.length)continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=G.i.length/3;
+      // v124: yard terraces are drawn as offset rings round each house; where neighbours' rings meet, the interpolated normals made wavy dark bands
+      //  across every garden. Gardens are level ground: light them as flat (the banks are only 1.6 m wide)
+      if(name==='apron'){const na=m.geometry.attributes.normal;if(na){const A=na.array,st=na.itemSize,one=na.normalized?(A instanceof Int8Array?127:A instanceof Int16Array?32767:A instanceof Uint8Array?255:1):1,zero=na.normalized&&A instanceof Uint8Array?128:0;
+        for(let i=0;i<na.count;i++){A[i*st]=zero;A[i*st+1]=one;A[i*st+2]=zero}na.needsUpdate=true}}
       const sh=name!=='asph'&&name!=='dirt'&&name!=='walk'&&name!=='paver'&&name!=='mark'&&name!=='courtS'&&name!=='fringe'&&name!=='gpath'&&name!=='apron'&&name!=='k_sg';m.castShadow=sh&&name!=='curb';if(m.material.userData&&m.material.userData.depth)m.customDepthMaterial=m.material.userData.depth;m.receiveShadow=true;m.geometry.computeBoundingSphere();m.userData.bs=m.geometry.boundingSphere.clone();m.userData.ey=1;m.userData.tk=k;if(name[0]==='n'&&name[1]==='_'){NEARM.push(m);m.visible=false}else if(N3W.has(name))FARM.push(m);m.name='ey_'+name;scene.add(m);if(DETK.has(name))DET.push(m);G.p=G.n=G.c=G.u=G.i=null;T[name]=null}}const NTILES=TILES.size;TILES.clear();
   // collision boxes (oriented) into the shared grid
   for(const o of OBB){for(let a=Math.floor(o.x0/CELL);a<=Math.floor(o.x1/CELL);a++)for(let b=Math.floor(o.z0/CELL);b<=Math.floor(o.z1/CELL);b++){const k=ck(a,b);let c=cells.get(k);if(!c)cells.set(k,c={b:[],c:[]});(c.o||(c.o=[])).push(o)}}
@@ -18440,7 +18444,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 124 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 125 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -18786,7 +18790,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 124';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 125';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -18993,4 +18997,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 124 · כל המשטחים באבן יהודה מצילומים אמיתיים: אספלט שחוק עם סדקים, מדרכות אבן משתלבת אפורה עם פסים אדומים, טיח לבן אמיתי, אבן ירושלמית, רעפי חרס אדומים, תריסי מתכת, גדרות עץ עם סיבים ודשא קיצי יבש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 125 · הדשא והאדמה נעימים לעין: בלי כתמים, פסים וגלים כהים בחצרות, מעברים רכים בין דשא לאדמה ואדמה רגועה יותר</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

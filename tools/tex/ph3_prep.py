@@ -29,12 +29,15 @@ SETS = {
 }
 DET = {  # tex118 detail classes: grey detail (high-passed luminance around .5) + the scan's normal map, 512 px
   'st': 'white_stucco_02', 'cc': 'concrete_floor_01', 'wd': 'synthetic_wood', 'mt': 'metal_plate_02'}
+CON = {'stonew3': 1.7, 'dirt3': .62, 't_dry3': .72}
 MF = {'diff': 'diff', 'nor': 'nor', 'rough': 'rough', 'disp': 'disp'}
 def load(asset, m):
     im = Image.open(os.path.join(SRC, f'{asset}_{m}.jpg'))
     return np.asarray(im.convert('L' if m in ('rough', 'disp') else 'RGB')).astype(np.float32) / 255
 def mean_of(name):
-    a = np.asarray(Image.open(os.path.join(OUT, f'{name}_diff.jpg')).convert('RGB')).astype(np.float32) / 255
+    fn = os.path.join(OUT, f'{name}_diff.jpg')
+    if not os.path.exists(fn): fn = os.path.join(R, 'data/raw/old_tex', f'{name}_diff.jpg')  # the replaced v113/v117 set (moved out of www in v124)
+    a = np.asarray(Image.open(fn).convert('RGB')).astype(np.float32) / 255
     return s2l(a).reshape(-1, 3).mean(0)
 def save(a, fn, q):
     o = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); return o
@@ -48,8 +51,8 @@ for name, (asset, t, px, tgt, maps) in SETS.items():
             # match the brightness exactly, keep a third of the scan's own hue (the old palettes were tuned to the photo)
             gl = g.mean(); cl = cur.mean(); hue = (cur / cl) ** .66 * (g / gl) ** .34
             a = l2s(np.clip(lin * (gl / cl) * hue / (cur / cl), 0, 1))
-        if m == 'diff' and name == 'stonew3':  # garden walls show the stone only as colour (triplanar, no normal map): stronger joints
-            lin = s2l(a); mu = lin.reshape(-1, 3).mean(0); a = l2s(np.clip(mu + (lin - mu) * 1.7, 0, 1))
+        if m == 'diff' and name in CON:  # contrast about the mean: stone garden walls stronger (colour only), soil and dry grass calmer
+            lin = s2l(a); mu = lin.reshape(-1, 3).mean(0); a = l2s(np.clip(mu + (lin - mu) * CON[name], 0, 1))
         if m == 'disp':
             lo, hi = np.percentile(a, 1), np.percentile(a, 99.5); a = np.clip((a - lo) / max(hi - lo, 1e-3), 0, 1)
         if t > 1: a = np.tile(a, (t, t, 1) if a.ndim == 3 else (t, t))

@@ -31,7 +31,7 @@ const AO=(()=>{
         vec3 dx=abs(r.z-C.z)<abs(C.z-l.z)?r-C:C-l,dy=abs(t.z-C.z)<abs(C.z-b.z)?t-C:C-b;vec3 N=normalize(cross(dx,dy));
         float rad=min(R*pr.y*.5/z,.12),asp=px.y/px.x,ang=(mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.)+h(floor(gl_FragCoord.xy/4.))*.5)*.3927,a=0.;
         for(int i=0;i<16;i++){float f=(float(i)+.5)/16.;float an=ang+f*43.98;vec2 off=vec2(cos(an)/asp,sin(an))*rad*f;
-          vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z)/(vv+.01)*max(0.,1.-vv/(R*R*2.25));}
+          vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z-.3*sqrt(vv))/(vv+.01)/* v124: horizon-angle bias (~17 deg): gentle ground undulations no longer darken into wavy bands, corners still do */*max(0.,1.-vv/(R*R*2.25));}
         a=clamp(1.-a*.5/16.*R*6.,0.,1.);float fade=smoothstep(150.,90.,z);gl_FragColor=vec4(vec3(mix(1.,a,fade)),1.);}`});
     const blM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{aT:{value:null},dir:{value:new THREE.Vector2()}}),
       fragmentShader:`varying vec2 v;${com}uniform sampler2D aT;uniform vec2 dir;

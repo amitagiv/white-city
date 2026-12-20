@@ -121,6 +121,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     m.userData.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.45});return m};
   const gwPMat=triMat(ctex(gwPlC,true),'p',.5),gwSMat=triMat(ctex(gwStC,true),'s',.5,{roughness:.85}),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
   const railMat=cutMat(railC),slatMat=cutMat(slatC,{metalness:.1,roughness:.7});
+  // v124: real wood grain on the slat fences (the composite-wood scan, turned so the grain runs along each slat, grey so the vertex colour tints it)
+  if(!window.__ULTRA){const im=new Image();im.onload=()=>{try{const W=512,n=9,ph=W/n,o=document.createElement('canvas');o.width=o.height=W;const q=o.getContext('2d');
+    q.translate(W/2,W/2);q.rotate(Math.PI/2);q.drawImage(im,-W/2,-W/2,W,W);const D=q.getImageData(0,0,W,W).data;let mL=0;for(let i=0;i<D.length;i+=4)mL+=D[i]*.3+D[i+1]*.59+D[i+2]*.11;mL/=D.length/4;
+    slatC.width=slatC.height=W;const g=slatC.getContext('2d');g.clearRect(0,0,W,W);const O=g.createImageData(W,W),P=O.data;
+    for(let k=0;k<n;k++){const y0=Math.round(k*ph+5),y1=Math.round(k*ph+ph-6);for(let y=y0;y<y1;y++){const e=y===y0?1.12:y>=y1-3?.72:1;for(let x=0;x<W;x++){const i=(y*W+x)*4,l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)/mL,v=Math.min(255,236*Math.pow(l,1.15)*e);P[i]=P[i+1]=P[i+2]=v;P[i+3]=255}}}
+    g.putImageData(O,0,0);slatMat.map.needsUpdate=true;slatMat.userData.depth.map.needsUpdate=true}catch(e){}};im.src=(window.__MODEL_BASE||'')+'tex/ey/slat3_diff.jpg'}
   // fake round 'panel' for railings and slats: a double-sided quad along a line, texture height = panel height, uw = metres per texture tile
   function panel(L,x0,z0,x1,z1,y0,h,col,uw){const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
   // facade tiles: one bay (3.4 m) x one floor (3.05 m); vertex colours tint the plaster

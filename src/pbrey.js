@@ -12,10 +12,15 @@
       m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}m.needsUpdate=true;if(o.then)o.then()})};
     // v117: the textures are a new procedural set (tools/tex/gen117.py, `<name>2_*`): skip-trowel stucco, Jerusalem stone courses with
     // chiselled pillow faces, barrel clay tiles; creamy colours, strong height/normal/AO.
-    apply(N3.n_pl,'plaster2',{ns:1.1,lift:1.12,rough:false,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.94));N3.n_pl.roughness=.88}});
-    apply(N3.n_st,'stone2',{ns:1.2});
-    apply(MATS.roofT,'roof2',{ns:1.2,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofT,MATS.roofT.map.image,'roofT');if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof2_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
-    apply(MATS.gwS,'stonew2',{nor:false,rough:false});apply(MATS.gwP,'plaster2',{nor:false,rough:false});
+    // v124: back to real photo scans (Poly Haven CC0, tools/tex/ph3_prep.py, `<name>3_*`), at their real size, colour means matched to the
+    // v117 set they replace so the GovMap calibration holds; no softening: the surface is the photographed one (fine stucco, Jerusalem-stone
+    // courses, red interlocking clay tiles, grey herringbone sidewalks with red bands, worn asphalt, composite wood slats, metal shutters).
+    apply(N3.n_pl,'plaster3',{ns:1,rg:.92,then:()=>{N3.n_pl.color.multiply(new THREE.Color(1.03,1,.95))}});
+    apply(N3.n_st,'stone3',{ns:1.1});
+    apply(N3.n_wd,'slat3',{ns:1});
+    apply(MATS.roofT,'roof3',{ns:1.1,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofT,MATS.roofT.map.image,'roofT');if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof3_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
+    apply(MATS.gwS,'stonew3',{nor:false,rough:false});apply(MATS.gwP,'plaster3',{nor:false,rough:false});
+    {let n=0;const w=()=>{if(N3.shut)apply(N3.shut,'shut3',{ns:1});else if(n++<60)setTimeout(w,2000)};w()}
     // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
     // interlocking sidewalk pavers, grey I-pavers on footways and garden paths, dirt, kerbs, flat roofs. Colour + normal + roughness, and on PC the
     // scan's displacement drives the v100 parallax relief (pavers stand out of their joints). Asphalt and dirt are de-tiled: a second sample on a
@@ -39,11 +44,11 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
         m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}
         if(h){const RL=__RELIEF;if(RL.RU[o.relief])RL.RU[o.relief].value=h;else RL.relief(m,h,o.depth||.02,o.relief)}
         if(o.detile)detile(m,name,o.detile);if(o.soft)soften(m,name,o.soft);if(o.env!==undefined)m.envMapIntensity=o.env;if(o.then)o.then();if(o.cal)__EYCALREG(m,o.cal);m.needsUpdate=true})};
-    set(MATS.asph,'asph2',{cal:'asph',ns:1,rg:1,detile:.23,env:.45});
-    set(MATS.walk,'walk2',{cal:'walk',ns:1.2,rg:1,relief:'walk',depth:.04,env:.45});
-    set(MATS.paver,'paver2',{cal:'paver',ns:1.2,rg:1,relief:'paver',depth:.035,env:.4});
-    set(MATS.gpath,'gpav2',{cal:'gpath',ns:1.2,rg:1,relief:'gpath',depth:.04,env:.4});
-    set(MATS.dirt,'dirt',{ns:1,rg:1,detile:.3,env:.25,soft:.55});
+    set(MATS.asph,'asph3',{cal:'asph',ns:1,rg:1,detile:.23,env:.45});
+    set(MATS.walk,'walk3',{cal:'walk',ns:1,rg:1,relief:'walk',depth:.03,env:.45});
+    set(MATS.paver,'paver3',{cal:'paver',ns:1,rg:1,relief:'paver',depth:.03,env:.4});
+    set(MATS.gpath,'gpav3',{cal:'gpath',ns:1,rg:1,relief:'gpath',depth:.03,env:.4});
+    set(MATS.dirt,'dirt3',{ns:1,rg:1,detile:.3,env:.25});
     set(MATS.curb,'curb',{cal:'curb',nor:false,rough:false,keepTone:true});
-    set(MATS.roofF,'roofc',{ns:.8,rg:1,keepTone:true,env:.35,soft:.5,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofF,MATS.roofF.map.image,'roofF')}});
+    set(MATS.roofF,'roofc',{ns:.9,rg:1,keepTone:true,env:.35,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofF,MATS.roofF.map.image,'roofF')}});
     window.__PBREY=1}

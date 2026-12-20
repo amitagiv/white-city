@@ -23,3 +23,6 @@ Every external source used to build the game world, what was taken, and what shi
 | 2026-12-20 | 0 new requests (reuses the cached 2026-12-17 mosaic) | v123 road paint: crosswalk positions/directions and dashed centre-line pieces measured on data/raw/govmap/gm_full.png; only those positions ship (src/ext/eymarks.js) | tools/evenyehuda/gm_marks.py |
 ## Poly Haven textures (v102, 2026-12-18)
 - white_stucco_02, white_sandstone_blocks_02, clay_roof_tiles_02 (CC0, https://polyhaven.com), 1k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org. Raw downloads in data/raw/ph (not committed); `tools/tex/ph_prep.py` writes the shipped 1k tiles in www/tex/ey/.
+
+## Poly Haven textures (v124, 2026-12-20)
+- asphalt_02, herringbone_pavement_02, patterned_concrete_pavers, white_stucco_02, sandstone_blocks_08, clay_roof_tiles_03, park_dirt, synthetic_wood, painted_metal_shutter, withered_grass, metal_plate_02, concrete_floor_01, grass_ground (CC0, https://polyhaven.com), 2k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org, one file at a time. Raw in data/raw/ph3 (not committed); tools/tex/ph3_prep.py writes the shipped www/tex/ey/*3_* and det_* maps.

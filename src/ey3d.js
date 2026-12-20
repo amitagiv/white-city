@@ -125,7 +125,7 @@
     const unitB=new THREE.BoxGeometry(1,1,1);unitB.translate(0,.5,0);const unitP=new THREE.PlaneGeometry(1,1);
     const slC=(()=>{const c=cvs(64,128),g=c.getContext('2d');for(let y=0;y<128;y+=8){g.fillStyle='#d9d9d6';g.fillRect(0,y,64,8);g.fillStyle='#f4f4f2';g.fillRect(0,y+1,64,3);g.fillStyle='#8f8f8c';g.fillRect(0,y+7,64,1)}return c})();
     const slT=ctex(slC,true),slN=nrm(slC,4);
-    const shutM=new THREE.MeshStandardMaterial({map:slT,normalMap:slN,roughness:.55,metalness:.15,envMapIntensity:.6});
+    const shutM=new THREE.MeshStandardMaterial({map:slT,normalMap:slN,roughness:.55,metalness:.15,envMapIntensity:.6});N3.shut=shutM;
     const RG=window.__roomGlass||(l=>new THREE.MeshStandardMaterial({color:C('#1c252c'),roughness:.05,metalness:.6,envMapIntensity:1.5})),glassU=RG(0),glassL=RG(1);if(!glassL.userData.uLit)glassL.userData.uLit={value:0};N3.glassL=glassL;
     const kitM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.12,envMapIntensity:.6});
     const ubS=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,envMapIntensity:.4}),ubM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.38,metalness:.55,envMapIntensity:.9});

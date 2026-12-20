@@ -10,7 +10,7 @@
     const ld=(f,srgb)=>new Promise(res=>TL.load(B_+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
     const mean=img=>{try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;const s=[0,0,0];
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return new THREE.Vector3(s[0]/n,s[1]/n,s[2]/n)}catch(e){return new THREE.Vector3(.2,.2,.2)}};
-    Promise.all([ld('t_lawn_diff.jpg',1),ld('t_leaf_diff.jpg',1),ld('t_sand_diff.jpg',1),ld('t_red_diff.jpg',1),ld('dirt_diff.jpg',1),ld('t_lawn_nor.jpg'),ld('dirt_nor.jpg')]).then(T=>{
+    Promise.all([ld('t_lawn_diff.jpg',1),ld('t_dry3_diff.jpg',1),ld('t_sand_diff.jpg',1),ld('t_red_diff.jpg',1),ld('dirt3_diff.jpg',1),ld('t_lawn_nor.jpg'),ld('dirt3_nor.jpg')]).then(T=>{
       if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
       const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
       terrMat.extensions=Object.assign(terrMat.extensions||{},{derivatives:true});terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};

@@ -48,10 +48,10 @@
           const n=Math.max(1,Math.ceil(L/(front?BAY:BAY*1.7))),bl=L/n,g=GP.get(o.i),gate=front&&g&&g.li===li&&g.i===i;
           for(let k=0;k<n;k++){const ax=a[0]+dx*bl*k,az=a[1]+dz*bl*k,bx=ax+dx*bl,bz=az+dz*bl,x=(ax+bx)/2,z=(az+bz)/2;
             let T,cW=t.cW,cS=t.cS,cR;
-            if(front){const lab=kvLab(x,z,dx,dz);if(lab==='O'){segN=0;continue}T=GT[lab?GTC[lab]:t.typ];
+            if(front&&IRIN(x,z)){segN=0;continue}if(front){const lab=kvLab(x,z,dx,dz);if(lab==='O'){segN=0;continue}T=GT[lab?GTC[lab]:t.typ];
               for(let q=0;q<bl;q+=1)(LOTN.get(lnk(ax+dx*q,az+dz*q))||LOTN.set(lnk(ax+dx*q,az+dz*q),[]).get(lnk(ax+dx*q,az+dz*q))).push(ax+dx*q,az+dz*q);
               if(T.col)cW=C(T.col)}
-            else T=kind===2?GT[RGT[t.rear]]:SGT[t.side];
+            else T=IRIN(x,z)?GT[23]:kind===2?GT[RGT[t.rear]]:SGT[t.side];
             cR=rcol(T,t.h2);
             const ry=Math.atan2(nx,nz),gs=gate?(g.x-a[0])*dx+(g.z-a[1])*dz:-1;
             if(gate&&gs>=bl*k-.01&&gs<=bl*(k+1)+.01){// the gate: 1.5 m opening with stone pillars and a rail leaf swung open into the yard, path to the door
@@ -64,7 +64,7 @@
               {const tx=o.door[0],tz=o.door[1],Lp=Math.hypot(tx-gx,tz-gz);if(Lp>1&&Lp<28){const ux=(tx-gx)/Lp,uz=(tz-gz)/Lp,px=-uz*.7,pz=ux*.7,np=Math.ceil(Lp/1.2),PP=tb(gx,gz,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));
                 for(let q=0;q<np;q++){const a2=q/np*Lp,b2=Math.min(Lp,(q+1)/np*Lp+.02),qax=gx+ux*a2,qaz=gz+uz*a2,qbx=gx+ux*b2,qbz=gz+uz*b2,ya=Math.max(meshY(qax,qaz),__EYAP(qax,qaz))+.1,yb=Math.max(meshY(qbx,qbz),__EYAP(qbx,qbz))+.1;PP.quad([qax-px,ya,qaz-pz],[qbx-px,yb,qbz-pz],[qbx+px,yb,qbz+pz],[qax+px,ya,qaz+pz],0,1,0,pc,[0,a2/1.2,0,b2/1.2,1.17,b2/1.2,1.17,a2/1.2])}}}
               segN=0;continue}
-            piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;
+            piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;if(IRIN(x,z))(window.__IRW=window.__IRW||[]).push([front?1:0,Math.round(x),Math.round(z)]);
             if(segN===0||k===0||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
-          if(i===P.length-2){const T=front?GT[t.typ]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
+          if(i===P.length-2){const T=front?GT[t.typ]:IRIN(c[0],c[1])?GT[23]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
       console.log('EY plot walls',nL,'front',nLF,'gates',nLG)}

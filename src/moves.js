@@ -97,6 +97,6 @@ function footLines(h,b,dt){const mvg=smooth(.25,1,h.asp||0);if(h.swim||h.fallS||
   for(const[t,f,sg,k]of[[10,12,1,0],[13,15,-1,1]]){b[t].getWorldPosition(_fB);b[f].getWorldPosition(_fC);
     _fO.copy(_fB).sub(_fA);_fO.y=0;const l=_fO.length();if(l<1e-4)continue;_fO.multiplyScalar(1/l); // outward direction for this leg
     const lat=(_fC.x-_fA.x)*_fO.x+(_fC.z-_fA.z)*_fO.z,len=Math.max(.5,_fB.y-_fC.y+.05);
-    const want=clamp((FOOTW-lat)/len,-.05,.22)*mvg;fl[k]+=(Math.max(0,want)-fl[k])*Math.min(1,dt*40); // push out if crossing, pull in a little if too wide
+    const want=clamp((lerp(FOOTW-.03,.045,smooth(2.2,3.2,h.asp||0))-lat)/len,-.05,.22)*mvg;fl[k]+=(Math.max(0,want)-fl[k])*Math.min(1,dt*40); // push out if crossing, pull in a little if too wide
     if(Math.abs(fl[k])>.002){_fe.set(0,0,sg*fl[k]);b[t].quaternion.premultiply(_fq.setFromEuler(_fe));_fe.set(0,0,-sg*fl[k]*.85);b[f].quaternion.multiply(_fq.setFromEuler(_fe))}}}
 window.__footw=v=>FOOTW=v;

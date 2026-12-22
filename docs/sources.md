@@ -30,3 +30,6 @@ Every external source used to build the game world, what was taken, and what shi
 
 ## Ground layers at full resolution (v139, 2026-12-22)
 - No new downloads: park_dirt, withered_grass, grass_ground, dense_sand, cracked_red_ground (CC0, https://polyhaven.com, already in data/raw/ph2 and ph3) re-exported by tools/tex/ph4_prep.py to www/tex/ey/hd/ (2048 px PC, 1024 px phones).
+
+## Characters (v140, 2026-12-22)
+- MakeHuman community assets (CC0 1.0): base mesh, body/face targets, skins, eyes, hair, clothes, taken read-only from https://github.com/ffunch/vrm-avatar-maker (MIT code, CC0 assets, ASSETS.md) and the MPFB 2 target set; garment normal/AO maps from the MakeHuman clothes packs. Raw in data/raw/mpfb and data/raw/mhclothes (not committed); `tools/chars/build.py` writes www/rb/. Credits: www/rb/CREDITS.txt.

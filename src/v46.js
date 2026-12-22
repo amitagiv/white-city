@@ -15,12 +15,10 @@ const V46=(()=>{
     try{clearStars()}catch(e){}camYaw=0;camPitch=-.15;game.mode='play';syncFocus();try{sfx('pick')}catch(e){}
     toast('🔄 התחדשתם','חזרתם לנקודת ההתחלה עם בריאות מלאה',2.5);try{save()}catch(e){}}
   // ---------------- character designer: any Rocketbox avatar, height, walk style; saved per device
-  const AV=[['Male_Adult_08','גבר 1'],['Male_Adult_04','גבר 2'],['Male_Adult_01','גבר 3'],['Male_Adult_02','גבר 4'],['Male_Adult_03','גבר 5'],['Male_Adult_06','גבר 6'],['Male_Adult_07','גבר 7'],['Male_Adult_09','גבר 8'],
-    ['Male_Adult_10','גבר 9'],['Male_Adult_11','גבר 10'],['Male_Adult_12','גבר 11'],['Male_Adult_13','גבר 12'],['Male_Adult_14','גבר 13'],['Male_Adult_16','גבר 14'],['Male_Adult_17','גבר 15'],['Male_Adult_18','גבר 16'],['Male_Adult_20','גבר 17'],
-    ['Business_Male_02','איש עסקים'],['Police_Male_01','שוטר'],['Police_Male_03','שוטר 2'],
-    ['Female_Adult_01','אישה 1'],['Female_Adult_02','אישה 2'],['Female_Adult_03','אישה 3'],['Female_Adult_04','אישה 4'],['Female_Adult_05','אישה 5'],['Female_Adult_07','אישה 6'],['Female_Adult_08','אישה 7'],
-    ['Female_Adult_09','אישה 8'],['Female_Adult_11','אישה 9'],['Female_Adult_12','אישה 10'],['Female_Adult_13','אישה 11'],['Female_Adult_14','אישה 12'],['Female_Adult_15','אישה 13'],['Female_Adult_17','אישה 14'],
-    ['Female_Party_02','אישה במסיבה'],['Business_Female_02','אשת עסקים'],['Security_Female_01','מאבטחת']];
+  const AV=[['P1','אלון · יום רגיל'],['P2','אלון · פולו'],['P3','אלון · אבן יהודה'],['P4','אלון · חליפה'],['P5','אלון · ז׳קט'],
+    ['M01','יואב'],['M02','משה'],['M03','יעקב'],['M04','דניאל'],['M05','עומר'],['M06','שמעון'],['M07','נועם'],['M08','אנדריי'],['M09','חסן'],['M10','פרופ׳ לוי'],['M11','קן'],['M12','איתי'],['M13','גיא'],['M14','רחמים'],
+    ['F01','נועה'],['F02','שירה'],['F03','מיכל'],['F04','עדי'],['F05','רות'],['F06','טיגיסט'],['F07','אנה'],['F08','דליה'],['F09','מאי'],['F10','ליאור'],['F11','תמר'],['F12','הילה'],['F13','אורית'],['F14','יעל'],
+    ['C1','שוטר'],['C2','שוטר 2'],['C3','שוטרת']];
   let CH=null;try{CH=JSON.parse(LS('wc-char')||'null')}catch(e){CH=null}
   CH=Object.assign({rb:null,k:1.02,st:0},CH||{});window.__WCCH=CH;
   function applyChar(){if(CH.rb)for(const i of LK.player)LOOKS[i].rbn=CH.rb;const h=player.hum;if(!h)return;if(h.look)h.look.k=CH.k;h.sd=CH.st?1:0}
@@ -45,7 +43,7 @@ const V46=(()=>{
       for(const[rb,nm]of AV){const b=document.createElement('button');b.textContent=nm;b.dataset.rb=rb;b.style.cssText=btn+';width:100%';b.onclick=()=>{CH.rb=rb;saveChar();mark();try{RBX.load(rb)}catch(e){}};q('grid').appendChild(b)}
       q('k').oninput=()=>{CH.k=+q('k').value;q('kv').textContent=Math.round(CH.k/1.02*178)+' ס״מ';saveChar()};
       q('st').onchange=()=>{CH.st=+q('st').value;saveChar()};
-      q('def').onclick=()=>{CH={rb:null,k:1.02,st:0};window.__WCCH=CH;LK.player.forEach((i,k)=>LOOKS[i].rbn=['Male_Adult_08','Male_Adult_04','Male_Adult_01','Business_Male_02','Male_Adult_17'][k%5]);saveChar();sync()};
+      q('def').onclick=()=>{CH={rb:null,k:1.02,st:0};window.__WCCH=CH;LK.player.forEach((i,k)=>LOOKS[i].rbn=RB_P[k%5]);saveChar();sync()};
       q('close').onclick=()=>panel(false);
       // v111: body build, skin tone, hair, shirt and trousers (PHY reads window.__WCCH for the player)
       {const P=window.__PHY,sw=(k,list,col)=>{for(const v of list){const e=document.createElement('button');e.dataset.v=v;e.title=v;e.style.cssText='width:30px;height:30px;border-radius:50%;border:2px solid #fff3;cursor:pointer;background:'+col(v);e.onclick=()=>{CH[k]=CH[k]===v?null:v;saveChar();mark2()};q(k).appendChild(e)}};
@@ -75,7 +73,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 139';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 140';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 

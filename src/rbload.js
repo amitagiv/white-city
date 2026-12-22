@@ -15,7 +15,7 @@ function decode(M,buf){
   let P_=P,N_=N,U_=U,S_=s8,W_=w8,GR=M.groups;
   // v83: rounder, more lifelike bodies and faces: one level of Phong tessellation (every triangle -> 4, new edge points pushed onto the curved
   // surface the vertex normals describe; skin weights, UVs and the blink/fist morphs interpolated). Hair cards stay flat. Not on phones.
-  if(!window.__LITE&&window.__MT0!=='1'){try{const hm=M.mats.indexOf('opacity'),hair=new Uint8Array(M.I/3);for(const[s0,c,m]of M.groups)if(m===hm)for(let t=s0/3;t<(s0+c)/3;t++)hair[t]=1;
+  if(!M.mh&&!window.__LITE&&window.__MT0!=='1'){try{const hm=M.mats.indexOf('opacity'),hair=new Uint8Array(M.I/3);for(const[s0,c,m]of M.groups)if(m===hm)for(let t=s0/3;t<(s0+c)/3;t++)hair[t]=1;
       const E=new Map(),nP=[...P],nN=[...N],nU=[...U],nS=[...s8],nW=[...w8],nB=[...blink],nF=[...fist];let nv=V;
       const mid=(a,b,flat)=>{const k=a<b?a*262144+b:b*262144+a;let m=E.get(k);if(m!==undefined)return m;m=nv++;E.set(k,m);
         const mx=(P[a*3]+P[b*3])/2,my=(P[a*3+1]+P[b*3+1])/2,mz=(P[a*3+2]+P[b*3+2])/2;let px=mx,py=my,pz=mz;
@@ -54,19 +54,24 @@ const RBPORE=(()=>{let T=null;return()=>{if(T)return T;const N=512,h=new Float32
   g.putImageData(im,0,0);T=new THREE.CanvasTexture(c);T.wrapS=T.wrapT=THREE.RepeatWrapping;return T}})();
 function mats(P,M){
   const sk=(o,hd)=>{const PH=hd&&!window.__LITE&&window.__MT0!=='1';const m=new (PH?THREE.MeshPhysicalMaterial:THREE.MeshStandardMaterial)(Object.assign({skinning:true,morphTargets:true,metalness:0,envMapIntensity:.3},PH?{clearcoat:.16,clearcoatRoughness:.42,clearcoatNormalMap:RBPORE(),clearcoatNormalScale:new THREE.Vector2(.7,.7)}:{},o));m.onBeforeCompile=hd?SKINH:SKIN;m.customProgramCacheKey=()=>hd?'rbskinh':'rbskin2';return m};
+  // v140 people: the clothes atlas carries the garment part in the whole number of uv.x (0 shoes, 1 top, 2 bottom), so it repeats
+  const rw=m=>{if(M.mh)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].wrapS=THREE.RepeatWrapping;return m};
   return M.mats.map(k=>{
     if(k==='opacity'){const h=new THREE.MeshStandardMaterial({map:tx(P,'opacity',true),alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.15,skinning:true,morphTargets:true});h.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <lights_fragment_begin>',SOFTSH(.5))};h.customProgramCacheKey=()=>'rbhair';return h}
     if(k==='head')return sk({map:tx(P,'head',true),normalMap:tx(P,'head_n'),normalScale:new THREE.Vector2(P.body_r?.9:.7,P.body_r?.9:.7),roughnessMap:tx(P,'head_r'),roughness:1,envMapIntensity:P.body_r?.4:.3},true);
-    if(k==='body'){const r=tx(P,'body_r');return sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(r?.95:.75,r?.95:.75),roughness:r?1:.86,roughnessMap:r,envMapIntensity:r?.32:.18})}
+    if(k==='body'){const r=tx(P,'body_r');return rw(sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(r?.95:.75,r?.95:.75),roughness:r?1:.86,roughnessMap:r,envMapIntensity:r?.32:.18}))}
     if(k==='glasses')return new THREE.MeshStandardMaterial({color:0x15181a,roughness:.08,metalness:.3,transparent:true,opacity:.75,envMapIntensity:1,skinning:true,morphTargets:true});
     const m=new THREE.MeshStandardMaterial({map:tx(P,k,true),normalMap:tx(P,k+'_n'),roughness:.55,metalness:.1,envMapIntensity:.5,skinning:true,morphTargets:true});if(!m.map)m.color.set(0x2a2d30);return m})}
-function wcIsPlayerRB(n){try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb)return n===c.rb;const s=JSON.parse(localStorage.getItem(SAVE)||'null');return n===LOOKS[LK.player[(s&&s.outfit|0)||0]].rbn}catch(e){return n==='Male_Adult_08'}}
-const RBHD=new Set(['Male_Adult_08','Male_Adult_04','Male_Adult_01','Business_Male_02','Male_Adult_17']);
+function wcIsPlayerRB(n){try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb)return n===c.rb;const s=JSON.parse(localStorage.getItem(SAVE)||'null');return n===LOOKS[LK.player[(s&&s.outfit|0)||0]].rbn}catch(e){return n==='P1'}}
+const RBHD=new Set(['P1','P2','P3','P4','P5']);
 function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fail:false};
-  fetch(BASE+n+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
+  fetch(BASE+n+(window.__LITE||window.__MT0==='1'?'_l':'')+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-    const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';A.hd=true}
-    const M=H.meta;A.geo=decode(M,u.buffer);A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;A.h=M.pmax[1];A.ready=true})
+    const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';P.opacity=BASE+'hd/'+n+'_opacity.webp';A.hd=true}
+    const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?M.lum:null;if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
+      // v140: the cut-out hair gets a second, blended pass so hairline, eyebrows and lashes end softly
+      if(M.mh&&!window.__ULTRA&&(!window.__LITE||wcIsPlayerRB(n))){const hi=M.mats.indexOf('opacity');if(hi>=0){const m0=A.mats[hi],s=m0.clone();s.onBeforeCompile=m0.onBeforeCompile;s.customProgramCacheKey=m0.customProgramCacheKey;s.transparent=true;s.alphaToCoverage=false;s.alphaTest=.03;s.depthWrite=false;s.name=m0.name;const k=A.mats.push(s)-1;for(const g of A.geo.groups.slice())if(g.materialIndex===hi)A.geo.addGroup(g.start,g.count,k)}}
+      A.h=M.pmax[1];A.ready=true})
     .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
   return A}
 return{load,BN,PARI,cache}})();

@@ -1,16 +1,18 @@
-/* ---------- assign Rocketbox avatars to the game's looks ---------- */
-const RB_M=['Male_Adult_01','Male_Adult_02','Male_Adult_03','Male_Adult_06','Male_Adult_07','Male_Adult_09','Male_Adult_10','Male_Adult_11','Male_Adult_12','Male_Adult_13','Male_Adult_14','Male_Adult_16','Male_Adult_20','Male_Adult_08','Male_Adult_17'],
-  RB_F=['Female_Adult_01','Female_Adult_02','Female_Adult_03','Female_Adult_04','Female_Adult_05','Female_Adult_07','Female_Adult_08','Female_Adult_09','Female_Adult_11','Female_Adult_12','Female_Adult_13','Female_Adult_14','Female_Adult_15','Female_Adult_17','Female_Party_02','Business_Female_02'];
+/* ---------- assign the avatars to the game's looks ---------- */
+// v140: new people (tools/chars): P1-P5 = the player's five outfits, M/F = townspeople, C1-C3 = police
+const RB_M=['M01','M02','M03','M04','M05','M06','M07','M08','M09','M10','M11','M12','M13','M14'],RB_F=['F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','F12','F13','F14'],RB_P=['P1','P2','P3','P4','P5'];
 {let a=0,b=0;LK.ped.forEach(i=>{LOOKS[i].rbn=LOOKS[i].def.sex==='f'?RB_F[b++%RB_F.length]:RB_M[a++%RB_M.length]});
- LK.cop.forEach((i,k)=>LOOKS[i].rbn=LOOKS[i].def.sex==='f'?'Security_Female_01':k%2?'Police_Male_03':'Police_Male_01');
- LK.thug.forEach((i,k)=>LOOKS[i].rbn=['Male_Adult_18','Male_Adult_04','Male_Adult_17'][k%3]);
- LK.clerk.forEach((i,k)=>LOOKS[i].rbn=LOOKS[i].def.sex==='f'?['Female_Adult_13','Female_Adult_05','Female_Adult_09'][k%3]:['Male_Adult_02','Male_Adult_14','Male_Adult_10'][k%3]);
- LK.player.forEach((i,k)=>LOOKS[i].rbn=['Male_Adult_08','Male_Adult_04','Male_Adult_01','Business_Male_02','Male_Adult_17'][k%5]);}
+ LK.cop.forEach((i,k)=>LOOKS[i].rbn=LOOKS[i].def.sex==='f'?'C3':k%2?'C2':'C1');
+ LK.thug.forEach((i,k)=>LOOKS[i].rbn=['M05','M12','M07'][k%3]);
+ LK.clerk.forEach((i,k)=>LOOKS[i].rbn=LOOKS[i].def.sex==='f'?['F11','F08','F03'][k%3]:['M02','M13','M14'][k%3]);
+ LK.player.forEach((i,k)=>LOOKS[i].rbn=RB_P[k%5]);
+ // a character saved before v140 no longer exists: back to the new default
+ try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb&&!/^[PMFC]\d+$/.test(c.rb)){c.rb=null;localStorage.setItem('wc-char',JSON.stringify(c))}}catch(e){}}
 const MHSK={pos:pool[0].b.map(b=>b.position.clone()),inv:pool[0].m.skeleton.boneInverses};
 function rbSkel(o,A){const S=A?A.sk:MHSK;for(let i=0;i<18;i++)o.b[i].position.copy(S.pos[i]);o.m.skeleton.boneInverses=S.inv;o.hipOff=A?A.sk.hip-BP.hips[2]:0}
 function rbLook(L){if(!L.rbn)return null;const A=RBX.load(L.rbn);if(!A.ready)return null;A.used=game.time;A.off=false;return A}
 let rbSweepT=0;function rbSweep(){if(game.time<rbSweepT)return;rbSweepT=game.time+6;
-  for(const n in RBX.cache){const A=RBX.cache[n];if(!A.ready||A.off||A.used===undefined||game.time-A.used<50)continue;A.off=true;A.geo.dispose();for(const m of A.mats)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].dispose()}}
+  for(const n in RBX.cache){const A=RBX.cache[n];if(!A.ready||A.off||A.used===undefined||game.time-A.used<50)continue;A.off=true;A.geo.dispose();if(A.far)A.far.dispose();for(const m of A.mats)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].dispose()}}
 
 /* v52: max anisotropic filtering on desktop (runs after the world is built, again for streamed content) */
 if(!window.__ULTRA&&window.__MT0!=='1'&&window.__WCQ!=='low'){const AMX=Math.min(window.__LITE?4:16,renderer.capabilities.getMaxAnisotropy()),_amx=window.__MOB?(window.__wcAMX=AMX):0,K=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','bumpMap'],done=new WeakSet();const af=()=>{if(AMX<=1)return;scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of K){const t=m[k];if(!t||done.has(t))continue;done.add(t);if(t.anisotropy<AMX&&(t.image||t.isDataTexture)&&t.minFilter!==THREE.NearestFilter){t.anisotropy=AMX;t.needsUpdate=true}}})};setTimeout(af,9000);setTimeout(af,30000);setInterval(af,60000)}

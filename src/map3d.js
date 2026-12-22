@@ -86,15 +86,28 @@ const M3D=(function(){
     T.x=Math.max(X0,Math.min(X1,T.x));T.z=Math.max(Z0,Math.min(Z1,T.z))}
   const rc_=new THREE.Raycaster(),v2_=new THREE.Vector2(),hit=new THREE.Vector3(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
   function tp(cx,cy){const C_=real?camera:cam;if(!C_)return;if(real)gp.constant=-(groundY(T.x,T.z)||0);else gp.constant=0;const r=renderer.domElement.getBoundingClientRect();v2_.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);rc_.setFromCamera(v2_,C_);
-    if(rc_.ray.intersectPlane(gp,hit)){if(hit.x>=X0&&hit.x<=X1&&hit.z>=Z0&&hit.z<=Z1)WM.teleport(hit.x,hit.z);else try{toast('המקום הזה מחוץ לעולם','',1.5)}catch(e){}}}
+    if(rc_.ray.intersectPlane(gp,hit)){if(hit.x>=X0&&hit.x<=X1&&hit.z>=Z0&&hit.z<=Z1)setPin(hit.x,hit.z);else try{toast('המקום הזה מחוץ לעולם','',1.5)}catch(e){}}}
+  // v136: a tap drops a pin with a launch button (a stray tap while panning no longer throws you across town)
+  let pinW=null,pop=null;
+  function setPin(x,z){pinW={x,z};if(!pop){pop=document.createElement('div');pop.style.cssText='position:absolute;z-index:4;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none';
+      const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;pointer-events:auto';
+      const go=document.createElement('button');go.textContent='🚀 שיגור לכאן';go.style.cssText='font:800 15px system-ui,sans-serif;padding:9px 14px;border-radius:12px;border:0;background:#1a73e8;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';
+      const no=document.createElement('button');no.textContent='✕';no.style.cssText='font:800 15px system-ui,sans-serif;padding:9px 12px;border-radius:12px;border:0;background:#fff;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';
+      for(const b of[go,no])b.addEventListener('pointerdown',e=>e.stopPropagation());
+      go.onclick=e=>{e.stopPropagation();const w=pinW;pinW=null;pop.style.display='none';if(w)WM.teleport(w.x,w.z)};no.onclick=e=>{e.stopPropagation();pinW=null;pop.style.display='none'};
+      const dot=document.createElement('div');dot.textContent='📍';dot.style.cssText='font-size:30px;line-height:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))';
+      row.appendChild(go);row.appendChild(no);pop.appendChild(row);pop.appendChild(dot);$('mapwrap').appendChild(pop)}
+    pop.style.display='flex'}
+  function placePin(C_){if(!pop)return;if(!pinW||game.mode!=='map'){pop.style.display='none';return}const r=lab.getBoundingClientRect();pv.set(pinW.x,real?(groundY(pinW.x,pinW.z)||0):0,pinW.z).project(C_);
+    if(pv.z>1||pv.z<-1){pop.style.display='none';return}pop.style.display='flex';pop.style.left=((pv.x*.5+.5)*r.width)+'px';pop.style.top=((-pv.y*.5+.5)*r.height+4)+'px'}
   function sync(){ui();const W_=$('mapwrap'),c=$('bigmap');const a=on&&game.mode==='map';
     if(!document.getElementById('m3css')){const st=document.createElement('style');st.id='m3css';st.textContent='.m3h{display:none!important}';document.head.appendChild(st)}
     for(const el of W_.children){if(el===inl||el===lab||el===bar||el===tog)continue;if(el.id==='bmapx'){el.style.position=a?'absolute':'';el.style.bottom=a?'max(14px,env(safe-area-inset-bottom))':'';el.style.zIndex=a?'3':'';continue}el.classList.toggle('m3h',a)}
     W_.style.background=a?'transparent':'';inl.style.display=lab.style.display=a?'block':'none';bar.style.display=a?'flex':'none';tog.style.display=OK?'block':'none';
-    tog.textContent=on?'🗺️ מפה שטוחה':'🏙️ תלת-ממד';for(const id of['hud','touch']){const e=$(id);if(e)e.style.visibility=a?'hidden':''}}
+    tog.textContent=on?'🗺️ מפה שטוחה':'🏙️ תלת-ממד';for(const id of['hud','touch','wchomeb']){const e=$(id);if(e)e.style.visibility=a?'hidden':''}}
   // v134: zoomed in, the map shows the REAL game world (every model 1:1: houses, walls, fences, trees, cars, poles, shops...) from the map camera;
   // zoomed out it shows the light model above. RD = zoom distance where the real view starts (phones less: memory).
-  const RD=window.__MT0==='1'?260:LOWD?320:650;let real=false,sav=null,badge=null;
+  const RD=window.__MT0==='1'?300:LOWD?420:650;let real=false,sav=null,badge=null;
   function realOff(){if(!real)return;real=false;window.__M3DREAL=0;if(sav){camera.fov=sav.fov;camera.far=sav.far;camera.near=sav.near;camera.updateProjectionMatrix();sav=null}if(badge)badge.style.display='none'}
   function renderReal(){if(!real){real=true;window.__M3DREAL=1;sav={fov:camera.fov,far:camera.far,near:camera.near}}
     const gy=groundY(T.x,T.z);const g=gy>-50?gy:0,cp=Math.cos(T.pit);
@@ -114,12 +127,12 @@ const M3D=(function(){
     try{const t=target()||(offer()?offer().pos:null);pin.visible=!!t;if(t){pin.position.set(t.x,0,t.z);pin.scale.setScalar(sc*1.1)}}catch(e){pin.visible=false}
     const at=renderer.autoClear;renderer.autoClear=true;renderer.setRenderTarget(null);renderer.render(S,cam);renderer.autoClear=at;labels(cam,0)}
   const pv=new THREE.Vector3();
-  function labels(C_,gy){const r=lab.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1);const W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(lab.width!==W||lab.height!==H){lab.width=W;lab.height=H}
+  function labels(C_,gy){placePin(C_);const r=lab.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1);const W=Math.round(r.width*dp),H=Math.round(r.height*dp);if(lab.width!==W||lab.height!==H){lab.width=W;lab.height=H}
     const q=lab.getContext('2d');q.setTransform(dp,0,0,dp,0,0);q.clearRect(0,0,r.width,r.height);q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';
     const P=(x,z,y)=>{pv.set(x,(y||0)+gy,z).project(C_);if(pv.z>1||pv.z<-1)return null;return[(pv.x*.5+.5)*r.width,(-pv.y*.5+.5)*r.height]};
     const txt=(s,x,y,fs,w,col)=>{q.font=w+' '+fs+'px system-ui,sans-serif';q.lineWidth=4;q.strokeStyle='rgba(255,255,255,.92)';q.strokeText(s,x,y);q.fillStyle=col;q.fillText(s,x,y)};
     if(T.d<1500)for(const l of WM.stl()){if(!l[4]&&T.d>650)continue;const p=P(l[1],l[2],1);if(!p||p[0]<-50||p[0]>r.width+50||p[1]<-20||p[1]>r.height+20)continue;txt(l[0],p[0],p[1],l[4]?13:11,l[4]?'700':'600','#57524b')}
     const seen=new Set();for(const L of WM.LAB){if(seen.has(L[0]))continue;seen.add(L[0]);const big=L[3]===0;if(!big&&T.d>3500)continue;const p=P(L[1],L[2],big?30:8);if(!p||p[0]<-60||p[0]>r.width+60||p[1]<-20||p[1]>r.height+20)continue;txt(L[0],p[0],p[1],big?17:13,big?'800':'700',L[0].startsWith('כביש')?'#a85a12':'#3f3b35')}
-    if(r.width<900)return;q.font='600 13px system-ui,sans-serif';q.fillStyle='rgba(255,255,255,.85)';const hn='גרירה = הזזה · צביטה = זום · שתי אצבעות = סיבוב והטיה · לחיצה = שיגור';const w=q.measureText(hn).width+20;q.fillRect(r.width/2-w/2,46,w,24);q.fillStyle='#3f3b35';q.fillText(hn,r.width/2,58)}
-  return{get on(){return on&&OK&&game.mode==='map'},open(){if(!OK)return;ui();if(on&&!render.o){render.o=1;T.x=focus.x;T.z=focus.z}if(on){T.x=focus.x;T.z=focus.z;T.d=Math.min(Math.max(T.d,120),2200)}sync()},close(){realOff();if(lab)sync()},render,T,build:()=>{if(!S)build()},get S(){return S}}})();
+    if(r.width<900)return;q.font='600 13px system-ui,sans-serif';q.fillStyle='rgba(255,255,255,.85)';const hn='גרירה = הזזה · צביטה = זום · שתי אצבעות = סיבוב והטיה · לחיצה = סיכה ושיגור';const w=q.measureText(hn).width+20;q.fillRect(r.width/2-w/2,46,w,24);q.fillStyle='#3f3b35';q.fillText(hn,r.width/2,58)}
+  return{get on(){return on&&OK&&game.mode==='map'},open(){if(!OK)return;ui();if(on&&!render.o){render.o=1;T.x=focus.x;T.z=focus.z}if(on){T.x=focus.x;T.z=focus.z;T.d=Math.round(RD*.7);T.pit=Math.max(T.pit,.85)}pinW=null;sync()},close(){realOff();pinW=null;if(pop)pop.style.display='none';if(lab)sync()},render,T,build:()=>{if(!S)build()},get S(){return S}}})();
 window.__M3D=M3D;

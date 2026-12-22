@@ -62,6 +62,11 @@ const WM=(function(){
   function teleport(wx,wz){if(!(wx>=-2700&&wx<=5600&&wz>=-9800&&wz<=1300))return;
     try{const I=window.__INT;if(I&&I.on)I.exit()}catch(e){}
     try{if(player.veh&&window.__veh&&__veh.exit)__veh.exit(player.veh,true)}catch(e){}
+    // v136: land on a free spot: not inside a building, wall or tree trunk; with a car on the nearest asphalt (spiral search up to 90 m)
+    {const car=!!player.car,R=car?2.4:.6,TR=window.__TRS||[],PV=window.__PAVE;
+      const near=TR.filter(t=>Math.abs(t.x-wx)<100&&Math.abs(t.z-wz)<100);
+      const free=(x,z)=>{if(car&&PV&&(x>150&&x<3650&&z>-8750&&z<-2350)&&!(PV(x,z)&1))return false;const y=groundY(x,z);if(!(y>-1))return false;pushOut(x,z,R,y+.2);if(PO.hit)return false;for(const t of near){const dx=t.x-x,dz=t.z-z;if(dx*dx+dz*dz<(R+1.2)**2)return false}return true};
+      let ok=free(wx,wz);if(!ok)for(let r=1.5;r<=90&&!ok;r+=1.5){const n=Math.max(8,Math.round(r*4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=wx+Math.cos(a)*r,z=wz+Math.sin(a)*r;if(free(x,z)){wx=x;wz=z;ok=true;break}}}}
     const y=groundY(wx,wz),c=player.car;
     if(c){c.x=wx;c.z=wz;c.y=y+.4;c.vx=c.vz=c.vy=0;c.vf=0;c.air=0;c.onG=true}
     else{const h=player.hum;h.x=wx;h.z=wz;h.y=y+.05;h.vx=h.vz=h.vy=0;h.onG=true;h.down=0;h.hide=false;if('swim'in h)h.swim=false}

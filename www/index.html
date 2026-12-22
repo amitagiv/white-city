@@ -8715,10 +8715,12 @@ function drawPeople(dt){
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
     const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
+    m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
     if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
     applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
+    if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);
     if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
     {const tt=game.time+(h.sd||0)*3.7,per=2.6+(((h.sd||0)*13)%3.4),ph=tt%per,bl=ph<.17?Math.sin(ph/.17*PI):0;m.morphTargetInfluences[0]=h.dead?.92:h.down>0?.6:bl;m.morphTargetInfluences[1]=c?1:(h.fistW||.22);
       const sq=Math.floor(tt*.8+(h.sd||0));let ey=Math.sin(sq*12.9898)*.22,ex=Math.sin(sq*78.233)*.07-.02;
@@ -8767,6 +8769,7 @@ function decode(M,buf){
   g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('normal',new THREE.BufferAttribute(N_,3));g.setAttribute('uv',new THREE.BufferAttribute(U_,2));
   g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint8Array(S_),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Uint8Array(W_),4,true));
   g.morphAttributes.position=[new THREE.BufferAttribute(blink,3),new THREE.BufferAttribute(fist,3)];
+  if(M.mh>1)g.setAttribute('aHT',new THREE.BufferAttribute(new Int8Array(buf.slice(o[10],o[10]+V*4)),4,true));   // v141: hair direction (xyz) + how freely the cloth / hair hangs (w)
   g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(idx,1));for(const[s,c,m]of GR)g.addGroup(s,c,m);
   {const hc=[M.J.head[0],M.J.head[1]+.13,M.J.head[2]-.01],seen=new Uint8Array(P_.length/3);const hm=M.mats.indexOf('opacity');for(const[s0,c,m]of GR)if(m===hm)for(let t=s0;t<s0+c;t++){const v=idx[t];if(seen[v])continue;seen[v]=1;
     let rx=P_[v*3]-hc[0],ry=P_[v*3+1]-hc[1],rz=P_[v*3+2]-hc[2];const rl=1/(Math.hypot(rx,ry,rz)||1);rx=rx*rl*.8+N_[v*3]*.2;ry=ry*rl*.8+N_[v*3+1]*.2;rz=rz*rl*.8+N_[v*3+2]*.2;const nl=1/(Math.hypot(rx,ry,rz)||1);N_[v*3]=rx*nl;N_[v*3+1]=ry*nl;N_[v*3+2]=rz*nl}}
@@ -8778,6 +8781,18 @@ const SKIN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fr
   '{float wr=dot(geometry.normal,directLight.direction);vec3 wv=vec3(.13,.055,.03);vec3 sss=directLight.color*clamp((vec3(wr)+wv)/(1.+wv),0.,1.);\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nsss*=PI;\n#endif\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * sss * BRDF_Diffuse_Lambert( material.diffuseColor );}'))};
 const SKINH=sh=>{SKIN(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.84)*vec3(1.,.99,1.);}')};
 
+// v141 strand hair: every lock knows its direction, so light runs across it in the two shifted bands of real hair; darker at the roots, fuller alpha far away
+let STRAND=null;const STRM=.584;
+const HAIRSH=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aHT;varying vec3 vHT;').replace('#include <skinnormal_include>','').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\n{vec3 ht=aHT.xyz;\n#ifdef USE_SKINNING\nht=vec4(skinMatrix*vec4(ht,0.)).xyz;\n#endif\nvHT=normalMatrix*ht;}');
+  s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>\nvarying vec3 vHT;float hrB;').replace('#include <map_fragment>',`#include <map_fragment>
+{vec2 t=vUv*1024.;float ml=max(0.,.5*log2(max(dot(dFdx(t),dFdx(t)),dot(dFdy(t),dFdy(t)))));diffuseColor.a*=1.+ml*.34;hrB=texture2D(map,vUv).g;float rt=1.-vUv.y;diffuseColor.rgb*=mix(.40,1.08,smoothstep(0.,.5,rt))*(1.+.18*rt);}`)
+  .replace('#include <lights_fragment_begin>',SOFTSH(.3)).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+{vec3 T=normalize(vHT),L=directionalLights[0].direction,Vw=normalize(vViewPosition),H=normalize(L+Vw);float j=(hrB-.5)*.32;vec3 T1=normalize(T+normal*(.10+j)),T2=normalize(T-normal*(.12-j));
+ float d1=dot(T1,H),d2=dot(T2,H),s1=pow(max(1.-d1*d1,0.),46.),s2=pow(max(1.-d2*d2,0.),11.);vec3 dl=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.004));float sh=dot(dl,vec3(.3333));float rt=smoothstep(.02,.35,1.-vUv.y);
+ reflectedLight.directSpecular=reflectedLight.directSpecular*.25+directionalLights[0].color*0.+vec3(1.,.96,.9)*sh*s1*.085*rt+diffuseColor.rgb*sh*s2*.75*rt;
+ float bk=pow(max(dot(-L,Vw)*-1.,0.),0.)*0.;reflectedLight.directDiffuse*=.86;}
+#endif`)};
 const RBPORE=(()=>{let T=null;return()=>{if(T)return T;const N=512,h=new Float32Array(N*N);let sd=12345;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   for(let k=0;k<N*N;k++)h[k]=r()*.18;
   for(let i=0;i<14000;i++){const x=r()*N|0,y=r()*N|0,R=r()<.85?1:2,d=.6+r()*.8;for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const q=((y+b+N)%N)*N+((x+a+N)%N),f=1-Math.hypot(a,b)/(R+.6);if(f>0)h[q]-=d*f}}
@@ -8791,9 +8806,11 @@ function mats(P,M){
   // v140 people: the clothes atlas carries the garment part in the whole number of uv.x (0 shoes, 1 top, 2 bottom), so it repeats
   const rw=m=>{if(M.mh)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].wrapS=THREE.RepeatWrapping;return m};
   return M.mats.map(k=>{
+    if(k==='hair'){if(!STRAND){STRAND=TLd.load(BASE+'strands.webp');STRAND.encoding=THREE.sRGBEncoding;STRAND.anisotropy=ANI}
+      const h=new THREE.MeshStandardMaterial({map:STRAND,alphaTest:.36,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.62,metalness:0,envMapIntensity:.35,skinning:true,morphTargets:true});h.color.setRGB(M.hc[0]/STRM,M.hc[1]/STRM,M.hc[2]/STRM);h.onBeforeCompile=HAIRSH;h.customProgramCacheKey=()=>'rbstrand';h.extensions={derivatives:true};return h}
     if(k==='opacity'){const h=new THREE.MeshStandardMaterial({map:tx(P,'opacity',true),alphaTest:.45,alphaToCoverage:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.15,skinning:true,morphTargets:true});h.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <lights_fragment_begin>',SOFTSH(.5))};h.customProgramCacheKey=()=>'rbhair';return h}
     if(k==='head')return sk({map:tx(P,'head',true),normalMap:tx(P,'head_n'),normalScale:new THREE.Vector2(P.body_r?.9:.7,P.body_r?.9:.7),roughnessMap:tx(P,'head_r'),roughness:1,envMapIntensity:P.body_r?.4:.3},true);
-    if(k==='body'){const r=tx(P,'body_r');return rw(sk({map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(r?.95:.75,r?.95:.75),roughness:r?1:.86,roughnessMap:r,envMapIntensity:r?.32:.18}))}
+    if(k==='body'){const r=tx(P,'body_r');return rw(sk({side:M.mh?THREE.DoubleSide:THREE.FrontSide,shadowSide:THREE.FrontSide,map:tx(P,'body',true),normalMap:tx(P,'body_n'),normalScale:new THREE.Vector2(r?.95:.75,r?.95:.75),roughness:r?1:.86,roughnessMap:r,envMapIntensity:r?.32:.18}))}
     if(k==='glasses')return new THREE.MeshStandardMaterial({color:0x15181a,roughness:.08,metalness:.3,transparent:true,opacity:.75,envMapIntensity:1,skinning:true,morphTargets:true});
     const m=new THREE.MeshStandardMaterial({map:tx(P,k,true),normalMap:tx(P,k+'_n'),roughness:.55,metalness:.1,envMapIntensity:.5,skinning:true,morphTargets:true});if(!m.map)m.color.set(0x2a2d30);return m})}
 function wcIsPlayerRB(n){try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb)return n===c.rb;const s=JSON.parse(localStorage.getItem(SAVE)||'null');return n===LOOKS[LK.player[(s&&s.outfit|0)||0]].rbn}catch(e){return n==='P1'}}
@@ -8802,9 +8819,9 @@ function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fai
   fetch(BASE+n+(window.__LITE||window.__MT0==='1'?'_l':'')+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';P.opacity=BASE+'hd/'+n+'_opacity.webp';A.hd=true}
-    const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?M.lum:null;if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
+    const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?M.lum:null;if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(M.i32?new Uint32Array(v.buffer):new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
       // v140: the cut-out hair gets a second, blended pass so hairline, eyebrows and lashes end softly
-      if(M.mh&&!window.__ULTRA&&(!window.__LITE||wcIsPlayerRB(n))){const hi=M.mats.indexOf('opacity');if(hi>=0){const m0=A.mats[hi],s=m0.clone();s.onBeforeCompile=m0.onBeforeCompile;s.customProgramCacheKey=m0.customProgramCacheKey;s.transparent=true;s.alphaToCoverage=false;s.alphaTest=.03;s.depthWrite=false;s.name=m0.name;const k=A.mats.push(s)-1;for(const g of A.geo.groups.slice())if(g.materialIndex===hi)A.geo.addGroup(g.start,g.count,k)}}
+      if(M.mh&&!window.__ULTRA&&(!window.__LITE||wcIsPlayerRB(n))){for(const hn of['opacity','hair']){const hi=M.mats.indexOf(hn);if(hi<0)continue;{const m0=A.mats[hi],s=m0.clone();s.onBeforeCompile=m0.onBeforeCompile;s.customProgramCacheKey=m0.customProgramCacheKey;s.transparent=true;s.alphaToCoverage=false;s.alphaTest=.03;s.depthWrite=false;s.name=m0.name;const k=A.mats.push(s)-1;for(const g of A.geo.groups.slice())if(g.materialIndex===hi)A.geo.addGroup(g.start,g.count,k)}}}
       A.h=M.pmax[1];A.ready=true})
     .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
   return A}
@@ -8894,7 +8911,7 @@ vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),
   // v115: clothes read as real fabric instead of paint: a fine knit/twill bump from the uv (fades out where it would alias), cloth roughness and a soft sheen at grazing angles
   const FABN=`#ifdef PHYCLOTH
 {float fq=520.;vec2 fu=vUv*fq;float tw=sin(fu.x*6.2832+fu.y*3.1416)*.5+.5,kn=sin(fu.y*6.2832)*.5+.5;float h=mix(tw,kn,step(1.02,vBY))*.6+.4*sin(fu.x*2.1+fu.y*1.3);
- float fw=fwidth(fu.x)+fwidth(fu.y);vec2 dH=vec2(dFdx(h),dFdy(h))*(phCl*(1.-smoothstep(.35,.9,fw))*.00045);
+ float fw=fwidth(fu.x)+fwidth(fu.y);vec2 dH=vec2(dFdx(h),dFdy(h))*(phCl*(1.-smoothstep(.10,.34,fw))*.00045);
  vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}
 #endif`;
   const FABR=`#ifdef PHYCLOTH
@@ -8903,15 +8920,28 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
   const FABS=`#ifdef PHYCLOTH
 {float sv=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(sv,3.)*.35*phCl;}
 #endif`;
+  // v141: cloth and long hair hang loose. aHT.w = how free a point is (0 at collar and scalp, 1 at hems and tips); it lags behind the movement and
+  // the turn, flutters with speed and never goes into the body (motion along the inner normal is taken out)
+  const SWC=`{float lw=max(aHT.w,0.);vec3 dv=vec3(uSw.x,0.,uSw.y)*lw*.62;float th=uSy*lw;dv.xz+=vec2(position.z,-position.x)*th*.5;dv-=normal*min(dot(dv,normal),0.)*.92;
+ float fl=sin(position.y*19.+position.x*23.+uSw.w)*sin(position.z*17.-position.y*9.+uSw.w*.73);dv+=normal*(fl*.5+.5)*uSw.z*lw*.016;transformed+=dv;}`,
+    SWH=`{float lw=max(aHT.w,0.);vec3 dv=vec3(uSw.x,abs(uSw.y)*.35,uSw.y)*lw*1.25;float th=uSy*lw;dv.xz+=vec2(position.z,-position.x)*th*1.5;dv-=normal*min(dot(dv,normal),0.)*.75;
+ float fl=sin(position.y*13.+position.x*31.+uSw.w)*.6+sin(position.z*27.+position.y*7.+uSw.w*1.31)*.4;dv+=(normal*.6+vec3(.5,0.,.3))*fl*uSw.z*lw*.013;transformed+=dv;}`;
+  function sway(o,h,dt,x,y,z,hd,still){let s=h._sw;if(!s)s=h._sw={x,y,z,hd,vx:0,vz:0,ox:0,oz:0,ux:0,uz:0,a:0,ua:0,f:0,ph:(h.sd||0)*7%6.28};
+    const t=Math.min(Math.max(dt,.001),.05),dx=x-s.x,dz=z-s.z,dy=y-s.y;let vx=dx/Math.max(dt,.004),vz=dz/Math.max(dt,.004),w=wrap(hd-s.hd)/Math.max(dt,.004);s.x=x;s.y=y;s.z=z;s.hd=hd;
+    if(still||dx*dx+dz*dz>4){vx=vz=w=0}const sp=Math.min(8,Math.hypot(vx,vz)),q=1-Math.exp(-t*12);s.vx+=(vx-s.vx)*q;s.vz+=(vz-s.vz)*q;
+    const c=Math.cos(hd),n=Math.sin(hd),lx=s.vx*c-s.vz*n,lz=s.vx*n+s.vz*c,bob=Math.sin(s.ph*1.1)*Math.min(sp,6)*.0011,tx=clamp(-lx*.0095,-.05,.05),tz=clamp(-lz*.0095+bob,-.055,.055),ta=clamp(-w*.035,-.22,.22);
+    for(let k=0;k<2;k++){const e=t/2;s.ux+=((tx-s.ox)*95-s.ux*8.5)*e;s.uz+=((tz-s.oz)*95-s.uz*8.5)*e;s.ua+=((ta-s.a)*70-s.ua*7)*e;s.ox+=s.ux*e;s.oz+=s.uz*e;s.a+=s.ua*e}
+    s.f+=(clamp(.10+sp*.17+Math.abs(dy)/Math.max(dt,.004)*.12,0,1)-s.f)*q;s.ph=(s.ph+t*(1.6+sp*2.3))%628.318;
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(U){U.uSw.value.set(s.ox,s.oz,s.f,s.ph);U.uSy.value=s.a}}}
   function cloneMat(m0,kind){const c=m0.clone(),ob=m0.onBeforeCompile,key=m0.customProgramCacheKey?m0.customProgramCacheKey():'';
-    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)}};c.userData.U=U;c.userData.phy=kind;
+    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)},uSw:{value:new THREE.Vector4(0,0,0,0)},uSy:{value:0}};c.userData.U=U;c.userData.phy=kind;
     c.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m0,sh,r);Object.assign(sh.uniforms,U);
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;');
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;'+(kind==='head'?'':'uniform vec4 uSw;uniform float uSy;'+(sh.vertexShader.includes('attribute vec4 aHT')?'':'attribute vec4 aHT;'))).replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;'+(kind==='head'?'':kind==='hair'?SWH:SWC));
       sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
       if(kind==='body'&&window.__MT0!=='1'&&!window.__ULTRA&&/vViewPosition/.test(sh.fragmentShader)&&sh.fragmentShader.includes('#include <normal_fragment_maps>')){sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FABN).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+FABR).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FABS)}};
     if(kind==='body')c.extensions=Object.assign({},c.extensions||{},{derivatives:true});
-    c.customProgramCacheKey=()=>key+'|phy'+kind+'|fab140';return c}
-  const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'?'hair':null};
+    c.customProgramCacheKey=()=>key+'|phy'+kind+'|sway141';return c}
+  const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'||k==='rbstrand'?'hair':null};
   function mats(o,A){const M=o._pm||(o._pm=new Map());let a=M.get(A);if(!a){a=A.mats.map(m=>{const k=kindOf(m);return k?cloneMat(m,k):m});M.set(A,a)}o._pa=a;return a}
   function apply(o,h,look,A){const b=o.b;
     if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
@@ -8919,7 +8949,7 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/Ps,hs*P.hy,hs*P.hz/Pd);
     if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(!P.dyeH||/^C/.test(A.n))U.uHair.value.w=0}else U.uMH.value.w=0}
     return P.hgt}
-  const api={of,mats,apply,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();
+  const api={of,mats,apply,sway,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();
 
 /* ---------- NET: free serverless multiplayer for the stand-alone app (no Claude "room" there).
    Players find each other through public WebTorrent trackers (plain WebSocket, used only to swap WebRTC offers/answers),
@@ -19244,7 +19274,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 140 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 141 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -19588,7 +19618,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 140';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 141';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -19840,4 +19870,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 140 · כל הדמויות חדשות: פנים, גוף, שיער ובגדים אמיתיים בתלת-ממד, 31 אנשים שונים ושוטרים, ואלון עם חמש תלבושות</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 141 · שיער אמיתי משערות בודדות ובגדים אמיתיים: בד רפוי עם קפלים, תפרים ומכפלות שזז כשרצים</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

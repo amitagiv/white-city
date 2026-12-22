@@ -105,7 +105,7 @@ def axang(a,t):
     a=a/np.linalg.norm(a);K=np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]);return np.eye(3)+math.sin(t)*K+(1-math.cos(t))*K@K
 # the game skeleton (18 bones); joints per sex = the ones all clips were tuned on
 BN=['hips','spine','chest','head','uL','fL','hL','uR','fR','hR','tL','sL','oL','tR','sR','oR','eL','eR']
-JM=json.load(open(ROOT+'www/rb/Male_Adult_08.json'))['meta']['J'];JF=json.load(open(ROOT+'www/rb/Female_Adult_01.json'))['meta']['J']
+_J=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/joints.json'));JM,JF=_J['m'],_J['f']
 JF={k:list(v) for k,v in JF.items()}
 def smooth(x,a,b):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 class Pose:

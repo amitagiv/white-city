@@ -2,7 +2,7 @@
 const RBX=(()=>{
 const BN=['hips','spine','chest','head','uL','fL','hL','uR','fR','hR','tL','sL','oL','tR','sR','oR','eL','eR'],PARI=[-1,0,1,2,2,4,5,2,7,8,0,10,11,0,13,14,3,3];
 const BASE=(window.__RB_BASE!==undefined?window.__RB_BASE:'rb/'),TLd=new THREE.TextureLoader(),ANI=Math.min(8,renderer.capabilities.getMaxAnisotropy()),cache={};
-function tx(P,k,srgb){const u=P[k];if(!u)return null;const t=TLd.load(u);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;return t}
+let TCN=null;function tx(P,k,srgb){const u=P[k];if(!u)return null;const A=TCN;if(A)A.pend=(A.pend|0)+1;const dn=()=>{if(A)A.pend--};const t=TLd.load(u,dn,undefined,dn);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;return t}
 function decode(M,buf){
   const V=M.V,o=M.offs,A=(T,k,n)=>new T(buf,o[k],n);
   const q=A(Uint16Array,0,V*3),n8=A(Int8Array,1,V*4),u16=A(Uint16Array,2,V*2),s8=A(Uint8Array,3,V*4),w8=A(Uint8Array,4,V*4);
@@ -66,7 +66,7 @@ function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fai
   fetch(BASE+n+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';A.hd=true}
-    const M=H.meta;A.geo=decode(M,u.buffer);A.sk=skel(M.J);A.mats=mats(P,M);A.h=M.pmax[1];A.ready=true})
+    const M=H.meta;A.geo=decode(M,u.buffer);A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;A.h=M.pmax[1];A.ready=true})
     .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
   return A}
 return{load,BN,PARI,cache}})();

@@ -1,5 +1,5 @@
 /* ---------- camera ---------- */
-let camX=0,camY=3,camZ=0,carZoom=1,fov=62;/*@if test*/window.__setZoom=v=>{carZoom=v};/*@endif*/
+let camX=0,camY=3,camZ=0,carZoom=1,fov=62;const CHC={c:null,px:0,pz:0,py:0,yv:0,roll:0,hp:0,dd:0};/*@if test*/window.__setZoom=v=>{carZoom=v};/*@endif*/
 function camRoom(px,pz,d){const S=player.room;if(!S||player.car)return 99;const b=S.loc(px,pz)[1],v=-(d[0]*S.n[0]+d[2]*S.n[1]);return v>.02?Math.max(.4,(S.H-.75-b)/v):99}
 function updateCamera(dt){if(window.SEAT)SEAT.sync();
   const moved=game.time-inp.lastMouse;const s=.0023*(inp.aim?.65:1)*(window.__SENS||1);camYaw=wrap(camYaw-inp.mx*s);camPitch=clamp(camPitch-inp.my*s,-1.25,player.car?.3:.95);inp.mx=inp.my=0;
@@ -8,9 +8,19 @@ function updateCamera(dt){if(window.SEAT)SEAT.sync();
   if(player.car&&(carZoom===3||FPON)){cockpitCam(dt,moved);return}
   if(FPON&&!player.car&&!(window.SEAT&&SEAT.camVeh())){footFP(dt,moved);return}
   if(camera.near!==.25){camera.near=.25;camera.updateProjectionMatrix()}
-  const _rc=player.car||(window.SEAT&&SEAT.camVeh());if(_rc){const c=_rc;px=c.x;pz=c.z;py=c.y+1.35+c.t.roof[1]*.3;dist=(4.2+c.t.L*.62)*[.8,1,1.45][carZoom];want=62+clamp(Math.abs(c.vf)*.35,0,16);
-    {// v114: the chase camera always swings back behind the car (gently while the mouse/finger just moved it, fully after .5 s)
-    const spd=hyp(c.vx,c.vz);let ty=c.h;if(spd>5&&c.vf>0)ty=c.h+wrap(Math.atan2(c.vx,c.vz)-c.h)*.35;const fr=moved>.5?1:Math.min(1,Math.abs(c.vf)/14)*.35;if(fr>0){camYaw=wrap(camYaw+wrap(ty-camYaw)*Math.min(1,dt*(c.vf<-1?.8:4.2)*fr));camPitch=lerp(camPitch,-.17,Math.min(1,dt*2.4*fr))}}}
+  const _rc=player.car||(window.SEAT&&SEAT.camVeh());if(_rc){const c=_rc,C=CHC;
+    // v137: new chase camera. Spring-damped yaw that follows the direction of travel, pulls back and widens with speed,
+    // looks ahead of the car, leans a little into turns, and the pivot lags the car by a few cm so it feels heavy.
+    const spd=hyp(c.vx,c.vz),fw=c.vf>-1;if(C.c!==c){C.c=c;C.px=C.pz=0;C.py=c.y;C.yv=0;C.roll=0;C.hp=c.h;C.dd=0}
+    const kp=1-Math.exp(-dt*3.5);C.px+=(c.vx*.07-C.px)*kp;C.pz+=(c.vz*.07-C.pz)*kp;   // look-ahead that builds up with speed (a vector, so uneven frames never shake the car)
+    C.py+=(c.y-C.py)*Math.min(1,dt*9);
+    let ty=c.h;if(spd>3&&fw)ty=c.h+wrap(Math.atan2(c.vx,c.vz)-c.h)*.55;if(c.vf<-3)ty=c.h;
+    const free=Math.max(moved>.9?1:moved>.35?(moved-.35)/.55:0,.38*Math.min(1,Math.abs(c.vf)/12));
+    if(free>0){const e=wrap(ty-camYaw),w=4.8*free;C.yv+=(e*w*w-2*w*C.yv)*Math.min(.05,dt);C.yv=clamp(C.yv,-4,4);camYaw=wrap(camYaw+C.yv*dt);
+      camPitch=lerp(camPitch,-.13-Math.min(.06,spd*.002),Math.min(1,dt*2.6*free))}else C.yv=0;
+    const yr=wrap(c.h-C.hp)/Math.max(dt,1e-3);C.hp=c.h;C.roll=lerp(C.roll,clamp(-yr*.035*Math.min(1,spd/12),-.05,.05),Math.min(1,dt*4));
+    {const L=hyp(C.px,C.pz),q=L>1.6?1.6/L:1;px=c.x+C.px*q*.6;pz=c.z+C.pz*q*.6}py=C.py+1.2+c.t.roof[1]*.28;
+    C.dd=lerp(C.dd,Math.min(2.6,spd*.06),Math.min(1,dt*1.5));dist=((3.4+c.t.L*.7)*[.78,1,1.45][carZoom])+C.dd;want=60+clamp(spd*.4,0,15)}
   else{const h=player.hum;px=h.x;pz=h.z;py=h.y+(h.down>0?.8:1.52-(h.cw||0)*.45);const aim=inp.aim&&!!GUNS[player.cur];dist=aim?2.1:player.room||INTON||(window.SEAT&&SEAT.inBus())?2.4:4.1;if(h.swim)py+=.5;side=aim?.62:.3;want=aim?48:62;
     if(isTouch()&&moved>2.5&&h.sp>1)camYaw=wrap(camYaw+wrap(h.h-camYaw)*Math.min(1,dt*.8))}
   fov=lerp(fov,want,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -19,7 +29,8 @@ function updateCamera(dt){if(window.SEAT)SEAT.sync();
   const free=rayBoxes(px,py,pz,-d[0],-d[1],-d[2],camDist+.4,true)-.3;let q=Math.max(.35,Math.min(camDist,free,camRoom(px,pz,d)));if(window.SEAT)q=SEAT.camQ(px,py,pz,d,q);
   camX=px-d[0]*q;camY=py-d[1]*q;camZ=pz-d[2]*q;const gy=Math.max(groundY(camX,camZ),-.55)+.3;if(camY<gy)camY=gy;
   shake=Math.max(0,shake-dt*1.8);const k=shake*shake*.6;
-  camera.position.set(camX+rnd(-k,k),camY+rnd(-k,k),camZ+rnd(-k,k));_va.set(camX+d[0],camY+d[1],camZ+d[2]);camera.lookAt(_va);
+  camera.position.set(camX+rnd(-k,k),camY+rnd(-k,k),camZ+rnd(-k,k));_va.set(camX+d[0],camY+d[1],camZ+d[2]);camera.up.set(0,1,0);camera.lookAt(_va);
+  if(_rc&&CHC.roll)camera.rotateZ(CHC.roll);else CHC.roll=0;
 }
 let lastCk=null;const ckMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,emissive:new THREE.Color('#2a2c2f'),emissiveIntensity:.7});
 function busCk(c){const t=c.t,W=t.W,L=t.L,E={x:W*.21,y:c.id==='bus'?2.2:t.roof[1]-.24,z:(t.seat||0)-.07},fr=L/2,isBus=c.id==='bus',Lst=[],G=new THREE.Group();

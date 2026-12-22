@@ -9,12 +9,12 @@ const RCAR=(()=>{
   const nearD=ULTRA?0:LITE?90:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
-    loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(g)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
-  function prep(g){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
+    loader.load((window.__MODEL_BASE||'models/')+k+(LITE&&/^car_il/.test(k)?'_l':'')+'.glb',g=>{try{TPL[k]=prep(g,k)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
+  function prep(g,k0){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
     S.updateMatrixWorld(true);
     S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0],m=o.material;o.userData.p=p;
       if(/\|paint/.test(m.name))parts.paint.push(o);else(parts[p]||parts.body).push(o);
-      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18)}
+      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18);if(/^car_il/.test(k0)){m.opacity=.66;m.color.setRGB(.05,.06,.07)}}
       else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
@@ -60,7 +60,7 @@ const RCAR=(()=>{
   function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
-    const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.userData.p==='brake'){n.material=brakeMat(o.material);n.visible=false;n.renderOrder=3;c._rbrake=(c._rbrake||[]).concat(n)}}};
+    const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.material.name==='plate'&&c.mP){n.material=c.mP.material;n.castShadow=false}if(o.userData.p==='brake'){n.material=brakeMat(o.material);n.visible=false;n.renderOrder=3;c._rbrake=(c._rbrake||[]).concat(n)}}};
     add(T.parts.body);add(T.parts.int);add(T.parts.glass);add(T.parts.brake);
     for(const o of T.parts.paint){const n=o.clone();n.material=paintMat(o.material,c.col||'#b0b4b8');R.add(n)}
     // steering wheel: a pivot at the model's steering position, turned like the game's own wheel

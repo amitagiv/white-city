@@ -1,13 +1,12 @@
-/* ---------- v104: the cars of Israeli streets (Blender-built bodies, tools/models/ilcars.py -> www/models/car_il_*.glb, CC0) ----------
-   Six generic modern bodies at the real sizes of the most common classes in Israel: city hatch (Picanto/i10 class), family hatch
-   (i30/Golf), sedan (Corolla/Elantra), crossover (Tucson/Sportage), small van (Berlingo/Kangoo), double-cab pickup (D-Max/Hilux).
-   Smooth subdivided bodies, clearcoat paint that reflects the environment, tinted flush glass, LED lamps, yellow Israeli plates,
-   mirrors, door shut-lines, alloy rims. Near the camera the real body is drawn; further away the procedural body of the same size
-   (LOD, as for every real car). Most civilian traffic and parked cars become one of these, in street colours (white/silver/grey/black). */
+/* ---------- v104/v137: the cars of Israeli streets (tools/models/ilcars2.py -> www/models/car_il_*.glb, CC0) ----------
+   Seven generic modern bodies at (slightly wide) real sizes: city hatch, family hatch, sedan, electric fastback, crossover, small van,
+   double-cab pickup. Each body is one smooth surface; glass, lamps, grille, shut lines and cladding are cut out of it, so nothing
+   overlaps. Near the camera the real body is drawn; further away the procedural body of the same size (LOD).
+   Most civilian traffic and parked cars become one of these, in street colours (white/silver/grey/black). */
 const ILC=(()=>{
-  if(window.__MT0==='1'||window.__ULTRA)return null;   // iOS memory diet / ultra: keep the procedural cars
+  if(window.__ULTRA)return null;   // ultra: keep the procedural cars. v137: iPhone/iPad get them too (no textures, ~1.2 MB each)
   const L=[['car_il_city','עירונית קטנה','mini',22],['car_il_hatch','האצ׳בק משפחתית','hatch',24],['car_il_sedan','סדאן משפחתית','sedan',18],
-    ['car_il_suv','קרוסאובר','suv',24],['car_il_van','מסחרית קטנה','van',7],['car_il_pickup','טנדר דאבל קבינה','pickup',5]];
+    ['car_il_ev','חשמלית','ev',14],['car_il_suv','קרוסאובר','suv',24],['car_il_van','מסחרית קטנה','van',7],['car_il_pickup','טנדר דאבל קבינה','pickup',5]];
   const IDS=[],W8=[],MAP={};
   const sc=(P,zlo,zhi,Lp,k)=>P.map(([z,y])=>[zlo+(z+Lp/2)/Lp*(zhi-zlo),y*k]);
   for(const[k,n,like,w]of L){const D=CAR3D[k],P=CT[like];if(!D||!P)continue;
@@ -24,7 +23,7 @@ const ILC=(()=>{
   const COL=['#f3f4f2','#f3f4f2','#f3f4f2','#eceeec','#f6f6f3','#c3c7ca','#b2b6ba','#a5a9ad','#8c9196','#6b7075','#555a5f','#3f4448','#1b1d20','#1b1d20','#121315',
     '#24324d','#2e4a73','#7d1a1d','#a32a25','#cfc6b0','#7a8a95','#34383c'];
   let cf=0;const fixCols=()=>{if(cf)return;cf=1;try{carCols.splice(0,carCols.length,...COL)}catch(e){cf=0}};   // carCols is declared later in the page
-  const SH=window.__LITE?.5:.68;   // share of the civilian street cars that become one of these
+  const SH=window.__LITE?.8:.86;   // share of the civilian street cars that become one of these
   const NOT={police:1,police2:1,bus:1,truck:1,taxi:1,swat:1,van:0};
   const sw=t=>!NOT[t]&&!(CT[t]&&(CT[t].cop||CT[t].custom))&&(String(t).indexOf('f_')===0||String(t).indexOf('r_')===0||{sedan:1,hatch:1,mini:1,suv:1,wagon:1,ev:1,minivan:1,van:1,pickup:1,jeep:1}[t]);
   const tp=trafficPick,pp=parkPick;
@@ -32,3 +31,5 @@ const ILC=(()=>{
   parkPick=function(e){fixCols();const t=pp(e);return sw(t)&&Math.random()<SH+.08?rnd():t};
   return{IDS,MAP,rnd,COL}})();
 window.__ILC=ILC;
+/* v137: every other car stands a little wider too (the real models are fitted to the track, so they widen with it) */
+for(const id in CT){const t=CT[id];if(id.indexOf('il_')===0||id==='bus'||id==='truck'||id==='swat'||t.custom||t.geo)continue;t.W=Math.round(t.W*1.05*1000)/1000}

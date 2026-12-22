@@ -16,6 +16,10 @@ function startGame(s){
       const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
     startGame.o.textContent='🚗 טוענים את המכוניות האמיתיות… '+Math.round((window.__WCCARS||0)*100)+'%';
     if(performance.now()-startGame.t0<25000){setTimeout(()=>startGame(s),150);return}}
+  // v137: and until the player's own character (Rocketbox avatar + textures) is loaded, so you never start as the old procedural body
+  if(window.__WCME&&!__WCME()&&!startGame.ok2){if(!startGame.t1)startGame.t1=performance.now();if(!startGame.o){const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
+    startGame.o.textContent='👤 טוענים את הדמות שלך…';if(performance.now()-startGame.t1<20000){setTimeout(()=>startGame(s),150);return}}
+  startGame.ok2=1;
   startGame.ok=1;if(startGame.o){startGame.o.remove();startGame.o=null}
   audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
   for(const S of SHOPS){S.people=[];S.live=false;S.cl=null;S.rob=null;S.t=0;S.alarm=0;S.deadT=0;S.reg=undefined}player.room=null;player.seq=null;

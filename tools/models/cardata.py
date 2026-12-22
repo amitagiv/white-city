@@ -2,6 +2,7 @@
 import json, struct, glob, os
 R = {}
 for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), '..', '..', 'www', 'models', 'car_*.glb'))):
+    if f.endswith('_l.glb'): continue   # phone versions
     d = open(f, 'rb').read(); j = json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]]); e = j['extras']
     W = e.get('wheels', {}); xs = [abs(w[0]) for w in W.values()]; zs = [w[2] for w in W.values()]
     k = os.path.basename(f)[:-4]

@@ -4616,7 +4616,7 @@ const EYLOT={"L":[[0,3406,-1,[2851,61460,5,-1,-29,-97,9,-19,115,-62,-1,-6,-36,-8
     layer(()=>{g.fillStyle='#fff';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const x=(q[0]-B[0])/MR,y=(q[1]-B[2])/MR;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}},4);
     layer(()=>{for(const w of WAT)fillP(w.polys,'#fff')},8)}
   const mask=(x,z)=>{const i=Math.floor((x-B[0])/MR),j=Math.floor((z-B[2])/MR);return i<0||j<0||i>=MW||j>=MH?0:MASK[j*MW+i]};
-  window.__EYMY0=(x,z)=>meshY0(x,z);window.__EYMY=(x,z)=>meshY(x,z);window.__EYMASK=(x,z)=>mask(x,z);// debug probes
+  window.__EYMY0=(x,z)=>meshY0(x,z);window.__EYMY=(x,z)=>meshY(x,z);window.__EYMASK=(x,z)=>mask(x,z);window.__PAVE=(x,z)=>paveAt(x,z);// debug probes
   // v112: island grounds (roundabouts) for the groundY hook: rbAdd(cx,cz,R,f) with f(x,z,d) -> height or null; 32 m cells
   const RBGY=new Map(),rbAdd=(cx,cz,R,f)=>{const o={cx,cz,R,f};for(let i=Math.floor((cx-R)/32);i<=Math.floor((cx+R)/32);i++)for(let j=Math.floor((cz-R)/32);j<=Math.floor((cz+R)/32);j++){const k=i*100003+j;let L=RBGY.get(k);if(!L)RBGY.set(k,L=[]);L.push(o)}};
   const free=(x,z,r)=>{for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(mask(x+a,z+b)&15)return false;return true};
@@ -4634,6 +4634,9 @@ const EYLOT={"L":[[0,3406,-1,[2851,61460,5,-1,-29,-97,9,-19,115,-62,-1,-6,-36,-8
     const L=PVG.get(Math.floor(x/32)*100003+Math.floor(z/32));if(!L)return mask(x,z)&3;let m=0,acc=0,last=-1;const par={};
     for(const o of L){if(x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;const r=o.r;let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)par[o.id]=(par[o.id]||0)^o.bit}
     for(const k in par)m|=par[k];return m};
+  // v135: a wall/fence/pillar whose middle stands on asphalt or sidewalk (both sides of its line too) is not built: it blocked roads and sidewalks
+  // inPv: the point lies at least 0.3 m inside asphalt/sidewalk (so a thin wall there really stands in the way)
+  const inPv=(x,z)=>!!((paveAt(x,z)&3)&&(paveAt(x+.3,z)&3)&&(paveAt(x-.3,z)&3)&&(paveAt(x,z+.3)&3)&&(paveAt(x,z-.3)&3));
   function nearRoad(x,z,maxd,filt){let best=null,bd=maxd;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(!S)continue;for(const ri of S){const R=ROADS[ri];if(filt&&!filt(R))continue;for(let i=0;i<R.P.length-1;i++){const q=segD(x,z,R.P[i],R.P[i+1]);if(q[0]<bd){bd=q[0];best={R,d:q[0],x:q[1],z:q[2],dx:q[3],dz:q[4]}}}}}return best}
   // ---------------------------------------------------------------- textures
   const noiseC=(N,cols,freq,oct,dots)=>{const n=WILD.fbmT(N,oct||5,freq||6),c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,cs=cols.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
@@ -5406,9 +5409,9 @@ PACK();    // v123: garden walls close round every plot (Amit: "all the fences o
       const sgPick=h=>{let a=0;for(let k=0;k<SGW.length;k++){a+=SGW[k];if(h<a)return k}return 0};
       const lotT=new Map(),tyOf=b=>{let t=lotT.get(b.i);if(!t){const h2=hs(b.i*.29,b.i*1.7);t={typ:Math.floor(hs(b.i*.731,b.i*.173)*NGT0),cW:PLC[Math.floor(h2*PLC.length)],cS:STC[Math.floor(h2*7)%STC.length],side:sgPick(hs(b.i*1.31,b.i*.57)),rear:Math.floor(hs(b.i*.47,b.i*2.3)*RGT.length),h2};lotT.set(b.i,t)}return t};
       const rcol=(T,h2)=>T.rcol?C(T.rcol):T.wood?WDC[Math.floor(h2*11)%WDC.length]:T.slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];
-      const BAY=LITE?4.4:3.0;let nL=0,nLF=0,nLG=0;
+      const BAY=LITE?4.4:3.0;let nPv=0,nL=0,nLF=0,nLG=0;
       // one wall piece from (ax,az) to (bx,bz); n = towards the garden of the owner (front) or either side; ys street level, yl garden level
-      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15)return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;
+      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15)return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
         let ys,yl;if(front){ys=meshY0(x-nx*.35,z-nz*.35)+.15;yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15}else{const y1=meshY(x+nx*.5,z+nz*.5),y2=meshY(x-nx*.5,z-nz*.5);ys=Math.min(y1,y2)+.12;yl=Math.max(y1,y2)+.12}
         const y=yl>ys+.1?yl:ys,bot=Math.min(ys,yl)-.3;
         {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
@@ -5424,7 +5427,7 @@ PACK();    // v123: garden walls close round every plot (Amit: "all the fences o
         if(T.hedge){if(HB)HQW.push([x+nx*.45,y+h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+h,z+nz*.4,len,.5,.5,ry,C('#ffffff'))}
         if(T.hoard)tb(x,z,'det').box(x-nx*.16,y-.3,z-nz*.16,.08,h+.35,.08,ry,C('#8d9193'))};
       // pillar on a corner / run end (masonry and fences; hedges need none)
-      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2)return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;
+      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2||inPv(x,z))return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;
         const metal=(T.mesh||(!T.cap&&!T.slat&&T.rail))&&!T.slat;tb(x,z,metal?'det':T.w==='S'||T.slat?'gwS':'gwP').box(x,bot,z,metal?.08:.4,ph+y-bot,metal?.08:.4,ry,metal?cR:T.w==='S'?cS:(T.col?C(T.col):cW));if(!metal)tb(x,z,'gwS').box(x,y+ph,z,.48,.08,.48,ry,STC[1])};
       // the front gate of each plot: the point of its front lines nearest to the house door
       const GP=new Map();
@@ -5447,7 +5450,7 @@ PACK();    // v123: garden walls close round every plot (Amit: "all the fences o
               const gs2=Math.max(.95,Math.min(L-.95,gs)),gx=a[0]+dx*gs2,gz=a[1]+dz*gs2,y=meshY(gx,gz)+.15,G=tb(gx,gz,'gwS');GATED.add(o);(window.__EYGATE=window.__EYGATE||[]).push(gx,gz);nLG++;
               const e1x=gx-dx*.93,e1z=gz-dz*.93,e2x=gx+dx*.93,e2z=gz+dz*.93;
               if(gs2-.93>bl*k+.05)piece(T,ax,az,e1x,e1z,nx,nz,front,cW,cS,cR,.12);if(gs2+.93<bl*(k+1)-.05)piece(T,e2x,e2z,bx,bz,nx,nz,front,cW,cS,cR,.12);
-              for(const s of[-1,1]){const px=gx+dx*s*.93,pz=gz+dz*s*.93;G.box(px,y-.25,pz,.36,1.75,.36,ry,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,ry,STC[1]);obb(px,pz,Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}
+              for(const s of[-1,1]){const px=gx+dx*s*.93,pz=gz+dz*s*.93;if(inPv(px,pz))continue;G.box(px,y-.25,pz,.36,1.75,.36,ry,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,ry,STC[1]);obb(px,pz,Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}
               {const ys2=meshY0(gx-nx*.35,gz-nz*.35)+.02,yl2=meshY(gx+nx*.6,gz+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(gx+nx*.6,gz+nz*.6)&3)){const ns=Math.min(6,Math.ceil(dh/.17)),rs=dh/ns;for(let q=0;q<ns;q++)G.box(gx-nx*(q*.3-.15),ys2-.2,gz-nz*(q*.3-.15),1.4,dh-q*rs+.2,.3,ry,STC[1])}}
               {const hx=gx-dx*.75,hz=gz-dz*.75,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*1.5,hz+oz*1.5,y+.04,1.35,cR,1.2)}
               {const tx=o.door[0],tz=o.door[1],Lp=Math.hypot(tx-gx,tz-gz);if(Lp>1&&Lp<28){const ux=(tx-gx)/Lp,uz=(tz-gz)/Lp,px=-uz*.7,pz=ux*.7,np=Math.ceil(Lp/1.2),PP=tb(gx,gz,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));
@@ -5456,7 +5459,7 @@ PACK();    // v123: garden walls close round every plot (Amit: "all the fences o
             piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;if(IRIN(x,z))(window.__IRW=window.__IRW||[]).push([front?1:0,Math.round(x),Math.round(z)]);
             if(segN===0||k===0||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
           if(i===P.length-2){const T=front?GT[t.typ]:IRIN(c[0],c[1])?GT[23]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
-      console.log('EY plot walls',nL,'front',nLF,'gates',nLG)}
+      console.log('EY plot walls',nL,'front',nLF,'gates',nLG,'skipped on paving',nPv);window.__EYPV=nPv}
 
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
       for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0,lastE=null;
@@ -5472,7 +5475,8 @@ PACK();    // v123: garden walls close round every plot (Amit: "all the fences o
                 const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
                 {const ys2=meshY0(x-nx*.35,z-nz*.35)+.02,yl2=meshY(x+nx*.6,z+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(x+nx*.6,z+nz*.6)&3)){const n=Math.min(6,Math.ceil(dh/.17)),rs=dh/n,ry0=Math.atan2(nx,nz);for(let k=0;k<n;k++)G.box(x-nx*(k*.3-.15),ys2-.2,z-nz*(k*.3-.15),2*h2-.1,dh-k*rs+.2,.3,ry0,STC[1])}}// v108: steps up from the sidewalk into a raised garden
                 {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
-                for(const s of[-1,1])obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1);{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
+                for(const s of[-1,1]){if(!inPv(x+dx*s*(h2+.18),z+dz*s*(h2+.18)))obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
+            if(ok&&(inPv(x,z)||inPv(x-dx*STEP*.45,z-dz*STEP*.45)||inPv(x+dx*STEP*.45,z+dz*STEP*.45)))ok=false;
             const lab=ok?kvLab(x,z,dx,dz):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab]){capEnd();run=-1}
             if(!ok){capEnd();run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
               if(!(mask(x,z)&13)&&inTown(x,z)){const ys=meshY0(x-nx*.35,z-nz*.35)+.02,yl=meshY(x+nx*.6,z+nz*.6);if(yl-ys>.2&&!(mask(x+nx*.6,z+nz*.6)&3)){const ry0=Math.atan2(nx,nz);tb(x,z,'gwS').box(x+nx*.1,ys-.3,z+nz*.1,STEP+.05,yl-ys+.38,.3,ry0,STC[1]);obb(x+nx*.1,z+nz*.1,Math.atan2(dz,dx),STEP/2+.03,.15,yl+.08,ys-1);nRW++}}
@@ -16709,6 +16713,12 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outf
 function wcPos(){try{if(game.mode!=='play'||!player.hum||(window.__INT&&__INT.on)||player.veh)return null;const o=player.car||player.hum;if(!isFinite(o.x)||!isFinite(o.z))return null;return[Math.round(o.x*10)/10,Math.round(o.z*10)/10,Math.round((o.h||0)*100)/100,Date.now()]}catch(e){return null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&typeof s.money==='number'&&Array.isArray(s.found)&&s.ammo&&s.own?s:null}catch(e){return null}}
 function startGame(s){
+  // v135: wait (at most 25 s) until the real car models are loaded, so every car is already the best model when the game starts
+  if((!window.__test||/carwait/.test(location.search))&&window.__WCCARS!==undefined&&window.__WCCARS<1&&!startGame.ok){if(!startGame.t0){startGame.t0=performance.now();
+      const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
+    startGame.o.textContent='🚗 טוענים את המכוניות האמיתיות… '+Math.round((window.__WCCARS||0)*100)+'%';
+    if(performance.now()-startGame.t0<25000){setTimeout(()=>startGame(s),150);return}}
+  startGame.ok=1;if(startGame.o){startGame.o.remove();startGame.o=null}
   audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
   for(const S of SHOPS){S.people=[];S.live=false;S.cl=null;S.rob=null;S.t=0;S.alarm=0;S.deadT=0;S.reg=undefined}player.room=null;player.seq=null;
   mission=null;taxi=null;game.sub.length=0;heli.on=false;heli.rest=0;game.warm=false;game.zone='';
@@ -19072,7 +19082,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 134 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 135 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -19256,7 +19266,7 @@ const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
   const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
   const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
-  const nearD=ULTRA?0:LITE?55:150,farD=nearD*1.15;
+  const nearD=ULTRA?0:LITE?90:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
     loader.load((window.__MODEL_BASE||'models/')+k+'.glb',g=>{try{TPL[k]=prep(g)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
@@ -19418,7 +19428,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 134';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 135';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -19615,7 +19625,15 @@ tdW=modelMatrix*tdW;vTdP=tdW.xyz;vTdN=normalize(mat3(modelMatrix)*tdN);}`;
   let k=0;setTimeout(function f(){scan();k++;setTimeout(f,k<20?4000:10000)},2500)})();
 
 
-try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R||window.__LITE)return;const Q=Object.keys(R.SPEC).concat(['b788','a350','b744','e190']);Object.keys(R.SPEC).forEach(k=>{if(k!=='a320'&&k!=='ec135'&&k!=='f117'&&k!=='f16g')Q.push('ck_'+k)});const CQ=C?[].concat.apply([],Object.values(C.MAP)):[];let i=0,j=0,t0=Date.now();(function nx(){if(i<Q.length){const k=Q[i];R.load(k);if(R.TPL[k]||Date.now()-t0>20000){i++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}if(C&&j<CQ.length){const k=CQ[j];C.load(k);if(C.TPL[k]||Date.now()-t0>20000){j++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}window.__WCPRE=1;console.log('LOG preload done',i,j)})()})()}catch(e){}{const drop=function(){this.__dv=this.version;this.array=null};for(const o of [...scene.children,...__CHUNKS]){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)continue;const G=o.geometry,A=G.attributes;if(!A.position||A.position.count<(o.parent===scene?20000:2000))continue;let ok=true;for(const k in A)if(A[k].usage!==THREE.StaticDrawUsage||A[k].isInterleavedBufferAttribute)ok=false;if(!ok)continue;G.computeBoundingSphere();G.computeBoundingBox();for(const k in A)A[k].onUpload(drop);if(G.index)G.index.onUpload(drop)}}
+try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;
+  // v135: the real car models load first, right at start (every device): the street cars (Israeli set), then the classic real cars, then the rest
+  // (PC only), so a car never swaps from the simple body to the real one while you drive it. Aircraft after them, PC only.
+  let K=0;const LO=!!window.__LITE,ul=new Set(),CQ=[],add=k=>{if(k&&!ul.has(k)){ul.add(k);CQ.push(k)}};
+  if(C&&!window.__ULTRA){try{if(window.__ILC)for(const v of Object.values(__ILC.MAP))v.forEach(add)}catch(e){}for(const id of['sedan','hatch','mini','sport','super','muscle'])(C.MAP[id]||[]).forEach(add);K=CQ.length;if(!LO)for(const v of Object.values(C.MAP))v.forEach(add)}
+  const Q=LO?[]:Object.keys(R.SPEC).concat(['b788','a350','b744','e190']);if(!LO)Object.keys(R.SPEC).forEach(k=>{if(k!=='a320'&&k!=='ec135'&&k!=='f117'&&k!=='f16g')Q.push('ck_'+k)});
+  let i=0,j=0,t0=Date.now();window.__WCCARS=0;
+  (function nx(){if(C&&j<CQ.length){const k=CQ[j];C.load(k);if(C.TPL[k]||Date.now()-t0>20000){j++;t0=Date.now();window.__WCCARS=Math.min(1,j/Math.max(1,K))}else return setTimeout(nx,60);return setTimeout(nx,10)}window.__WCCARS=1;
+    if(i<Q.length){const k=Q[i];R.load(k);if(R.TPL[k]||Date.now()-t0>20000){i++;t0=Date.now()}else return setTimeout(nx,120);return setTimeout(nx,30)}window.__WCPRE=1;console.log('LOG preload done',i,j)})()})()}catch(e){}{const drop=function(){this.__dv=this.version;this.array=null};for(const o of [...scene.children,...__CHUNKS]){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)continue;const G=o.geometry,A=G.attributes;if(!A.position||A.position.count<(o.parent===scene?20000:2000))continue;let ok=true;for(const k in A)if(A[k].usage!==THREE.StaticDrawUsage||A[k].isInterleavedBufferAttribute)ok=false;if(!ok)continue;G.computeBoundingSphere();G.computeBoundingBox();for(const k in A)A[k].onUpload(drop);if(G.index)G.index.onUpload(drop)}}
 player.hum=newHuman(0,0,{kind:'player',hide:true});game.hour=17.3;syncFocus();updateParked();game.warm=true;
 for(let k=0;k<30;k++){spawnTraffic();spawnPed()}
 updateSignals(0);
@@ -19625,7 +19643,7 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 134 · מפה בתלת-ממד (M): כל בית באבן יהודה בצורה ובגובה האמיתיים, וכשמתקרבים: העולם האמיתי של המשחק 1:1 מלמעלה, עם הכל. גרירה, זום, סיבוב והטיה, לחיצה = שיגור</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 135 · בלי קירות וגדרות באמצע הכביש והמדרכה, והמכוניות האמיתיות (הדגמים והטקסטורות הטובים) נטענות כבר בפתיחת המשחק, כך שהמכונית לא מתחלפת באמצע הנסיעה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
   // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,

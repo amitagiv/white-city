@@ -57,7 +57,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     layer(()=>{g.fillStyle='#fff';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const x=(q[0]-B[0])/MR,y=(q[1]-B[2])/MR;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}},4);
     layer(()=>{for(const w of WAT)fillP(w.polys,'#fff')},8)}
   const mask=(x,z)=>{const i=Math.floor((x-B[0])/MR),j=Math.floor((z-B[2])/MR);return i<0||j<0||i>=MW||j>=MH?0:MASK[j*MW+i]};
-  window.__EYMY0=(x,z)=>meshY0(x,z);window.__EYMY=(x,z)=>meshY(x,z);window.__EYMASK=(x,z)=>mask(x,z);// debug probes
+  window.__EYMY0=(x,z)=>meshY0(x,z);window.__EYMY=(x,z)=>meshY(x,z);window.__EYMASK=(x,z)=>mask(x,z);window.__PAVE=(x,z)=>paveAt(x,z);// debug probes
   // v112: island grounds (roundabouts) for the groundY hook: rbAdd(cx,cz,R,f) with f(x,z,d) -> height or null; 32 m cells
   const RBGY=new Map(),rbAdd=(cx,cz,R,f)=>{const o={cx,cz,R,f};for(let i=Math.floor((cx-R)/32);i<=Math.floor((cx+R)/32);i++)for(let j=Math.floor((cz-R)/32);j<=Math.floor((cz+R)/32);j++){const k=i*100003+j;let L=RBGY.get(k);if(!L)RBGY.set(k,L=[]);L.push(o)}};
   const free=(x,z,r)=>{for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(mask(x+a,z+b)&15)return false;return true};
@@ -75,6 +75,9 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     const L=PVG.get(Math.floor(x/32)*100003+Math.floor(z/32));if(!L)return mask(x,z)&3;let m=0,acc=0,last=-1;const par={};
     for(const o of L){if(x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;const r=o.r;let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)par[o.id]=(par[o.id]||0)^o.bit}
     for(const k in par)m|=par[k];return m};
+  // v135: a wall/fence/pillar whose middle stands on asphalt or sidewalk (both sides of its line too) is not built: it blocked roads and sidewalks
+  // inPv: the point lies at least 0.3 m inside asphalt/sidewalk (so a thin wall there really stands in the way)
+  const inPv=(x,z)=>!!((paveAt(x,z)&3)&&(paveAt(x+.3,z)&3)&&(paveAt(x-.3,z)&3)&&(paveAt(x,z+.3)&3)&&(paveAt(x,z-.3)&3));
   function nearRoad(x,z,maxd,filt){let best=null,bd=maxd;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(!S)continue;for(const ri of S){const R=ROADS[ri];if(filt&&!filt(R))continue;for(let i=0;i<R.P.length-1;i++){const q=segD(x,z,R.P[i],R.P[i+1]);if(q[0]<bd){bd=q[0];best={R,d:q[0],x:q[1],z:q[2],dx:q[3],dz:q[4]}}}}}return best}
   // ---------------------------------------------------------------- textures
   const noiseC=(N,cols,freq,oct,dots)=>{const n=WILD.fbmT(N,oct||5,freq||6),c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,cs=cols.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
@@ -623,7 +626,8 @@ PACK();/*@include src/eylotw.js*/
                 const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
                 {const ys2=meshY0(x-nx*.35,z-nz*.35)+.02,yl2=meshY(x+nx*.6,z+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(x+nx*.6,z+nz*.6)&3)){const n=Math.min(6,Math.ceil(dh/.17)),rs=dh/n,ry0=Math.atan2(nx,nz);for(let k=0;k<n;k++)G.box(x-nx*(k*.3-.15),ys2-.2,z-nz*(k*.3-.15),2*h2-.1,dh-k*rs+.2,.3,ry0,STC[1])}}// v108: steps up from the sidewalk into a raised garden
                 {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
-                for(const s of[-1,1])obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1);{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
+                for(const s of[-1,1]){if(!inPv(x+dx*s*(h2+.18),z+dz*s*(h2+.18)))obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
+            if(ok&&(inPv(x,z)||inPv(x-dx*STEP*.45,z-dz*STEP*.45)||inPv(x+dx*STEP*.45,z+dz*STEP*.45)))ok=false;
             const lab=ok?kvLab(x,z,dx,dz):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab]){capEnd();run=-1}
             if(!ok){capEnd();run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
               if(!(mask(x,z)&13)&&inTown(x,z)){const ys=meshY0(x-nx*.35,z-nz*.35)+.02,yl=meshY(x+nx*.6,z+nz*.6);if(yl-ys>.2&&!(mask(x+nx*.6,z+nz*.6)&3)){const ry0=Math.atan2(nx,nz);tb(x,z,'gwS').box(x+nx*.1,ys-.3,z+nz*.1,STEP+.05,yl-ys+.38,.3,ry0,STC[1]);obb(x+nx*.1,z+nz*.1,Math.atan2(dz,dx),STEP/2+.03,.15,yl+.08,ys-1);nRW++}}

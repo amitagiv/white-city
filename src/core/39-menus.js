@@ -11,6 +11,12 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outf
 function wcPos(){try{if(game.mode!=='play'||!player.hum||(window.__INT&&__INT.on)||player.veh)return null;const o=player.car||player.hum;if(!isFinite(o.x)||!isFinite(o.z))return null;return[Math.round(o.x*10)/10,Math.round(o.z*10)/10,Math.round((o.h||0)*100)/100,Date.now()]}catch(e){return null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&typeof s.money==='number'&&Array.isArray(s.found)&&s.ammo&&s.own?s:null}catch(e){return null}}
 function startGame(s){
+  // v135: wait (at most 25 s) until the real car models are loaded, so every car is already the best model when the game starts
+  if((!window.__test||/carwait/.test(location.search))&&window.__WCCARS!==undefined&&window.__WCCARS<1&&!startGame.ok){if(!startGame.t0){startGame.t0=performance.now();
+      const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
+    startGame.o.textContent='🚗 טוענים את המכוניות האמיתיות… '+Math.round((window.__WCCARS||0)*100)+'%';
+    if(performance.now()-startGame.t0<25000){setTimeout(()=>startGame(s),150);return}}
+  startGame.ok=1;if(startGame.o){startGame.o.remove();startGame.o=null}
   audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
   for(const S of SHOPS){S.people=[];S.live=false;S.cl=null;S.rob=null;S.t=0;S.alarm=0;S.deadT=0;S.reg=undefined}player.room=null;player.seq=null;
   mission=null;taxi=null;game.sub.length=0;heli.on=false;heli.rest=0;game.warm=false;game.zone='';

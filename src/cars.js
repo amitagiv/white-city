@@ -323,15 +323,18 @@ const barOffB=new THREE.MeshStandardMaterial({color:C('#141c3a'),roughness:.05,m
 const CENV={rt:null,cam:null,pm:null,tex:null,prev:null,t:.5,ok:true};
 const XENV=[];function carEnvMats(){const l=[CM.trim,CM.chrome,CM.glass,CM.lens,CM.rim,CM.headOff,CM.drlOff,CM.tire,tailOff,barOff,barOffB,...XENV];for(const k in bodyMats)l.push(bodyMats[k]);return l}
 function carEnvFrame(dt){
-  if(!CENV.ok||game.mode==='menu')return;CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:.5;
+  // v131: the six cube faces are drawn one per frame (then one PMREM), instead of six full scene renders in a single frame every 0.5 s (a hitch twice a second)
+  if(!CENV.ok||game.mode==='menu')return;if(CENV.f==null)CENV.f=-1;if(CENV.f<0){CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:.5;CENV.f=0}
   try{
     if(!CENV.cam){CENV.rt=new THREE.WebGLCubeRenderTarget(window.__LITE?128:256,{format:THREE.RGBAFormat,type:window.__LITE?THREE.UnsignedByteType:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});CENV.cam=new THREE.CubeCamera(.5,700,CENV.rt);CENV.pm=new THREE.PMREMGenerator(renderer);scene.add(CENV.cam)}
-    const pc=player.car,pv=player.veh;CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;
-    const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
-    CENV.cam.update(renderer,scene);renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true;
-    const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
+    const pc=player.car,pv=player.veh;
+    if(CENV.f<6){if(CENV.f===0){CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);CENV.cam.updateMatrixWorld(true)}
+      if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
+      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);renderer.render(scene,CENV.cam.children[CENV.f]);renderer.setRenderTarget(prev);
+      renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true;CENV.f++;return}
+    CENV.f=-1;const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
     for(const m of carEnvMats()){m.envMap=CENV.tex;if(first)m.needsUpdate=true}
-  }catch(e){CENV.ok=false;console.warn('car env',e)}
+  }catch(e){CENV.ok=false;CENV.f=-1;console.warn('car env',e)}
 }
 const headSpot=new THREE.SpotLight(0xfff1d8,0,60,.5,.55,1.3);headSpot.target=new THREE.Object3D();scene.add(headSpot,headSpot.target);
 function carLightsFrame(dt){

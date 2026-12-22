@@ -49,7 +49,8 @@ const AO=(()=>{
       if(w!==W||h!==H){W=w;H=h;drt.setSize(w,h);a1.setSize(w,h);a2.setSize(w,h)}
       if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}
       const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
-      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
+      const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
+      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
       const e=camera.projectionMatrix.elements;
       for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
       const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};

@@ -6,13 +6,15 @@ function setPause(v){if(v){if(game.mode!=='play')return;game.mode='pause';clearI
 function openMap(){if(game.mode!=='play'&&game.mode!=='pause')return;show('pause',false);game.mode='map';clearInput();drawBig();show('mapwrap',true);unlock()}
 function closeMap(){show('mapwrap',false);game.mode='play';canvas.focus();lock()}
 const SAVE=location.hash==='#test'?'white-city-test':'white-city-1';
-function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outfit,robs:player.robs,money:player.money,ammo:player.ammo,own:player.own,done:player.done,found:player.found,hour:game.hour}))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outfit,robs:player.robs,money:player.money,ammo:player.ammo,own:player.own,done:player.done,found:player.found,hour:game.hour,pos:wcPos()}))}catch(e){}}
+/* v131: where you were (on foot or driving, outdoors) so a phone that dropped the tab in the background opens on the same spot */
+function wcPos(){try{if(game.mode!=='play'||!player.hum||(window.__INT&&__INT.on)||player.veh)return null;const o=player.car||player.hum;if(!isFinite(o.x)||!isFinite(o.z))return null;return[Math.round(o.x*10)/10,Math.round(o.z*10)/10,Math.round((o.h||0)*100)/100,Date.now()]}catch(e){return null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&typeof s.money==='number'&&Array.isArray(s.found)&&s.ammo&&s.own?s:null}catch(e){return null}}
 function startGame(s){
   audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
   for(const S of SHOPS){S.people=[];S.live=false;S.cl=null;S.rob=null;S.t=0;S.alarm=0;S.deadT=0;S.reg=undefined}player.room=null;player.seq=null;
   mission=null;taxi=null;game.sub.length=0;heli.on=false;heli.rest=0;game.warm=false;game.zone='';
-  const a=(window.__EYSPAWN&&__EYSPAWN())||(window.__SHOWSPAWN&&__SHOWSPAWN())||curb(3,5,-4);player.hum=newHuman(a.x,a.z,{kind:'player',hp:100,h:0,look:PLAYERLOOK(s&&s.outfit)});
+  const P_=s&&s.pos&&Date.now()-s.pos[3]<6*3600e3&&Math.abs(s.pos[0])<9000&&Math.abs(s.pos[1])<12000?{x:s.pos[0],z:s.pos[1]}:null;const a=P_||(window.__EYSPAWN&&__EYSPAWN())||(window.__SHOWSPAWN&&__SHOWSPAWN())||curb(3,5,-4);player.hum=newHuman(a.x,a.z,{kind:'player',hp:100,h:0,look:PLAYERLOOK(s&&s.outfit)});
   Object.assign(player,{car:null,hp:100,armor:0,money:s?s.money:100,outfit:s&&s.outfit|0||0,robs:s&&s.robs|0||0,mag:{},rl:0,ammo:Object.assign({pistol:0,smg:0,shotgun:0,rifle:0},s&&s.ammo),own:Object.assign({fist:true},s&&s.own),cur:'fist',cd:0,done:s?clamp(s.done|0,0,MISSIONS.length):0,found:s?s.found.slice():[],shots:0,hurt:0,inv:2,arrest:0});clearStars();
   for(const p of picks){p.wait=0;p.m.visible=true}
   game.hour=s&&typeof s.hour==='number'?s.hour:9;game.mode='play';camYaw=window.__SHOWYAW!=null?__SHOWYAW:0;window.__SHOWYAW=null;camPitch=-.15;syncFocus();updateParked();game.warm=true;

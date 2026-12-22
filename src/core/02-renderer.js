@@ -19,10 +19,26 @@ if(window.__MT0==='1'){const ND=Object.getOwnPropertyDescriptor(THREE.Texture.pr
     const im=t.image;if(!im||Array.isArray(im)||im.data)return;
     if(t.__wcDst&&im===t.__wcDst){const s=t.__wcSrc&&t.__wcSrc.deref&&t.__wcSrc.deref();if(s&&s.width)try{im.getContext('2d').drawImage(s,0,0,im.width,im.height)}catch(e){}return}
     const w=im.width,h=im.height;if(!w||!h)return;const M=im.__wcKeep?1024:Math.min(512,window.__TEXMAX||512);if(Math.max(w,h)<=M)return;
-    let c=SH.get(im);if(!c){try{c=wcShrinkImg(im,M)}catch(e){return}SH.set(im,c)}
+    let c=SH.get(im);c=c&&(c.deref?c.deref():c);if(!c){try{c=wcShrinkImg(im,M)}catch(e){return}SH.set(im,typeof WeakRef!=='undefined'?new WeakRef(c):c)}
     if(typeof HTMLCanvasElement!=='undefined'&&im instanceof HTMLCanvasElement&&typeof WeakRef!=='undefined'){t.__wcSrc=new WeakRef(im);t.__wcDst=c}
     t.image=c};
   Object.defineProperty(THREE.Texture.prototype,'needsUpdate',{configurable:true,get:ND&&ND.get,set(v){if(v===true)try{shrink(this)}catch(e){}ND.set.call(this,v)}})}
+/* v131: phones keep no CPU copy of a texture once it is on the GPU. A texture uploaded and then left unchanged for 6 s swaps its canvas/ImageBitmap for a
+   32 px thumbnail and keeps only a WeakRef to the real image, so images nothing else holds are freed (iPad emulation: ~440 MB of live canvases).
+   Any later needsUpdate puts the real image back first (or rebuilds it from the shrink source); dispose() of a released texture keeps its GPU copy, so
+   shared textures disposed by an interior still draw. Nothing changes on screen. Avatar textures (rb/, swept and reused by rbSweep) and anything uploaded inside an interior are never released. */
+if(window.__MOB&&typeof WeakRef!=='undefined'&&!/[?&]norel\b/.test(location.search)){const ND2=Object.getOwnPropertyDescriptor(THREE.Texture.prototype,'needsUpdate'),Q=[];let nRel=0,bRel=0;
+  const isImg=im=>im&&!im.data&&!Array.isArray(im)&&((typeof HTMLCanvasElement!=='undefined'&&im instanceof HTMLCanvasElement)||(typeof ImageBitmap!=='undefined'&&im instanceof ImageBitmap)||(typeof OffscreenCanvas!=='undefined'&&im instanceof OffscreenCanvas));
+  const restore=t=>{const r=t.__wcRel;if(!r)return;t.__wcRel=null;const im=r.deref();if(im){t.image=im;if(t.__wcRelD)t.__wcDst=im;return}const s=t.__wcSrc&&t.__wcSrc.deref&&t.__wcSrc.deref();if(s&&s.width){t.image=s;t.__wcDst=null}};const TL=THREE.TextureLoader.prototype.load;THREE.TextureLoader.prototype.load=function(){const t=TL.apply(this,arguments);if(t&&/(^|\/)rb\//.test(String(arguments[0])))t.__wcNoRel=1;return t};
+  Object.defineProperty(THREE.Texture.prototype,'needsUpdate',{configurable:true,get:ND2&&ND2.get,set(v){if(v===true){try{restore(this);if(window.__wcAMX&&this.anisotropy<window.__wcAMX&&this.minFilter!==THREE.NearestFilter&&!this.isDataTexture)this.anisotropy=window.__wcAMX}catch(e){}}ND2.set.call(this,v)}});
+  const D0=THREE.Texture.prototype.dispose;THREE.Texture.prototype.dispose=function(){if(this.__wcRel)return;return D0.call(this)};
+  const CP=THREE.Texture.prototype.copy;THREE.Texture.prototype.copy=function(src){CP.call(this,src);if(src.__wcRel){this.__wcRel=src.__wcRel;this.__wcSrc=src.__wcSrc}return this};
+  const OU=function(t){t=t||this;if(t.__wcNoRel||t.isRenderTargetTexture||t.isDataTexture||t.isCubeTexture||t.isVideoTexture||t.isCompressedTexture||t.isDepthTexture)return;
+    if(window.__INT&&window.__INT.on){t.__wcNoRel=1;return}const im=t.image;if(!isImg(im)||im.width*im.height<128*128||im.__wcKeep)return;t.__wcQv=t.version;t.__wcQt=performance.now();Q.push(t)};Object.defineProperty(THREE.Texture.prototype,'onUpdate',{configurable:true,get(){return this.__wcOU||OU},set(v){this.__wcOU=v}});
+  const thumb=im=>{const s=32/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));try{c.getContext('2d').drawImage(im,0,0,c.width,c.height)}catch(e){}return c};
+  setInterval(()=>{const now=performance.now();let k=0;for(let i=0;i<Q.length&&k<60;i++){const t=Q[i];if(now-t.__wcQt<6000)continue;Q[i]=null;
+      if(t.__wcRel||t.version!==t.__wcQv||t.__wcNoRel)continue;const im=t.image;if(!isImg(im))continue;bRel+=im.width*im.height*4;t.__wcRel=new WeakRef(im);t.__wcRelD=t.__wcDst===im;if(t.__wcRelD)t.__wcDst=null;t.image=thumb(im);nRel++;k++}
+    let j=0;for(let i=0;i<Q.length;i++)if(Q[i])Q[j++]=Q[i];Q.length=j;window.__wcREL={n:nRel,MB:Math.round(bRel/1e6),q:Q.length}},1500)}
 function wcShrinkImg(im,M){const s=M/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 if(window.__LITE){const L0=THREE.TextureLoader.prototype.load;THREE.TextureLoader.prototype.load=function(url,onLoad,onP,onE){return L0.call(this,url,t=>{const im=t.image;const hd=/\/hd\//.test(url),M=hd?1024:(window.__TEXMAX||512);if(im&&im.width&&Math.max(im.width,im.height)>M){t.image=wcShrinkImg(im,M);t.needsUpdate=true}if(hd&&t.image)t.image.__wcKeep=1;if(onLoad)onLoad(t)},onP,onE)}}
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});

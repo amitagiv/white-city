@@ -34,12 +34,16 @@ const M3D=(function(){
         for(let k=0;k<n;k++){const a=F[k],b=F[(k+1)%n];const ux=b[0]-a[0],uy=0,uz=b[1]-a[1],vx=cx-a[0],vy=peak,vz=cz-a[1];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
           const nl=Math.hypot(nx,ny,nz)||1;if(ny<0){nx=-nx;ny=-ny;nz=-nz}const i0=push(a[0],h,a[1],nx/nl,ny/nl,nz/nl,roof),i1=push(b[0],h,b[1],nx/nl,ny/nl,nz/nl,roof),i2=push(cx,h+peak,cz,nx/nl,ny/nl,nz/nl,roof);I.push(i0,i2,i1)}}
       else{const ct=F.map(q=>new THREE.Vector2(q[0],q[1]));let tr;try{tr=THREE.ShapeUtils.triangulateShape(ct,[])}catch(e){tr=[]}const b0=nv;for(const q of F)push(q[0],h,q[1],0,1,0,roof);for(const t of tr)I.push(b0+t[0],b0+t[2],b0+t[1])}}
+    function hip(r,h,c){const lu=r.w>=r.d,W=(lu?r.w:r.d)/2+.4,D=(lu?r.d:r.w)/2+.4,rh=Math.min(4.6,D*.56),k=Math.min(D,rh/.56),a=r.a+(lu?0:Math.PI/2),ca=Math.cos(a),sa=Math.sin(a),x0=r.e&1?-W:-W+k,x1=r.e&2?W:W-k,s=.489,q=.873;
+      const V=(u,y,v,n)=>push(r.x+u*ca-v*sa,h+y,r.z+u*sa+v*ca,n[0]*ca-n[2]*sa,n[1],n[0]*sa+n[2]*ca,c);const F4=(A,n)=>{const i=A.map(p=>V(p[0],p[1],p[2],n));I.push(i[0],i[2],i[1]);if(i[3]!==undefined)I.push(i[0],i[3],i[2])},m=D-k;
+      F4([[-W,0,-D],[W,0,-D],[x1,rh,-m],[x0,rh,-m]].reverse(),[0,q,-s]);F4([[W,0,D],[-W,0,D],[x0,rh,m],[x1,rh,m]].reverse(),[0,q,s]);F4([[-W,0,D],[-W,0,-D],[x0,rh,-m],[x0,rh,m]].reverse(),[-s,q,0]);F4([[W,0,-D],[W,0,D],[x1,rh,m],[x1,rh,-m]].reverse(),[s,q,0]);
+      if(m>.05)F4([[x0,rh,-m],[x1,rh,-m],[x1,rh,m],[x0,rh,m]].reverse(),[0,1,0])}
     let nb=0;
     try{for(const b of __EYC.BL){if(!b.P||b.fk==='cust'&&b.i!==1115&&b.i!==1267&&b.i!==1104)continue;let h=b.top!=null&&b.base!=null?b.top-b.base:b.h;if(!(h>.5))h=b.h||4;h=Math.min(h,80);
         const RC=typeof EYRC!=='undefined'?EYRC[b.i]:0,RF=typeof EYRF!=='undefined'?EYRF[b.i]:0,tile=RF&&(RF[0]===1)||b.roof===1;
         const col=RC?(tile&&RC[1]?RC[1]:RC[0]):0;if(col)rc.setHex(col).convertSRGBToLinear();else rc.copy(tile?lin('#b5745a'):lin('#d9d3c9'));
         const wall=b.wc?tc.copy(b.wc).lerp(cream,.55).clone():cream;let F=b.P;if(F.length>2&&F[0][0]===F[F.length-1][0]&&F[0][1]===F[F.length-1][1])F=F.slice(0,-1);
-        prism(F,h,wall,rc.clone(),tile&&F.length<=8?Math.min(3,Math.sqrt(b.A||60)*.22):0);nb++}}catch(e){console.warn('M3D EY',e)}
+        const SR=b.roof===5&&__EYC.shapeOf?__EYC.shapeOf(b.i):null;if(SR){const rt=RC?lin('#'+(SR.grey?RC[0]:RC[1]||RC[0]||0x9a7e6c).toString(16).padStart(6,'0')):lin('#b5745a');for(const r of SR.T)hip(r,h,rt);rc.copy(lin('#c9c2b6'))}prism(F,h,wall,rc.clone(),!SR&&tile&&F.length<=8?Math.min(3,Math.sqrt(b.A||60)*.22):0);nb++}}catch(e){console.warn('M3D EY',e)}
     // the other towns / Tel Aviv core: collision boxes of real buildings
     try{const bw=lin(GMC_.bld),br=lin('#cfc7bb'),bt=lin('#c9d3db');for(const b of boxes){if(b.h<3||b.y0>40)continue;const w=b.x1-b.x0,d=b.z1-b.z0;if(w*d<16||w<2||d<2)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;
         if(cx<X0||cx>X1||cz<Z0||cz>Z1)continue;try{if(__EYC.inBox(cx,cz))continue}catch(e){}prism([[b.x0,b.z0],[b.x1,b.z0],[b.x1,b.z1],[b.x0,b.z1]],Math.min(b.h,160),b.h>30?bt:bw,br,0);nb++}}catch(e){}

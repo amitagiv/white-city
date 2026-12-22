@@ -17,6 +17,7 @@ function beaconsFrame(){
   for(let k=bcI;k<beacons.length;k++)beacons[k].visible=false;
 }
 function frame(dt){
+  if(game.mode==='map'&&M3D.on){try{M3D.render();return}catch(e){console.warn('M3D',e)}}
   const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu';
   if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}
   if(game.mode==='menu'){const a=performance.now()*.00005+2.2;camera.position.set(Math.cos(a)*118,40,Math.sin(a)*118);camera.lookAt(0,13,0);if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}}

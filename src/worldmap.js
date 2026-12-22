@@ -84,4 +84,4 @@ const WM=(function(){
   // live refresh while the map is open (moving blips) and while the world is still being drawn
   setInterval(()=>{if(game.mode==='map')redraw()},500);
   try{bind()}catch(e){}fit();start();
-  return{open(){fit();draw()},draw,mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R)
+  return{open(){fit();draw()},draw,LAB,stl,teleport,mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R)

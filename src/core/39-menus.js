@@ -4,7 +4,7 @@ for(const id of['keys1','keys2']){const e=$(id);if(touchMode){e.textContent='×”×
 function clearInput(){inp.k={};inp.fire=inp.aim=false;inp.tb={};inp.stick.on=false;inp.stick.x=inp.stick.y=0;inp.mx=inp.my=0}
 function setPause(v){if(v){if(game.mode!=='play')return;game.mode='pause';clearInput();$('bquit').disabled=!mission&&!taxi;show('pause',true);unlock()}else{if(game.mode!=='pause')return;game.mode='play';show('pause',false);canvas.focus();lock()}}
 function openMap(){if(game.mode!=='play'&&game.mode!=='pause')return;show('pause',false);game.mode='map';clearInput();drawBig();show('mapwrap',true);unlock()}
-function closeMap(){show('mapwrap',false);game.mode='play';canvas.focus();lock()}
+function closeMap(){show('mapwrap',false);game.mode='play';try{M3D.close()}catch(e){}canvas.focus();lock()}
 const SAVE=location.hash==='#test'?'white-city-test':'white-city-1';
 function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outfit,robs:player.robs,money:player.money,ammo:player.ammo,own:player.own,done:player.done,found:player.found,hour:game.hour,pos:wcPos()}))}catch(e){}}
 /* v131: where you were (on foot or driving, outdoors) so a phone that dropped the tab in the background opens on the same spot */

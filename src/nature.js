@@ -59,7 +59,7 @@ function prepLeaves(g,ctr,rad){
     v.set((p.getX(k)-ctr.x)/rad.x,(p.getY(k)-ctr.y)/rad.y,(p.getZ(k)-ctr.z)/rad.z);const L=v.length();
     o.copy(v).normalize();o.y+=.25;o.normalize();
     const nx=n.getX(k)*.25+o.x*.75,ny=n.getY(k)*.25+o.y*.75,nz=n.getZ(k)*.25+o.z*.75,nl=1/Math.hypot(nx,ny,nz);n.setXYZ(k,nx*nl,ny*nl,nz*nl);
-    const ao=(.42+.58*smooth(.15,1,L))*(.72+.28*clamp(v.y*.5+.5,0,1));
+    const ao=(.6+.4*smooth(.15,1,L))*(.8+.2*clamp(v.y*.5+.5,0,1));
     col[k*3]=ao*h*.96;col[k*3+1]=ao*h;col[k*3+2]=ao*h*.9;
   }
   g.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -79,12 +79,21 @@ function buildVariant(V){
 }
 const barkMat=windShader(new THREE.MeshStandardMaterial({map:barkC,normalMap:barkN,normalScale:new THREE.Vector2(1.2,1.2),color:C('#a89c8f'),roughness:.93,envMapIntensity:.25}),0,0,false);
 barkC.repeat.set(1,1/8);barkN.repeat.set(1,1/8);
-const VCOL=['#8fab78','#a6bf88','#b5cb92','#a7b38e'];   // v115: a touch richer green
-function leafMatFor(type,depth,vi){
+const VCOL=['#a9ac90','#bdb994','#a8ab8e','#a3a894'];   // v145: tints of the photographed leaves (was a calibration that made them blue)
+// v145: leaves let the sun through (yellow-green glow when it stands behind them); alpha keeps its coverage in the mipmaps and gets a clean edge
+const LEAFTR=`#if NUM_DIR_LIGHTS > 0
+{vec3 tl=directionalLights[0].direction;float bk=max(dot(-geometry.normal,tl)*.6+.25,0.),vw=pow(max(dot(-geometry.viewDir,tl),0.),4.);reflectedLight.directDiffuse+=directionalLights[0].color*wcLS*(bk*.26+vw*.4)*diffuseColor.rgb*vec3(1.3,1.2,.45);}
+#endif
+`,LEAFA=`#include <map_fragment>
+{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb);}`,
+  // photo leaves are lime; the town's ficus, oak and carob are a dustier olive
+  LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(1.02,1.,.72),.34);}\n';
+function leafMatFor(type,depth,vi,bush){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
-  windShader(m,0,0,true);
-  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('')}}
+  if(bush)windShader(m,2,.03,true);else windShader(m,0,0,true);
+  if(!depth)m.defines=Object.assign(m.defines||{},{WCLEAF:1});// csm.js: a crown must not count itself as its own roof
+  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>'+LEAFG).replace('#include <map_fragment>',LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
   return m}
 const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
@@ -97,41 +106,39 @@ function initTrees(list){
       for(const m of[b,l]){m.count=0;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=li<2;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
       l.customDepthMaterial=mats[V[2]][1];b.customDepthMaterial=barkDepth;return{b,l}})});
 }
-let CRN=null;const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
+const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
   for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[2]*(1+.08*Math.sin(o[0])),o[2]));
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
   initTrees(TR_);window.__TRS=TR_;
   // v119: far trees (LOD 2) are solid leafy crowns instead of alpha cards: the cards' leaves thin out in the mipmaps, so from the air or a few
   // hundred metres away the town looked almost treeless next to the photo. One InstancedMesh of a lumpy icosphere sized to each variant's crown.
-  try{if(!window.__ULTRA){const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,col=new Float32Array(p.count*3);
-    for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.16*Math.sin(x*5.1+z*3.3)+.12*Math.sin(y*6.3+x*2.1)+.08*Math.sin(z*8.7-y*4.4);p.setXYZ(k,x*n,y*n*(y<0?.7:1),z*n);
-      const sh=.55+.45*Math.max(0,y*.5+.5)+.08*Math.sin(x*11+z*7);col[k*3]=sh*.9;col[k*3+1]=sh;col[k*3+2]=sh*.8}
-    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
-    const m=new THREE.MeshStandardMaterial({color:C('#263618'),vertexColors:true,roughness:.9,envMapIntensity:.3});window.__EYCALREG(m,'crn');
-    CRN=new THREE.InstancedMesh(g,m,Math.min(TR_.length,24000));CRN.count=0;CRN.frustumCulled=false;CRN.castShadow=false;CRN.receiveShadow=true;CRN.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    {const c=new THREE.Color();for(let i=0;i<CRN.instanceMatrix.count;i++){const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;c.setRGB(.82+.3*h,.86+.22*h,.8+.2*((h*7)%1));CRN.setColorAt(i,c)}}
-    scene.add(CRN);
-    for(let vi=0;vi<TV.length;vi++){const G=TV[vi];if(!G){CRNV[vi]=new THREE.Matrix4();continue}const bb=new THREE.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).multiply(new THREE.Vector3(.31,.38,.31));
-      CRNV[vi]=new THREE.Matrix4().compose(c,new THREE.Quaternion(),sz)}window.__CRN=CRN}}catch(e){console.error('crowns',e)}
+  // v145: that lump is gone; its size is kept for the far shadow casters (treeimp.js draws far trees)
+  for(let vi=0;vi<TV.length;vi++){const G=TV[vi];if(!G){CRNV[vi]=new THREE.Matrix4();continue}const bb=new THREE.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()).multiply(new THREE.Vector3(.31,.38,.31));
+      CRNV[vi]=new THREE.Matrix4().compose(c,new THREE.Quaternion(),sz)}
 }
+/*@include src/treeimp.js*/
 const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
 let nearTrees=[];
+// send only the instances in use to the GPU, not the whole buffer
+function wcUp(m,n){const a=m.instanceMatrix||m,k=(n===undefined?m.count:n)*a.itemSize;if(!k)return;a.updateRange.offset=0;a.updateRange.count=k;a.needsUpdate=true}
 function treesFrame(){
   if(!TV.length)return;
   PM_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM_);
   const CP=window.__cam?window.__cam(THREE)[0]:camera.position,cx=CP.x,cz=CP.z,cy=CP.y;
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}
-  if(CRN)CRN.count=0;
+  TIMP.begin();const TI=TIMP.on;
   nearTrees.length=0;
-  for(const t of TR_){const d=Math.hypot(t.x-cx,t.z-cz);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
+  const FARD=window.__LITE?TI?520:300:TI?900:560,FAR2=FARD*FARD;
+  for(const t of TR_){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
-    if(d>62&&!window.__cam&&!FR.intersectsSphere(SP))continue;
-    if(d>560)continue;if(window.__LITE&&d>300)continue;const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
-    if(li===2&&CRN){if(!t.cm){const q=CRNV[t.v];t.cm=new THREE.Matrix4().multiplyMatrices(t.m,q)}if(CRN.count<CRN.instanceMatrix.count)CRN.setMatrixAt(CRN.count++,t.cm);L.b.setMatrixAt(L.b.count++,t.m);continue}
+    if(d>62&&!window.__cam&&!FR.intersectsSphere(SP)){TIMP.cast(t);continue}
+    const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
+    if(li===2){TIMP.cast(t);if(TI){TIMP.add(t);continue}}
+    if(li===0)TIMP.cast(t);
     L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}
-  if(CRN)CRN.instanceMatrix.needsUpdate=true;
-  for(const g of treeIM)if(g)for(const L of g){L.b.instanceMatrix.needsUpdate=L.l.instanceMatrix.needsUpdate=true}
+  TIMP.end();
+  for(const g of treeIM)if(g)for(const L of g)if(L.b.count){wcUp(L.b);wcUp(L.l)}
 }
 // bushes: legacy foliage cards, now with photographic oak sprigs + flutter
 const BUSHT=(()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let sd=917;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -412,7 +419,7 @@ let treeHitT=0;function treeContacts(dt){treeHitT-=dt;if(treeHitT>0)return;treeH
 
 let inited=false;
 return{
-  UW,WIND,windShader,bushMat,bushDepth,
+  UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('ash',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
   trees(list){try{const t0=performance.now();addTrees(list);console.log('nature trees ms',Math.round(performance.now()-t0))}catch(e){console.error('nature trees',e)}},
   props(g,m){try{initProps(g,m)}catch(e){console.error('nature props',e)}},
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},

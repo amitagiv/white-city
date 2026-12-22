@@ -4,7 +4,7 @@
 // terr = [all, lawn, straw, sand, red soil, dark soil] layers of the eyterrain shader. Measured on 4 spots (3 iterations), target: every
 // surface's linear colour = photo / 0.8 (a little brighter than the noon orthophoto), neutral hue.
 window.__EYCAL={asph:[.711,.759,.904],walk:[.357,.504,.714],paver:[.357,.504,.714],gpath:[.357,.504,.714],curb:[1,1,1],roofF:[.41,.48,.57],roofT:[.54,.59,.8],
-  crn:[2.97,2,10.8],leaf:[1.4,1.65,8.64],terr:[[.52,.58,1.06],[1,1,1],[.78,.94,.84],[1,1,1],[1,1,1],[1,1,1]]};
+  leaf:[1,1,1],terr:[[.52,.58,1.06],[1,1,1],[.78,.94,.84],[1,1,1],[1,1,1],[1,1,1]]};
 window.__EYCALM=[];
 window.__EYCALREG=(m,key)=>{if(!m)return;if(m.userData.calK===undefined)__EYCALM.push(m);m.userData.cal0=m.color.clone();m.userData.calK=key;m.color.multiply(new THREE.Color().fromArray(__EYCAL[key]))};
 window.__EYCALAPPLY=()=>{for(const m of __EYCALM)m.color.copy(m.userData.cal0).multiply(new THREE.Color().fromArray(__EYCAL[m.userData.calK]));

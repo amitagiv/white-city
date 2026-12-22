@@ -1,18 +1,44 @@
 /* ---------- sky, environment, light ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.DirectionalLight(0xffffff,1);
-sun.castShadow=true;sun.shadow.mapSize.set(window.__MAC||window.__WCQ==='med'?2048:4096,window.__MAC||window.__WCQ==='med'?2048:4096);sun.shadow.radius=2.2;const sc=sun.shadow.camera;sc.left=sc.bottom=-105;sc.right=sc.top=105;sc.near=10;sc.far=420;sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;
+sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:window.__LITE||window.__MOB?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 scene.add(hemi,sun,sun.target);
+/*@include src/csm.js*/
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 d;uniform vec3 top,hor,sd,sc,cl;uniform float nt,ti,cvU;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+7.1;a*=.5;}return s;}'
- +'void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(hor,top,pow(y,.5));float s=max(dot(n,normalize(sd)),0.);c+=sc*(pow(s,1400.)*6.+pow(s,60.)*.22+pow(s,8.)*.12);float st=step(.9985,h(floor(n*300.)))*nt*nt*smoothstep(.06,.3,n.y);c+=vec3(st*.8);'
- +'if(n.y>.0){vec2 hp=n.xz/(n.y+.08)*.55+ti*.0025;float ci=fb(vec2(hp.x*1.2,hp.y*4.5)+fb(hp*2.)*1.5);c=mix(c,mix(cl,vec3(1.),.4)+sc*pow(s,6.)*.4,smoothstep(.55,.85,ci)*.35*smoothstep(.04,.3,n.y));vec2 p=n.xz/(n.y+.14)*1.05+ti*.006;vec2 w=vec2(fb(p*.8+3.1),fb(p*.8+7.7));float f=fb(p*1.7+w*1.3);float cov=cvU;float dns=smoothstep(cov,cov+.22,f);vec2 sdir=normalize(sd.xz+vec2(.0001))*.09;float f2=fb((p+sdir)*1.7+w*1.3),f3=fb((p+sdir*2.)*1.7+w*1.3);float occl=clamp((f2-cov)*2.2+(f3-cov)*1.4,0.,1.);float edge=1.-smoothstep(cov,cov+.12,f);vec3 lit=cl*mix(1.08,.58,occl)+sc*(pow(s,8.)*.6*edge+.06);vec3 base=mix(lit,cl*.52+hor*.18,smoothstep(.62,.92,f)*.5);float m=dns*smoothstep(.0,.18,n.y);c=mix(c,base,m*.93);}c=mix(c,hor*1.02,pow(1.-max(n.y,0.),9.)*.55);gl_FragColor=vec4(c,1.);\n#include <encodings_fragment>\n}'}));
+ // v145: fair-weather heaps in 3-5 height layers (flat grey base, bright round top, silver edge at the sun), wispy cirrus, deeper blue overhead
+ fragmentShader:(window.__LITE||window.__MOB?'#define OCT 4\n#define LAY 3\n':'#define OCT 5\n#define LAY 5\n')+`varying vec3 d;uniform vec3 top,hor,sd,sc,cl;uniform float nt,ti,cvU;
+float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<OCT;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.1;a*=.5;}return s;}
+float bl(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*(1.-abs(n2(p)*2.-1.));p=mat2(1.7,1.3,-1.3,1.7)*p+3.7;a*=.5;}return s;}
+// cumulus density: big patches x billowy detail
+float cu(vec2 p,float cov){float b=fb(p*.55+vec2(3.1,9.2)),g=fb(p*1.9);float v=b*.62+g*.38+(bl(p*3.1)-.55)*.17;return smoothstep(cov,cov+.105,v);}
+void main(){vec3 n=normalize(d),L=normalize(sd);float y=max(n.y,0.);
+ float s=max(dot(n,L),0.),day=1.-nt;
+ vec3 c=mix(hor,top,pow(y,.42));c=mix(c,top*vec3(.62,.74,.9),smoothstep(.12,.9,y)*.75*day);
+ c+=sc*(pow(s,1400.)*6.+pow(s,60.)*.22+pow(s,8.)*.12);
+ float st=step(.9985,h(floor(n*300.)))*nt*nt*smoothstep(.06,.3,n.y);c+=vec3(st*.8);
+ if(n.y>.0){
+  vec2 hp=n.xz/(n.y+.08)*.55+ti*.0025;float ci=fb(vec2(hp.x*1.1,hp.y*4.2)+fb(hp*2.)*1.6);
+  c=mix(c,mix(cl,vec3(1.),.4)*mix(.35,1.,day)+sc*pow(s,6.)*.4,smoothstep(.46,.85,ci)*.42*smoothstep(.05,.35,n.y));
+  float cov=cvU-.165;vec2 ld=normalize(L.xz+vec2(.0001));
+  // three heights of the same cloud field: the tops shift toward the horizon, which gives the heaps a flat base and a round top
+  vec3 acc=vec3(0.);float tr=1.;
+  for(int i=0;i<LAY;i++){float t=float(i)/float(LAY-1);vec2 p=n.xz*(1.+t*.16)/(n.y+.13)*1.15+ti*.006;float q=cu(p,cov+t*t*.17);if(q<.004)continue;
+   float o1=cu(p+ld*.10,cov+.05),o2=cu(p+ld*.24,cov+.09);float sh=exp(-(o1*1.0+o2*.8+(1.-t)*.55*q));
+   vec3 col=mix(mix(cl*.50+hor*.14,cl*.56,t),cl*1.12+sc*.05,sh)+sc*pow(s,10.)*.55*(1.-q)*sh;float a=q*mix(.62,.5,t);acc+=tr*a*col;tr*=1.-a;}
+  float m=smoothstep(.015,.16,n.y);c=mix(c,c*tr+acc,m);}
+ c=mix(c,hor*1.02,pow(1.-max(n.y,0.),9.)*.5);gl_FragColor=vec4(c,1.);
+ #include <encodings_fragment>
+}
+`}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
 const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#8ab8e8',hor:'#dbe6ee',sun:'#fff0dc',hem:'#d3dbe4',gr:'#a3957e',cl:'#ffffff'}};
 // v129: live light knobs (calibrated against KartaView street photos of Even Yehuda; tests change them at runtime)
-const LT=window.__LIGHT={sun:.95,hemi:2,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
+const LT=window.__LIGHT={sun:.98,hemi:2.2,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
 const pal3=(k,e)=>{const a=C(PAL.n[k]),b=C(PAL.d[k]),c=C(PAL.y[k]);return e<.04?a.lerp(b,smooth(-.22,.04,e)):b.lerp(c,smooth(.04,.34,e))};
 const ENV={};let envNow='';
 (function(){
@@ -36,8 +62,8 @@ function updateSky(hour,px,pz){
   hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.42*LT.hemi,.6,nightF)*(INTON&&window.__intDim?.3:1);
   // v112: snap the shadow camera to whole shadow texels in light space (the 3 m world grid made edges crawl)
   {const l=Math.hypot(dx,dy,dz)||1,zx=dx/l,zy=dy/l,zz=dz/l;let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
-    const T=(sc.right-sc.left)/sun.shadow.mapSize.x,u=Math.round((px*xx+pz*xz)/T)*T,w=Math.round((px*yx+pz*yz)/T)*T,dd=px*zx+pz*zz;
-    const tx=xx*u+yx*w+zx*dd,ty=yy*w+zy*dd,tz=xz*u+yz*w+zz*dd;sun.target.position.set(tx,ty,tz);sun.position.set(tx+zx*160,ty+zy*160,tz+zz*160)}
+    const T=CSM.snap(),u=Math.round((px*xx+pz*xz)/T)*T,py=game.mode==='menu'?groundY(px,pz):focus.y,wy=Math.round((px*yx+py*yy+pz*yz)/T)*T,dd=px*zx+py*zy+pz*zz;
+    const tx=xx*u+yx*wy+zx*dd,ty=yy*wy+zy*dd,tz=xz*u+yz*wy+zz*dd;sun.target.position.set(tx,ty,tz);sun.position.set(tx+zx*CSM.D,ty+zy*CSM.D,tz+zz*CSM.D);CSM.set(u,wy,dd);CSM.frame(px,pz,!INTON)}
   for(const f of FAC)f.emissiveIntensity=nightF*1.15;signMat.emissiveIntensity=.08+nightF*1.1;shopSignMat.emissiveIntensity=.12+nightF*1.5;frontMat.emissiveIntensity=nightF*.8;
   UG.value=lerp(.26,.4,nightF);for(const r of roomLights)r.intensity=lerp(.5,1.1,nightF);
   bulbMat.color.copy(C('#8a8f8c')).lerp(C('#ffd889').multiplyScalar(2.4),nightF);poolMat.opacity=nightF*.42;poolIM.visible=nightF>.02;

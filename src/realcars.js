@@ -26,7 +26,14 @@ const RCAR=(()=>{
     // v59: the template's vertex arrays are dropped once on the GPU (clones share them); bounds are what the fitting code reads later
     {const drop=function(){this.array=null};S.traverse(o=>{if(!o.isMesh||!o.geometry)return;const G=o.geometry;G.computeBoundingBox();G.computeBoundingSphere();
       for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
-    return{S,E,parts,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
+    return{S,E,parts,shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
+  // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
+  const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});SHM.shadowSide=THREE.FrontSide;/* faces are wound inwards: only the side away from the sun is drawn, so the body never shades itself in patches */
+  function shProxy(P){const b=new THREE.Box3(),q=new THREE.Box3();for(const o of[...P.body,...P.paint]){q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(q)}if(b.isEmpty())return null;
+    const v=[],w=(b.max.x-b.min.x)*.47,H=b.max.y,cz=(b.min.z+b.max.z)/2,l=(b.max.z-b.min.z)/2;
+    const fr=(w0,l0,y0,w1,l1,y1)=>{const a=[[-w0,y0,-l0],[w0,y0,-l0],[w0,y0,l0],[-w0,y0,l0]],c=[[-w1,y1,-l1],[w1,y1,-l1],[w1,y1,l1],[-w1,y1,l1]],f=(p,q,r,s)=>{for(const k of[p,q,r,p,r,s])v.push(k[0],k[1],k[2]+cz)};f(...c);f(a[3],a[2],a[1],a[0]);for(let i=0;i<4;i++)f(a[i],a[(i+1)%4],c[(i+1)%4],c[i])};
+    fr(w*.94,l*.9,H*.13,w,l*.98,H*.5);fr(w*.98,l*.74,H*.5,w*.76,l*.42,H*.97);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const m=new THREE.Mesh(g,SHM);m.castShadow=true;m.receiveShadow=false;return m}
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
@@ -70,6 +77,7 @@ const RCAR=(()=>{
       const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
       for(const w of c.wF){const side=w.position.x>0?1:-1,G=mkRim(side);w.m.add(G);rims.push(G)}
       for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(g.wx||.8);c.wR.add(G);rims.push(G)}}
+    if(T.shp)R.add(T.shp.clone());
     c.b.add(R);
     // hide the procedural body, rims and steering wheel (layer 31: not drawn, no shadow)
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};

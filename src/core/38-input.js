@@ -41,7 +41,7 @@ window.addEventListener('keyup',e=>{inp.k[e.code]=false});
 /* touch */
 const gameEl=$('game'),tp={};
 function enableTouch(){if(touchMode)return;touchMode=true;gameEl.classList.add('touch')}
-if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0){enableTouch();pr=Math.min(pr,1.2);sun.shadow.mapSize.set(1024,1024);resize()}
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0){enableTouch();pr=Math.min(pr,1.2);resize()}
 gameEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;enableTouch();if(game.mode!=='play')return;const b=e.target.closest&&e.target.closest('.tb');
   if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}

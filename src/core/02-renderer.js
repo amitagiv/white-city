@@ -1,6 +1,9 @@
 /* ---------- renderer ---------- */
 const canvas=$('view');
 /* round world: built-in materials bend the scene down with distance from the camera once you are high up (planet ~40 km around) */
+/* v145: the shadow passes keep three's own projection. The patched chunk needs viewMatrix, which three never sends to depth materials, so since v40
+   everything except skinned people collapsed to nothing in the sun's shadow map (no building, tree or car had a shadow). */
+for(const k of['depth','distanceRGBA'])THREE.ShaderLib[k].vertexShader=THREE.ShaderLib[k].vertexShader.replace('#include <project_vertex>',THREE.ShaderChunk.project_vertex);
 THREE.ShaderChunk.project_vertex=`vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
 mvPosition = instanceMatrix * mvPosition;
@@ -46,7 +49,8 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 if(window.__LITE||window.__MOB){try{THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
   'vec3 CustomToneMapping( vec3 color ) { vec3 c=color*toneMappingExposure*.93; c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=c*1.12/(1.+.12*c*c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,c*vec3(1.02,1.,.97),smoothstep(.35,.95,l)); c=mix(c,c*vec3(.96,1.,1.05),1.-smoothstep(0.,.32,l)); c=(c-.45)*1.07+.45;/* v129: neutral, like the PC grade */ return clamp(c,0.,1.); }');
   window.__wcNoPost=function(){if(window.__wcNP)return;window.__wcNP=1;renderer.toneMapping=THREE.CustomToneMapping;renderer.toneMappingExposure=1.05;
-  const vg=document.createElement('div');vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};if(window.__LITE)window.__wcNoPost()}catch(e){}}
+  const vg=document.createElement('div');vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};window.__NOGOV=/[?&]nogov\b/.test(location.search);// tests: the frame-rate governor stays out of it
+if(window.__LITE&&!/[?&]pp\b/.test(location.search))window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);
 camera.layers.enable(1);   // v139: layer 1 = coloured instanced things (3D fences, shutters, animals); it was only switched on by the AO pass, so phones and medium quality never drew them

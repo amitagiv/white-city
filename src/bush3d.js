@@ -36,7 +36,7 @@ const BUSH3=(()=>{
  vec4 t1=texture2D(uLT,q.zy)*bw.x+texture2D(uLT,q.xz+.37)*bw.y+texture2D(uLT,q.xy+.71)*bw.z;
  vec4 t2=texture2D(uLT,q.zy*.53+.19)*bw.x+texture2D(uLT,q.xz*.53+.6)*bw.y+texture2D(uLT,q.xy*.53+.4)*bw.z;
  vec4 tx=mix(t1,t2,step(t1.a,.5));vec3 lc=pow(tx.rgb,vec3(2.2));
- vec3 al=mix(vec3(.016,.034,.01),lc*.55,smoothstep(.2,.7,tx.a));al=mix(al,vec3(.42,.02,.16)*(.55+.6*tx.a),vPk*smoothstep(.15,.6,tx.a+.2));diffuseColor.rgb*=al;`)};
+ vec3 al=mix(vec3(.03,.05,.018),lc*.42,smoothstep(.2,.7,tx.a));al=mix(al,vec3(.42,.02,.16)*(.55+.6*tx.a),vPk*smoothstep(.15,.6,tx.a+.2));diffuseColor.rgb*=al;`)};
   // ---- 3D leaves: 6 vertices, folded along the midrib, slightly cupped
   const NL=IOS?220:MOB||LITE?380:900;
   const mkLeaves=(NL,PINK)=>{const P=[],Nn=[],Cc=[],I=[];const GR=[[.050,.120,.030],[.068,.155,.036],[.088,.180,.048],[.045,.100,.026],[.110,.200,.060],[.140,.195,.055]];
@@ -63,17 +63,27 @@ const BUSH3=(()=>{
         I.push(i0,i0+1,i0+2, i0,i0+2,i0+3, i0+1,i0+4,i0+2, i0+2,i0+5,i0+3, i0+4,i0+6,i0+2, i0+2,i0+6,i0+5)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeBoundingSphere();return g};
-  const leaves=mkLeaves(NL,0);let leavesP=null;
+  // v145: green bushes wear a coat of photographed leaf sprigs (bent cards, round normals): dense at every distance, 1/10 of the triangles
+  const mkSprigs=n=>{const P=[],Nn=[],U=[],Cc=[],I=[],v=(a,b,c)=>new THREE.Vector3(a,b,c);
+    for(let k=0;k<n;k++){const y=1-(k+.5)/n*1.85,r=Math.sqrt(Math.max(0,1-y*y)),a=k*2.39996+rq()*.5,q=shape(Math.cos(a)*r,y,Math.sin(a)*r);
+      const c=v(q[0],q[1],q[2]),nn=v(q[0],(q[1]-CY)*1.5+.12,q[2]).normalize();let t=v(rq()-.5,rq()*.9-.1,rq()-.5);t.addScaledVector(nn,-t.dot(nn)).normalize();
+      const L=.5+rq()*.24,w=L*.52,out=.35+rq()*.5,d1=t.clone().addScaledVector(nn,out).normalize(),d2=t.clone().addScaledVector(nn,out-.75).normalize(),sx=new THREE.Vector3().crossVectors(nn,d1).normalize();
+      const b0=c.clone().addScaledVector(nn,-.1).addScaledVector(t,-L*.35),b1=b0.clone().addScaledVector(d1,L*.55),b2=b1.clone().addScaledVector(d2,L*.45);
+      const up=Math.max(0,Math.min(1,(c.y-CY+.5)/1.1)),sh=(.62+.5*up)*(.82+rq()*.36),yl=rq()*.25,u0=rq()<.5?0:1,i0=P.length/3;
+      [[b0,0],[b1,.55],[b2,1]].forEach(([p,e])=>{for(const s of[-1,1]){const x=p.clone().addScaledVector(sx,s*w).addScaledVector(nn,-.05*L);P.push(x.x,x.y,x.z);const m=nn.clone().addScaledVector(d1,.3*(e-.3)).addScaledVector(sx,s*.25).normalize();Nn.push(m.x,m.y,m.z);U.push(s<0?u0:1-u0,e);const f=sh*(.62+.45*e);Cc.push(f*(.9+yl),f,f*.86)}});
+      for(const o of[0,2])I.push(i0+o,i0+o+1,i0+o+2,i0+o+2,i0+o+1,i0+o+3)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeBoundingSphere();return g};
+  const leaves=mkSprigs(IOS||window.__ULTRA?90:MOB||LITE?130:210),sprigMat=NAT.sprigMat();let leavesP=null;
   const leafMat=NAT.windShader(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,envMapIntensity:.22,side:THREE.DoubleSide,color:new THREE.Color(1,1,1)}),2,.03,true);
   // ---- instancing: one set per list (bushes, flowering shrubs); near bushes get the leaves
-  const SETS=[],RN=IOS?16:MOB||LITE?22:34,CS=16,last={x:1e9,z:1e9,t:0};
+  const SETS=[],RN=IOS?28:MOB||LITE?42:70,CS=16,last={x:1e9,z:1e9,t:0};
   const key=(i,j)=>(i+4096)*8192+(j+4096);
   function add(list,o){const pink=!!(o&&o.pink),MAT=list.map(q=>{const s=q[3],sy=Math.max(.55,s)*(.85+.15*h3(q[0],q[2],1));
       return pink?TR(q[0],q[1]+.95*s,q[2],0,q[0]*3+q[2],0,s*1.05,s*1.55,s*1.05):TR(q[0],q[1],q[2],0,q[0]*5+q[2],0,s,sy,s)});
     let ki=0;const im=inst(pink?bodyP:body,bodyMat,list,()=>MAT[ki++],true),GRID=new Map();
     for(let k=0;k<list.length;k++){const q=list[k],kk=key(Math.floor(q[0]/CS),Math.floor(q[2]/CS));let c=GRID.get(kk);if(!c)GRID.set(kk,c=[]);c.push(k)}
     if(pink&&!leavesP)leavesP=mkLeaves(Math.round(NL*.8),1);
-    const cap=pink?(IOS?40:MOB||LITE?80:160):(IOS?140:MOB||LITE?260:480),L=new THREE.InstancedMesh(pink?leavesP:leaves,leafMat,cap);L.count=0;L.castShadow=false;L.receiveShadow=true;L.frustumCulled=false;
+    const cap=pink?(IOS?40:MOB||LITE?80:160):(IOS?260:MOB||LITE?500:1300),L=new THREE.InstancedMesh(pink?leavesP:leaves,pink?leafMat:sprigMat,cap);L.count=0;L.castShadow=false;L.receiveShadow=true;L.frustumCulled=false;
     L.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(L);SETS.push({list,MAT,GRID,L,cap});last.t=0;return im}
   const init=list=>add(list);
   function fill(S,cx,cz){const{list,MAT,GRID,L,cap}=S,i0=Math.floor((cx-RN)/CS),i1=Math.floor((cx+RN)/CS),j0=Math.floor((cz-RN)/CS),j1=Math.floor((cz+RN)/CS),cand=[];

@@ -55,7 +55,7 @@ function doorMeshes(){
     if(glassy){b(1.1,1.9,.02,0,1.25,.08,'#7d98a6')}else{for(const yy of[.6,1.65])b(1.0,.7,.02,0,yy,.075,'#5a3c24')}
     b(.05,.22,.05,.48,1.1,.1,'#d6c27a');b(2.0,.1,1.0,0,2.75,.5,'#d8d4cc');b(.22,.22,.12,.85,2.25,.08,'#fff1c9');b(1.9,.12,.6,0,.06,.3,'#bdb7aa');b(.32,.2,.02,0,2.25,.09,'#1f4f8a');return merge(L)};
   const G=[mk('#6b4a2e',false),mk('#2c3e48',true)],cnt=[0,0];for(const D of LIVE){if(D.ent||D.k==='terminal')continue;cnt[D.k==='office'?1:0]++}
-  const IM=G.map((g,i)=>{const m=new THREE.InstancedMesh(g,vc({roughness:.5}),Math.max(1,cnt[i]));m.count=0;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m});
+  const IM=G.map((g,i)=>{const m=new THREE.InstancedMesh(g,vc({roughness:.5}),Math.max(1,cnt[i]));m.count=0;m.userData.wcInst=1;/* v145: split into cells by chunks.js */m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m});
   for(const D of LIVE){if(D.ent||D.k==='terminal')continue;const m=IM[D.k==='office'?1:0];m.setMatrixAt(m.count++,TR(D.fx+D.nx*.02,D.y,D.fz+D.nz*.02,0,Math.atan2(D.nx,D.nz),0))}IM.forEach(m=>m.instanceMatrix.needsUpdate=true)}
 function init(){for(const l of LT){l.castShadow=false;scene.add(l)}scene.add(HEMI);
   DOORS.push({x:447,z:0,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0]},{x:447,z:-40,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0],zoff:-40},{x:447,z:40,w:38,d:160,y:.12,floors:2,style:9,kind:'terminal',door:[1,0],zoff:40},

@@ -3,7 +3,7 @@ var POST=null;
 function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window.innerWidth)*pr)),h=Math.max(2,Math.floor((VPH||window.innerHeight)*pr));POST.rt.setSize(w,h);const a=Math.max(1,w>>2),b=Math.max(1,h>>2);POST.b1.setSize(a,b);POST.b2.setSize(a,b);POST.px.set(1/a,1/b);if(POST.fx){POST.fx.setSize(w,h);POST.fxaa.uniforms.rp.value.set(1/w,1/h)}}
 (function(){
   if(!renderer.capabilities.isWebGL2)return;
-  const gl=renderer.getContext();if(window.__LITE)return;if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))return;
+  const gl=renderer.getContext();if(window.__LITE&&!/[?&]pp\b/.test(location.search))return;/* ?lite&pp = the light town with the PC picture (tests) */if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))return;
   try{
     const o={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,stencilBuffer:false};
     const rt=new THREE.WebGLMultisampleRenderTarget(4,4,o);rt.samples=4;rt.depthTexture=new THREE.DepthTexture(4,4);rt.depthTexture.type=THREE.UnsignedIntType;const b1=new THREE.WebGLRenderTarget(4,4,Object.assign({depthBuffer:false},o)),b2=new THREE.WebGLRenderTarget(4,4,Object.assign({depthBuffer:false},o));

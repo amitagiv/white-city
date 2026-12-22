@@ -26,3 +26,6 @@ Every external source used to build the game world, what was taken, and what shi
 
 ## Poly Haven textures (v124, 2026-12-20)
 - asphalt_02, herringbone_pavement_02, patterned_concrete_pavers, white_stucco_02, sandstone_blocks_08, clay_roof_tiles_03, park_dirt, synthetic_wood, painted_metal_shutter, withered_grass, metal_plate_02, concrete_floor_01, grass_ground (CC0, https://polyhaven.com), 2k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org, one file at a time. Raw in data/raw/ph3 (not committed); tools/tex/ph3_prep.py writes the shipped www/tex/ey/*3_* and det_* maps.
+
+## GovMap map in the big map (v132, 2026-12-22)
+- The big map (M) embeds the live GovMap map through the official GovMap JavaScript API (`govmap.api.js`, `govmap.createMap`), as documented at https://api.govmap.gov.il/docs/intro. Loaded only in the player's browser on amitagiv.github.io (the approved domain, client side only), only when the map is opened in GovMap mode. Nothing is downloaded or stored by the project; the API token is the owner's and is never committed (localStorage, or a `docs/gmkey.json` the owner may add himself). Credit on the map: "מפה: GovMap, המרכז למיפוי ישראל".

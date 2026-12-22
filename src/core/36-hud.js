@@ -36,13 +36,14 @@ function drawMini(){
   for(const b of blips()){let dx=(b[0]-focus.x)*s,dz=(b[1]-focus.z)*s,x=dx*c-dz*q+W/2,y=dx*q+dz*c+H*.6;const out=x<12||y<12||x>W-12||y>H-12;if(out&&!b[3])continue;x=clamp(x,12,W-12);y=clamp(y,12,H-12);mini.fillStyle='#10262e';mini.beginPath();mini.arc(x,y,(b[4]||7)+3,0,7);mini.fill();mini.fillStyle=b[2];mini.beginPath();mini.arc(x,y,b[4]||7,0,7);mini.fill()}
   const hd=player.car?player.car.h:player.hum.h,a=wrap(camYaw-hd);mini.translate(W/2,H*.6);mini.rotate(a);mini.fillStyle='#10262e';mini.beginPath();mini.moveTo(0,-17);mini.lineTo(12,13);mini.lineTo(0,7);mini.lineTo(-12,13);mini.fill();mini.fillStyle='#fff';mini.beginPath();mini.moveTo(0,-12);mini.lineTo(8,9);mini.lineTo(0,4);mini.lineTo(-8,9);mini.fill();
 }
-function drawBig(){WM.open();return;
+function drawBig(){WM.open();try{GMB.open()}catch(e){}return;
   const c=$('bigmap'),g=c.getContext('2d'),s=900/(MR*2);g.setTransform(1,0,0,1,0,0);g.drawImage(mapBase,0,0,900,900);g.setTransform(s,0,0,s,450,450);
   const t=target()||(offer()?offer().pos:null);if(t){g.strokeStyle='#ff9d3c';g.lineWidth=5;g.lineJoin='round';g.beginPath();route(t).forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
   for(const b of blips()){g.fillStyle='#10262e';g.beginPath();g.arc(b[0],b[1],11,0,7);g.fill();g.fillStyle=b[2];g.beginPath();g.arc(b[0],b[1],8,0,7);g.fill()}
   const h=player.car?player.car.h:player.hum.h;g.save();g.translate(focus.x,focus.z);g.rotate(PI-h);g.fillStyle='#10262e';g.beginPath();g.moveTo(0,-19);g.lineTo(14,15);g.lineTo(0,8);g.lineTo(-14,15);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.fill();g.restore();
 }
 /*@include src/worldmap.js*/;try{const E=window.__EYC&&__EYC.MIMG();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}},get ready(){return ready},V,start}})();
+/*@include src/gmapbig.js*/
 window.__WM=WM;
 
 /*@include src/flytouch.js*/

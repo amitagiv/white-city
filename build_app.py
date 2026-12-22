@@ -104,7 +104,7 @@ def main():
     docs = os.path.join(ROOT, 'docs')
     # docs/permits/ and docs/sources.md are hand-written records (data sources, permits): kept across rebuilds
     keep = {}
-    for k in ('permits', 'sources.md'):
+    for k in ('permits', 'sources.md', 'gmkey.json'):
         kp = os.path.join(docs, k)
         if os.path.isdir(kp): keep[k] = ('d', {os.path.relpath(os.path.join(r, f), kp): open(os.path.join(r, f), 'rb').read() for r, _, fs in os.walk(kp) for f in fs})
         elif os.path.isfile(kp): keep[k] = ('f', open(kp, 'rb').read())

@@ -6,12 +6,14 @@ const zoneName=(x,z)=>{if(INTON)return INT.name;const r=ISR.zone(x,z);if(r)retur
   const i=Math.floor((x+HALF)/P),j=Math.floor((z+HALF)/P);if(i<0||j<0||i>=N||j>=N)return'הטיילת';if(i>=3&&i<=6&&j>=1&&j<=4)return'מרכז העיר · מגדלי רוטשילד';if(i<=2&&j>=5)return'יפו העתיקה';if(j>=5)return'פלורנטין';if(j<=1)return'הצפון הישן';return i<3?'כרם התימנים':'שרונה'};window.__zoneName=zoneName;
 const setT=(id,v)=>{const e=$(id);if(e._v!==v){e._v=v;e.textContent=v}};
 const show=(id,v)=>$(id).classList.toggle('hidden',!v);
+// v132: every map (big map, minimap, Even Yehuda, the Sharon) is drawn in the style of the GovMap street map
+const GMC=window.__GMC={sea:'#a7cfeb',shal:'#bddcf1',land:'#f2efe9',sand:'#f6edd2',park:'#cfe6b8',wood:'#b7d79e',bld:'#ddd6cb',bldE:'#b9afa1',bldT:'#d2cabf',road:'#ffffff',roadE:'#cbc3b6',main:'#fdeaa2',mainE:'#dfbd62',hwy:'#f8c46c',hwyE:'#d18f35',path:'#e3d7c3',water:'#a7cfeb',txt:'#4b4741',deck:'#e6e2db'};
 const mapBase=document.createElement('canvas');const MS=1.6,MR=930;mapBase.width=mapBase.height=MR*2*MS;
-(function(){const g=mapBase.getContext('2d');g.scale(MS,MS);g.translate(MR,MR);g.fillStyle='#2b8a9a';g.fillRect(-MR,-MR,MR*2,MR*2);const rr=(r,c)=>{g.fillStyle=c;const q=r-262,s=262;g.beginPath();g.moveTo(-s,-s-q);g.arcTo(s+q,-s-q,s+q,s,q);g.lineTo(s,-s-q);g.arcTo(s+q,-s-q,s+q,-s,q);g.arcTo(s+q,s+q,s,s+q,q);g.arcTo(-s-q,s+q,-s-q,s,q);g.arcTo(-s-q,-s-q,-s,-s-q,q);g.fill()};
-  rr(304,'#e3d2a4');g.fillStyle='#efe3cc';g.fillRect(-272,-272,544,544);g.fillStyle='#6b7378';g.fillRect(-264,-264,528,528);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=blockC(i,j),t=blockType(i,j);g.fillStyle=t==='P'?'#86ad62':t==='L'||t==='G'?'#8e9498':t==='S'?'#ead9b4':'#d7d3c7';g.fillRect(c.x-24,c.z-24,48,48)}
-  for(const b of boxes){if(b.h<2)continue;g.fillStyle=b.h>30?'#9fb6c2':'#f6f4ec';g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);g.strokeStyle='rgba(60,80,90,.25)';g.lineWidth=.6;g.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
-  g.fillStyle='#a9855a';g.fillRect(PIER.x0,PIER.z0,PIER.x1-PIER.x0,PIER.z1-PIER.z0);g.fillStyle='#d8793c';for(const r of ramps){g.save();g.translate(r.x,r.z);g.rotate(Math.atan2(r.d[1],r.d[0]));g.fillRect(0,-3,r.L,6);g.restore()}
+(function(){const g=mapBase.getContext('2d');g.scale(MS,MS);g.translate(MR,MR);g.fillStyle=GMC.sea;g.fillRect(-MR,-MR,MR*2,MR*2);const rr=(r,c)=>{g.fillStyle=c;const q=r-262,s=262;g.beginPath();g.moveTo(-s,-s-q);g.arcTo(s+q,-s-q,s+q,s,q);g.lineTo(s,-s-q);g.arcTo(s+q,-s-q,s+q,-s,q);g.arcTo(s+q,s+q,s,s+q,q);g.arcTo(-s-q,s+q,-s-q,s,q);g.arcTo(-s-q,-s-q,-s,-s-q,q);g.fill()};
+  rr(304,GMC.sand);g.fillStyle=GMC.land;g.fillRect(-272,-272,544,544);g.fillStyle=GMC.road;g.fillRect(-264,-264,528,528);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=blockC(i,j),t=blockType(i,j);g.fillStyle=t==='P'?GMC.park:t==='L'||t==='G'?GMC.deck:t==='S'?GMC.sand:GMC.land;g.fillRect(c.x-24,c.z-24,48,48);g.strokeStyle=GMC.roadE;g.lineWidth=.9;g.strokeRect(c.x-24.4,c.z-24.4,48.8,48.8)}
+  for(const b of boxes){if(b.h<2)continue;g.fillStyle=b.h>30?GMC.bldT:GMC.bld;g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);g.strokeStyle=GMC.bldE;g.lineWidth=.6;g.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
+  g.fillStyle=GMC.deck;g.fillRect(PIER.x0,PIER.z0,PIER.x1-PIER.x0,PIER.z1-PIER.z0);g.fillStyle='#d8793c';for(const r of ramps){g.save();g.translate(r.x,r.z);g.rotate(Math.atan2(r.d[1],r.d[0]));g.fillRect(0,-3,r.L,6);g.restore()}
 })();
 function route(t){
   const near_=p=>[clamp(Math.round((p.x+HALF)/P),0,N),clamp(Math.round((p.z+HALF)/P),0,N)];
@@ -26,8 +28,12 @@ function blips(){
   if(player.stars){for(const c of cars)if(c.cop&&c.ai&&c.ai.mode==='cop')l.push([c.x,c.z,Math.floor(game.time*4)%2?'#ff4a4a':'#4a86ff',0]);for(const h of humans)if(h.kind==='cop'&&!h.dead)l.push([h.x,h.z,'#4a86ff',0,3])}
   VEH.blips(l);return l}
 const mini=$('mini').getContext('2d');
+// v132: tap / click the minimap = open the big map (phones too)
+{const mc=$('mini');mc.style.pointerEvents='auto';mc.style.cursor='pointer';mc.style.touchAction='none';const stop=e=>e.stopPropagation();
+  for(const ev of['pointerdown','touchstart','mousedown'])mc.addEventListener(ev,stop,{passive:true});
+  mc.addEventListener('pointerup',e=>{e.stopPropagation();e.preventDefault();try{if(game.mode==='play')openMap()}catch(_){}})}
 function drawMini(){
-  const W=392,H=300,s=player.car?1.25:1.9;mini.setTransform(1,0,0,1,0,0);mini.fillStyle='#2b8a9a';mini.fillRect(0,0,W,H);
+  const W=392,H=300,s=player.car?1.25:1.9;mini.setTransform(1,0,0,1,0,0);mini.fillStyle=GMC.sea;mini.fillRect(0,0,W,H);
   const rot=-PI/2-Math.atan2(Math.cos(camYaw),Math.sin(camYaw));
   mini.translate(W/2,H*.6);mini.rotate(rot);mini.scale(s,s);mini.translate(-focus.x,-focus.z);WM.mini(mini);mini.drawImage(mapBase,-MR,-MR,MR*2,MR*2);
   const t=target()||(offer()?{x:offer().pos.x,z:offer().pos.z}:null);
@@ -36,14 +42,13 @@ function drawMini(){
   for(const b of blips()){let dx=(b[0]-focus.x)*s,dz=(b[1]-focus.z)*s,x=dx*c-dz*q+W/2,y=dx*q+dz*c+H*.6;const out=x<12||y<12||x>W-12||y>H-12;if(out&&!b[3])continue;x=clamp(x,12,W-12);y=clamp(y,12,H-12);mini.fillStyle='#10262e';mini.beginPath();mini.arc(x,y,(b[4]||7)+3,0,7);mini.fill();mini.fillStyle=b[2];mini.beginPath();mini.arc(x,y,b[4]||7,0,7);mini.fill()}
   const hd=player.car?player.car.h:player.hum.h,a=wrap(camYaw-hd);mini.translate(W/2,H*.6);mini.rotate(a);mini.fillStyle='#10262e';mini.beginPath();mini.moveTo(0,-17);mini.lineTo(12,13);mini.lineTo(0,7);mini.lineTo(-12,13);mini.fill();mini.fillStyle='#fff';mini.beginPath();mini.moveTo(0,-12);mini.lineTo(8,9);mini.lineTo(0,4);mini.lineTo(-8,9);mini.fill();
 }
-function drawBig(){WM.open();try{GMB.open()}catch(e){}return;
+function drawBig(){WM.open();return;
   const c=$('bigmap'),g=c.getContext('2d'),s=900/(MR*2);g.setTransform(1,0,0,1,0,0);g.drawImage(mapBase,0,0,900,900);g.setTransform(s,0,0,s,450,450);
   const t=target()||(offer()?offer().pos:null);if(t){g.strokeStyle='#ff9d3c';g.lineWidth=5;g.lineJoin='round';g.beginPath();route(t).forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
   for(const b of blips()){g.fillStyle='#10262e';g.beginPath();g.arc(b[0],b[1],11,0,7);g.fill();g.fillStyle=b[2];g.beginPath();g.arc(b[0],b[1],8,0,7);g.fill()}
   const h=player.car?player.car.h:player.hum.h;g.save();g.translate(focus.x,focus.z);g.rotate(PI-h);g.fillStyle='#10262e';g.beginPath();g.moveTo(0,-19);g.lineTo(14,15);g.lineTo(0,8);g.lineTo(-14,15);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.fill();g.restore();
 }
 /*@include src/worldmap.js*/;try{const E=window.__EYC&&__EYC.MIMG();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}},get ready(){return ready},V,start}})();
-/*@include src/gmapbig.js*/
 window.__WM=WM;
 
 /*@include src/flytouch.js*/

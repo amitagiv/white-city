@@ -4538,10 +4538,14 @@ const LIFE=(()=>{
     try{if(typeof ISR!=='undefined'&&ISR.lanes)for(const T of ROADS){if(!T.pv||T.v||T.prof.length<12)continue;const P=[];for(let i=0;i<T.prof.length;i+=3)P.push([T.prof[i].x,T.prof[i].z]);const l=ISR.lanes(P,()=>1.9);
         for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];WLN.push(L)}}}catch(e){console.error('life lanes',e)}}
   function lanes(f){if(window.__EYC){const e=__EYC.lanes(f);if(e)return e}if(!WLN.length||!WILD.inLand(f.x,f.z))return null;const o=WLN.filter(L=>f.x>L.bb[0]-200&&f.x<L.bb[1]+200&&f.z>L.bb[2]-200&&f.z<L.bb[3]+200);return o.length?o:null}
-  function mapDraw(g,X0,Z0,R){g.lineCap='round';g.lineJoin='round';for(const pv of[0,1])for(const T of ROADS){if(T.pv!==pv||!T.prof)continue;g.strokeStyle=pv?'#5d6166':'#9a7b55';g.lineWidth=Math.max(1,(pv?8:4)/R);g.beginPath();
-      T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
-    for(const F of FIELDS){g.fillStyle=['','#cdb062','#6d8f45','#7a5e42','#4f6d35','#7d7350','#c94a4a','#93a85c'][F.t];g.globalAlpha=.75;g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R);g.globalAlpha=1}
-    for(const R_ of REG)for(const Rv of R_.RIV){g.strokeStyle='#3ea3ae';g.lineWidth=Math.max(1,10/R);g.beginPath();Rv.pts.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
+  function mapDraw(g,X0,Z0,R){const C_=window.__GMC;g.lineCap='round';g.lineJoin='round';
+    // v132 GovMap style: fields as pale tints under the roads, roads white with a grey casing, numbered highways orange, dirt tracks thin and tan
+    for(const F of FIELDS){g.fillStyle=['','#f1ead0','#e3edcf','#ece3d3','#d6e8c0','#e6e4cc','#f3e2e2','#e2eccb'][F.t];g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R)}
+    const path=T=>{g.beginPath();T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)})};
+    for(const T of ROADS){if(T.pv||!T.prof)continue;g.strokeStyle=C_.path;g.lineWidth=Math.max(.8,3/R);path(T);g.stroke()}
+    for(const pass of[0,1])for(const hw of[0,1])for(const T of ROADS){if(!T.pv||!T.prof)continue;const h=!!(T.n&&T.n.startsWith('כביש'));if(h!==!!hw)continue;
+      const w=Math.max(1.2,(h?13:8)/R);g.strokeStyle=pass?(h?C_.hwy:C_.road):(h?C_.hwyE:C_.roadE);g.lineWidth=pass?w:w+Math.max(1.4,2.2/R);path(T);g.stroke()}
+    for(const R_ of REG)for(const Rv of R_.RIV){g.strokeStyle=C_.water;g.lineWidth=Math.max(1,10/R);g.beginPath();Rv.pts.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
   window.__WLAB=[['השרון',1500,-700,0],['חוף השרון',-500,-5400,0],['הרי השומרון',4750,-6900,0],['נחל אלכסנדר',1600,-9150,.2],...VILS.map(V=>[V.n,V.x,V.z+V.R+30,.12]),...REG.filter(R=>R.LK).map(R=>[R.LK.n,R.LK.x,R.LK.z,.2]),...REG.flatMap(R=>R.PL.map(P=>[P.n,P.x,P.z,.2]))];
   function update(dt){try{stepAnimals(Math.min(dt,.1));stepBirds(dt);sounds(dt)}catch(e){if(!update.e){update.e=1;console.error('life',e)}}}
   return{update,park,lanes,mapDraw,HERDS,HOUSES,SPD,FLOCKS,WLG,WLN:()=>WLN}
@@ -7776,15 +7780,21 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     const b=nearB(x,z,25);if(b&&b.n&&pip(b.P,x,z))return b.n+' · אבן יהודה';
     if(ins)return'אבן יהודה';const r=nearRoad(x,z,14,R=>!!R.n);if(r)return r.R.n;return'השרון'}
   function mapDraw(g,X0,Z0,R){try{const P=(q)=>[(q[0]-X0)/R,(q[1]-Z0)/R];const fp=(polys,col)=>{g.fillStyle=col;g.beginPath();for(const p of polys)for(const r of p){r.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.fill('evenodd')};
-      for(const l of LU){const col={park:'#7fb069',garden:'#7fb069',forest:'#4f7d43',wood:'#4f7d43',playground:'#e2c06a',pitch:'#5aa04f',school:'#d9caa3',farmland:'#cdbf86',meadow:'#b9c27a',cemetery:'#a3ab95'}[l.c];if(col)fp(l.polys,col)}
-      fp(SWp,'#c9c4b8');fp(RA,'#5d6166');fp(RDp,'#9a7b55');g.fillStyle='#b8664c';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
-      for(const w of WAT)fp(w.polys,'#3ea3ae')}catch(e){console.error('EY map',e)}}
+      // v132: GovMap street-map style (palette window.__GMC from core/36): white streets with a grey casing, main streets pale yellow, highways orange, beige buildings
+      const C_=window.__GMC||{};
+      for(const l of LU){const col={park:C_.park,garden:C_.park,forest:C_.wood,wood:C_.wood,playground:'#e4efd2',pitch:'#c6e3b0',school:'#f0e7d8',farmland:'#eeefd9',meadow:'#e6eed3',cemetery:'#dce3d2',grass:'#e3eed2',orchard:'#dcebc9'}[l.c];if(col)fp(l.polys,col)}
+      fp(SWp,'#ebe8e2');fp(RDp,C_.path);
+      g.save();g.strokeStyle=C_.roadE;g.lineWidth=Math.max(1,1.6/R*3);g.lineJoin='round';g.beginPath();for(const p of RA)for(const r of p){r.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.stroke();g.fillStyle=C_.road;g.fill('evenodd');g.restore();
+      g.lineCap='round';g.lineJoin='round';for(const hw of[0,1])for(const R_ of ROADS){if(!R_.P||R_.P.length<2||!DRIVE.has(R_.cls))continue;const h=R_.cls==='trunk'||R_.cls==='motorway',m=h||R_.w>=10||R_.cls==='primary'||R_.cls==='secondary';if(!m||h!==!!hw)continue;
+        g.strokeStyle=h?C_.hwy:C_.main;g.lineWidth=Math.max(1,R_.w*.62/R);g.beginPath();R_.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+      g.fillStyle=C_.bld;g.strokeStyle=C_.bldE;g.lineWidth=Math.max(.4,.5*3/R);for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.stroke()}
+      for(const w of WAT)fp(w.polys,C_.water)}catch(e){console.error('EY map',e)}}
   // a crisp map image of the whole town (land, fields, roads, every building) for the world map and the minimap
   let MIMG=null;
   function mapImg(){if(MIMG)return MIMG;const R=LITE?6:3,W=Math.ceil((B[1]-B[0])/R),H=Math.ceil((B[3]-B[2])/R),c=cvs(W,H),g=c.getContext('2d');
     const s=12,w=Math.ceil((B[1]-B[0])/s),h=Math.ceil((B[3]-B[2])/s),m=cvs(w,h),mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data;
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){const y=EYG.y(B[0]+(i+.5)*s,B[2]+(j+.5)*s);if(y===null||!(y>.2))continue;const k=(j*w+i)*4,t=Math.max(0,Math.min(1,y/70));
-      d[k]=176+30*t;d[k+1]=186+20*t;d[k+2]=124+14*t;d[k+3]=255}
+      d[k]=242-6*t;d[k+1]=239-4*t;d[k+2]=233-8*t;d[k+3]=255}
     mg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(m,0,0,W,H);g.globalCompositeOperation='source-atop';mapDraw(g,B[0],B[2],R);g.globalCompositeOperation='source-over';
     MIMG={c,x:B[0],z:B[2],w:W*R,h:H*R};return MIMG}
   setTimeout(()=>{try{mapImg()}catch(e){}},2500);
@@ -16215,12 +16225,14 @@ const zoneName=(x,z)=>{if(INTON)return INT.name;const r=ISR.zone(x,z);if(r)retur
   const i=Math.floor((x+HALF)/P),j=Math.floor((z+HALF)/P);if(i<0||j<0||i>=N||j>=N)return'הטיילת';if(i>=3&&i<=6&&j>=1&&j<=4)return'מרכז העיר · מגדלי רוטשילד';if(i<=2&&j>=5)return'יפו העתיקה';if(j>=5)return'פלורנטין';if(j<=1)return'הצפון הישן';return i<3?'כרם התימנים':'שרונה'};window.__zoneName=zoneName;
 const setT=(id,v)=>{const e=$(id);if(e._v!==v){e._v=v;e.textContent=v}};
 const show=(id,v)=>$(id).classList.toggle('hidden',!v);
+// v132: every map (big map, minimap, Even Yehuda, the Sharon) is drawn in the style of the GovMap street map
+const GMC=window.__GMC={sea:'#a7cfeb',shal:'#bddcf1',land:'#f2efe9',sand:'#f6edd2',park:'#cfe6b8',wood:'#b7d79e',bld:'#ddd6cb',bldE:'#b9afa1',bldT:'#d2cabf',road:'#ffffff',roadE:'#cbc3b6',main:'#fdeaa2',mainE:'#dfbd62',hwy:'#f8c46c',hwyE:'#d18f35',path:'#e3d7c3',water:'#a7cfeb',txt:'#4b4741',deck:'#e6e2db'};
 const mapBase=document.createElement('canvas');const MS=1.6,MR=930;mapBase.width=mapBase.height=MR*2*MS;
-(function(){const g=mapBase.getContext('2d');g.scale(MS,MS);g.translate(MR,MR);g.fillStyle='#2b8a9a';g.fillRect(-MR,-MR,MR*2,MR*2);const rr=(r,c)=>{g.fillStyle=c;const q=r-262,s=262;g.beginPath();g.moveTo(-s,-s-q);g.arcTo(s+q,-s-q,s+q,s,q);g.lineTo(s,-s-q);g.arcTo(s+q,-s-q,s+q,-s,q);g.arcTo(s+q,s+q,s,s+q,q);g.arcTo(-s-q,s+q,-s-q,s,q);g.arcTo(-s-q,-s-q,-s,-s-q,q);g.fill()};
-  rr(304,'#e3d2a4');g.fillStyle='#efe3cc';g.fillRect(-272,-272,544,544);g.fillStyle='#6b7378';g.fillRect(-264,-264,528,528);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=blockC(i,j),t=blockType(i,j);g.fillStyle=t==='P'?'#86ad62':t==='L'||t==='G'?'#8e9498':t==='S'?'#ead9b4':'#d7d3c7';g.fillRect(c.x-24,c.z-24,48,48)}
-  for(const b of boxes){if(b.h<2)continue;g.fillStyle=b.h>30?'#9fb6c2':'#f6f4ec';g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);g.strokeStyle='rgba(60,80,90,.25)';g.lineWidth=.6;g.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
-  g.fillStyle='#a9855a';g.fillRect(PIER.x0,PIER.z0,PIER.x1-PIER.x0,PIER.z1-PIER.z0);g.fillStyle='#d8793c';for(const r of ramps){g.save();g.translate(r.x,r.z);g.rotate(Math.atan2(r.d[1],r.d[0]));g.fillRect(0,-3,r.L,6);g.restore()}
+(function(){const g=mapBase.getContext('2d');g.scale(MS,MS);g.translate(MR,MR);g.fillStyle=GMC.sea;g.fillRect(-MR,-MR,MR*2,MR*2);const rr=(r,c)=>{g.fillStyle=c;const q=r-262,s=262;g.beginPath();g.moveTo(-s,-s-q);g.arcTo(s+q,-s-q,s+q,s,q);g.lineTo(s,-s-q);g.arcTo(s+q,-s-q,s+q,-s,q);g.arcTo(s+q,s+q,s,s+q,q);g.arcTo(-s-q,s+q,-s-q,s,q);g.arcTo(-s-q,-s-q,-s,-s-q,q);g.fill()};
+  rr(304,GMC.sand);g.fillStyle=GMC.land;g.fillRect(-272,-272,544,544);g.fillStyle=GMC.road;g.fillRect(-264,-264,528,528);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const c=blockC(i,j),t=blockType(i,j);g.fillStyle=t==='P'?GMC.park:t==='L'||t==='G'?GMC.deck:t==='S'?GMC.sand:GMC.land;g.fillRect(c.x-24,c.z-24,48,48);g.strokeStyle=GMC.roadE;g.lineWidth=.9;g.strokeRect(c.x-24.4,c.z-24.4,48.8,48.8)}
+  for(const b of boxes){if(b.h<2)continue;g.fillStyle=b.h>30?GMC.bldT:GMC.bld;g.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0);g.strokeStyle=GMC.bldE;g.lineWidth=.6;g.strokeRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
+  g.fillStyle=GMC.deck;g.fillRect(PIER.x0,PIER.z0,PIER.x1-PIER.x0,PIER.z1-PIER.z0);g.fillStyle='#d8793c';for(const r of ramps){g.save();g.translate(r.x,r.z);g.rotate(Math.atan2(r.d[1],r.d[0]));g.fillRect(0,-3,r.L,6);g.restore()}
 })();
 function route(t){
   const near_=p=>[clamp(Math.round((p.x+HALF)/P),0,N),clamp(Math.round((p.z+HALF)/P),0,N)];
@@ -16235,8 +16247,12 @@ function blips(){
   if(player.stars){for(const c of cars)if(c.cop&&c.ai&&c.ai.mode==='cop')l.push([c.x,c.z,Math.floor(game.time*4)%2?'#ff4a4a':'#4a86ff',0]);for(const h of humans)if(h.kind==='cop'&&!h.dead)l.push([h.x,h.z,'#4a86ff',0,3])}
   VEH.blips(l);return l}
 const mini=$('mini').getContext('2d');
+// v132: tap / click the minimap = open the big map (phones too)
+{const mc=$('mini');mc.style.pointerEvents='auto';mc.style.cursor='pointer';mc.style.touchAction='none';const stop=e=>e.stopPropagation();
+  for(const ev of['pointerdown','touchstart','mousedown'])mc.addEventListener(ev,stop,{passive:true});
+  mc.addEventListener('pointerup',e=>{e.stopPropagation();e.preventDefault();try{if(game.mode==='play')openMap()}catch(_){}})}
 function drawMini(){
-  const W=392,H=300,s=player.car?1.25:1.9;mini.setTransform(1,0,0,1,0,0);mini.fillStyle='#2b8a9a';mini.fillRect(0,0,W,H);
+  const W=392,H=300,s=player.car?1.25:1.9;mini.setTransform(1,0,0,1,0,0);mini.fillStyle=GMC.sea;mini.fillRect(0,0,W,H);
   const rot=-PI/2-Math.atan2(Math.cos(camYaw),Math.sin(camYaw));
   mini.translate(W/2,H*.6);mini.rotate(rot);mini.scale(s,s);mini.translate(-focus.x,-focus.z);WM.mini(mini);mini.drawImage(mapBase,-MR,-MR,MR*2,MR*2);
   const t=target()||(offer()?{x:offer().pos.x,z:offer().pos.z}:null);
@@ -16245,7 +16261,7 @@ function drawMini(){
   for(const b of blips()){let dx=(b[0]-focus.x)*s,dz=(b[1]-focus.z)*s,x=dx*c-dz*q+W/2,y=dx*q+dz*c+H*.6;const out=x<12||y<12||x>W-12||y>H-12;if(out&&!b[3])continue;x=clamp(x,12,W-12);y=clamp(y,12,H-12);mini.fillStyle='#10262e';mini.beginPath();mini.arc(x,y,(b[4]||7)+3,0,7);mini.fill();mini.fillStyle=b[2];mini.beginPath();mini.arc(x,y,b[4]||7,0,7);mini.fill()}
   const hd=player.car?player.car.h:player.hum.h,a=wrap(camYaw-hd);mini.translate(W/2,H*.6);mini.rotate(a);mini.fillStyle='#10262e';mini.beginPath();mini.moveTo(0,-17);mini.lineTo(12,13);mini.lineTo(0,7);mini.lineTo(-12,13);mini.fill();mini.fillStyle='#fff';mini.beginPath();mini.moveTo(0,-12);mini.lineTo(8,9);mini.lineTo(0,4);mini.lineTo(-8,9);mini.fill();
 }
-function drawBig(){WM.open();try{GMB.open()}catch(e){}return;
+function drawBig(){WM.open();return;
   const c=$('bigmap'),g=c.getContext('2d'),s=900/(MR*2);g.setTransform(1,0,0,1,0,0);g.drawImage(mapBase,0,0,900,900);g.setTransform(s,0,0,s,450,450);
   const t=target()||(offer()?offer().pos:null);if(t){g.strokeStyle='#ff9d3c';g.lineWidth=5;g.lineJoin='round';g.beginPath();route(t).forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
   for(const b of blips()){g.fillStyle='#10262e';g.beginPath();g.arc(b[0],b[1],11,0,7);g.fill();g.fillStyle=b[2];g.beginPath();g.arc(b[0],b[1],8,0,7);g.fill()}
@@ -16257,17 +16273,18 @@ const WM=(function(){
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),D=img.data,prev=new Float32Array(W);
   let row=0,ready=false,busy=false;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const SEA=hex('#2b8a9a'),SHAL=hex('#3ea3ae'),SAND=hex('#e3d2a4'),FLAT=hex('#d6d1c3'),ROAD=hex('#5d6166'),RAIL=hex('#86705a'),DECK=hex('#4e5358'),BASE=hex('#a39d8f'),
-        LOW=hex('#b3b088'),MID=hex('#879663'),HIGH=hex('#9d927f'),DLOW=hex('#d6b07a'),DHIGH=hex('#a3643f');
+  // v132: GovMap street-map palette (window.__GMC, core/36): flat cream land, pale blue sea, faint relief only
+  const C_=window.__GMC,SEA=hex(C_.sea),SHAL=hex(C_.shal),SAND=hex(C_.sand),FLAT=hex(C_.land),ROAD=hex(C_.hwy),RAIL=hex('#a39f99'),DECK=hex(C_.deck),BASE=hex(C_.deck),
+        LOW=hex(C_.land),MID=hex('#ecebdf'),HIGH=hex('#e8e3d8'),DLOW=hex(C_.land),DHIGH=hex('#ebe4d6');
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
   function colAt(x,z,y,yl,yu){
-    if(!(y>-.3))return y>-3?mix(SHAL,SEA,(-.3-y)/2.7):SEA;
+    if(!(y>-.3))return y>-6?mix(SHAL,SEA,(-.3-y)/5.7):SEA;
     const my=milY(x,z);if(my!==null&&my>-.3)return x>-1500&&z>700?DECK:BASE;
     if(x>850&&x<1185&&hwyY(x,z)!==null)return x>1066&&x<1082||x>1158&&x<1172?RAIL:ROAD;
     let c;if(y<.1)c=SAND;else if(y<.4)c=FLAT;
     else if(z>3000){c=mix(DLOW,DHIGH,Math.min(1,y/80))}
     else c=y<25?mix(LOW,MID,y/25):mix(MID,HIGH,Math.min(1,(y-25)/60));
-    const sh=1+Math.max(-.35,Math.min(.35,((y-yl)+(y-yu))*.06/R*5));return[c[0]*sh,c[1]*sh,c[2]*sh]}
+    const sh=1+Math.max(-.07,Math.min(.07,((y-yl)+(y-yu))*.02/R*5));return[c[0]*sh,c[1]*sh,c[2]*sh]}
   const LOWDEV=!!(window.__LITE||window.__ULTRA||(window.matchMedia&&matchMedia('(pointer:coarse)').matches));
   function step(){if(ready)return;const open=game.mode==='map';
     // phones only draw the world while the map is open (the game is paused then), so it never costs frames while playing
@@ -16277,8 +16294,8 @@ const WM=(function(){
       for(let i=0;i<W;i++){const x=X0+(i+.5)*R;let y=groundY(x,z);if(!(y>-50))y=-50;const yu=row?prev[i]:y,ll=yl===null?y:yl;const c=colAt(x,z,y,ll,yu);prev[i]=y;yl=y;
         const o=(row*W+i)*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}row++}
       g.putImageData(img,0,0,0,r0,W,row-r0)}catch(e){ready=true;return}
-    if(row>=H){ready=true;try{if(window.__LIFE)__LIFE.mapDraw(g,X0,Z0,R)}catch(e){}try{if(window.__EYC)__EYC.mapDraw(g,X0,Z0,R)}catch(e){}try{g.fillStyle='#f3f1ea';g.strokeStyle='rgba(60,80,90,.45)';g.lineWidth=.6;for(const b of boxes){if(b.h<2||b.y0>40&&b.h<4)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.abs(cx)<MR&&Math.abs(cz)<MR)continue;if(cx<X0||cx>X1||cz<Z0||cz>Z1)continue;
-        const x=(b.x0-X0)/R,y=(b.z0-Z0)/R,w=Math.max(1,(b.x1-b.x0)/R),h=Math.max(1,(b.z1-b.z0)/R);g.fillStyle=b.h>30?'#a9bdc8':'#f3f1ea';g.fillRect(x,y,w,h);if(w>3&&h>3)g.strokeRect(x,y,w,h)}}catch(e){}return}setTimeout(step,open?16:40)}
+    if(row>=H){ready=true;try{if(window.__LIFE)__LIFE.mapDraw(g,X0,Z0,R)}catch(e){}try{if(window.__EYC)__EYC.mapDraw(g,X0,Z0,R)}catch(e){}try{g.strokeStyle=C_.bldE;g.lineWidth=.6;for(const b of boxes){if(b.h<2||b.y0>40&&b.h<4)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.abs(cx)<MR&&Math.abs(cz)<MR)continue;if(cx<X0||cx>X1||cz<Z0||cz>Z1)continue;
+        const x=(b.x0-X0)/R,y=(b.z0-Z0)/R,w=Math.max(1,(b.x1-b.x0)/R),h=Math.max(1,(b.z1-b.z0)/R);g.fillStyle=b.h>30?C_.bldT:C_.bld;g.fillRect(x,y,w,h);if(w>3&&h>3)g.strokeRect(x,y,w,h)}}catch(e){}return}setTimeout(step,open?16:40)}
   function start(){if(busy)return;busy=true;setTimeout(step,2500)}
   // labels: [name, x, z, minimum zoom (px per m) to show]
   const LAB=[...(window.__WLAB||[]),['תל אביב',0,-60,0],['אי הצפון',0,-700,.18],['נתב״ג',319,-40,.18],['אבן יהודה',1900,-5600,0],['נתניה',-560,-7780,0],['הרצליה',-80,-1720,0],['רעננה',1300,-1720,0],['כפר סבא',3080,-1720,0],['נושאת המטוסים',-1200,850,0],['בסיס נבטים',-1900,-1140,0],
@@ -16286,19 +16303,28 @@ const WM=(function(){
   const V={cx:0,cz:0,s:.1};let fitS=.1;
   function fit(){fitS=Math.min(880/(X1-X0),880/(Z1-Z0));V.s=fitS;V.cx=(X0+X1)/2;V.cz=(Z0+Z1)/2}
   function clampV(){V.s=Math.max(fitS*.9,Math.min(4,V.s));V.cx=Math.max(X0,Math.min(X1,V.cx));V.cz=Math.max(Z0,Math.min(Z1,V.cz))}
-  function draw(){const c=$('bigmap'),q=c.getContext('2d'),s=V.s,ox=450-V.cx*s,oz=450-V.cz*s;q.setTransform(1,0,0,1,0,0);q.fillStyle='#2b8a9a';q.fillRect(0,0,900,900);
+  function draw(){const c=$('bigmap'),q=c.getContext('2d'),s=V.s,ox=450-V.cx*s,oz=450-V.cz*s;q.setTransform(1,0,0,1,0,0);q.fillStyle=C_.sea;q.fillRect(0,0,900,900);
     q.setTransform(s,0,0,s,ox,oz);q.imageSmoothingEnabled=true;q.drawImage(cv,X0,Z0,W*R,H*R);try{const E=window.__EYC&&__EYC.mapImg();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}if(typeof drawMapOnce==='function')drawMapOnce();q.drawImage(mapBase,-MR,-MR,MR*2,MR*2);
     const t=target()||(offer()?offer().pos:null);if(t&&Math.abs(t.x)<MR&&Math.abs(t.z)<MR){q.strokeStyle='#ff9d3c';q.lineWidth=Math.max(3/s,2);q.lineJoin='round';q.beginPath();route(t).forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.stroke()}
     q.setTransform(1,0,0,1,0,0);const SX=x=>x*s+ox,SZ=z=>z*s+oz;
     if(!ready){q.fillStyle='rgba(0,0,0,.45)';q.fillRect(330,10,240,30);q.fillStyle='#fff';q.font='600 15px system-ui,sans-serif';q.textAlign='center';q.fillText('משרטטים את העולם… '+Math.round(row/H*100)+'%',450,31)}
     q.textAlign='center';q.lineJoin='round';
-    for(const L of LAB){if(s<L[3])continue;const x=SX(L[1]),y=SZ(L[2]);if(x<-60||x>960||y<-20||y>920)continue;const big=L[3]===0;q.font=(big?'700 ':'600 ')+(big?17:13)+'px system-ui,sans-serif';q.lineWidth=4;q.strokeStyle='rgba(16,38,46,.85)';q.strokeText(L[0],x,y);q.fillStyle=L[0].startsWith('כביש')?'#ffe9a8':'#fff';q.fillText(L[0],x,y)}
+    for(const L of LAB){if(s<L[3])continue;const x=SX(L[1]),y=SZ(L[2]);if(x<-60||x>960||y<-20||y>920)continue;const big=L[3]===0;q.font=(big?'700 ':'600 ')+(big?17:13)+'px system-ui,sans-serif';q.lineWidth=4;q.strokeStyle='rgba(255,255,255,.92)';q.strokeText(L[0],x,y);q.fillStyle=L[0].startsWith('כביש')?'#a85a12':C_.txt;q.fillText(L[0],x,y)}
+    streets(q,s,SX,SZ);
     if(s<.35){const x=SX(3420),y=SZ(-700);q.fillStyle='#d23b3b';q.strokeStyle='#fff';q.lineWidth=2.5;q.beginPath();q.arc(x,y-22,11,PI,0);q.lineTo(x,y);q.closePath();q.fill();q.stroke();q.fillStyle='#fff';q.beginPath();q.arc(x,y-22,4,0,7);q.fill()}const br=Math.max(4,Math.min(9,s*14));
     for(const b of blips()){const x=SX(b[0]),y=SZ(b[1]);if(x<-10||x>910||y<-10||y>910)continue;const r=br*(b[3]?1.25:1);q.fillStyle='#10262e';q.beginPath();q.arc(x,y,r+2,0,7);q.fill();q.fillStyle=b[2];q.beginPath();q.arc(x,y,r,0,7);q.fill()}
-    const h=player.car?player.car.h:player.hum.h;const px=SX(focus.x),py=SZ(focus.z);q.save();q.translate(Math.max(14,Math.min(886,px)),Math.max(14,Math.min(886,py)));q.rotate(PI-h);q.fillStyle='#10262e';q.beginPath();q.moveTo(0,-19);q.lineTo(14,15);q.lineTo(0,8);q.lineTo(-14,15);q.fill();q.fillStyle='#fff';q.beginPath();q.moveTo(0,-13);q.lineTo(9,10);q.lineTo(0,5);q.lineTo(-9,10);q.fill();q.restore();
+    const h=player.car?player.car.h:player.hum.h;const px=SX(focus.x),py=SZ(focus.z);q.save();q.translate(Math.max(14,Math.min(886,px)),Math.max(14,Math.min(886,py)));q.rotate(PI-h);q.fillStyle='rgba(26,115,232,.18)';q.beginPath();q.arc(0,0,26,0,7);q.fill();q.fillStyle='#fff';q.beginPath();q.moveTo(0,-20);q.lineTo(15,16);q.lineTo(0,9);q.lineTo(-15,16);q.fill();q.fillStyle='#1a73e8';q.beginPath();q.moveTo(0,-14);q.lineTo(10,11);q.lineTo(0,6);q.lineTo(-10,11);q.fill();q.restore();
     // scale bar + north arrow
-    let m=1000;while(m*s>220)m/=2;while(m*s<70)m*=2;q.fillStyle='rgba(16,38,46,.7)';q.fillRect(14,860,m*s+20,28);q.fillStyle='#fff';q.fillRect(24,878,m*s,4);q.font='600 12px system-ui,sans-serif';q.textAlign='left';q.fillText(m>=1000?(m/1000)+' ק״מ':Math.round(m)+' מ׳',26,873);
-    q.textAlign='center';q.font='700 16px system-ui,sans-serif';q.fillStyle='#fff';q.strokeStyle='rgba(16,38,46,.85)';q.lineWidth=4;q.strokeText('צ',876,30);q.fillText('צ',876,30);q.beginPath();q.moveTo(876,36);q.lineTo(870,50);q.lineTo(882,50);q.fill()}
+    let m=1000;while(m*s>220)m/=2;while(m*s<70)m*=2;q.fillStyle='rgba(255,255,255,.85)';q.fillRect(14,860,m*s+20,28);q.fillStyle=C_.txt;q.fillRect(24,878,m*s,4);q.font='600 12px system-ui,sans-serif';q.textAlign='left';q.fillText(m>=1000?(m/1000)+' ק״מ':Math.round(m)+' מ׳',26,873);
+    q.textAlign='center';q.font='700 16px system-ui,sans-serif';q.fillStyle=C_.txt;q.strokeStyle='rgba(255,255,255,.92)';q.lineWidth=4;q.strokeText('צ',876,30);q.fillText('צ',876,30);q.beginPath();q.moveTo(876,36);q.lineTo(870,50);q.lineTo(882,50);q.fill()}
+  let STL=null;
+  function stl(){if(STL)return STL;const L=[],put=(n,P,main)=>{if(!n||n==='אבן יהודה'||!P||P.length<2)return;let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(len<70)return;
+      const k=Math.max(1,Math.round(len/520));for(let j=0;j<k;j++){let t=len*(j+.5)/k;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(t<=d||i===P.length-1){const f=d?Math.min(1,t/d):0;let an=Math.atan2(b[1]-a[1],b[0]-a[0]);if(an>PI/2)an-=PI;if(an<-PI/2)an+=PI;
+        const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;if(!L.some(q=>q[0]===n&&Math.hypot(q[1]-x,q[2]-z)<260))L.push([n,x,z,an,main]);break}t-=d}}};
+    try{for(const R of(window.__EYR||[]))put(R.n,R.P,R.w>=10)}catch(e){}if(window.__EYR)STL=L;return L}
+  function streets(q,s,SX,SZ){if(s<.55)return;const L=stl();q.save();q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';
+    for(const l of L){if(!l[4]&&s<1)continue;const x=SX(l[1]),y=SZ(l[2]);if(x<-40||x>940||y<-20||y>920)continue;q.setTransform(1,0,0,1,x,y);q.rotate(l[3]);q.font=(l[4]?'700 ':'600 ')+(s>1.6?13:11)+'px system-ui,sans-serif';
+      q.lineWidth=3.5;q.strokeStyle='rgba(255,255,255,.95)';q.strokeText(l[0],0,0);q.fillStyle='#57524b';q.fillText(l[0],0,0)}q.restore()}
   let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(game.mode==='map')draw()})};
   function zoomAt(f,px,py){const wx=V.cx+(px-450)/V.s,wz=V.cz+(py-450)/V.s;V.s*=f;clampV();V.cx=wx-(px-450)/V.s;V.cz=wz-(py-450)/V.s;clampV();redraw()}
   // v97: tap (or click without dragging) anywhere on the big map = instant teleport there, on foot or with your car
@@ -16328,71 +16354,6 @@ const WM=(function(){
   setInterval(()=>{if(game.mode==='map')redraw()},500);
   try{bind()}catch(e){}fit();start();
   return{open(){fit();draw()},draw,mini(q){if(row>0)q.drawImage(cv,X0,Z0,W*R,H*R);try{const E=window.__EYC&&__EYC.MIMG();if(E)q.drawImage(E.c,E.x,E.z,E.w,E.h)}catch(e){}},get ready(){return ready},V,start}})();
-// v132: the real GovMap map (Survey of Israel) inside the big map (M), through the official GovMap JavaScript API.
-// GovMap approved the API for amitagiv.github.io, client side only (docs/permits/govmap-survey-of-israel.md): the script is loaded
-// only there, only when the big map is opened in GovMap mode, and only once. Map tiles then come from GovMap as in any embedded map.
-// Token: localStorage 'wc-gm-token' (same key and origin as govmap.html), else gmkey.json next to the page ({"token":"..."}).
-// Game x/z <-> ITM (EPSG:2039): quadratic fits of the exact transform (pyproj, game -> lon/lat via ey_build.py + EYSH), error < 2 mm.
-const GMB=(function(){
-  const HOST=location.hostname==='amitagiv.github.io',STUB=/[?&]gmstub/.test(location.search);
-  const toITM=(X,Z)=>{const x=(X-1400)/5000,z=(Z+4000)/5000;
-      return[188503.724+5000.8582*x-15.2957*z-.0058*x*x+2.4718*x*z+.0096*z*z,684512.2091-15.2981*x-5000.0852*z+1.2361*x*x+.0115*x*z+.0178*z*z]},
-    toGame=(E,N)=>{const e=(E-188000)/5000,n=(N-685000)/5000;
-      return[894.851+4999.3331*e-15.545*n+.0171*e*e+2.4708*e*n-.0171*n*n,-4486.2241-15.5466*e-4999.8615*n+1.2356*e*e-.0265*e*n+.0179*n*n]};
-  const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-  let on=LS.g('wc-gmmode')!=='game',box=null,mapDiv=null,msg=null,tabs=null,st=0,tok=null,lastMe='';
-  const css='font:700 15px system-ui,sans-serif;padding:7px 14px;border-radius:10px;border:0;cursor:pointer';
-  function ui(){if(box)return;const c=$('bigmap');if(!c)return;
-    tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:8px;justify-content:center';
-    for(const[k,l]of[[1,'🛰️ GovMap'],[0,'🎮 מפת המשחק']]){const b=document.createElement('button');b.textContent=l;b.dataset.k=k;b.style.cssText=css;
-      b.onclick=e=>{e.stopPropagation();on=!!k;LS.s('wc-gmmode',on?'gov':'game');sync()};tabs.appendChild(b)}
-    c.parentNode.insertBefore(tabs,c);
-    box=document.createElement('div');box.id='wcgm';box.style.cssText='position:relative;width:min(94vw,128vh);height:min(72vh,94vw);border-radius:6px;overflow:hidden;background:#dfe4e2;display:none';
-    mapDiv=document.createElement('div');mapDiv.id='wcgmmap';mapDiv.style.cssText='position:absolute;inset:0';box.appendChild(mapDiv);
-    msg=document.createElement('div');msg.style.cssText='position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font:600 16px system-ui,sans-serif;color:#10262e;background:#e9ede9;direction:rtl';box.appendChild(msg);
-    const me=document.createElement('button');me.textContent='📍 איפה אני';me.style.cssText=css+';position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(243,245,241,.95);color:#10262e;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-    me.onclick=e=>{e.stopPropagation();center(9)};box.appendChild(me);
-    const hint=document.createElement('div');hint.textContent='📍 לחיצה על המפה = שיגור למקום · מפה: GovMap, המרכז למיפוי ישראל';
-    hint.style.cssText='position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:5;font:600 13px system-ui,sans-serif;color:#fff;background:rgba(12,32,40,.75);padding:3px 10px;border-radius:8px;white-space:nowrap;pointer-events:none';box.appendChild(hint);
-    c.parentNode.insertBefore(box,c.nextSibling)}
-  function say(h){msg.innerHTML=h;msg.style.display=h?'flex':'none'}
-  function sync(){ui();if(!box)return;const c=$('bigmap'),bar=box.nextSibling;
-    for(const b of tabs.children){const a=(+b.dataset.k===1)===on;b.style.background=a?'#ffd34d':'rgba(243,245,241,.9)';b.style.color='#10262e'}
-    c.style.display=on?'none':'';c.style.width='min(62vh,92vw)';box.style.display=on?'block':'none';if(bar&&bar.tagName==='DIV'&&bar!==box)bar.style.display=on?'none':'flex';
-    const lg=c.parentNode.querySelector('.legend');if(lg)lg.style.display=on?'none':'';
-    if(on)start()}
-  function needTok(){say('<div style="font-size:20px">🛰️ מפת GovMap</div><div>כדי לפתוח את המפה האמיתית צריך את מפתח ה-API של GovMap (נשמר רק במכשיר הזה).</div>'+
-      '<input id="wcgmtok" type="password" autocomplete="off" placeholder="מפתח API" style="font:15px system-ui;padding:8px;border-radius:8px;border:1px solid #9aa;width:min(80%,360px);direction:ltr">'+
-      '<button id="wcgmok" style="'+css+';background:#ffd34d;color:#10262e">שמירה ופתיחה</button>');
-    const i=$('wcgmtok'),b=$('wcgmok');i.onkeydown=e=>e.stopPropagation();i.onkeyup=e=>e.stopPropagation();
-    b.onclick=e=>{e.stopPropagation();const v=i.value.trim();if(!v)return;LS.s('wc-gm-token',v);tok=v;st=0;start()}}
-  async function getTok(){if(tok)return tok;tok=LS.g('wc-gm-token');if(tok)return tok;
-    try{const r=await fetch('gmkey.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.token)tok=String(j.token)}}catch(e){}return tok}
-  function load(){return new Promise((res,rej)=>{if(window.govmap)return res();if(STUB&&window.__GMSTUB){window.__GMSTUB();return res()}
-    const s=document.createElement('script');s.src='https://www.govmap.gov.il/govmap/api/govmap.api.js';s.onload=()=>res();s.onerror=()=>rej();document.head.appendChild(s)})}
-  async function start(){if(st)return;if(!HOST&&!STUB){st=-1;say('<div style="font-size:20px">🛰️ מפת GovMap</div><div>המפה של GovMap מאושרת רק באתר amitagiv.github.io.<br>פתחו את המשחק שם, או עברו ל"מפת המשחק".</div>');return}
-    st=1;say('<div>טוען את GovMap…</div>');const t=await getTok();if(!t){st=0;needTok();return}
-    try{await load()}catch(e){st=0;say('<div>GovMap לא נטען (אין חיבור?). נסו שוב מאוחר יותר.</div>');return}
-    const p=me();
-    try{govmap.createMap('wcgmmap',{token:t,background:'0',layersMode:4,zoomButtons:true,bgButton:true,isEmbeddedToggle:true,identifyOnClick:false,showXY:false,
-      center:{x:p[0],y:p[1]},level:9,
-      onError:e=>{st=0;tok=null;say('<div>GovMap החזיר שגיאה. אולי המפתח לא נכון?</div><button id="wcgmre" style="'+css+';background:#ffd34d;color:#10262e">הזנת מפתח מחדש</button>');
-        const b=$('wcgmre');if(b)b.onclick=ev=>{ev.stopPropagation();try{localStorage.removeItem('wc-gm-token')}catch(_){}needTok()}},
-      onLoad:()=>{st=2;say('');try{govmap.onEvent(govmap.events.CLICK).progress(click)}catch(e){}mark(true)}})}
-    catch(e){st=0;say('<div>GovMap לא נפתח.</div>')}}
-  function me(){const f=(player.car||player.hum||focus);return toITM(f.x,f.z)}
-  function center(l){if(st!==2)return;const p=me();try{govmap.zoomToXY({x:p[0],y:p[1],level:l,marker:false})}catch(e){}}
-  // the player's position as a point symbol (drawn by the map client, no server request); redrawn only when it moved
-  function mark(force){if(st!==2)return;const p=me(),k=Math.round(p[0])+','+Math.round(p[1]);if(!force&&k===lastMe)return;lastMe=k;
-    try{govmap.clearGeometriesByName(['wcme'])}catch(e){}
-    try{govmap.displayGeometries({wkts:['POINT('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')'],names:['wcme'],geometryType:govmap.geometryType.POINT,
-      defaultSymbol:{url:new URL('gmme.png',location.href).href,width:26,height:26},symbols:[],clearExisting:false,showBubble:false,data:{tooltips:['אתם כאן']}})}catch(e){}}
-  function click(e){const m=e&&e.mapPoint;if(!m)return;const g=toGame(m.x,m.y);
-    if(!(g[0]>=-2700&&g[0]<=5600&&g[1]>=-9800&&g[1]<=1300)){try{toast('🛰️ המקום הזה מחוץ לעולם המשחק','',1.8)}catch(_){}return}
-    try{window.__wcTP(g[0],g[1])}catch(_){}}
-  return{open(){sync();if(on&&st===2){mark();center(9)}},toITM,toGame,get st(){return st},get on(){return on}}})();
-window.__GMB=GMB;
-
 window.__WM=WM;
 
 /* ---------- v43: phone flight controls. Shown only on touch screens while flying a plane or helicopter.
@@ -18984,7 +18945,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 132 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 133 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -19330,7 +19291,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 132';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 133';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -19537,4 +19498,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 132 · המפה הגדולה (M) מציגה את המפה האמיתית של GovMap: רחובות, מבנים ותצלום אוויר, אתם מסומנים עליה, ולחיצה = שיגור למקום</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 133 · המפה הגדולה והמפה הקטנה בסגנון GovMap: רחובות לבנים, כבישים ראשיים צהובים, מבנים ושמות רחובות. בטלפון לחיצה על המפה הקטנה פותחת את הגדולה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

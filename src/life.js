@@ -309,10 +309,14 @@ const LIFE=(()=>{
     try{if(typeof ISR!=='undefined'&&ISR.lanes)for(const T of ROADS){if(!T.pv||T.v||T.prof.length<12)continue;const P=[];for(let i=0;i<T.prof.length;i+=3)P.push([T.prof[i].x,T.prof[i].z]);const l=ISR.lanes(P,()=>1.9);
         for(const L of l){if(L.length<8)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}L.bb=[x0,x1,z0,z1];WLN.push(L)}}}catch(e){console.error('life lanes',e)}}
   function lanes(f){if(window.__EYC){const e=__EYC.lanes(f);if(e)return e}if(!WLN.length||!WILD.inLand(f.x,f.z))return null;const o=WLN.filter(L=>f.x>L.bb[0]-200&&f.x<L.bb[1]+200&&f.z>L.bb[2]-200&&f.z<L.bb[3]+200);return o.length?o:null}
-  function mapDraw(g,X0,Z0,R){g.lineCap='round';g.lineJoin='round';for(const pv of[0,1])for(const T of ROADS){if(T.pv!==pv||!T.prof)continue;g.strokeStyle=pv?'#5d6166':'#9a7b55';g.lineWidth=Math.max(1,(pv?8:4)/R);g.beginPath();
-      T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
-    for(const F of FIELDS){g.fillStyle=['','#cdb062','#6d8f45','#7a5e42','#4f6d35','#7d7350','#c94a4a','#93a85c'][F.t];g.globalAlpha=.75;g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R);g.globalAlpha=1}
-    for(const R_ of REG)for(const Rv of R_.RIV){g.strokeStyle='#3ea3ae';g.lineWidth=Math.max(1,10/R);g.beginPath();Rv.pts.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
+  function mapDraw(g,X0,Z0,R){const C_=window.__GMC;g.lineCap='round';g.lineJoin='round';
+    // v132 GovMap style: fields as pale tints under the roads, roads white with a grey casing, numbered highways orange, dirt tracks thin and tan
+    for(const F of FIELDS){g.fillStyle=['','#f1ead0','#e3edcf','#ece3d3','#d6e8c0','#e6e4cc','#f3e2e2','#e2eccb'][F.t];g.fillRect((F.x0-X0)/R,(F.z0-Z0)/R,(F.x1-F.x0)/R,(F.z1-F.z0)/R)}
+    const path=T=>{g.beginPath();T.prof.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)})};
+    for(const T of ROADS){if(T.pv||!T.prof)continue;g.strokeStyle=C_.path;g.lineWidth=Math.max(.8,3/R);path(T);g.stroke()}
+    for(const pass of[0,1])for(const hw of[0,1])for(const T of ROADS){if(!T.pv||!T.prof)continue;const h=!!(T.n&&T.n.startsWith('כביש'));if(h!==!!hw)continue;
+      const w=Math.max(1.2,(h?13:8)/R);g.strokeStyle=pass?(h?C_.hwy:C_.road):(h?C_.hwyE:C_.roadE);g.lineWidth=pass?w:w+Math.max(1.4,2.2/R);path(T);g.stroke()}
+    for(const R_ of REG)for(const Rv of R_.RIV){g.strokeStyle=C_.water;g.lineWidth=Math.max(1,10/R);g.beginPath();Rv.pts.forEach((p,i)=>{const x=(p.x-X0)/R,y=(p.z-Z0)/R;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}}
   window.__WLAB=[['השרון',1500,-700,0],['חוף השרון',-500,-5400,0],['הרי השומרון',4750,-6900,0],['נחל אלכסנדר',1600,-9150,.2],...VILS.map(V=>[V.n,V.x,V.z+V.R+30,.12]),...REG.filter(R=>R.LK).map(R=>[R.LK.n,R.LK.x,R.LK.z,.2]),...REG.flatMap(R=>R.PL.map(P=>[P.n,P.x,P.z,.2]))];
   function update(dt){try{stepAnimals(Math.min(dt,.1));stepBirds(dt);sounds(dt)}catch(e){if(!update.e){update.e=1;console.error('life',e)}}}
   return{update,park,lanes,mapDraw,HERDS,HOUSES,SPD,FLOCKS,WLG,WLN:()=>WLN}

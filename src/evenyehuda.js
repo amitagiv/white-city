@@ -1025,15 +1025,21 @@ PACK();/*@include src/eybusstop.js*/
     const b=nearB(x,z,25);if(b&&b.n&&pip(b.P,x,z))return b.n+' · אבן יהודה';
     if(ins)return'אבן יהודה';const r=nearRoad(x,z,14,R=>!!R.n);if(r)return r.R.n;return'השרון'}
   function mapDraw(g,X0,Z0,R){try{const P=(q)=>[(q[0]-X0)/R,(q[1]-Z0)/R];const fp=(polys,col)=>{g.fillStyle=col;g.beginPath();for(const p of polys)for(const r of p){r.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.fill('evenodd')};
-      for(const l of LU){const col={park:'#7fb069',garden:'#7fb069',forest:'#4f7d43',wood:'#4f7d43',playground:'#e2c06a',pitch:'#5aa04f',school:'#d9caa3',farmland:'#cdbf86',meadow:'#b9c27a',cemetery:'#a3ab95'}[l.c];if(col)fp(l.polys,col)}
-      fp(SWp,'#c9c4b8');fp(RA,'#5d6166');fp(RDp,'#9a7b55');g.fillStyle='#b8664c';for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
-      for(const w of WAT)fp(w.polys,'#3ea3ae')}catch(e){console.error('EY map',e)}}
+      // v132: GovMap street-map style (palette window.__GMC from core/36): white streets with a grey casing, main streets pale yellow, highways orange, beige buildings
+      const C_=window.__GMC||{};
+      for(const l of LU){const col={park:C_.park,garden:C_.park,forest:C_.wood,wood:C_.wood,playground:'#e4efd2',pitch:'#c6e3b0',school:'#f0e7d8',farmland:'#eeefd9',meadow:'#e6eed3',cemetery:'#dce3d2',grass:'#e3eed2',orchard:'#dcebc9'}[l.c];if(col)fp(l.polys,col)}
+      fp(SWp,'#ebe8e2');fp(RDp,C_.path);
+      g.save();g.strokeStyle=C_.roadE;g.lineWidth=Math.max(1,1.6/R*3);g.lineJoin='round';g.beginPath();for(const p of RA)for(const r of p){r.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}g.stroke();g.fillStyle=C_.road;g.fill('evenodd');g.restore();
+      g.lineCap='round';g.lineJoin='round';for(const hw of[0,1])for(const R_ of ROADS){if(!R_.P||R_.P.length<2||!DRIVE.has(R_.cls))continue;const h=R_.cls==='trunk'||R_.cls==='motorway',m=h||R_.w>=10||R_.cls==='primary'||R_.cls==='secondary';if(!m||h!==!!hw)continue;
+        g.strokeStyle=h?C_.hwy:C_.main;g.lineWidth=Math.max(1,R_.w*.62/R);g.beginPath();R_.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+      g.fillStyle=C_.bld;g.strokeStyle=C_.bldE;g.lineWidth=Math.max(.4,.5*3/R);for(const b of BL){g.beginPath();b.P.forEach((q,i)=>{const[x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.stroke()}
+      for(const w of WAT)fp(w.polys,C_.water)}catch(e){console.error('EY map',e)}}
   // a crisp map image of the whole town (land, fields, roads, every building) for the world map and the minimap
   let MIMG=null;
   function mapImg(){if(MIMG)return MIMG;const R=LITE?6:3,W=Math.ceil((B[1]-B[0])/R),H=Math.ceil((B[3]-B[2])/R),c=cvs(W,H),g=c.getContext('2d');
     const s=12,w=Math.ceil((B[1]-B[0])/s),h=Math.ceil((B[3]-B[2])/s),m=cvs(w,h),mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data;
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){const y=EYG.y(B[0]+(i+.5)*s,B[2]+(j+.5)*s);if(y===null||!(y>.2))continue;const k=(j*w+i)*4,t=Math.max(0,Math.min(1,y/70));
-      d[k]=176+30*t;d[k+1]=186+20*t;d[k+2]=124+14*t;d[k+3]=255}
+      d[k]=242-6*t;d[k+1]=239-4*t;d[k+2]=233-8*t;d[k+3]=255}
     mg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(m,0,0,W,H);g.globalCompositeOperation='source-atop';mapDraw(g,B[0],B[2],R);g.globalCompositeOperation='source-over';
     MIMG={c,x:B[0],z:B[2],w:W*R,h:H*R};return MIMG}
   setTimeout(()=>{try{mapImg()}catch(e){}},2500);

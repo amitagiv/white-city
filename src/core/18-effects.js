@@ -196,6 +196,14 @@ return{fpOff,blips,update,frame,control,act:vAct,camera:camera_,ghost,unghost,pr
 const fwd=h=>[Math.sin(h),Math.cos(h)];
 const off=c=>{const t=c.t;if(t.offs)return t.offs;const r=t.W/2,k=t.L/2-r;if(k<=r*1.7)return t.offs=[-k,0,k];const n=Math.ceil(k/(r*.9)),a=[];for(let i=-n;i<=n;i++)a.push(k*i/n);return t.offs=a};
 function hurtCar(c,d,by){if(c.dead||d<=0)return;c.hp-=d;if(by)c.lastBy=by;if(c.hp<=0&&!c.burn)c.burn=.01;if(c.ai&&c.ai.mode==='traffic'&&by==='player'&&d>3)c.ai.panic=14}
+// v142: wheels climb anything up to CLIMB over the road (kerbs, low stones, planter rims) instead of treating it as a wall.
+// carFloor = the ground or the top of a low solid under the point; pushOut() is asked from CLIMB above the car, so low solids never block.
+const CLIMB=.5;
+function carFloor(x,z,y){let g=groundY(x,z);const c=cells.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)));if(!c)return g;const m=y+CLIMB;
+  if(c.o)for(const q of c.o){if(q.off||q.h>m||q.h<=g)continue;const rx=x-q.cx,rz=z-q.cz;if(Math.abs(rx*q.ca+rz*q.sa)<q.hw+.15&&Math.abs(-rx*q.sa+rz*q.ca)<q.hd+.15)g=q.h}
+  for(const q of c.b)if(q.h<=m&&q.h>g&&x>q.x0-.15&&x<q.x1+.15&&z>q.z0-.15&&z<q.z1+.15)g=q.h;
+  for(const q of c.c){if(q.h>m||q.h<=g)continue;const dx=x-q.x,dz=z-q.z,R=q.r+.15;if(dx*dx+dz*dz<R*R)g=q.h}
+  return g}
 function stepCar(c,dt){
   const t=c.t;
   if(c.sleep&&!c.driver&&!c.ai){if(c.vx*c.vx+c.vz*c.vz<.02&&Math.abs(c.spin)<.02&&c.onG){c.vf=0;c.slip=0;return}c.sleep=false}
@@ -219,14 +227,16 @@ function stepCar(c,dt){
   c.spin*=Math.exp(-3.2*dt);c.h=wrap(c.h+(c.yaw+c.spin)*dt);
   const ox=c.x,oz=c.z;c.x+=c.vx*dt;c.z+=c.vz*dt;
   // terrain
-  let gy=groundY(c.x,c.z);
-  if(gy-c.y>.75){c.x=ox;c.z=oz;const im=hyp(c.vx,c.vz);c.vx*=-.3;c.vz*=-.3;if(im>5){hurtCar(c,im*.6);sfx('crash',c.x,c.z)}gy=groundY(c.x,c.z)}
+  let gy=carFloor(c.x,c.z,c.y);
+  // a wall of ground is a rise steeper than 45 degrees plus a kerb, measured from the ground the car left (c.y lags behind on hills)
+  if(gy-c.y>.75){const g0=groundY(ox,oz),wall=(x,z)=>groundY(x,z)-g0>.6+hyp(x-ox,z-oz);
+    if(wall(c.x,c.z)){const im=hyp(c.vx,c.vz);if(!wall(c.x,oz)){c.z=oz;c.vz*=-.1}else if(!wall(ox,c.z)){c.x=ox;c.vx*=-.1}else{c.x=ox;c.z=oz;c.vx*=-.3;c.vz*=-.3;if(im>5){hurtCar(c,im*.6);sfx('crash',c.x,c.z)}}gy=carFloor(c.x,c.z,c.y)}}
   if(c.onG){const was=c.y;if(gy>=c.y-.12-Math.abs(vf)*.012||c.y-gy<.2){c.y=lerp(c.y,gy,Math.min(1,dt*22));const rise=(gy-was);c.vy=rise>.01&&rampH(c.x,c.z)>0?rampSlope(c.x,c.z,c.vx,c.vz):0;if(c.vy)c.y=gy}
     else{c.onG=false;c.air=0}}
   if(!c.onG){c.vy-=19*dt;c.y+=c.vy*dt;c.air+=dt;if(c.y<=gy){c.y=gy;c.onG=true;const imp=-c.vy;c.vy=0;if(imp>9)hurtCar(c,(imp-9)*1.6);if(imp>4){sfx('bump',c.x,c.z);dust(c.x,c.y+.2,c.z,6)}if(c.driver===player&&c.air>.75)stunt(c.air);c.air=0}}
-  const k=1.2,gf=groundY(c.x+f[0]*k,c.z+f[1]*k),gb=groundY(c.x-f[0]*k,c.z-f[1]*k);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
+  const k=1.2,gf=carFloor(c.x+f[0]*k,c.z+f[1]*k,c.y),gb=carFloor(c.x-f[0]*k,c.z-f[1]*k,c.y);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
   // walls
-  for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y);
+  for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y+CLIMB);
     if(r.hit){const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
   // lamps
   if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;hurtCar(c,3);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}

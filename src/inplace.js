@@ -83,7 +83,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
   let NF,SH;if(MODE==='apt'){NF=Math.max(2,Math.min(14,Math.round(b.h/3.0)));SH=b.h/NF;while(SH<2.75&&NF>2){NF--;SH=b.h/NF}}
   else if(MODE==='shop'){NF=1;SH=b.h<5.2?b.h:b.h/Math.max(1,Math.round(b.h/3.6));SH=Math.max(2.8,Math.min(SH,b.h))}
   else{NF=Math.max(1,Math.min(3,Math.round(b.h/3.05)));SH=b.h/NF;if(SH<2.6&&NF>1){NF--;SH=b.h/NF}}
-  const fy=k=>b.base+k*SH,TH=.22,WT=.2,TOP=MODE==='shop'?b.base+SH:b.top,MOB=!!window.__MOB;
+  const fy=k=>b.base+k*SH,TH=.22,WT=.2,SK=.15,WI=.06,TOP=MODE==='shop'?b.base+SH:b.top,MOB=!!window.__MOB;
   // the door on the real footprint
   const[dU,dV]=toL(D.fx,D.fz);let de=0,dd=1e9;for(let i=0;i<L.length;i++){const q=segD(dU,dV,L[i],L[(i+1)%L.length]);if(q<dd){dd=q;de=i}}
   const E=L.map((a,i)=>{const c=L[(i+1)%L.length],len=Math.hypot(c[0]-a[0],c[1]-a[1])||1,tu=(c[0]-a[0])/len,tv=(c[1]-a[1])/len;let nu=-tv,nv=tu;const mu=(a[0]+c[0])/2,mv=(a[1]+c[1])/2;if(!pipL(L,mu+nu*.3,mv+nv*.3)){nu=-nu;nv=-nv}return{a,c,len,tu,tv,nu,nv}});
@@ -157,10 +157,10 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
       if(e.len>=2.0){const n=Math.max(1,Math.floor((e.len-.8)/(shopE?2.9:3.1))),ww=shopE?2.3:e.len<3?.9:1.3;for(let j=0;j<n;j++){const s=e.len*(j+.5)/n;if(op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.35))continue;
           const pu=e.a[0]+e.tu*s+e.nu*.4,pv=e.a[1]+e.tv*s+e.nv*.4;if(inSt(pu,pv,.1))continue;if(s<ww/2+.35||s>e.len-ww/2-.35)continue;op.push(shopE?{s,w:ww,lo:.32,hi:Math.min(2.65,h-.3)}:{s,w:ww,lo:.92,hi:Math.min(2.3,h-.35)})}}
       op.sort((p,q)=>p.s-q.s);
-      const piece=(s0,s1,ya,yb)=>{if(s1-s0<.02||yb-ya<.02)return;const ms=(s0+s1)/2,off=.01+WT/2,u=e.a[0]+e.tu*ms+e.nu*off,v=e.a[1]+e.tv*ms+e.nv*off,ry=Math.atan2(-e.tv,e.tu);
-        W.push({g:BG,m:TR(u,y0+(ya+yb)/2,v,0,ry,0,s1-s0,yb-ya,WT),c:col(wallC)})};
+      const piece=(s0,s1,ya,yb)=>{if(s1-s0<.02||yb-ya<.02)return;const ms=(s0+s1)/2,off=SK+WI/2,u=e.a[0]+e.tu*ms+e.nu*off,v=e.a[1]+e.tv*ms+e.nv*off,ry=Math.atan2(-e.tv,e.tu);
+        W.push({g:BG,m:TR(u,y0+(ya+yb)/2,v,0,ry,0,s1-s0,yb-ya,WI),c:col(wallC)})};
       let s=-.12;for(const o of op){piece(s,o.s-o.w/2,0,h);piece(o.s-o.w/2,o.s+o.w/2,o.hi,h);if(o.lo>0)piece(o.s-o.w/2,o.s+o.w/2,0,o.lo);s=o.s+o.w/2;
-        const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=.01+WT/2;OPN.push({k,u:cu+e.nu*off,v:cv_+e.nv*off,hw:o.w/2,door:o.door,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,lo:o.lo,hi:o.hi});
+        const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;OPN.push({k,u:cu+e.nu*off,v:cv_+e.nv*off,hw:o.w/2,door:o.door,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,lo:o.lo,hi:o.hi});
         if(!o.door){// frame, glass, inner sill, curtains
           const fr=(w,hh,dx,dy)=>bx(F,w,hh,.07,cu+e.nu*(off-.03)+e.tu*dx,y0+dy,cv_+e.nv*(off-.03)+e.tv*dx,'#f4f4f2',ry);
           fr(o.w,.06,0,o.lo);fr(o.w,.06,0,o.hi-.06);fr(.06,o.hi-o.lo,-o.w/2+.03,o.lo);fr(.06,o.hi-o.lo,o.w/2-.03,o.lo);fr(.05,o.hi-o.lo,0,o.lo);
@@ -174,7 +174,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
       // skirting
       bx(F,e.len,.08,.015,e.a[0]+e.tu*e.len/2+e.nu*(.01+WT+.008),y0,e.a[1]+e.tv*e.len/2+e.nv*(.01+WT+.008),'#e2ddd3',Math.atan2(-e.tv,e.tu));
       // collision: the ring wall (door gap on floor 0)
-      const ou=e.nu*(.01+WT/2),ov=e.nv*(.01+WT/2);if(gaps.length){gaps.sort((p,q)=>p[0]-q[0]);let a0=0;for(const[gs,gw]of gaps){if(gs-gw>a0)wObb(e.a[0]+e.tu*a0+ou,e.a[1]+e.tv*a0+ov,e.a[0]+e.tu*(gs-gw)+ou,e.a[1]+e.tv*(gs-gw)+ov,WT,y0-.6,y0+h);a0=gs+gw}
+      const ou=e.nu*(SK+WI/2),ov=e.nv*(SK+WI/2);if(gaps.length){gaps.sort((p,q)=>p[0]-q[0]);let a0=0;for(const[gs,gw]of gaps){if(gs-gw>a0)wObb(e.a[0]+e.tu*a0+ou,e.a[1]+e.tv*a0+ov,e.a[0]+e.tu*(gs-gw)+ou,e.a[1]+e.tv*(gs-gw)+ov,WT,y0-.6,y0+h);a0=gs+gw}
         if(a0<e.len)wObb(e.a[0]+e.tu*a0+ou,e.a[1]+e.tv*a0+ov,e.c[0]+ou,e.c[1]+ov,WT,y0-.6,y0+h)}
       else wObb(e.a[0]+ou,e.a[1]+ov,e.c[0]+ou,e.c[1]+ov,WT,k===0?y0-.6:y0,y0+h)}}
   // ---- partitions and rooms
@@ -372,7 +372,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
     bx(F,1.22,.06,WT+.3,dcu+e.nu*.1,y0-.04,dcv+e.nv*.1,'#bdb7aa',ryD);
     for(const sdn of[-1,1])bx(F,.08,2.2,.34,dcu+e.tu*sdn*.53+e.nu*.08,y0,dcv+e.tv*sdn*.53+e.nv*.08,'#e9e9e6',ryD);bx(F,1.14,.1,.34,dcu+e.nu*.08,y0+2.12,dcv+e.nv*.08,'#e9e9e6',ryD);
     stoop(e,dcu,dcv,1.6);doors.push(dRec(e,dcu,dcv,{hw:.52,hh:2.16,piv}));grp.add(piv)}
-  else for(const o of SDO){const e=E[o.e],ry=Math.atan2(-e.tv,e.tu),off=.01+WT/2;
+  else for(const o of SDO){const e=E[o.e],ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;
     bx(F,2.1,.05,WT+.3,o.u+e.nu*.1,y0-.04,o.v+e.nv*.1,'#9a9590',ry);bx(S,2.04,.12,.16,o.u+e.nu*off,y0+2.6,o.v+e.nv*off,'#3a3d40',ry);
     const lv=[];for(const sd_ of[-1,1]){const lg=new THREE.Group();const LL=[],GG=[];bx(LL,.95,.05,.05,0,0,0,'#3a3d40');bx(LL,.95,.05,.05,0,2.5,0,'#3a3d40');bx(LL,.05,2.55,.05,-.45,0,0,'#3a3d40');bx(LL,.05,2.55,.05,.45,0,0,'#3a3d40');bx(GG,.86,2.46,.015,0,.05,0,'#ffffff');
       const m1=new THREE.Mesh(merge(LL),MS.shiny),m2=new THREE.Mesh(merge(GG),MS.glass);m1.userData.inp=m2.userData.inp=1;lg.add(m1,m2);lg.rotation.y=ry;grp.add(lg);lv.push({g:lg,sd:sd_})}

@@ -22,6 +22,7 @@ Every external source used to build the game world, what was taken, and what shi
 
 | 2026-12-20 | 0 new requests (reuses the cached 2026-12-17 mosaic) | v123 road paint: crosswalk positions/directions and dashed centre-line pieces measured on data/raw/govmap/gm_full.png; only those positions ship (src/ext/eymarks.js) | tools/evenyehuda/gm_marks.py |
 | 2026-12-22 | 0 new requests (reuses the cached 2026-12-17 mosaic) | v138 house shapes: roof wings, flat parts and corrected outlines measured on data/raw/govmap/gm_full.png; only the derived rectangles/outlines ship (src/ext/eyshape.js) | tools/evenyehuda/gm_shape.py |
+| 2026-12-22 | 0 new requests (reuses the cached 2026-12-17 mosaic) | v142 house details: roof stair rooms, solar fields, patios / covered terraces and carports measured on data/raw/govmap/gm_full.png; only the derived rectangles ship (src/ext/eyhouse.js) | tools/evenyehuda/gm_house.py |
 ## Poly Haven textures (v102, 2026-12-18)
 - white_stucco_02, white_sandstone_blocks_02, clay_roof_tiles_02 (CC0, https://polyhaven.com), 1k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org. Raw downloads in data/raw/ph (not committed); `tools/tex/ph_prep.py` writes the shipped 1k tiles in www/tex/ey/.
 

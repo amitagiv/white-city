@@ -49,6 +49,7 @@ if(window.__LITE||window.__MOB){try{THREE.ShaderChunk.tonemapping_pars_fragment=
   const vg=document.createElement('div');vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};if(window.__LITE)window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);
+camera.layers.enable(1);   // v139: layer 1 = coloured instanced things (3D fences, shutters, animals); it was only switched on by the AO pass, so phones and medium quality never drew them
 scene.fog=new THREE.Fog(0xbfd8e0,120,620);
 window.__MAC=/Mac/.test(navigator.platform||'')&&!(navigator.maxTouchPoints>1);let pr=window.__WCQ==='med'?Math.min(window.devicePixelRatio||1,1.15):window.__WCQ==='max'?Math.min((window.devicePixelRatio||1)*1.5,2.6):Math.min(window.devicePixelRatio||1,window.__MIN?.85:window.__LITE?1:window.__MAC?1.2:1.6);
 let VPW=0,VPH=0;function vpSize(){let w=0,h=0;try{const r=canvas.getBoundingClientRect();w=Math.round(r.width);h=Math.round(r.height)}catch(e){}if(!(w>1&&h>1)){w=window.innerWidth;h=window.innerHeight}return[Math.max(1,w),Math.max(1,h)]}

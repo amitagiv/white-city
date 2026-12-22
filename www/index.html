@@ -218,6 +218,7 @@ if(window.__LITE||window.__MOB){try{THREE.ShaderChunk.tonemapping_pars_fragment=
   const vg=document.createElement('div');vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};if(window.__LITE)window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);
+camera.layers.enable(1);   // v139: layer 1 = coloured instanced things (3D fences, shutters, animals); it was only switched on by the AO pass, so phones and medium quality never drew them
 scene.fog=new THREE.Fog(0xbfd8e0,120,620);
 window.__MAC=/Mac/.test(navigator.platform||'')&&!(navigator.maxTouchPoints>1);let pr=window.__WCQ==='med'?Math.min(window.devicePixelRatio||1,1.15):window.__WCQ==='max'?Math.min((window.devicePixelRatio||1)*1.5,2.6):Math.min(window.devicePixelRatio||1,window.__MIN?.85:window.__LITE?1:window.__MAC?1.2:1.6);
 let VPW=0,VPH=0;function vpSize(){let w=0,h=0;try{const r=canvas.getBoundingClientRect();w=Math.round(r.width);h=Math.round(r.height)}catch(e){}if(!(w>1&&h>1)){w=window.innerWidth;h=window.innerHeight}return[Math.max(1,w),Math.max(1,h)]}
@@ -4943,19 +4944,27 @@ const EYGND={w:1167,h:2134,r:"Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Awf|Aw
   // normal maps light the relief by the sun. The worn bare patches (dmAt) take the soil scan, the Karaso hole still discards.
   // The shell-grass carpet takes the same lawn scan and mean, so blades and ground are one colour.
   if(!window.__ULTRA&&!window.__MIN){
-    const TL=new THREE.TextureLoader(),B_=(window.__MODEL_BASE||'')+'tex/ey/',AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy());
-    const ld=(f,srgb)=>new Promise(res=>TL.load(B_+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
+    const TL=new THREE.ImageLoader(),B_=(window.__MODEL_BASE||'')+'tex/ey/',AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy());TL.setCrossOrigin&&TL.setCrossOrigin('anonymous');
+    // __wcKeep before the first upload, or iOS would shrink the scan to 512 px
+    const ld=(f,srgb)=>new Promise(res=>TL.load(B_+f,im=>{im.__wcKeep=1;const t=new THREE.Texture(im);t.format=THREE.RGBFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;res(t)},undefined,()=>res(null)));
     const mean=img=>{try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;const s=[0,0,0];
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return new THREE.Vector3(s[0]/n,s[1]/n,s[2]/n)}catch(e){return new THREE.Vector3(.2,.2,.2)}};
-    Promise.all([ld('t_lawn_diff.jpg',1),ld('t_dry3_diff.jpg',1),ld('t_sand_diff.jpg',1),ld('t_red_diff.jpg',1),ld('dirt3_diff.jpg',1),ld('t_lawn_nor.jpg'),ld('dirt3_nor.jpg')]).then(T=>{
-      if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
-      const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
-      terrMat.extensions=Object.assign(terrMat.extensions||{},{derivatives:true});terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
+    // v139: full-resolution scans, one file per real scan (tools/tex/ph4_prep.py): 2048 px on PC, 1024 on phones/tablets (they had 512). *_n = normal xy + height.
+    // Near the camera (PC) the height map gives real relief: parallax occlusion, the sun's shadow of the clods and darker hollows.
+    const HI=!window.__MOB&&!window.__LITE||/[?&]gndhi/.test(location.search),sx=HI?'2.jpg':'.jpg',LY=['lawn','dry','sand','red','soil'];
+    Promise.all([...LY.map(k=>ld('hd/'+k+'_c'+sx,1)),...LY.map(k=>ld('hd/'+k+'_n'+(k==='sand'||k==='red'?'.jpg':sx)))]).then(T=>{
+      if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nY,nS,nR,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
+      const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nY:{value:nY},nS:{value:nS},nR:{value:nR},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
+      terrMat.extensions=Object.assign(terrMat.extensions||{},{derivatives:true,shaderTextureLOD:true});terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
         s.uniforms.uEYN=(window.__EYTN=window.__EYTN||{value:__EYCAL.tn.slice()});s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
         s.vertexShader='varying vec3 vEyW;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvEyW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform float uEYN[6];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;float tW;vec2 tNrm;
+        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform float uEYN[6];uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nY,nS,nR,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;vec2 tNrm=vec2(0.),gX,gY;float kK=0.;
 const mat2 tRo=mat2(.8,-.6,.6,.8);
 float tN(vec2 p){return texture2D(tDet,p).r;}
+// a scan at its real size s (1/m); where kK goes to 1 a rotated copy takes over, so no repeat shows
+vec4 eyS(sampler2D t,vec2 w,float s){vec4 a=vec4(0.);if(kK<.995)a=texture2DGradEXT(t,w*s,gX*s,gY*s);if(kK>.005){vec4 b=texture2DGradEXT(t,tRo*w*s+.41,tRo*gX*s,tRo*gY*s);a=mix(a,b,kK);}return a;}
+vec3 eyN(sampler2D t,vec2 w,float s){vec3 a=vec3(0.);if(kK<.995){a=texture2DGradEXT(t,w*s,gX*s,gY*s).xyz;a.xy=a.xy*2.-1.;}if(kK>.005){vec3 b=texture2DGradEXT(t,tRo*w*s+.41,tRo*gX*s,tRo*gY*s).xyz;b.xy=(b.xy*2.-1.)*tRo;a=mix(a,b,kK);}return a;}
+float eyHt(vec2 w,vec4 q,float d){float h=q.x*.5;if(q.y>.08)h+=q.y*eyN(nY,w,.5).z;if(q.z>.08)h+=q.z*(.3+.4*eyN(nS,w,.5556).z);if(q.w>.08)h+=q.w*eyN(nR,w,.5).z;if(d>.08)h+=d*eyN(nD,w,.33333).z;return h;}
 float tLum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 float eyH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH(i),eyH(i+vec2(1.,0.)),f.x),mix(eyH(i+vec2(0.,1.)),eyH(i+vec2(1.,1.)),f.x),f.y)-.5;}
@@ -4969,27 +4978,39 @@ float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH
  float rest=max(0.,1.-wG-wR-wY),wS=rest*smoothstep(.16,.3,lb),wD=rest-wS;
  float dm=texture2D(tDM,w/23.).r*.6+texture2D(tDM,w.yx/61.+.37).r*.4,bare=smoothstep(.635,.665,dm)*wG,ring=smoothstep(.57,.64,dm)*wG;
  wD+=bare;wG-=bare;
- float lb2=smoothstep(.3,.7,tN(w*.021+.13));
- vec3 cL=mix(mapTexelToLinear(texture2D(tL,w/2.51)).rgb,mapTexelToLinear(texture2D(tL,tRo*w/3.3+.41)).rgb,lb2);
- vec3 cY=mapTexelToLinear(texture2D(tY,w/2.)).rgb,cS=mapTexelToLinear(texture2D(tS,w/1.8)).rgb,cR=mapTexelToLinear(texture2D(tR,w/2.)).rgb,cD=mapTexelToLinear(texture2D(tD,w/6.)).rgb;
- // height blend: the scans' brightness relative to their mean is the height
- float hL=tLum(cL)/tLum(mL),hY=tLum(cY)/tLum(mY),hS=tLum(cS)/tLum(mS),hR=tLum(cR)/tLum(mR),hD=tLum(cD)/tLum(mD);
- vec4 W4=vec4(wG*(.35+hL),wY*(.35+hY),wS*(.35+hS),wR*(.35+hR));float W5=wD*(.35+hD);
+ gX=dFdx(w);gY=dFdy(w);kK=smoothstep(.4,.6,tN(w*.021+.13));
+ float fine=1.-smoothstep(10.,34.,camD),sh=0.;vec2 w0=w;
+#ifdef EYPOM
+ float pf=1.-smoothstep(9.,20.,camD);vec4 q4=vec4(wG,wY,wS,wR);float DP=(wY*.03+wS*.014+wR*.03+wD*.045)*pf;
+ if(DP>.0015){vec3 V=normalize(cameraPosition-vEyW);vec2 st=V.xz/max(V.y,.2)*DP/14.;float y=1.,hp=1.,hc=eyHt(w,q4,wD);vec2 p=w;
+  for(int i=0;i<14;i++){if(hc>=y)break;hp=hc;y-=1./14.;p-=st;hc=eyHt(p,q4,wD);}
+  if(y<1.){float a=hc-y,b=y+1./14.-hp;p+=st*clamp(a/max(a+b,1e-4),0.,1.);}w=p;
+  #if NUM_DIR_LIGHTS>0
+  {vec3 Ls=inverseTransformDirection(directionalLights[0].direction,viewMatrix);if(Ls.y>.05){vec2 ls=Ls.xz/max(Ls.y,.3)*DP;float h0=eyHt(w,q4,wD);for(int i=1;i<=5;i++){float f=float(i)*.09;sh=max(sh,eyHt(w+ls*f,q4,wD)-h0-f);}sh=clamp(sh*3.,0.,1.)*pf;}}
+  #endif
+ }
+#endif
+ vec3 cL=vec3(0.),cY=vec3(0.),cS=vec3(0.),cR=vec3(0.),cD=vec3(0.),hnL=vec3(0.,0.,.4),hnY=hnL,hnS=hnL,hnR=hnL,hnD=hnL;
+ if(wG>.01){cL=mapTexelToLinear(eyS(tL,w,.3984)).rgb;hnL=eyN(nL,w,.3984);}if(wY>.01){cY=mapTexelToLinear(eyS(tY,w,.5)).rgb;hnY=eyN(nY,w,.5);}
+ if(wS>.01){cS=mapTexelToLinear(eyS(tS,w,.5556)).rgb;hnS=eyN(nS,w,.5556);}if(wR>.01){cR=mapTexelToLinear(eyS(tR,w,.5)).rgb;hnR=eyN(nR,w,.5);}
+ if(wD>.01){cD=mapTexelToLinear(eyS(tD,w,.33333)).rgb;hnD=eyN(nD,w,.33333);}
+ // height blend with the real heights: pebbles and blades of one layer poke through the next
+ vec4 W4=vec4(wG*(.35+hnL.z*2.),wY*(.35+hnY.z*2.),wS*(.35+hnS.z*2.),wR*(.35+hnR.z*2.));float W5=wD*(.35+hnD.z*2.);
  vec4 Wq=max(W4-vec4(.05),0.);float Wq5=max(W5-.05,0.);float sw=Wq.x+Wq.y+Wq.z+Wq.w+Wq5;
- if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;tW=Wq.x;
+ if(sw<1e-4){Wq=vec4(W4);Wq5=W5;sw=W4.x+W4.y+W4.z+W4.w+W5+1e-4;}Wq/=sw;Wq5/=sw;w=w0;
+ tNrm=hnL.xy*Wq.x*.55+hnY.xy*Wq.y*.75+hnS.xy*Wq.z*.8+hnR.xy*Wq.w*.85+hnD.xy*Wq5*.85;float hh=hnL.z*Wq.x+hnY.z*Wq.y+hnS.z*Wq.z+hnR.z*Wq.w+hnD.z*Wq5;
  // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
- #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.4),near),(c)*(lb/max(tLum(m),1e-4)),.14*near)
- vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*uEYK[0];
+ #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.4+.4*fine),near),(c)*(lb/max(tLum(m),1e-4)),.14*near+.26*fine)
+ vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*mix(mix(vec3(.84,.7,.6),vec3(.88,1.,.6),Wq.x),uEYK[0],smoothstep(45.,260.,camD));   // the photo calibration (bluish haze) from the air, sunlit earth and grass up close
  col=mix(col,col*vec3(1.06,1.02,.88),ring*.35*(1.-bare));
  col*=mix(.96,1.04,tN(w*.043));
+ col*=(1.+(hh-.42)*.55*fine)*(1.-.5*sh);
  {float na=Wq.x*uEYN[1]+Wq.y*uEYN[2]+Wq.z*uEYN[3]+Wq.w*uEYN[4]+Wq5*uEYN[5];vec2 fw=fwidth(w);float px=max(fw.x,fw.y);col*=max(.2,1.+na*(eyVN(w*.55)*.55*smoothstep(1.4,.5,px)+eyVN(tRo*w*1.3+7.1)*.45*smoothstep(.6,.2,px)+eyVN(w*3.1+3.3)*.3*smoothstep(.25,.08,px)));}
  diffuseColor.rgb=col;}`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-{float camD=distance(cameraPosition,vEyW);float k=(1.-smoothstep(30.,160.,camD));if(k>0.){vec2 w=vEyW.xz;
- vec3 a=texture2D(nL,w/2.51).xyz*2.-1.,b=texture2D(nD,w/6.).xyz*2.-1.;vec2 t=mix(b.xy*.35,a.xy,tW);
- vec3 Tv=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),Bv=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);
- normal=normalize(normal+(Tv*t.x-Bv*t.y)*.45*k);}}`)};
-      terrMat.customProgramCacheKey=()=>'eyterr124';terrMat.needsUpdate=true;
+{float k=1.-smoothstep(30.,160.,distance(cameraPosition,vEyW));if(k>0.){vec3 Tv=(viewMatrix*vec4(1.,0.,0.,0.)).xyz,Bv=(viewMatrix*vec4(0.,0.,1.,0.)).xyz;
+ normal=normalize(normal+(Tv*tNrm.x+Bv*tNrm.y)*k);}}   // GL normals, v up = +z (the old code had the z axis flipped)`)};
+      terrMat.customProgramCacheKey=()=>'eyterr139'+(HI?'p':'');if(HI)terrMat.defines=Object.assign(terrMat.defines||{},{EYPOM:1});terrMat.needsUpdate=true;
       if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
       window.__EYTER=U})}
 
@@ -7864,23 +7885,25 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     const N=Math.ceil(R*2/CELL)+1,pos=new Float32Array(N*N*3),ix=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,c=a+N,d=c+1;ix.push(a,c,b,b,c,d)}
     const geo=new THREE.BufferGeometry();const pa=new THREE.BufferAttribute(pos,3);pa.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',pa);
     const nrm=new Float32Array(N*N*3);for(let k=0;k<N*N;k++)nrm[k*3+1]=1;geo.setAttribute('normal',new THREE.BufferAttribute(nrm,3));geo.setIndex(ix);
-    const SN=256,sC=cvs(SN),sg=sC.getContext('2d'),sim=sg.createImageData(SN,SN);let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-    for(let k=0;k<SN*SN;k++){const v=r();sim.data[k*4]=v<.12?0:Math.min(255,60+Math.pow(r(),.55)*195);sim.data[k*4+1]=r()*255;sim.data[k*4+2]=r()<.15?255:r()*90;sim.data[k*4+3]=255}sg.putImageData(sim,0,0);
+    // v139: strand map with real blade sizes: every blade is a small cone (~5 mm) on a jittered grid, 1024 px over 2.4 m (512 on phones)
+    const SN=LITE||window.__MOB?512:1024,ST_=5,NB=Math.floor(SN/ST_),sC=cvs(SN),sg=sC.getContext('2d'),sim=sg.createImageData(SN,SN),sD=sim.data;let sd=77;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    for(let k=0;k<SN*SN;k++)sD[k*4+3]=255;for(let j=0;j<NB;j++)for(let i=0;i<NB;i++){if(r()<.06)continue;const x=(i+r())*SN/NB,y=(j+r())*SN/NB,h=90+Math.pow(r(),.6)*190,g1=r()*255,b1=r()<.15?255:r()*90,rd=(SN>512?2.1:1.5)+r()*.9;
+      for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const X=Math.floor(x)+a,Y=Math.floor(y)+b,d=Math.hypot(X+.5-x,Y+.5-y)/rd;if(d>=1)continue;const o=((((Y%SN)+SN)%SN)*SN+(((X%SN)+SN)%SN))*4,v=Math.min(255,h*(1-d*d*.75));if(v>sD[o]){sD[o]=v;sD[o+1]=g1;sD[o+2]=b1}}}sg.putImageData(sim,0,0);
     const sT=new THREE.CanvasTexture(sC);sT.wrapS=sT.wrapT=THREE.RepeatWrapping;sT.flipY=false;sT.magFilter=THREE.LinearFilter;sT.minFilter=THREE.LinearMipmapLinearFilter;
-    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},tLawn:{value:LAWN.t},uLM:{value:LAWN.mean},tS:{value:sT},uT:{value:0},uH:{value:H},uR:{value:R},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))})};window.__EYGRU=U;if(window.__EYTER){U.tLawn.value=__EYTER.tL.value;U.uLM.value=__EYTER.mL.value}
+    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},tLawn:{value:LAWN.t},uLM:{value:LAWN.mean},tS:{value:sT},uNB:{value:0},uT:{value:0},uH:{value:H},uR:{value:R},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))})};window.__EYGRU=U;if(window.__EYTER){U.tLawn.value=__EYTER.tL.value;U.uLM.value=__EYTER.mL.value}
     const mat=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.25,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
       sh.vertexShader='uniform float uH;varying vec3 vSW;varying float vHL;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvHL=instanceMatrix[3].y/uH;vSW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#endif');
-      sh.fragmentShader='uniform sampler2D tG,tDM,tLawn,tS;uniform vec4 uB;uniform vec3 uLM;uniform float uT,uR;uniform vec4 uKH[4];varying vec3 vSW;varying float vHL;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+      sh.fragmentShader='uniform sampler2D tG,tDM,tLawn,tS;uniform vec4 uB;uniform vec3 uLM;uniform float uT,uR,uNB;uniform vec4 uKH[4];varying vec3 vSW;varying float vHL;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
  if(dot(uKH[0].xy,vSW.xz)<uKH[0].z&&dot(uKH[1].xy,vSW.xz)<uKH[1].z&&dot(uKH[2].xy,vSW.xz)<uKH[2].z&&dot(uKH[3].xy,vSW.xz)<uKH[3].z)discard;
  vec3 gc=texture2D(tG,(vSW.xz-uB.xy)/uB.zw).rgb;float gr=smoothstep(1.04,1.2,gc.g/max(max(gc.r,gc.b),1e-3));
  float dm=texture2D(tDM,vSW.xz/23.).r*.6+texture2D(tDM,vSW.zx/61.+.37).r*.4;float bare=smoothstep(.6,.652,dm);
  float cd=distance(cameraPosition.xz,vSW.xz),fade=1.-smoothstep(min(12.,uR*.55),min(20.,uR),cd);float h=vHL;
  vec2 w=vec2(sin(uT*1.4+vSW.x*.31+vSW.z*.17)+.4*sin(uT*3.1+vSW.z*1.3),cos(uT*1.2+vSW.z*.27))*.016*h*h;
  vec4 sn=texture2D(tS,(vSW.xz+w)*.42);float clump=texture2D(tS,vSW.zx*.021).g;
- float hh=sn.r*gr*fade*(1.-bare)*mix(.7,1.15,clump);if(hh<h)discard;
+ float hh=sn.r*gr*fade*(1.-bare)*mix(.7,1.15,clump);if(uNB>0.)hh*=mix(.34,1.,smoothstep(uNB*.5,uNB,cd));/* the modelled blades (eyground3d) take over near the camera */if(hh<h)discard;
  vec3 lw=sRGBToLinear(texture2D(tLawn,vSW.xz*.5)).rgb,base=sRGBToLinear(vec4(gc,1.)).rgb;
- vec3 col=mix(base*(lw/uLM),lw*(base.g/max(uLM.g,1e-4)),.45);col*=mix(.6,1.12,h)*mix(.82,1.18,sn.g)*mix(.9,1.1,clump);
+ vec3 col=base*mix(vec3(1.),lw/uLM,.55)*vec3(.88,1.,.6);col*=mix(.62,1.4,h)*mix(.8,1.22,sn.g)*mix(.88,1.12,clump);
  col=mix(col,col*vec3(1.22,1.1,.62),h*h*sn.b*.5);diffuseColor.rgb=col;`).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};
     mat.customProgramCacheKey=()=>'eyshell';
     const IM=new THREE.InstancedMesh(geo,mat,NL);const _m=new THREE.Matrix4();for(let k=0;k<NL;k++){_m.makeTranslation(0,H*(k+1)/NL,0);IM.setMatrixAt(k,_m)}
@@ -7889,7 +7912,50 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
       if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>60||(typeof INTON!=='undefined'&&INTON)){IM.visible=false;lx=1e9;return}IM.visible=true;
       const sx=Math.round(cx/4)*4,sz=Math.round(cz/4)*4;if(sx===lx&&sz===lz)return;lx=sx;lz=sz;const x0=sx-R,z0=sz-R;
       for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*3,x=x0+i*CELL,z=z0+j*CELL;pos[k]=x;pos[k+1]=meshY(x,z)+.006;pos[k+2]=z}pa.needsUpdate=true}}catch(e){console.error('eylawn',e);return null}})();
-  function update(dt){try{EYGR&&EYGR()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150&&!window.__M3DREAL?0:LITE?520:900;
+  // ---------------------------------------------------------------- v139: modelled ground near the camera: real grass blades standing in the lawn carpet, straw on dry
+  // ground, stones and earth clods on soil. One tile of geometry (1 m) per kind, instanced on the 1 m grid around the camera and sheared onto the
+  // slope (meshY); the vertex shader reads the painted ground + the worn-patch mask at every blade / stone, so each grows only on its own ground.
+  const GND3=(()=>{try{if(window.__ULTRA||window.__MIN)return null;const MB=window.__MOB,P=/[?&]gndhi/.test(location.search)?2:LITE||window.__MT0==='1'?0:MB?1:2,RB=[4.5,6,9][P],RS=[6,8,12][P];
+    let sd=1391;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    const mk=(p,c,n,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('aC',new THREE.Float32BufferAttribute(c,4));g.setIndex(ix);return g};
+    const blades=N=>{const p=[],c=[],n=[],ix=[];for(let k=0;k<N;k++){const x=r()-.5,z=r()-.5,a=r()*6.283,b=a+1.2+r()*.8,h=.035+Math.pow(r(),1.3)*.055,w=.0026+r()*.0022,l=h*(.15+r()*.75),q=p.length/3,s=r(),t=r(),dx=Math.cos(a)*w,dz=Math.sin(a)*w,bx=Math.cos(b)*l,bz=Math.sin(b)*l;
+        for(const[u,v,f]of[[-1,0,0],[1,0,0],[-.8,.55,.35],[.8,.55,.35],[0,1,1]]){p.push(x+dx*u+bx*f,h*v,z+dz*u+bz*f);c.push(x,z,s,t);n.push(0,1,0)}ix.push(q,q+1,q+2,q+1,q+3,q+2,q+2,q+3,q+4)}return mk(p,c,n,ix)};
+    const stones=N=>{const p=[],c=[],n=[],ix=[];for(let k=0;k<N;k++){const R=.005+Math.pow(r(),4)*.03,G=new THREE.IcosahedronGeometry(1,R>.014?1:0).attributes.position,x=r()-.5,z=r()-.5,s=r(),t=r(),a=r()*6.283,sx=.8+r()*.6,sz=.7+r()*.4,sy=.45+r()*.35,f1=r()*9,f2=r()*9,V=new Map();
+        for(let i=0;i<G.count;i++){const X=G.getX(i),Y=G.getY(i),Z=G.getZ(i),K=X.toFixed(3)+Y.toFixed(3)+Z.toFixed(3);let q=V.get(K);if(q===undefined){const d=1+.22*Math.sin(X*4.1+f1)*Math.cos(Z*3.7+f2)+.12*Math.sin(Y*7+f2),u=X*sx*d*R,v=Z*sz*d*R;q=p.length/3;V.set(K,q);p.push(x+u*Math.cos(a)-v*Math.sin(a),(Y*d*sy+.18)*R,z+u*Math.sin(a)+v*Math.cos(a));c.push(x,z,s,t);const nx=X/sx,nz=Z/sz,ny=Y/sy,l=Math.hypot(nx,ny,nz);n.push((nx*Math.cos(a)-nz*Math.sin(a))/l,ny/l,(nx*Math.sin(a)+nz*Math.cos(a))/l)}ix.push(q)}}return mk(p,c,n,ix)};
+    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},uT:{value:0},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))}),uEYK:(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))})};
+    const mat=(kind,R)=>{const m=new THREE.MeshStandardMaterial({roughness:.92,metalness:0,envMapIntensity:kind?.8:.3,side:kind?THREE.FrontSide:THREE.DoubleSide});
+      m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.uR={value:R};
+        s.vertexShader=`attribute vec4 aC;uniform vec4 uB,uKH[4];uniform sampler2D tG,tDM;uniform float uT,uR;uniform vec3 uEYK[6];varying vec3 vGc;varying float vGs;
+`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{vec3 cc=(instanceMatrix*vec4(aC.x,0.,aC.y,1.)).xyz;vec3 gc=texture2D(tG,(cc.xz-uB.xy)/uB.zw).rgb;
+ float gr=smoothstep(1.04,1.2,gc.g/max(max(gc.r,gc.b),1e-3)),ye=smoothstep(.86,.66,gc.b/max(gc.g,1e-3))*(1.-gr);
+ float dm=texture2D(tDM,cc.xz/23.).r*.6+texture2D(tDM,cc.zx/61.+.37).r*.4,bare=smoothstep(.6,.652,dm)*gr;gr-=bare;
+ float fd=1.-smoothstep(uR*.55,uR,distance(cameraPosition.xz,cc.xz)+aC.z*uR*.2);
+ if(dot(uKH[0].xy,cc.xz)<uKH[0].z&&dot(uKH[1].xy,cc.xz)<uKH[1].z&&dot(uKH[2].xy,cc.xz)<uKH[2].z&&dot(uKH[3].xy,cc.xz)<uKH[3].z)fd=0.;
+ vec3 b=pow(gc,vec3(2.2));float lu=dot(b,vec3(.3,.59,.11));float sc;vec3 pc=transformed-vec3(aC.x,0.,aC.y);
+`+(kind?` sc=step(aC.w,smoothstep(.6,0.,gr)*mix(1.,.45,ye))*smoothstep(0.,.35,fd);
+ lu=max(lu,.085);b=max(b,vec3(.1,.08,.055));vec3 tint=aC.z<.6?mix(b,vec3(lu)*vec3(1.12,1.,.84),.3)*mix(.95,1.35,aC.z/.6):vec3(lu)*mix(vec3(1.25,1.15,1.),vec3(1.75,1.68,1.55),(aC.z-.6)/.4);
+ vGc=tint*vec3(.84,.7,.6);vGs=mix(.8,1.05,smoothstep(-.3,.8,normal.y));`
+:` float grow=max(step(aC.w,gr*1.8),step(aC.w,ye*.22+bare*.06)*step(.02,ye+bare));sc=grow*fd*mix(1.,.8,ye);
+ float wv=sin(uT*1.7+cc.x*.6+cc.z*.4)+.5*sin(uT*3.9+cc.z*2.1+aC.z*6.);pc.xz+=vec2(wv,wv*.6)*pc.y*pc.y*1.6;
+ vec3 g0=b*mix(vec3(.85,.95,.7),vec3(1.5,1.5,1.1),aC.z);if(aC.w>.93||gr<.3)g0=vec3(lu)*vec3(1.75,1.5,.85)*mix(.8,1.2,aC.z);
+ vGc=g0*mix(vec3(.86,.8,.6),vec3(.88,1.,.6),step(.3,gr));vGs=mix(.45,1.5,clamp(position.y/.07,0.,1.));`)+`
+ transformed=vec3(aC.x,0.,aC.y)+pc*sc-vec3(0.,(1.-min(sc,1.))*.03,0.);}
+#endif`);
+        s.fragmentShader='varying vec3 vGc;varying float vGs;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb=vGc*vGs;')
+          .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>'+(kind?'':'\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'))};
+      m.customProgramCacheKey=()=>'eygnd3'+kind;return m};
+    const KS=[[blades([650,900,1900][P]),0,RB],[stones([14,20,34][P]),1,RS]].map(([g,k,R])=>{const N=Math.ceil(R)*2+1,L=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-(N-1)/2,z=j-(N-1)/2;if(Math.hypot(x,z)<=R+.7)L.push([x,z])}
+      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L}});
+    const M=new THREE.Matrix4(),RT=[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]];let lx=1e9,lz=1e9;window.__GND3=KS;if(window.__EYGRU)__EYGRU.uNB.value=RB;
+    return()=>{const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
+      if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
+      const sx=Math.round(cx),sz=Math.round(cz);for(const k of KS)k.m.visible=true;if(Math.abs(sx-lx)<2&&Math.abs(sz-lz)<2)return;lx=sx;lz=sz;
+      for(const k of KS){for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1],a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;
+          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,(a+b+c+d)/4,q[2],0,q[3],z,0,0,0,1);k.m.setMatrixAt(i,M)}k.m.instanceMatrix.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();
+
+  function update(dt){try{EYGR&&EYGR();GND3&&GND3()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150&&!window.__M3DREAL?0:LITE?520:900;
     {const nd=LITE?190:340,hi=cy>260,nr=new Set();if(!hi&&N3TILE){const ks=new Set(N3TILE.keys());for(const m of NEARM)ks.add(m.userData.tk);for(const k of ks){const ix=Math.floor(k/100),iz=k-ix*100,x0=B[0]+ix*TS,z0=B[2]+iz*TS,ddx=Math.max(x0-cx,0,cx-x0-TS),ddz=Math.max(z0-cz,0,cz-z0-TS);if(Math.hypot(ddx,ddz)<nd)nr.add(k)}}
       for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.w_led)N3.w_led.emissiveIntensity=.15+nightF*3;if(N3.bs_lit)N3.bs_lit.emissiveIntensity=.35+nightF*1.4;if(N3.k_shop)N3.k_shop.emissiveIntensity=.12+nightF*.85;if(N3.k_bulb)N3.k_bulb.emissiveIntensity=.2+nightF*3.2;if(N3.k_ban)for(const q of N3.k_ban)q.emissiveIntensity=.1+nightF*.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1;if(N3.s_sign)N3.s_sign.emissiveIntensity=.3+nightF*1.3;if(N3.eyplate)for(const m of N3.eyplate)m.emissiveIntensity=.15+nightF*.9}catch(e){}}
@@ -19167,7 +19233,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 138 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 139 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -19513,7 +19579,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 138';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 139';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -19765,4 +19831,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 138 · כל הבתים באבן יהודה בצורה האמיתית: אגפים, גגות רעפים, חלקים נמוכים וגגות שטוחים לפי תצלום האוויר</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 139 · אדמה ודשא אמיתיים מקרוב: סריקות 2K, אבנים, רגבים וגבעולי דשא בתלת-ממד, וגדרות שנראות גם בטלפון</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

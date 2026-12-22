@@ -1,0 +1,42 @@
+  // ---------------------------------------------------------------- v139: modelled ground near the camera: real grass blades standing in the lawn carpet, straw on dry
+  // ground, stones and earth clods on soil. One tile of geometry (1 m) per kind, instanced on the 1 m grid around the camera and sheared onto the
+  // slope (meshY); the vertex shader reads the painted ground + the worn-patch mask at every blade / stone, so each grows only on its own ground.
+  const GND3=(()=>{try{if(window.__ULTRA||window.__MIN)return null;const MB=window.__MOB,P=/[?&]gndhi/.test(location.search)?2:LITE||window.__MT0==='1'?0:MB?1:2,RB=[4.5,6,9][P],RS=[6,8,12][P];
+    let sd=1391;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+    const mk=(p,c,n,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('aC',new THREE.Float32BufferAttribute(c,4));g.setIndex(ix);return g};
+    const blades=N=>{const p=[],c=[],n=[],ix=[];for(let k=0;k<N;k++){const x=r()-.5,z=r()-.5,a=r()*6.283,b=a+1.2+r()*.8,h=.035+Math.pow(r(),1.3)*.055,w=.0026+r()*.0022,l=h*(.15+r()*.75),q=p.length/3,s=r(),t=r(),dx=Math.cos(a)*w,dz=Math.sin(a)*w,bx=Math.cos(b)*l,bz=Math.sin(b)*l;
+        for(const[u,v,f]of[[-1,0,0],[1,0,0],[-.8,.55,.35],[.8,.55,.35],[0,1,1]]){p.push(x+dx*u+bx*f,h*v,z+dz*u+bz*f);c.push(x,z,s,t);n.push(0,1,0)}ix.push(q,q+1,q+2,q+1,q+3,q+2,q+2,q+3,q+4)}return mk(p,c,n,ix)};
+    const stones=N=>{const p=[],c=[],n=[],ix=[];for(let k=0;k<N;k++){const R=.005+Math.pow(r(),4)*.03,G=new THREE.IcosahedronGeometry(1,R>.014?1:0).attributes.position,x=r()-.5,z=r()-.5,s=r(),t=r(),a=r()*6.283,sx=.8+r()*.6,sz=.7+r()*.4,sy=.45+r()*.35,f1=r()*9,f2=r()*9,V=new Map();
+        for(let i=0;i<G.count;i++){const X=G.getX(i),Y=G.getY(i),Z=G.getZ(i),K=X.toFixed(3)+Y.toFixed(3)+Z.toFixed(3);let q=V.get(K);if(q===undefined){const d=1+.22*Math.sin(X*4.1+f1)*Math.cos(Z*3.7+f2)+.12*Math.sin(Y*7+f2),u=X*sx*d*R,v=Z*sz*d*R;q=p.length/3;V.set(K,q);p.push(x+u*Math.cos(a)-v*Math.sin(a),(Y*d*sy+.18)*R,z+u*Math.sin(a)+v*Math.cos(a));c.push(x,z,s,t);const nx=X/sx,nz=Z/sz,ny=Y/sy,l=Math.hypot(nx,ny,nz);n.push((nx*Math.cos(a)-nz*Math.sin(a))/l,ny/l,(nx*Math.sin(a)+nz*Math.cos(a))/l)}ix.push(q)}}return mk(p,c,n,ix)};
+    const U={uB:{value:new THREE.Vector4(B[0],B[2],B[1]-B[0],B[3]-B[2])},tG:{value:groundT},tDM:{value:DMT},uT:{value:0},uKH:(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))}),uEYK:(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))})};
+    const mat=(kind,R)=>{const m=new THREE.MeshStandardMaterial({roughness:.92,metalness:0,envMapIntensity:kind?.8:.3,side:kind?THREE.FrontSide:THREE.DoubleSide});
+      m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.uR={value:R};
+        s.vertexShader=`attribute vec4 aC;uniform vec4 uB,uKH[4];uniform sampler2D tG,tDM;uniform float uT,uR;uniform vec3 uEYK[6];varying vec3 vGc;varying float vGs;
+`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{vec3 cc=(instanceMatrix*vec4(aC.x,0.,aC.y,1.)).xyz;vec3 gc=texture2D(tG,(cc.xz-uB.xy)/uB.zw).rgb;
+ float gr=smoothstep(1.04,1.2,gc.g/max(max(gc.r,gc.b),1e-3)),ye=smoothstep(.86,.66,gc.b/max(gc.g,1e-3))*(1.-gr);
+ float dm=texture2D(tDM,cc.xz/23.).r*.6+texture2D(tDM,cc.zx/61.+.37).r*.4,bare=smoothstep(.6,.652,dm)*gr;gr-=bare;
+ float fd=1.-smoothstep(uR*.55,uR,distance(cameraPosition.xz,cc.xz)+aC.z*uR*.2);
+ if(dot(uKH[0].xy,cc.xz)<uKH[0].z&&dot(uKH[1].xy,cc.xz)<uKH[1].z&&dot(uKH[2].xy,cc.xz)<uKH[2].z&&dot(uKH[3].xy,cc.xz)<uKH[3].z)fd=0.;
+ vec3 b=pow(gc,vec3(2.2));float lu=dot(b,vec3(.3,.59,.11));float sc;vec3 pc=transformed-vec3(aC.x,0.,aC.y);
+`+(kind?` sc=step(aC.w,smoothstep(.6,0.,gr)*mix(1.,.45,ye))*smoothstep(0.,.35,fd);
+ lu=max(lu,.085);b=max(b,vec3(.1,.08,.055));vec3 tint=aC.z<.6?mix(b,vec3(lu)*vec3(1.12,1.,.84),.3)*mix(.95,1.35,aC.z/.6):vec3(lu)*mix(vec3(1.25,1.15,1.),vec3(1.75,1.68,1.55),(aC.z-.6)/.4);
+ vGc=tint*vec3(.84,.7,.6);vGs=mix(.8,1.05,smoothstep(-.3,.8,normal.y));`
+:` float grow=max(step(aC.w,gr*1.8),step(aC.w,ye*.22+bare*.06)*step(.02,ye+bare));sc=grow*fd*mix(1.,.8,ye);
+ float wv=sin(uT*1.7+cc.x*.6+cc.z*.4)+.5*sin(uT*3.9+cc.z*2.1+aC.z*6.);pc.xz+=vec2(wv,wv*.6)*pc.y*pc.y*1.6;
+ vec3 g0=b*mix(vec3(.85,.95,.7),vec3(1.5,1.5,1.1),aC.z);if(aC.w>.93||gr<.3)g0=vec3(lu)*vec3(1.75,1.5,.85)*mix(.8,1.2,aC.z);
+ vGc=g0*mix(vec3(.86,.8,.6),vec3(.88,1.,.6),step(.3,gr));vGs=mix(.45,1.5,clamp(position.y/.07,0.,1.));`)+`
+ transformed=vec3(aC.x,0.,aC.y)+pc*sc-vec3(0.,(1.-min(sc,1.))*.03,0.);}
+#endif`);
+        s.fragmentShader='varying vec3 vGc;varying float vGs;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb=vGc*vGs;')
+          .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>'+(kind?'':'\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'))};
+      m.customProgramCacheKey=()=>'eygnd3'+kind;return m};
+    const KS=[[blades([650,900,1900][P]),0,RB],[stones([14,20,34][P]),1,RS]].map(([g,k,R])=>{const N=Math.ceil(R)*2+1,L=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-(N-1)/2,z=j-(N-1)/2;if(Math.hypot(x,z)<=R+.7)L.push([x,z])}
+      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L}});
+    const M=new THREE.Matrix4(),RT=[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]];let lx=1e9,lz=1e9;window.__GND3=KS;if(window.__EYGRU)__EYGRU.uNB.value=RB;
+    return()=>{const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
+      if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
+      const sx=Math.round(cx),sz=Math.round(cz);for(const k of KS)k.m.visible=true;if(Math.abs(sx-lx)<2&&Math.abs(sz-lz)<2)return;lx=sx;lz=sz;
+      for(const k of KS){for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1],a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;
+          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,(a+b+c+d)/4,q[2],0,q[3],z,0,0,0,1);k.m.setMatrixAt(i,M)}k.m.instanceMatrix.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();

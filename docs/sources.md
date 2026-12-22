@@ -27,3 +27,6 @@ Every external source used to build the game world, what was taken, and what shi
 
 ## Poly Haven textures (v124, 2026-12-20)
 - asphalt_02, herringbone_pavement_02, patterned_concrete_pavers, white_stucco_02, sandstone_blocks_08, clay_roof_tiles_03, park_dirt, synthetic_wood, painted_metal_shutter, withered_grass, metal_plate_02, concrete_floor_01, grass_ground (CC0, https://polyhaven.com), 2k colour/normal/roughness/displacement via api.polyhaven.com / dl.polyhaven.org, one file at a time. Raw in data/raw/ph3 (not committed); tools/tex/ph3_prep.py writes the shipped www/tex/ey/*3_* and det_* maps.
+
+## Ground layers at full resolution (v139, 2026-12-22)
+- No new downloads: park_dirt, withered_grass, grass_ground, dense_sand, cracked_red_ground (CC0, https://polyhaven.com, already in data/raw/ph2 and ph3) re-exported by tools/tex/ph4_prep.py to www/tex/ey/hd/ (2048 px PC, 1024 px phones).

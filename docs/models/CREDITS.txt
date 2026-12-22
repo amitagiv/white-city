@@ -107,3 +107,5 @@ Even Yehuda (v61, src/ext/eydata.js, built by tools/evenyehuda/):
   Elevation: Mapzen/AWS Terrain Tiles (SRTM, public domain; see https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 
 car_il_city, car_il_hatch, car_il_sedan, car_il_ev, car_il_suv, car_il_van, car_il_pickup (and the _l phone versions): made for White City with tools/models/ilcars2.py, CC0. Generic bodies, no brand shapes or logos.
+
+home/*.glb: furniture and decoration models from Poly Haven (https://polyhaven.com), CC0; reduced with tools/home/pack.mjs. Full list in docs/sources.md of the repository.

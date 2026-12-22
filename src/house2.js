@@ -214,14 +214,14 @@ function collect(D,M){M.fam=[];const nd={hk:D.hk,k:D.k,kind:D.k,x:D.x,z:D.z,tx:D
   HOME={key:keyOf(D),D:nd,M,name:'הבית שלי'};saveHome();toast('🏠 הבית שלך!','לחץ H כדי לחזור הביתה מכל מקום · 🛠️ לעיצוב',5);INT.enter(nd,{f:0})}
 // v85.1: any house or flat you are standing in can be collected: a visible button (PC: H) instead of only a hidden E spot
 const ipD=()=>{const I=window.__INP;return I&&I.inside&&I.cur&&I.cur.MODE!=='shop'?I.cur.D:null};
-function canCollect(){if(!INTON&&ipD())return !isMine(ipD());if(!cur||!INTON||!cur.D)return false;const D=cur.D,V=cur.V||{};if(isMine(D))return false;
+function canCollect(){if(!INTON&&ipD())return false;/* v144: DSG */if(!cur||!INTON||!cur.D)return false;const D=cur.D,V=cur.V||{};if(isMine(D))return false;
   if(D.k==='house')return true;if(D.k==='home'&&(V.a|0)>=0&&V.a!==undefined&&!V.mall)return true;return false}
 function collectHere(){if(!canCollect())return false;if(!INTON&&ipD()){const D=ipD();collect(D,gen(D,rngH(hsh(D.x*1.31,D.z*.77,3.3))));return true}const D=cur.D,V=cur.V||{};
   if(D.k==='house'){collect(D,gen(D,rngH(hsh(D.x*1.31,D.z*.77,3.3))));return true}
   const f=V.f|0,a=V.a|0,R2=rngH(hsh(D.x*.91+f*3.1,D.z*1.13-a*2.7,7.7));R2();
   const D2=Object.assign({},D,{k:'house',kind:'house',floors:1,w:Math.max(9,(D.w||12)*.55),d:Math.max(8.5,(D.d||12)*.7),hk:keyOf(D)+'|'+f+'|'+a});
   collect(D2,gen(D2,R2));return true}
-function goHome(){if(canCollect()){collectHere();return true}if(!HOME){toast('אין לך בית עדיין','היכנס לבית פרטי ולחץ E על "לאסוף את הבית"',4);return true}if(player.car||player.veh){toast('','צא מהרכב כדי לחזור הביתה',2);return true}
+function goHome(){if(window.DSG&&!INTON){if(DSG.canOpen()){DSG.open();return true}if(DSG.homes().length)return DSG.go()}if(canCollect()){collectHere();return true}if(!HOME){toast('אין לך בית עדיין','היכנס לבית פרטי ולחץ E על "לאסוף את הבית"',4);return true}if(player.car||player.veh){toast('','צא מהרכב כדי לחזור הביתה',2);return true}
   INT.enter(HOME.D,{f:0});return true}
 // apartments: about half the flats use a one-level model in one of the 12 styles
 function flat2(K,R,D,f,a,num){const R2=rngH(hsh(D.x*.91+f*3.1,D.z*1.13-a*2.7,7.7));if(R2()<.48)return false;
@@ -302,4 +302,4 @@ setInterval(()=>{try{let b=document.getElementById('wccol');const on=game.mode==
     b.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);padding:10px 18px;border-radius:24px;background:#1f9d55;color:#fff;font:bold 18px Arial;direction:rtl;z-index:40;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.4);user-select:none';
     const go=e=>{e.preventDefault();e.stopPropagation();collectHere()};b.addEventListener('touchstart',go,{passive:false});b.addEventListener('mousedown',go);document.body.appendChild(b)}
   b.style.display=on?'block':'none'}catch(e){}},300);
-return{canCollect,collectHere,scene:hscene,flat2,goHome,collect,FC,ARCH,gen,get home(){return HOME},ED,key:c=>ED.key(c)}})();window.HOUSE2=HOUSE2;
+return{canCollect,collectHere,scene:hscene,flat2,goHome,collect,FC,LBX,ARCH,gen,get home(){return HOME},ED,key:c=>ED.key(c)}})();window.HOUSE2=HOUSE2;

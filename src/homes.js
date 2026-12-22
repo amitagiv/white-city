@@ -250,4 +250,4 @@ function scene(K,R,D,V){K.acts=K.acts||[];V=V||{};
     return}
   if(!HOUSE2.flat2(K,R,D,f,V.a,aptNum(D,f,V.a)))flat(K,D,f,V.a,aptNum(D,f,V.a));K.back=()=>INT.enter(D,{f,a:-1,from:V.a});K.backT=f===0?'יציאה ללובי':'יציאה לחדר המדרגות'}
 /*@include src/house2.js*/
-return{scene,family,famTitle,aptsOn}})();window.__HOMES=HOMES;
+return{scene,family,famTitle,aptsOn,ROLE,looks:s=>sexLooks()[s==='f'?'f':'m'],line:m=>{const L=LINES[m.r]||LINES.man;return L[Math.floor(Math.random()*L.length)]}}})();window.__HOMES=HOMES;

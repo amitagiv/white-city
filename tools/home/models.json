@@ -1,0 +1,503 @@
+{
+"sofa_02": {
+"t": 4500
+},
+"sofa_03": {
+"t": 4500
+},
+"Sofa_01": {
+"t": 4500
+},
+"painted_wooden_sofa": {
+"t": 4500
+},
+"ArmChair_01": {
+"t": 4500
+},
+"modern_arm_chair_01": {
+"t": 4500
+},
+"mid_century_lounge_chair": {
+"t": 4500
+},
+"GreenChair_01": {
+"t": 4500
+},
+"Ottoman_01": {
+"t": 4500
+},
+"CoffeeTable_01": {
+"t": 4500
+},
+"modern_coffee_table_01": {
+"t": 4500,
+"r": 90
+},
+"coffee_table_round_01": {
+"t": 4500
+},
+"industrial_coffee_table": {
+"t": 4500,
+"e": 0.1
+},
+"gothic_coffee_table": {
+"t": 4500
+},
+"small_wooden_table_01": {
+"t": 4500
+},
+"side_table_01": {
+"t": 1800,
+"px": 256
+},
+"side_table_tall_01": {
+"t": 4500
+},
+"dining_table": {
+"t": 4500
+},
+"dining_chair_02": {
+"t": 4500
+},
+"round_wooden_table_01": {
+"t": 4500
+},
+"round_wooden_table_02": {
+"t": 4500
+},
+"WoodenTable_01": {
+"t": 4500
+},
+"WoodenTable_03": {
+"t": 4500
+},
+"wooden_table_02": {
+"t": 4500
+},
+"painted_wooden_table": {
+"t": 4500
+},
+"painted_wooden_chair_01": {
+"t": 4500
+},
+"metal_stool_01": {
+"t": 4500
+},
+"metal_stool_03": {
+"t": 4500
+},
+"wooden_stool_01": {
+"t": 1800,
+"px": 256
+},
+"GothicBed_01": {
+"t": 4500
+},
+"vintage_day_bed": {
+"t": 4500
+},
+"old_bed_frame": {
+"t": 4500
+},
+"modern_wooden_cabinet": {
+"t": 6000,
+"e": 0.15
+},
+"wooden_bookshelf_worn": {
+"t": 4500
+},
+"Shelf_01": {
+"t": 4500
+},
+"steel_frame_shelves_01": {
+"t": 4500,
+"s": 0.1
+},
+"wooden_display_shelves_01": {
+"t": 4500,
+"r": -90
+},
+"GothicCabinet_01": {
+"t": 4500
+},
+"GothicCommode_01": {
+"t": 4500
+},
+"ClassicConsole_01": {
+"t": 4500
+},
+"ClassicNightstand_01": {
+"t": 1800,
+"px": 256
+},
+"painted_wooden_cabinet": {
+"t": 4500
+},
+"painted_wooden_cabinet_02": {
+"t": 4500
+},
+"painted_wooden_nightstand": {
+"t": 1800,
+"px": 256
+},
+"painted_wooden_shelves": {
+"t": 4500
+},
+"vintage_cabinet_01": {
+"t": 4500
+},
+"vintage_wooden_drawer_01": {
+"t": 4500
+},
+"chinese_armchair": {
+"t": 4500
+},
+"chinese_cabinet": {
+"t": 4500
+},
+"chinese_commode": {
+"t": 4500,
+"s": 0.42
+},
+"chinese_sofa": {
+"t": 4500
+},
+"chinese_tea_table": {
+"t": 4500
+},
+"chinese_console_table": {
+"t": 4500
+},
+"chinese_screen_panels": {
+"t": 4500
+},
+"chinese_stool": {
+"t": 1800,
+"px": 256
+},
+"Rockingchair_01": {
+"t": 4500
+},
+"vintage_grandfather_clock_01": {
+"t": 4500
+},
+"Television_01": {
+"t": 1800,
+"px": 256
+},
+"boombox": {
+"t": 4500
+},
+"Chandelier_01": {
+"t": 4500,
+"on": "ceil"
+},
+"Chandelier_02": {
+"t": 4500,
+"on": "ceil"
+},
+"Chandelier_03": {
+"t": 4500,
+"on": "ceil"
+},
+"modern_ceiling_lamp_01": {
+"t": 4500,
+"on": "ceil"
+},
+"hanging_industrial_lamp": {
+"t": 4500,
+"on": "ceil"
+},
+"chinese_chandelier": {
+"t": 4500,
+"on": "ceil"
+},
+"ceiling_fan": {
+"t": 4500,
+"on": "ceil"
+},
+"desk_lamp_arm_01": {
+"t": 4500
+},
+"industrial_wall_lamp": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"potted_plant_01": {
+"t": 6000,
+"e": 0.1
+},
+"potted_plant_02": {
+"t": 4500
+},
+"potted_plant_04": {
+"t": 1800,
+"px": 256
+},
+"fancy_picture_frame_01": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"fancy_picture_frame_02": {
+"t": 4500,
+"on": "wall"
+},
+"hanging_picture_frame_03": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"ornate_mirror_01": {
+"t": 4500,
+"on": "wall"
+},
+"standing_picture_frame_02": {
+"t": 1800,
+"px": 256,
+"r": -90
+},
+"wall_clock": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"mantel_clock_01": {
+"t": 1800,
+"px": 256
+},
+"vintage_telephone_wall_clock": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"alarm_clock_01": {
+"t": 1800,
+"px": 256
+},
+"antique_ceramic_vase_01": {
+"t": 1800,
+"px": 256
+},
+"ceramic_vase_01": {
+"t": 1800,
+"px": 256
+},
+"ceramic_vase_02": {
+"t": 1800,
+"px": 256
+},
+"ceramic_vase_03": {
+"t": 1800,
+"px": 256
+},
+"ceramic_vase_04": {
+"t": 1800,
+"px": 256
+},
+"brass_vase_01": {
+"t": 1800,
+"px": 256
+},
+"brass_vase_02": {
+"t": 1800,
+"px": 256
+},
+"brass_vase_03": {
+"t": 1800,
+"px": 256
+},
+"marble_bust_01": {
+"t": 1800,
+"px": 256
+},
+"horse_statue_01": {
+"t": 1800,
+"px": 256
+},
+"horse_head": {
+"t": 1800,
+"px": 256
+},
+"bull_head": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"lion_head": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"carved_wooden_elephant": {
+"t": 1800,
+"px": 256
+},
+"concrete_cat_statue": {
+"t": 1800,
+"px": 256
+},
+"chess_set": {
+"t": 1800,
+"px": 256
+},
+"wooden_bowl_01": {
+"t": 1800,
+"px": 256
+},
+"bananas": {
+"t": 1800,
+"px": 256
+},
+"food_apple_01": {
+"t": 1800,
+"px": 256
+},
+"food_pomegranate_01": {
+"t": 1800,
+"px": 256
+},
+"vintage_electric_kettle": {
+"t": 1800,
+"px": 256
+},
+"vintage_microwave": {
+"t": 4500
+},
+"electric_stove": {
+"t": 4500
+},
+"pot_enamel_01": {
+"t": 1800,
+"px": 256
+},
+"brass_pan_01": {
+"t": 1800,
+"px": 256
+},
+"brass_pot_01": {
+"t": 1800,
+"px": 256
+},
+"wooden_cutting_board": {
+"t": 1800,
+"px": 256
+},
+"jug_01": {
+"t": 1800,
+"px": 256
+},
+"carrot_cake": {
+"t": 1800,
+"px": 256
+},
+"strawberry_chocolate_cake": {
+"t": 1800,
+"px": 256
+},
+"croissant": {
+"t": 1800,
+"px": 256
+},
+"wicker_basket_02": {
+"t": 1800,
+"px": 256
+},
+"throw_pillows_01": {
+"t": 4500
+},
+"classic_laptop": {
+"t": 1800,
+"px": 256
+},
+"metal_office_desk": {
+"t": 4500
+},
+"wine_barrel_01": {
+"t": 4500
+},
+"vintage_suitcase": {
+"t": 2500,
+"keep": "_01_"
+},
+"cardboard_box_01": {
+"t": 1800,
+"px": 256
+},
+"rubber_duck_toy": {
+"t": 1800,
+"px": 256
+},
+"garden_gnome": {
+"t": 1800,
+"px": 256
+},
+"scandinavian_masonry_heater": {
+"t": 4500
+},
+"treasure_chest": {
+"t": 4500
+},
+"dartboard": {
+"t": 1800,
+"px": 256,
+"on": "wall"
+},
+"brass_candleholders": {
+"t": 2500,
+"keep": "_02$"
+},
+"wooden_candlestick": {
+"t": 1800,
+"px": 256
+},
+"vintage_oil_lamp": {
+"t": 4500
+},
+"wooden_lantern_01": {
+"t": 1800,
+"px": 256
+},
+"metal_tool_chest": {
+"t": 1800,
+"px": 256
+},
+"metal_toolbox": {
+"t": 1800,
+"px": 256
+},
+"gallinera_chair": {
+"t": 4500
+},
+"gallinera_table": {
+"t": 4500
+},
+"watering_can_metal_01": {
+"t": 1800,
+"px": 256
+},
+"anthurium_botany_01": {
+"t": 2500,
+"keep": "01_b$"
+},
+"fern_02": {
+"t": 1500,
+"keep": "_a$"
+},
+"pachira_aquatica_01": {
+"t": 3500,
+"keep": "_d$"
+},
+"planter_box_01": {
+"t": 4500
+},
+"Camera_01": {
+"t": 1800,
+"px": 256
+},
+"lambis_shell": {
+"t": 1800,
+"px": 256
+}
+}

@@ -4,11 +4,13 @@ sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:wind
 scene.add(hemi,sun,sun.target);
 /*@include src/csm.js*/
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
-const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72}};
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72},uC0:{value:null},uC1:{value:null},uCk:{value:1},uCo:{value:0},uCy:{value:0},uCp0:{value:new THREE.Vector3()},uCp1:{value:new THREE.Vector3()}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  // v145: fair-weather heaps in 3-5 height layers (flat grey base, bright round top, silver edge at the sun), wispy cirrus, deeper blue overhead
- fragmentShader:(window.__LITE||window.__MOB?'#define OCT 4\n#define LAY 3\n':'#define OCT 5\n#define LAY 5\n')+`varying vec3 d;uniform vec3 top,hor,sd,sc,cl;uniform float nt,ti,cvU;
+ fragmentShader:(window.__LITE||window.__MOB?'#define OCT 4\n#define LAY 3\n':'#define OCT 5\n#define LAY 5\n')+`varying vec3 d;uniform vec3 top,hor,sd,sc,cl,uCp0,uCp1;uniform float nt,ti,cvU,uCk,uCo,uCy;uniform sampler2D uC0,uC1;
+vec2 octE(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);vec2 f=n.xz;if(n.y<0.){vec2 s=vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);f=(1.-abs(n.zx))*s;}return f*.5+.5;}
+vec4 cM(sampler2D t,vec3 n,vec3 off){float D=(1500.-uCy)/(abs(n.y)<.03?sign(n.y+.0001)*.03:n.y);D=D>0.?min(D,30000.):9000.;vec3 q=normalize(n*D+off);return texture2D(t,octE(q));}
 float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -21,7 +23,11 @@ void main(){vec3 n=normalize(d),L=normalize(sd);float y=max(n.y,0.);
  vec3 c=mix(hor,top,pow(y,.42));c=mix(c,top*vec3(.62,.74,.9),smoothstep(.12,.9,y)*.75*day);
  c+=sc*(pow(s,1400.)*6.+pow(s,60.)*.22+pow(s,8.)*.12);
  float st=step(.9985,h(floor(n*300.)))*nt*nt*smoothstep(.06,.3,n.y);c+=vec3(st*.8);
- if(n.y>.0){
+ if(uCo>.5&&(n.y>0.||uCy>1000.)){
+  vec2 hp=n.xz/(max(n.y,0.)+.08)*.55+ti*.0025;float ci=fb(vec2(hp.x*1.1,hp.y*4.2)+fb(hp*2.)*1.6);c=mix(c,mix(cl,vec3(1.),.4)*mix(.35,1.,day)+sc*pow(s,6.)*.4,smoothstep(.5,.9,ci)*.3*smoothstep(.05,.35,n.y));
+  vec4 a=cM(uC0,n,uCp0),b=cM(uC1,n,uCp1),q=uCk>.999?b:mix(a,b,uCk);vec3 K=(sc*mix(.95,1.12,day))*q.r*q.r*1.55+mix(top*.55+hor*.5,cl*.8,.45)*q.g*q.g*.62;K=mix(dot(K,vec3(.33))*vec3(.13,.16,.24)+hor*q.g*.35,K,day);
+  float m=uCy>1000.?1.:smoothstep(.0,.13,n.y);K=mix(hor*(1.-q.a),K,mix(.35,1.,m));c=mix(c,c*q.a+K,uCy>1000.?1.:smoothstep(0.,.05,n.y));
+ }else if(n.y>.0){
   vec2 hp=n.xz/(n.y+.08)*.55+ti*.0025;float ci=fb(vec2(hp.x*1.1,hp.y*4.2)+fb(hp*2.)*1.6);
   c=mix(c,mix(cl,vec3(1.),.4)*mix(.35,1.,day)+sc*pow(s,6.)*.4,smoothstep(.46,.85,ci)*.42*smoothstep(.05,.35,n.y));
   float cov=cvU-.165;vec2 ld=normalize(L.xz+vec2(.0001));
@@ -70,3 +76,4 @@ function updateSky(hour,px,pz){
   glowLine.color.copy(C('#31444c')).lerp(C('#7fe6ea').multiplyScalar(1.8),nightF);redMat.color.setRGB(.4+2.2*nightF*(Math.sin(UT.value*3)>0?1:.1),.03,.03);
   waterMat.color.copy(C('#2a93a6')).multiplyScalar(lerp(1,.35,nightF));foamMat.opacity=lerp(.62,.25,nightF);
 }
+/*@include src/clouds.js*/

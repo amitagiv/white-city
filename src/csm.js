@@ -3,7 +3,7 @@
    every few frames), tile 3 = "sky map": how high everything stands around each spot, seen from above and blurred, which darkens the sky light
    under trees, beside walls and between houses. All built-in lit materials read it through getShadow() / lights_fragment_end, no extra texture units. */
 const CSM=(()=>{
-const S=sun.shadow,R0=28,RAT=4,DS=700,FAR=1500,HR=112,HH=300,LO_=!!(window.__LITE||window.__MOB),U=new Float32Array(12);
+const S=sun.shadow,R0=28,RAT=4,DS=700,FAR=1500,HR=112,HH=300,LO_=!!(window.__LITE||window.__MOB),U=new Float32Array(16);
 // phones: no 896 m tile (it would push the whole town's geometry to the GPU at once)
 const FARC=!LO_||/[?&]csmfar\b/.test(location.search);const EV1=LO_?4:3,EV2=60,EVH=240;let fr=0,list=[0,1],first=true,C=[0,0,0],C1=null,C2=null,HC=null,hNew=null;const Z=[0,0,0],hooks=[];
 const HN=LO_?256:512;// one camera object per tile: three only re-sends camera uniforms when the camera object changes
@@ -66,6 +66,8 @@ CH.shadowmap_pars_fragment=s.slice(0,i)+`
 `+s.slice(j).replace(/#endif\s*$/,`
  #if NUM_DIR_LIGHT_SHADOWS > 0
  vec4 wcHt(vec2 g){return texture2D(directionalShadowMap[0],vec2(.75,.5)+(clamp(g,0.,${HN-1}.)+.5)/${HN*4}.);}
+ // v148: shadow of the clouds (clouds.js draws it into the free quarter of tile 3)
+ float wcCl(vec3 P){if(wcSU[3].w<.01)return 1.;vec2 u=(P.xz-wcSU[3].xy)*wcSU[3].z;u.x+=.5;u.y=u.y+.5;vec2 e=abs(u-.5);if(max(e.x,e.y)>.49)return 1.;return mix(1.,texture2D(directionalShadowMap[0],vec2(.75)+clamp(u,.004,.996)*.25).r,wcSU[3].w);}
  // sky visibility at a world position (1 = open sky)
  float wcSky(vec3 P){if(wcSU[1].w<.5)return 1.;vec2 u=vec2(P.x-wcSU[1].x,wcSU[1].y-P.z)/${(2*HR).toFixed(1)}+.5;vec2 e=abs(u-.5);float k=max(e.x,e.y);if(k>.49)return 1.;
   vec2 g=u*${HN}.-.5,f=fract(g);g=floor(g);const vec4 w=vec4(1.,1./255.,1.,1./255.);
@@ -75,8 +77,9 @@ CH.shadowmap_pars_fragment=s.slice(0,i)+`
  #endif
 #endif
 `);
-CH.shadowmap_pars_fragment='float wcLS=1.;\n#define WCSK_A .6\n#define WCSK_B .2\nuniform vec4 wcSU[3];\n'+CH.shadowmap_pars_fragment;
+CH.shadowmap_pars_fragment='float wcLS=1.;\n#define WCSK_A .6\n#define WCSK_B .2\nuniform vec4 wcSU[4];\n'+CH.shadowmap_pars_fragment;
 CH.shadowmask_pars_fragment=CH.shadowmask_pars_fragment;
+{const a='getShadow( directionalShadowMap[ i ]',f=CH.lights_fragment_begin,i=f.indexOf(a);if(i<0)console.warn('cloud shadow hook');else CH.lights_fragment_begin=f.slice(0,i)+'(wcLS=wcCl(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz)*'+f.slice(i).replace(/vDirectionalShadowCoord\[ i \] \)/,'vDirectionalShadowCoord[ i ] ))')}
 CH.lights_fragment_end=`#if defined( USE_SHADOWMAP ) && defined( RE_IndirectDiffuse ) && ! defined( WCIN )
 #if NUM_DIR_LIGHT_SHADOWS > 0
  {float wv=wcSky(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz);

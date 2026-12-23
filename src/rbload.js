@@ -88,14 +88,16 @@ function mats(P,M){
     const m=new THREE.MeshStandardMaterial({map:tx(P,k,true),normalMap:tx(P,k+'_n'),roughness:.55,metalness:.1,envMapIntensity:.5,skinning:true,morphTargets:true});if(!m.map)m.color.set(0x2a2d30);return m})}
 function wcIsPlayerRB(n){try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb)return n===c.rb;const s=JSON.parse(localStorage.getItem(SAVE)||'null');return n===LOOKS[LK.player[(s&&s.outfit|0)||0]].rbn}catch(e){return n==='P1'}}
 const RBHD=new Set(['P1','P2','P3','P4','P5']);
+// v154: two people at a time (your own character first): 28 at once meant 100 MB of download and decoding in the first seconds
+const LQ=[];let LN=0;const pump=()=>{while(LN<2&&LQ.length){LN++;let i=LQ.findIndex(q=>q[1]);if(i<0)i=0;LQ.splice(i,1)[0][0]().then(()=>setTimeout(()=>{LN--;pump()},60))}};
 function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fail:false};
-  fetch(BASE+n+(window.__LITE||window.__MT0==='1'?'_l':'')+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
+  LQ.push([()=>fetch(BASE+n+(window.__LITE||window.__MT0==='1'?'_l':'')+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';P.opacity=BASE+'hd/'+n+'_opacity.webp';A.hd=true}
     const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?[M.lum[0],M.lum[1],M.lum[2],M.nd|0]:null;   /* nd: 1 / 2 = patterned top / trousers, never re-coloured */if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(M.i32?new Uint32Array(v.buffer):new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
       // v140: the cut-out hair gets a second, blended pass so hairline, eyebrows and lashes end softly
       if(M.mh&&!window.__ULTRA&&(!window.__LITE||wcIsPlayerRB(n))){for(const hn of['opacity','hair']){const hi=M.mats.indexOf(hn);if(hi<0)continue;{const m0=A.mats[hi],s=m0.clone();s.onBeforeCompile=m0.onBeforeCompile;s.customProgramCacheKey=m0.customProgramCacheKey;s.transparent=true;s.alphaToCoverage=false;s.alphaTest=.03;s.depthWrite=false;s.name=m0.name;const k=A.mats.push(s)-1;for(const g of A.geo.groups.slice())if(g.materialIndex===hi)A.geo.addGroup(g.start,g.count,k)}}}
       A.h=M.pmax[1];A.ready=true})
-    .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)});
+    .catch(e=>{A.fail=true;console.warn('rocketbox',n,e)}),wcIsPlayerRB(n)]);pump();
   return A}
 return{load,BN,PARI,cache}})();

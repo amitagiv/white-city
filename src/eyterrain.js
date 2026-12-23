@@ -13,7 +13,7 @@
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return new THREE.Vector3(s[0]/n,s[1]/n,s[2]/n)}catch(e){return new THREE.Vector3(.2,.2,.2)}};
     // v139: full-resolution scans, one file per real scan (tools/tex/ph4_prep.py): 2048 px on PC, 1024 on phones/tablets (they had 512). *_n = normal xy + height.
     // Near the camera (PC) the height map gives real relief: parallax occlusion, the sun's shadow of the clods and darker hollows.
-    const HI=!window.__MOB&&!window.__LITE||/[?&]gndhi/.test(location.search),sx=HI?'2.jpg':'.jpg',LY=['lawn','dry','sand','red','soil'];
+    const HI=!window.__MOB&&!window.__LITE&&window.__WCQ!=='med'||/[?&]gndhi/.test(location.search),sx=HI?'2.jpg':'.jpg',LY=['lawn','dry','sand','red','soil'];
     Promise.all([...LY.map(k=>ld('hd/'+k+'_c'+sx,1)),...LY.map(k=>ld('hd/'+k+'_n'+(k==='sand'||k==='red'?'.jpg':sx)))]).then(T=>{
       if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nY,nS,nR,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
       const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nY:{value:nY},nS:{value:nS},nR:{value:nR},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};

@@ -1,8 +1,10 @@
 // Live typed-array / ArrayBuffer / ImageData memory by creating code site (only allocations >= 256 KB).
+// env D=pc desktop instead of iPad, SKIP=1 skips the draw calls
 // Usage: WAIT=30000 node tests/bufwho.js [query] [page]
 const {chromium,devices}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--expose-gc']});
-const ctx=await b.newContext({...(devices['iPad Pro 11 landscape']||{})});const p=await ctx.newPage();
+const ctx=await b.newContext(process.env.D==='pc'?{viewport:{width:1280,height:720}}:{...(devices['iPad Pro 11 landscape']||{})});const p=await ctx.newPage();
+if(process.env.SKIP)await p.addInitScript(()=>{for(const n of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[n]=function(){}});
 await p.addInitScript(()=>{const LIVE=new Map();let id=0,peak=0,cur=0;const fr=new FinalizationRegistry(k=>{const e=LIVE.get(k);if(e){cur-=e[0];LIVE.delete(k)}});
   const site=()=>{const s=(new Error().stack||'').split('\n').slice(3,7).map(l=>l.trim().replace(/^at /,'').replace(/https?:\/\/[^ )]*\//,'').slice(0,70));return s.join(' < ')};
   const track=(o,bytes)=>{if(bytes<262144)return o;const k=++id;LIVE.set(k,[bytes,site()]);cur+=bytes;if(cur>peak)peak=cur;fr.register(o,k);return o};

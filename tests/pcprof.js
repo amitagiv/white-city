@@ -1,0 +1,12 @@
+// CPU profile + allocation profile of the first minute after "start" on a PC (draw calls skipped). usage: node tests/pcprof.js [page+query] [secs=45] ; MODE=alloc for who allocates
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await(await b.newContext({viewport:{width:1280,height:720}})).newPage(),cdp=await p.context().newCDPSession(p);p.on('pageerror',e=>console.log('ERR',e.message.slice(0,150)));
+await p.addInitScript(()=>{for(const n of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[n]=function(){}});
+const t0=Date.now();await p.goto('http://localhost:8080/'+(process.argv[2]||'index.html'),{waitUntil:'domcontentloaded',timeout:200000});await p.waitForFunction(()=>window.__wcStarted,null,{timeout:200000});console.log('started',(Date.now()-t0)/1e3|0);
+const AL=process.env.MODE==='alloc';if(AL){await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',{samplingInterval:262144,includeObjectsCollectedByMajorGC:true,includeObjectsCollectedByMinorGC:true})}else{await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:2000});await cdp.send('Profiler.start')}
+await p.evaluate(()=>document.getElementById('bstart').click());await new Promise(s=>setTimeout(s,(+process.argv[3]||45)*1000));
+const pr=(await cdp.send(AL?'HeapProfiler.getSamplingProfile':'Profiler.stop')).profile,self={},inc={},nm=c=>(c.functionName||'anon')+':'+(/three/.test(c.url)?'three':c.lineNumber+1);
+if(AL){const w=(n,st)=>{const k=nm(n.callFrame),s=st.concat(k);self[k]=(self[k]||0)+n.selfSize/1e6;for(const q of new Set(s))inc[q]=(inc[q]||0)+n.selfSize/1e6;n.children.forEach(c=>w(c,s))};w(pr.head,[])}
+else{const id=new Map(pr.nodes.map(n=>[n.id,n])),pa=new Map();for(const n of pr.nodes)for(const c of n.children||[])pa.set(c,n.id);pr.samples.forEach((s,i)=>{const d=pr.timeDeltas[i]/1e3,k=nm(id.get(s).callFrame);self[k]=(self[k]||0)+d;let x=s;const S=new Set();while(x!==undefined){S.add(nm(id.get(x).callFrame));x=pa.get(x)}for(const q of S)inc[q]=(inc[q]||0)+d})}
+const T=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>v.toFixed(0).padStart(7)+' '+k).join('\n');console.log('self ('+(AL?'MB':'ms')+')\n'+T(self,22)+'\ninclusive\n'+T(inc,40));await b.close()})();

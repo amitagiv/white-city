@@ -14,16 +14,19 @@ const setCut=(cx,cz,a,hw,hd,y0,y1)=>{CUTA[0]=cx;CUTA[1]=cz;CUTA[2]=Math.cos(a);C
 const cutOff=()=>{CUTA[4]=0};
 // tag the static Even Yehuda materials (anything not hanging off a skeleton); my own materials are never tagged
 const MINE=new Set(),M4=new THREE.Matrix4(),SPH=new THREE.Sphere();
-function tagAll(H){let n=0;const hr=H?Math.max(H.RW,H.RD)+4:0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.inp)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+let TAGQ=[],tagN=0,preB=-1;const tagOne=m=>{if(m.defines&&m.defines.WCCUT!==undefined)return;m.defines=Object.assign({},m.defines||{},{WCCUT:''});m.needsUpdate=true};
+// v150: later=1 only queues the materials; one is recompiled every few frames (all at once froze the game for up to 0.8 s)
+function tagStep(all){while(TAGQ.length){tagOne(TAGQ.shift());if(!all)return}}
+function tagAll(H,later){let n=0;const qs=new Set(TAGQ);const hr=H?Math.max(H.RW,H.RD)+4:0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.inp)return;const ms=Array.isArray(o.material)?o.material:[o.material];
     if(!ms.some(m=>m&&!MINE.has(m)&&!(m.defines&&m.defines.WCCUT!==undefined)&&!m.isShaderMaterial&&(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial)))return;
     for(let p=o.parent;p;p=p.parent)if(p.isBone||p.isSkinnedMesh||p.userData.inp)return;
-    let x,z;if(o.isInstancedMesh){if(!o.count)return;o.getMatrixAt(0,M4);M4.premultiply(o.matrixWorld);x=M4.elements[12];z=M4.elements[14]}
+    let x,z;if(o.userData.lodi){x=H?H.Ox:1000;z=H?H.Oz:-5000}else if(o.isInstancedMesh){if(!o.count)return;o.getMatrixAt(0,M4);M4.premultiply(o.matrixWorld);x=M4.elements[12];z=M4.elements[14]}
     else{const g=o.geometry;if(!g)return;if(!g.boundingSphere){const pa=g.attributes&&g.attributes.position;if(!pa||!pa.array)return;g.computeBoundingSphere()}SPH.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);x=SPH.center.x;z=SPH.center.z}
     if(!(x>150&&x<3650&&z>-8750&&z<-2350))return;
     // only what can overlap this building (fewer shader recompiles = smaller memory spike on phones)
-    if(H){if(o.isInstancedMesh){if(Math.hypot(x-H.Ox,z-H.Oz)>420)return}else if(Math.hypot(x-H.Ox,z-H.Oz)>SPH.radius+hr)return}
+    if(H&&!o.userData.lodi){if(o.isInstancedMesh){if(Math.hypot(x-H.Ox,z-H.Oz)>420)return}else if(Math.hypot(x-H.Ox,z-H.Oz)>SPH.radius+hr)return}
     for(const m of ms){if(!m||MINE.has(m)||m.isShaderMaterial||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))continue;if(m.defines&&m.defines.WCCUT!==undefined)continue;
-      m.defines=Object.assign({},m.defines||{},{WCCUT:''});m.needsUpdate=true;n++}});return n}
+      if(later){if(!qs.has(m)){qs.add(m);TAGQ.push(m)}}else tagOne(m);n++}});if(!later)TAGQ=[];return n}
 // ---- 2. materials and textures of the interiors
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 const RR=(s=>()=>(s=s*16807%2147483647)/2147483647)(4242);
@@ -395,10 +398,12 @@ function shopsByB(){SHB=new Map();const L_=typeof LIVE!=='undefined'?LIVE:INT.LI
 function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)return;
   if(!SHB&&game.mode==='play')try{shopsByB()}catch(e){SHB=new Map();console.error('INP shops',e)}
   if(INTON){if(cur)drop();return}
-  if(chkT<=0){chkT=.3;let bd=16,bD=null;const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE();for(const D of L_){if(!D.inp)continue;const d=Math.abs(h.x-D.fx)+Math.abs(h.z-D.fz);if(d<bd){bd=d;bD=D}}
+  if(TAGQ.length&&++tagN%3===0)tagStep(inside);
+  if(chkT<=0){chkT=.3;let bd=16,bD=null,pd=46,pD=null;const fast=player.car&&Math.abs(player.car.vf||0)>5||player.veh;const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE();for(const D of L_){if(!D.inp)continue;const d=Math.abs(h.x-D.fx)+Math.abs(h.z-D.fz);if(d<bd){bd=d;bD=D}if(d<pd){pd=d;pD=D}}
+    if(pD&&!fast&&!cur&&pD.bi!==preB&&!TAGQ.length){preB=pD.bi;const b=__EYC.BL[pD.bi];if(b&&b.P)tagAll({Ox:b.cx,Oz:b.cz,RW:16,RD:16},1)}
     const inside=cur&&(()=>{const[u,v]=cur.toL(h.x,h.z);return cur.ins(u,v,0)||Math.abs(h.y-cur.fy(0))>1.5&&cur.ins(u,v)})();
     if(cur&&!inside&&(!bD||bD.bi!==cur.b.i)&&(bD||Math.min(...cur.doors.map(d=>Math.abs(h.x-d.x)+Math.abs(h.z-d.z)))>26))drop();
-    if(!cur&&bD){const b=__EYC.BL[bD.bi];if(b&&b.P){try{cur=build(bD,b);tagAll(cur);for(const o of cur.own)o.off=1;window.__INP_last=cur.ms}catch(e){window.__INPERR=bD.bi+':'+e.message;if(e.message!=='nocore'&&e.message!=='noshop')console.error('INP build',e);if(bD.shops)for(const q of bD.shops)q.inp=0;bD.inp=0;cur=null}}}}
+    if(!cur&&bD&&!fast){const b=__EYC.BL[bD.bi];if(b&&b.P){try{cur=build(bD,b);tagAll(cur,1);for(const o of cur.own)o.off=1;window.__INP_last=cur.ms}catch(e){window.__INPERR=bD.bi+':'+e.message;if(e.message!=='nocore'&&e.message!=='noshop')console.error('INP build',e);if(bD.shops)for(const q of bD.shops)q.inp=0;bD.inp=0;cur=null}}}}
   if(!cur)return;const H=cur;
   // doors: the hinged one opens by itself when you are close (E toggles it), sliding glass doors open as you walk up
   let dr=H.doors[0],dd=1e9;for(const d of H.doors){const q=Math.hypot(h.x-d.x,h.z-d.z);if(q<dd){dd=q;dr=d}
@@ -408,7 +413,7 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   const[pu,pv]=H.toL(h.x,h.z),pin=H.ins(pu,pv)||dd<.7;const cam=camera.position,[cu_,cv_]=H.toL(cam.x,cam.z),cin=H.ins(cu_,cv_,0)&&cam.y>H.fy(0)-.5&&cam.y<H.top+.2;
   inside=H.ins(pu,pv)&&!player.car&&!player.veh;
   if(pin&&!player.car&&!player.veh){if(!FPON){FPON=true;fpAuto=true}}else if(fpAuto){FPON=false;fpAuto=false}
-  window.__INPIN=cin?1:0;
+  window.__INPIN=cin?1:0;if(cin&&TAGQ.length)tagStep(1);
   if(cin)setCut(H.Ox,H.Oz,H.ang,H.RW+.45,H.RD+.45,H.fy(0)+.01,H.top-.04);else setCut(dr.x,dr.z,dr.ang,dr.hw,.42,H.fy(0)+.005,H.fy(0)+dr.hh);
   // lights in the rooms of the floor you are on
   if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;ROOMS.ensure(H,H._nx);H._nx=undefined}}

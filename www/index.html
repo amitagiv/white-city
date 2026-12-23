@@ -166,7 +166,17 @@ const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const C=h=>new THREE.Color(h).convertSRGBToLinear();
 let seed=4711;const sr=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const srr=(a,b)=>a+sr()*(b-a), spick=a=>a[Math.floor(sr()*a.length)];
-
+// v150: positions are recalculated only for things that moved. three composed the matrix of every object (about 18,000) on every pass of every frame.
+{const P=THREE.Object3D.prototype;P.updateMatrixWorld=function(force){
+  if(this._st&&!force){const p=this.position;if(p.x===0&&p.y===0&&p.z===0)return;this._st=false}// town meshes: built in place, never move
+  if(this.matrixAutoUpdate){if(this.isBone)this.updateMatrix();else{const p=this.position,q=this.quaternion,s=this.scale;let k=this._mk;
+    if(!k||k[0]!==p.x||k[1]!==p.y||k[2]!==p.z||k[3]!==q._x||k[4]!==q._y||k[5]!==q._z||k[6]!==q._w||k[7]!==s.x||k[8]!==s.y||k[9]!==s.z){if(!k)k=this._mk=new Float64Array(10);k[0]=p.x;k[1]=p.y;k[2]=p.z;k[3]=q._x;k[4]=q._y;k[5]=q._z;k[6]=q._w;k[7]=s.x;k[8]=s.y;k[9]=s.z;this.updateMatrix()}}
+    if(this._mp!==this.parent){this._mp=this.parent;this.matrixWorldNeedsUpdate=true}}else this.matrixWorldNeedsUpdate=true;// its owner writes .matrix directly
+  if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+  const c=this.children;for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
+  if(this._st===undefined){const u=this.userData,p=this.position;this._st=!!(this.isMesh&&(u.ey||u.ey3||u.fk)&&this.parent&&this.parent.isScene&&p.x===0&&p.y===0&&p.z===0&&this.quaternion._w===1)}}}
+// v150: meshes that stand at the origin (the whole town) need no transform before the view test
+{const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)}return o0.call(this,o)}}
 /* ---------- renderer ---------- */
 const canvas=$('view');
 /* round world: built-in materials bend the scene down with distance from the camera once you are high up (planet ~40 km around) */
@@ -655,6 +665,7 @@ class Batch{
   box(x,y,z,w,h,d,col,bottom){this.sides(x,y,z,w,h,d,col);this.top(x,y+h,z,w,d,col);if(bottom)this.quad([x,y,z],[w/2,0,0],[0,0,d/2],[0,-1,0],[0,0,1,1],col)}
   geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);if(window.__LITE&&this.p.length>30000){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}return g}
 }
+let MPARTS=new WeakMap();// v150: geometry -> its parts, for the simpler levels of instanced props (lodinst.js); dropped after chunks.js
 function merge(list){ // [{g,m,c}]
   const P_=[],N_=[],C_=[],I_=[];const v=new THREE.Vector3(),nm=new THREE.Matrix3();
   for(const it of list){
@@ -662,7 +673,7 @@ function merge(list){ // [{g,m,c}]
     for(let k=0;k<pa.count;k++){v.fromBufferAttribute(pa,k).applyMatrix4(m);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);C_.push(c.r,c.g,c.b)}
     if(g.index)for(let k=0;k<g.index.count;k++)I_.push(b+g.index.getX(k));else for(let k=0;k<pa.count;k++)I_.push(b+k);
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);return g;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);if(MPARTS&&list.length<=160)MPARTS.set(g,list);return g;
 }
 const T_=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z);
 const TR=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||1,sz||1));
@@ -883,6 +894,59 @@ return{U,hooks,R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   set(u,w,d){C=[u,w,d]},
   frame(px,pz,on){HX=px;HZ=pz;HY=groundY(px,pz);blurSky();if(HC){U[4]=HC[0];U[5]=HC[1];U[6]=HC[2]}U[7]=HC&&on?1:0}}
 })();
+
+/* v150: LODI = many copies of one prop, drawn cheaply. Every set (window kits, water heaters, lamps, bushes, doors, palms...) keeps its matrices on the CPU sorted by
+   48 m cells; only the cells in view are packed into at most 3 InstancedMeshes per set (full shape near, simpler further away, simplest far), so one prop kind costs
+   1-3 draw calls wherever you are, and triangles follow the size on screen. Packing happens only when the view leaves what is already packed.
+   Levels come from partLOD() (from the parts given to merge()), from geometry.__lods, or stay the full shape when there is nothing to simplify. */
+function partLOD(list,l){const out=[],tS=l>1?.22:.07,t2=l>1?.03:.014,S=l>1?5:7,bb=new THREE.Box3(),b2=new THREE.Box3(),sc=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),ca=new THREE.Vector3(),cb=new THREE.Vector3();
+  for(const it of list){const g=it.g,p=g.parameters,ty=g.type;bb.setFromBufferAttribute(g.attributes.position);bb.getSize(a);sc.set(1,1,1);if(it.m)sc.setFromMatrixScale(it.m);const s=[a.x*sc.x,a.y*sc.y,a.z*sc.z].sort((x,y)=>y-x);
+    if(Math.hypot(s[0],s[1],s[2])<tS||s[1]<t2)continue;let n=null;
+    if(p)try{if(/^(Cylinder|Cone)/.test(ty)&&p.radialSegments>S)n=new THREE.CylinderGeometry(ty[1]==='o'?0:p.radiusTop,ty[1]==='o'?p.radius:p.radiusBottom,p.height,S,1,p.openEnded,p.thetaStart,p.thetaLength);
+      else if(/^Sphere/.test(ty)&&p.widthSegments>S)n=new THREE.SphereGeometry(p.radius,S+1,Math.max(2,Math.min(p.heightSegments,p.thetaLength<2?2:4)),p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);
+      else if(/^Torus(Buffer)?Geometry/.test(ty))n=new THREE.TorusGeometry(p.radius,p.tube,3,Math.min(p.tubularSegments,l>1?6:9),p.arc);
+      else if(/^Tube/.test(ty)&&p.path)n=new THREE.TubeGeometry(p.path,Math.max(4,Math.ceil(p.tubularSegments/(l>1?3:2))),p.radius,Math.min(p.radialSegments,l>1?3:4),p.closed)}catch(e){n=null}
+    if(n){b2.setFromBufferAttribute(n.attributes.position);b2.getSize(b);bb.getCenter(ca);b2.getCenter(cb);const e=.3*Math.max(a.x,a.y,a.z)+.01;// the part may have been moved or turned after it was made
+      if(Math.abs(a.x-b.x)>e||Math.abs(a.y-b.y)>e||Math.abs(a.z-b.z)>e)n=null;else if(ca.distanceTo(cb)>e)n.translate(ca.x-cb.x,ca.y-cb.y,ca.z-cb.z)}
+    out.push({g:n||g,m:it.m,c:it.c})}
+  return out}
+const LODI=(()=>{
+const up=(a,n)=>{a.updateRange.offset=0;a.updateRange.count=n*a.itemSize;a.needsUpdate=true};
+const LO=!!window.__LITE,CS=48,NEAR=70,SETS=[],CELLS=[],MAP=new Map(),F=new THREE.Frustum(),PM=new THREE.Matrix4(),SP=new THREE.Sphere(),v=new THREE.Vector3(),D=[50,120];let TILES=null,dirty=true,last=-1e9,hid=false;
+const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;
+function lodsOf(g){if(g.__lods)return[g,...g.__lods];const L=typeof MPARTS!=='undefined'&&MPARTS&&MPARTS.get(g);if(!L||tri(g)<100)return[g,g,g];
+  const r=[g];for(const l of[1,2]){const q=partLOD(L,l);let m=q.length?merge(q):r[l-1];if(tri(m)>tri(r[l-1])*.92)m=r[l-1];r.push(m)}return r}
+// o: {g|geos, mat, M:Float32Array(16n), C:Float32Array(3n)?, tk:(i)=>tile key?, cast, receive, depth, dist, order, mask, name, max}
+function add(o){const n=o.M.length/16|0;if(!n)return null;const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
+  const S={o,n,geos,im:[null,null,null],cnt:[0,0,0],sig:'',tall,M:new Float32Array(16*n),C:o.C?new Float32Array(3*n):null},B=new Map(),e=o.M;
+  for(let i=0;i<n;i++){const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14];if(y<-50)continue;let cx=Math.floor(x/CS),cz=Math.floor(z/CS);const t=o.tk?o.tk(i):-1,k=t<0?cx*100003+cz:'t'+t+'_'+cx+'_'+cz;let c=B.get(k);if(!c)B.set(k,c={t,L:[]});c.L.push(i)}
+  let at=0;for(const[k,c]of B){let q=MAP.get(k);if(!q){MAP.set(k,q={t:c.t,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9,r:0,I:[],x:0,y:0,z:0,code:0});CELLS.push(q)}const s0=at;
+    for(const i of c.L){for(let j=0;j<16;j++)S.M[at*16+j]=e[i*16+j];if(S.C)for(let j=0;j<3;j++)S.C[at*3+j]=o.C[i*3+j];at++;
+      const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14],s=gr*Math.max(Math.hypot(e[i*16],e[i*16+1],e[i*16+2]),Math.hypot(e[i*16+4],e[i*16+5],e[i*16+6]),Math.hypot(e[i*16+8],e[i*16+9],e[i*16+10]));
+      q.x0=Math.min(q.x0,x-s);q.x1=Math.max(q.x1,x+s);q.y0=Math.min(q.y0,y-s);q.y1=Math.max(q.y1,y+s);q.z0=Math.min(q.z0,z-s);q.z1=Math.max(q.z1,z+s)}
+    q.x=(q.x0+q.x1)/2;q.y=(q.y0+q.y1)/2;q.z=(q.z0+q.z1)/2;q.r=Math.hypot(q.x1-q.x0,q.y1-q.y0,q.z1-q.z0)/2;q.I.push([S,s0,at-s0])}
+  delete o.M;delete o.C;SETS.push(S);dirty=true;return S}
+function room(S,l,n){let m=S.im[l];if(m&&m.instanceMatrix.count>=n)return m;const cap=Math.min(S.n,Math.max(16,Math.ceil(n*1.4))),o=S.o;
+  if(m){scene.remove(m);m.dispose()}m=S.im[l]=new THREE.InstancedMesh(S.geos[l],o.mat,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(S.C){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
+  m.frustumCulled=false;m.receiveShadow=o.receive!==false;m.castShadow=!!o.cast;if(o.depth)m.customDepthMaterial=o.depth;if(o.dist)m.customDistanceMaterial=o.dist;if(o.mask)m.layers.mask=o.mask;m.renderOrder=o.order||0;m.matrixAutoUpdate=false;m.name='lod'+l+'_'+(o.name||tri(S.geos[0]));m.userData.lodi=l+1;scene.add(m);return m}
+// code of a cell: 0 not drawn, 1..3 = level + 1
+function frame(force){if(!CELLS.length)return;const E=camera.matrixWorld.elements,cx=E[12],cy=E[13],cz=E[14];PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
+  const high=cy>80,mx=LO?(high?900:330):(high?2500:900),q=Math.max(.7,Math.min(1.7,(VPH||800)*renderer.getPixelRatio()/1080*.5/Math.tan(camera.fov*Math.PI/360))),d1=D[0]*q,d2=D[1]*q,now=performance.now();let need=dirty||force||now-last>1200;
+  for(const c of CELLS){let w=0,lo=0;if(c.t<0||TILES&&TILES.has(c.t)){const dx=c.x-cx,dz=c.z-cz,h2=dx*dx+dz*dz,R=c.t<0?mx:1200;if(h2<(R+c.r)*(R+c.r)){const h=Math.sqrt(h2)-c.r,d=Math.sqrt(h2+(c.y-cy)*(c.y-cy))-c.r;SP.center.set(c.x,c.y,c.z);SP.radius=c.r+2;
+      const l=d<d1?1:d<d2?2:3;if(h<NEAR||F.intersectsSphere(SP))w=lo=l;else{SP.radius=c.r+10+Math.max(0,d)*.35;if(F.intersectsSphere(SP))lo=l}c.h=h}}
+    c.w=lo;if(w&&(!c.code||c.code>w))need=true}
+  if(!need)return;dirty=false;last=now;
+  for(const S of SETS){S.cnt[0]=S.cnt[1]=S.cnt[2]=0;S.R=[]}
+  for(const c of CELLS){c.code=c.w;if(c.w)for(const I of c.I){const S=I[0];if(S.o.max!==undefined&&c.h>S.o.max)continue;S.cnt[c.w-1]+=I[2];S.R.push(c.w-1,I[1],I[2])}}
+  for(const S of SETS){const s=S.R.join();if(s===S.sig)continue;S.sig=s;const w=[0,0,0];for(let l=0;l<3;l++)if(S.cnt[l])room(S,l,S.cnt[l]);
+    const R=S.R;for(let i=0;i<R.length;i+=3){const l=R[i],a=R[i+1],n=R[i+2],m=S.im[l];m.instanceMatrix.array.set(S.M.subarray(a*16,(a+n)*16),w[l]*16);if(S.C)m.instanceColor.array.set(S.C.subarray(a*3,(a+n)*3),w[l]*3);w[l]+=n}
+    for(let l=0;l<3;l++){const m=S.im[l];if(!m)continue;m.count=S.cnt[l];m.visible=m.count>0&&!hid;if(m.count){up(m.instanceMatrix,m.count);if(S.C)up(m.instanceColor,m.count)}}}
+  for(const S of SETS)S.R=null}
+// shadows: the fine tile only needs the near level, the wide one the first two, the far one tall things (palms, poles)
+CSM.hooks.push(k=>{for(const S of SETS)if(S.o.cast)for(let l=0;l<3;l++){const m=S.im[l];if(m)m.castShadow=k===0?l===0:k===2?S.tall&&l>0:k===3?l<2:l<2||S.tall}});
+// for passes that cannot show them (reflection cube; ambient occlusion ends at 150 m)
+function hide(on,from){hid=false;for(const S of SETS)for(let l=from||0;l<3;l++){const m=S.im[l];if(m)m.visible=!on&&m.count>0}}
+return{add,frame,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;
 
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72},uC0:{value:null},uC1:{value:null},uCk:{value:1},uCo:{value:0},uCy:{value:0},uCp0:{value:new THREE.Vector3()},uCp1:{value:new THREE.Vector3()}};
@@ -1112,9 +1176,11 @@ const AO=(()=>{
       if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}
       const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
       const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
-      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
+      const cf0=camera.far;camera.far=Math.min(cf0,156);camera.updateProjectionMatrix();LODI.hide(true,2);/* v150: the effect fades out at 150 m, so nothing further is drawn here */
+      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
       const e=camera.projectionMatrix.elements;
-      for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
+      for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;/* 156 here */m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
+      camera.far=cf0;camera.updateProjectionMatrix();
       const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
       pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1.5/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1.5/h);pass(blM,a1);
     }};
@@ -1167,10 +1233,11 @@ void main(){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);vec3 r
 
 const _gv=new THREE.Vector3(),_gv2=new THREE.Vector3(),_vp=new THREE.Matrix4(),_pvp=new THREE.Matrix4();let _pvpOk=false;function renderFrame(){
   UT.value=game.time;if(window.__cam){const q=window.__cam(THREE);camera.position.copy(q[0]);camera.near=.05;camera.fov=q[2]||50;camera.updateProjectionMatrix();camera.lookAt(q[1]);camera.updateMatrixWorld()}
+  LODI.frame();
   if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
-  if(AO&&AO.on&&!INTON&&!window.__INPIN){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k}else P.comp.uniforms.aoK.value=0;
-  renderer.setRenderTarget(P.rt);renderer.render(scene,camera);
+  if(AO&&AO.on&&!INTON&&!window.__INPIN){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k;scene.autoUpdate=false/* the AO pass has just updated every position */}else P.comp.uniforms.aoK.value=0;
+  renderer.setRenderTarget(P.rt);try{renderer.render(scene,camera)}finally{scene.autoUpdate=true}
   P.bright.uniforms.t.value=P.rt.texture;pass(P.bright,P.b1);
   for(let k=0;k<3;k++){const s=1+k*1.1;P.blur.uniforms.t.value=P.b1.texture;P.blur.uniforms.p.value.set(P.px.x*s,0);pass(P.blur,P.b2);P.blur.uniforms.t.value=P.b2.texture;P.blur.uniforms.p.value.set(0,P.px.y*s);pass(P.blur,P.b1)}
   BEAM.render(P,pass);
@@ -3985,6 +4052,7 @@ const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
 let nearTrees=[];
 // send only the instances in use to the GPU, not the whole buffer
 function wcUp(m,n){const a=m.instanceMatrix||m,k=(n===undefined?m.count:n)*a.itemSize;if(!k)return;a.updateRange.offset=0;a.updateRange.count=k;a.needsUpdate=true}
+let TCN=-1,TCA=[];const TCL=new Map();
 function treesFrame(){
   if(!TV.length)return;
   PM_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM_);
@@ -3993,7 +4061,11 @@ function treesFrame(){
   TIMP.begin();const TI=TIMP.on;
   nearTrees.length=0;
   const FARD=window.__LITE?TI?520:300:TI?900:560,FAR2=FARD*FARD;
-  for(const t of TR_){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
+  // v150: only the 96 m cells within reach are looked at (it was all 34,000 trees every frame)
+  if(TCN!==TR_.length){TCN=TR_.length;TCL.clear();for(const t of TR_){t.d=1e3;const k=Math.floor(t.x/96)*100003+Math.floor(t.z/96);let a=TCL.get(k);if(!a)TCL.set(k,a=[]);a.push(t)}}
+  const TC0=TCA;TCA=[];for(let i=Math.floor((cx-FARD)/96),i1=Math.floor((cx+FARD)/96);i<=i1;i++)for(let j=Math.floor((cz-FARD)/96),j1=Math.floor((cz+FARD)/96);j<=j1;j++){const a=TCL.get(i*100003+j);if(a)TCA.push(a)}
+  for(const a of TC0)if(!TCA.includes(a))for(const t of a){t.d=1e3;t.seed=0}
+  for(const a of TCA)for(const t of a){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
     if(d>62&&!window.__cam&&!FR.intersectsSphere(SP)){TIMP.cast(t);continue}
     const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
@@ -5131,17 +5203,19 @@ const EYWALLX=[['F',2583.4,-6731.8,2575.4,-6735.6]];
   const FEN3=window.__FEN3=(()=>{
     const L={rail:[],slat:[],mesh:[]},LEN={rail:1.2,slat:1.2,mesh:2.0};
     // merge boxes [w,h,d,cx,cy,cz,uo,vo] into one indexed geometry with uvs
-    const boxes=list=>{const P=[],N=[],U=[],I=[];let o=0;
-      for(const b of list){const g=new THREE.BoxGeometry(b[0],b[1],b[2]);g.translate(b[3],b[4],b[5]);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv.array,ix=g.index.array;
+    const boxes=(list,lv)=>{const P=[],N=[],U=[],I=[];let o=0;// lv 1: no end caps, lv 2: front and back faces only (v150, further away)
+      for(const b of list){if(lv){const g=new THREE.BoxGeometry(b[0],b[1],b[2]);g.translate(b[3],b[4],b[5]);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv.array;
+          for(const f of lv===2||Math.min(b[0],b[1])<.006?[4,5]:b[1]>b[0]?[0,1,4,5]:[2,4,5]){for(let i=f*4;i<f*4+4;i++){P.push(p[i*3],p[i*3+1],p[i*3+2]);N.push(n[i*3],n[i*3+1],n[i*3+2]);U.push(u[i*2]+(b[6]||0),u[i*2+1]+(b[7]||0))}I.push(o,o+2,o+1,o+2,o+3,o+1);o+=4}continue}
+        const g=new THREE.BoxGeometry(b[0],b[1],b[2]);g.translate(b[3],b[4],b[5]);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv.array,ix=g.index.array;
         for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<u.length;i+=2){U.push(u[i]+(b[6]||0),u[i+1]+(b[7]||0))}for(let i=0;i<ix.length;i++)I.push(ix[i]+o);o+=p.length/3;g.dispose()}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g};
     const G={};
     { // railing: square 18 mm bars every 12 cm between a bottom rail and a flat top rail
-      const b=[];for(let k=0;k<10;k++)b.push([.018,.95,.018,.06+k*.12,.5,0]);b.push([1.205,.035,.04,.6,.982,0],[1.205,.03,.03,.6,.05,0]);G.rail=boxes(b)}
+      const b=[];for(let k=0;k<10;k++)b.push([.018,.95,.018,.06+k*.12,.5,0]);b.push([1.205,.035,.04,.6,.982,0],[1.205,.03,.03,.6,.05,0]);G.rail=[boxes(b),boxes(b,1),boxes(b,2)]}
     { // slat fence: 8 boards 10 cm high, 2.5 cm gaps, 2 cm thick, on a 5 cm aluminium post at the module start; board uvs offset so the grain never repeats in step
-      const b=[];for(let k=0;k<8;k++)b.push([1.21,.1,.02,.6,.0625+k*.125,0,(k*.37)%1,(k*.61)%1]);b.push([.05,1.02,.05,0,.51,-.025]);G.slat=boxes(b)}
+      const b=[];for(let k=0;k<8;k++)b.push([1.21,.1,.02,.6,.0625+k*.125,0,(k*.37)%1,(k*.61)%1]);b.push([.05,1.02,.05,0,.51,-.025]);G.slat=[boxes(b),boxes(b,1),boxes(b,2)]}
     { // welded mesh panel: vertical wires every 5 cm, horizontal every 20 cm, top tube, post
-      const b=[];for(let k=0;k<40;k++)b.push([.004,1,.004,.025+k*.05,.5,0]);for(let k=0;k<6;k++)b.push([2.0,.004,.004,1,.02+k*.19,.004]);b.push([2.0,.035,.035,1,1.0,0],[.05,1.05,.05,0,.52,0]);G.mesh=boxes(b)}
+      const b=[];for(let k=0;k<40;k++)b.push([.004,1,.004,.025+k*.05,.5,0]);for(let k=0;k<6;k++)b.push([2.0,.004,.004,1,.02+k*.19,.004]);b.push([2.0,.035,.035,1,1.0,0],[.05,1.05,.05,0,.52,0]);G.mesh=[boxes(b),boxes(b,1),boxes(b,2)]}
     const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#d8d8d8';g.fillRect(0,0,256,256);
       let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<260;i++){const y=r()*256,a=.05+r()*.12;g.strokeStyle=r()<.5?'rgba(0,0,0,'+a+')':'rgba(255,255,255,'+a*.8+')';g.lineWidth=.6+r()*1.6;g.beginPath();g.moveTo(0,y);for(let x=0;x<=256;x+=16)g.lineTo(x,y+Math.sin(x*.03+i)*1.5);g.stroke()}
       for(let i=0;i<10;i++){const x=r()*256,y=r()*256;g.fillStyle='rgba(60,40,20,.18)';g.beginPath();g.ellipse(x,y,6+r()*6,2+r()*2,0,0,6.3);g.fill()}
@@ -5153,24 +5227,19 @@ const EYWALLX=[['F',2583.4,-6731.8,2575.4,-6735.6]];
       slat:new THREE.MeshStandardMaterial({color:0xffffff,map:grain,roughness:.72,metalness:.04,envMapIntensity:.5}),
       mesh:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:.6,envMapIntensity:.8})};
     const CDM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
-    const CELLS=[];let built=false;
+    const SETS=[];let built=false;
     // a run from (x0,z0) to (x1,z1) on base height y0, height h, colour col (THREE.Color)
     function add(k,x0,z0,x1,z1,y0,h,col){if(built||!L[k])return;const l=Math.hypot(x1-x0,z1-z0);if(l<.05||!(h>0))return;const n=Math.max(1,Math.round(l/LEN[k])),dx=(x1-x0)/l,dz=(z1-z0)/l,ry=Math.atan2(-dz,dx),s=l/n/LEN[k];
       for(let i=0;i<n;i++)L[k].push(x0+dx*l*i/n,y0,z0+dz*l*i/n,ry,s,h,col.r,col.g,col.b)}
-    function build(){if(built)return;built=true;const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),c=new THREE.Color();let tot=0;
-      for(const k in L){const A=L[k],B=new Map();for(let i=0;i<A.length;i+=9){const key=Math.floor(A[i]/96)*10000+Math.floor(A[i+2]/96);let a=B.get(key);if(!a)B.set(key,a=[]);a.push(i)}
-        for(const[,ids]of B){const im=new THREE.InstancedMesh(G[k],M[k],ids.length);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
-          ids.forEach((i,j)=>{q.setFromAxisAngle(up,A[i+3]);m4.compose(v.set(A[i],A[i+1],A[i+2]),q,sc.set(A[i+4],A[i+5],1));im.setMatrixAt(j,m4);c.setRGB(A[i+6],A[i+7],A[i+8]);im.setColorAt(j,c);
-            x0=Math.min(x0,A[i]);x1=Math.max(x1,A[i]);y0=Math.min(y0,A[i+1]);y1=Math.max(y1,A[i+1]+A[i+5]);z0=Math.min(z0,A[i+2]);z1=Math.max(z1,A[i+2])});
-          const sp=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+3);im.geometry=im.geometry;im.frustumCulled=true;
-          // InstancedMesh culls with the geometry sphere (shared by every cell): give each cell its own
-          const gg=new THREE.BufferGeometry();for(const a in G[k].attributes)gg.setAttribute(a,G[k].attributes[a]);gg.setIndex(G[k].index);gg.boundingSphere=sp;im.geometry=gg;
-          im.castShadow=!LITE;im.receiveShadow=true;im.customDepthMaterial=CDM;im.layers.set(1);im.visible=false;im.name='ey_fen3_'+k;im.userData.fk=k;im.userData.bs=sp;scene.add(im);CELLS.push(im);tot+=ids.length}
-        L[k]=null}
-      console.log('EY 3D fences: instances',tot,'cells',CELLS.length)}
-    const R={rail:LITE?110:190,slat:LITE?150:260,mesh:LITE?90:150};
-    function vis(cx,cz,far){for(const m of CELLS){const s=m.userData.bs;m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<R[m.userData.fk]}}
-    return{add,build,vis,CELLS,R,M}})();
+    const R={rail:LITE?140:220,slat:LITE?180:290,mesh:LITE?120:180};
+    // v150: packed by lodinst.js (only the fences in view, simpler boxes further away) instead of one mesh per 96 m cell
+    function build(){if(built)return;built=true;const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);let tot=0;
+      for(const k in L){const A=L[k],n=A.length/9;L[k]=null;if(!n)continue;const M4=new Float32Array(n*16),C=new Float32Array(n*3);
+        for(let j=0;j<n;j++){const i=j*9;q.setFromAxisAngle(up,A[i+3]);m4.compose(v.set(A[i],A[i+1],A[i+2]),q,sc.set(A[i+4],A[i+5],1));m4.toArray(M4,j*16);C[j*3]=A[i+6];C[j*3+1]=A[i+7];C[j*3+2]=A[i+8]}
+        const S=LODI.add({g:G[k][0],geos:G[k],mat:M[k],M:M4,C,cast:!LITE,depth:CDM,mask:2,name:'ey_fen3_'+k,slim:1,max:R[k]});SETS.push([k,S]);tot+=n}
+      console.log('EY 3D fences: instances',tot)}
+    function vis(cx,cz,far){for(const[k,S]of SETS)LODI.reach(S,far>0?R[k]:-1e9)}
+    return{add,build,vis,SETS,R,M}})();
 
   // v126: railings and slat fences are real 3D modules now (FEN3); the old alpha quad stays only as the fallback when FEN3 is off
   function panel(L,x0,z0,x1,z1,y0,h,col,uw){if(FEN3){FEN3.add(L,x0,z0,x1,z1,y0,h,col);return}const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
@@ -6408,7 +6477,10 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
     const BASE=fk=>fk==='stone'||fk==='aptS'||fk==='sch2'||fk==='com'||fk==='pub'||fk==='sch'||fk==='off'?'n_st':fk==='modw'?'n_wd':'n_pl';
     // --- window kits: one merged geometry per kind (exact sizes, no scaling) -> one InstancedMesh per kit per tile
     const KIT=[];const kitId={};
-    function kit(name,o){const L=[],w=o.w,h=o.h,t=o.t||.12,D=o.D||.17,b=(sx,sy,sz,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(sx,sy,sz),m:T_(x,y,z),c:C(c)});
+    // v150: level 1 (from ~50 m) = the same parts without the faces nobody sees, level 2 (from ~120 m) = front faces, half as many bars, no louvres
+    const boxF=(sx,sy,sz,f)=>{const g=new THREE.BoxGeometry(sx,sy,sz),P=[],N=[],A=g.attributes;for(const k of f)for(let i=k*4;i<k*4+4;i++){P.push(A.position.getX(i),A.position.getY(i),A.position.getZ(i));N.push(A.normal.getX(i),A.normal.getY(i),A.normal.getZ(i))}
+      const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));const I=[];for(let k=0;k<f.length;k++)I.push(k*4,k*4+2,k*4+1,k*4+2,k*4+3,k*4+1);r.setIndex(I);return r};
+    function kit(name,o,lv){if(!lv&&!o.raw){const id=kit(name,o,3);KIT[id].geos=[KIT[id].g,kit(name,o,1),kit(name,o,2)];return id}if(lv===3)lv=0;const L=[],w=o.w,h=o.h,t=o.t||.12,D=o.D||.17,b=(sx,sy,sz,x,y,z,c,th)=>{if(lv===2&&th===2)return;L.push({g:!lv?new THREE.BoxGeometry(sx,sy,sz):boxF(sx,sy,sz,lv===2||th===2?[4]:th?[0,1,4]:[0,1,2,4]),m:T_(x,y,z),c:C(c)})};
       if(o.raw){const id=KIT.length;KIT.push({g:merge(o.raw),o,name});kitId[name]=id;return id}
       if(o.rev&&o.trim!==0){b(t,h+2*t,D,-(w/2+t/2),0,D/2,o.rev);b(t,h+2*t,D,w/2+t/2,0,D/2,o.rev);b(w,t,D,0,h/2+t/2,D/2,o.rev);if(!o.door)b(w,t,D,0,-h/2-t/2,D/2,o.rev)}
       const f=o.fc,fd=.07;const zi=-.09;b(.06,h,fd,-(w/2-.03),0,zi,f);b(.06,h,fd,w/2-.03,0,zi,f);b(w,.06,fd,0,h/2-.03,zi,f);b(w,.06,fd,0,-h/2+.03,zi,f);
@@ -6416,11 +6488,11 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
       if(o.tr)b(w,.06,.05,0,h/2-o.tr,zi+.02,f);
       if(o.sb)b(w,.22,.1,0,h/2-.11,-.055,o.sbc||f);
       if(o.sill)b(w+.2,.055,.24,0,-h/2-.02,-.005,o.sill);
-      if(o.side){const lw=w/2+.03;for(const s of[-1,1]){const x=s*(w/2+(o.rev?t:0)+lw/2+.02);b(lw,h+.05,.045,x,0,.03,o.side);for(let k=0;k<7;k++)b(lw-.08,.025,.03,x,-h/2+.12+k*(h-.2)/6.3,.06,o.sideD||o.side)}}
-      if(o.bal){b(w+.1,.05,.05,0,-h/2+1.05,.32,'#4a4f53');for(let k=0;k<=Math.round(w/.12);k++)b(.02,1.0,.02,-w/2+k*w/Math.round(w/.12),-h/2+.52,.32,'#4a4f53')}
-      if(o.bars){const n=Math.max(4,Math.round(w/.12)),z=(o.trim===0?0:o.D||.17)+.06,bc=o.barc||'#3a3d40';for(let k=0;k<=n;k++)b(.022,h+.14,.022,-w/2+w*k/n,0,z,bc);for(const yy of[-h/2+.06,0,h/2-.06])b(w+.06,.03,.03,0,yy,z,bc);for(const sx of[-1,1])for(const yy of[-h/2+.06,h/2-.06])b(.03,.03,.09,sx*(w/2+.02),yy,z-.045,bc)}
+      if(o.side){const lw=w/2+.03;for(const s of[-1,1]){const x=s*(w/2+(o.rev?t:0)+lw/2+.02);b(lw,h+.05,.045,x,0,.03,o.side);for(let k=0;k<7;k++)b(lw-.08,.025,.03,x,-h/2+.12+k*(h-.2)/6.3,.06,o.sideD||o.side,2)}}
+      if(o.bal){b(w+.1,.05,.05,0,-h/2+1.05,.32,'#4a4f53');{const nb=Math.round(w/.12),st=lv===2?2:1;for(let k=0;k<=nb;k+=st)b(.02*st,1.0,.02,-w/2+k*w/nb,-h/2+.52,.32,'#4a4f53',1)}}
+      if(o.bars){const n=Math.max(4,Math.round(w/.12)),z=(o.trim===0?0:o.D||.17)+.06,bc=o.barc||'#3a3d40';for(let k=0,st=lv===2?2:1;k<=n;k+=st)b(.022*st,h+.14,.022,-w/2+w*k/n,0,z,bc,1);for(const yy of[-h/2+.06,0,h/2-.06])b(w+.06,.03,.03,0,yy,z,bc);for(const sx of[-1,1])for(const yy of[-h/2+.06,h/2-.06])b(.03,.03,.09,sx*(w/2+.02),yy,z-.045,bc,2)}
       if(o.arch){b(w+2*t+.1,.16,D+.04,0,h/2+t+.08,D/2,o.rev||'#e6e0d2')}
-      const id=KIT.length;KIT.push({g:merge(L),o,name});kitId[name]=id;return id}
+      if(lv)return merge(L);const id=KIT.length;KIT.push({g:merge(L),o,name});kitId[name]=id;return id}
     const WF='#f1f1ee',GF='#3b3f43',SIL='#d8d2c4',STN='#e4dccb';
     kit('house',{trim:0,w:1.3,h:1.35,fc:WF,sb:1,sill:SIL,mull:2,rev:'#f3f1ea'});
     kit('houseS',{trim:0,w:.7,h:.8,fc:WF,sill:SIL,rev:'#f3f1ea'});
@@ -6599,10 +6671,13 @@ const EYHSE={"8":[100,[[10712,47142,30,30],[10673,47578,40,25],[10487,47202,35,2
       const im=new THREE.InstancedMesh(shared,mat,list.length);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
       list.forEach((o,k)=>{fn(o);im.setMatrixAt(k,m4);if(cfn){cfn(o);im.setColorAt(k,col)}x0=Math.min(x0,o[0]);x1=Math.max(x1,o[0]);y0=Math.min(y0,o[1]);y1=Math.max(y1,o[1]);z0=Math.min(z0,o[2]);z1=Math.max(z1,o[2])});
       shared.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+30);
-      im.castShadow=!!shadow&&!LITE;if(cfn){im.customDepthMaterial=CDM;im.customDistanceMaterial=CDD;im.layers.set(1)}im.receiveShadow=true;im.visible=false;im.userData.ey3=1;scene.add(im);let a=TILEIM.get(tk);if(!a)TILEIM.set(tk,a=[]);a.push(im)};
+      im.frustumCulled=true;/* v150: three never culls instanced meshes unless told to */im.castShadow=!!shadow&&!LITE;if(cfn){im.customDepthMaterial=CDM;im.customDistanceMaterial=CDD;im.layers.set(1)}im.receiveShadow=true;im.visible=false;im.userData.ey3=1;scene.add(im);let a=TILEIM.get(tk);if(!a)TILEIM.set(tk,a=[]);a.push(im)};
     const rig=o=>{E3.set(0,o[3],0);q4.setFromEuler(E3);m4.compose(v3.set(o[0],o[1],o[2]),q4,s3.set(1,1,1))};
     const scl=(o,sx,sy,sz)=>{E3.set(0,o[3],0);q4.setFromEuler(E3);m4.compose(v3.set(o[0],o[1],o[2]),q4,s3.set(sx,sy,sz))};
-    for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;mkIM(tk,KIT[id].g,kitM,list,rig,true)}
+    // v150: one packed set per window kit for the whole town (lodinst.js), shown for the tiles that wear their 3D walls
+    {const BY=new Map();for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;let a=BY.get(id);if(!a)BY.set(id,a=[]);a.push([tk,list])}
+      for(const[id,A]of BY){let n=0;for(const q of A)n+=q[1].length;const M=new Float32Array(n*16),TK=new Int32Array(n);let j=0;for(const[tk,list]of A)for(const o of list){rig(o);m4.toArray(M,j*16);TK[j++]=tk}
+        LODI.add({g:KIT[id].g,geos:KIT[id].geos,mat:kitM,M,tk:i=>TK[i],cast:!LITE,name:'kit_'+KIT[id].name,slim:1})}}
     for(const[k,list]of GL){const tk=Math.floor(k/2);mkIM(tk,unitP,k%2?glassL:glassU,list,o=>scl(o,o[4],o[5],1),false)}
     for(const[tk,list]of SHL)mkIM(tk,unitP,shutM,list,o=>scl(o,o[4],o[5],1),false,o=>col.setHSL(.09,.08,.78+o[6]*.18));
     for(const[tk,list]of UB)mkIM(tk,unitB,ubS,list,o=>scl(o,o[4],o[5],o[6]),true,o=>col.setRGB(o[7],o[8],o[9]));
@@ -8801,17 +8876,22 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
           .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>'+(kind?'':'\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'))};
       m.customProgramCacheKey=()=>'eygnd3'+kind;return m};
     const KS=[[blades([650,900,1900][P]),0,RB],[stones([14,20,34][P]),1,RS]].map(([g,k,R])=>{const N=Math.ceil(R)*2+1,L=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-(N-1)/2,z=j-(N-1)/2;if(Math.hypot(x,z)<=R+.7)L.push([x,z])}
-      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L}});
+      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L,R:k,buf:new Float32Array(L.length*16),y:new Float32Array(L.length),sig:-1}});const FG=new THREE.Frustum(),PG=new THREE.Matrix4(),SG=new THREE.Sphere();
     const M=new THREE.Matrix4(),RT=[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]];let lx=1e9,lz=1e9;window.__GND3=KS;if(window.__EYGRU)__EYGRU.uNB.value=RB;
     return()=>{const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
       if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
-      const sx=Math.round(cx),sz=Math.round(cz);for(const k of KS)k.m.visible=true;if(Math.abs(sx-lx)<2&&Math.abs(sz-lz)<2)return;lx=sx;lz=sz;
-      for(const k of KS){for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1],a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;
-          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,(a+b+c+d)/4,q[2],0,q[3],z,0,0,0,1);k.m.setMatrixAt(i,M)}k.m.instanceMatrix.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();
+      const sx=Math.round(cx),sz=Math.round(cz);if(Math.abs(sx-lx)>=2||Math.abs(sz-lz)>=2){lx=sx;lz=sz;
+      for(const k of KS){k.sig=-1;for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1];if(mask(x,z)&3&&mask(x-.6,z-.6)&3&&mask(x+.6,z-.6)&3&&mask(x-.6,z+.6)&3&&mask(x+.6,z+.6)&3){k.y[i]=-1e9;continue}
+          const a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;k.y[i]=(a+b+c+d)/4;
+          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,k.y[i],q[2],0,q[3],z,0,0,0,1);M.toArray(k.buf,i*16)}}}
+      // v150: only the 1 m tiles in view are drawn (all of them were, also behind you and under the street)
+      PG.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FG.setFromProjectionMatrix(PG);
+      for(const k of KS){const A=k.m.instanceMatrix.array;let n=0,sg=lx*31+lz;for(let i=0;i<k.L.length;i++){if(k.y[i]<-1e8)continue;SG.center.set(lx+k.L[i][0],k.y[i],lz+k.L[i][1]);SG.radius=1.1;if(!window.__cam&&!FG.intersectsSphere(SG))continue;sg=(sg*33+i)|0;k.ix=k.ix||new Uint16Array(k.L.length);k.ix[n++]=i}
+        k.m.count=n;k.m.visible=n>0;if(sg===k.sig||!n)continue;k.sig=sg;for(let j=0;j<n;j++){const o=k.ix[j]*16;for(let e=0;e<16;e++)A[j*16+e]=k.buf[o+e]}const q=k.m.instanceMatrix;q.updateRange.offset=0;q.updateRange.count=n*16;q.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();
 
   function update(dt){try{EYGR&&EYGR();GND3&&GND3()}catch(e){}acc+=dt;if(acc<.4)return;acc=0;const cx=camera.position.x,cz=camera.position.z,cy=camera.position.y,far=cy>150&&!window.__M3DREAL?0:LITE?520:900;
     {const nd=LITE?190:340,hi=cy>260,nr=new Set();if(!hi&&N3TILE){const ks=new Set(N3TILE.keys());for(const m of NEARM)ks.add(m.userData.tk);for(const k of ks){const ix=Math.floor(k/100),iz=k-ix*100,x0=B[0]+ix*TS,z0=B[2]+iz*TS,ddx=Math.max(x0-cx,0,cx-x0-TS),ddz=Math.max(z0-cz,0,cz-z0-TS);if(Math.hypot(ddx,ddz)<nd)nr.add(k)}}
-      for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
+      LODI.tiles(nr);for(const m of NEARM)m.visible=nr.has(m.userData.tk);for(const m of FARM)m.visible=!nr.has(m.userData.tk);if(N3TILE)for(const[k,a]of N3TILE){const v=nr.has(k);for(const o of a)o.visible=v}
       try{if(N3.m_night)for(const q of N3.m_night)q[0][q[1]]=q[2]+(q[3]-q[2])*nightF;ROOMU.n.value=nightF;N3.glassL.userData.uLit.value=Math.min(1,nightF*1.25);if(N3.k_glass)N3.k_glass.emissiveIntensity=.04+nightF*1.2;if(N3.k_dl)N3.k_dl.emissiveIntensity=.4+nightF*2.5;if(N3.w_led)N3.w_led.emissiveIntensity=.15+nightF*3;if(N3.bs_lit)N3.bs_lit.emissiveIntensity=.35+nightF*1.4;if(N3.k_shop)N3.k_shop.emissiveIntensity=.12+nightF*.85;if(N3.k_bulb)N3.k_bulb.emissiveIntensity=.2+nightF*3.2;if(N3.k_ban)for(const q of N3.k_ban)q.emissiveIntensity=.1+nightF*.5;if(N3.k_sign)N3.k_sign.emissiveIntensity=.3+nightF*1.1;if(N3.s_sign)N3.s_sign.emissiveIntensity=.3+nightF*1.3;if(N3.eyplate)for(const m of N3.eyplate)m.emissiveIntensity=.15+nightF*.9}catch(e){}}
     for(const m of DET){const s=m.userData.bs||m.geometry.boundingSphere;if(!s){m.geometry.computeBoundingSphere();continue}/* v123: chunks.js swaps big batches (>30k verts) for an empty geometry + chunk children, so keep the original sphere (those batches used to vanish) */m.visible=far>0&&Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<far}
     try{FEN3.vis(cx,cz,far)}catch(e){}
@@ -8845,13 +8925,13 @@ const BUSH3=(()=>{
     const n=.62*vn(dx*1.9+3,dy*1.9+7,dz*1.9+1)+.38*vn(dx*4.3+9,dy*4.3+2,dz*4.3+5);
     const r=.78+.42*n;let x=dx*RX*r,y=dy*RY*r,z=dz*RX*r;if(y<-.25)y=-.25+(y+.25)*2.2;return[x,y+CY,z,n]};
   // ---- body
-  const mkBody=(PK)=>{const g0=new THREE.IcosahedronGeometry(1,IOS||LITE?2:3),p0=g0.attributes.position,M=new Map(),P=[],I=[];
+  const mkBody=(PK,DT)=>{const g0=new THREE.IcosahedronGeometry(1,DT||(IOS||LITE?2:3)),p0=g0.attributes.position,M=new Map(),P=[],I=[];
     for(let i=0;i<p0.count;i++){const x=p0.getX(i),y=p0.getY(i),z=p0.getZ(i),k=Math.round(x*1e4)+','+Math.round(y*1e4)+','+Math.round(z*1e4);let j=M.get(k);if(j===undefined){j=P.length/3;M.set(k,j);P.push(x,y,z)}I.push(j)}
     const N=P.length/3,col=new Float32Array(N*3),pos=new Float32Array(N*3),pk=new Float32Array(N);
     for(let i=0;i<N;i++){const q=shape(P[i*3],P[i*3+1],P[i*3+2]);pos[i*3]=q[0];pos[i*3+1]=q[1];pos[i*3+2]=q[2];
       const up=Math.max(0,Math.min(1,(q[1]-CY+.45)/1.0)),ao=(.38+.62*up)*(.75+.35*q[3]);col[i*3]=ao;col[i*3+1]=ao;col[i*3+2]=ao;if(PK){const v=vn(q[0]*3.1+5,q[1]*3.1+1,q[2]*3.1+8);pk[i]=Math.max(0,Math.min(1,(v-.42)*3+up*.6))}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('pk',new THREE.BufferAttribute(pk,1));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g};
-  const body=mkBody(0),bodyP=mkBody(1);
+  const body=mkBody(0),bodyP=mkBody(1);if(!window.__ULTRA){body.__lods=[mkBody(0,IOS||LITE?1:2),mkBody(0,1)];bodyP.__lods=[mkBody(1,IOS||LITE?1:2),mkBody(1,1)]}// v150: rounder near, 80 triangles from ~120 m
   const leafT=NAT.bushMat.map;
   const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.2,color:new THREE.Color(1,1,1)});
   bodyMat.customProgramCacheKey=()=>'bush3body';
@@ -16017,15 +16097,16 @@ const barOffB=new THREE.MeshStandardMaterial({color:C('#141c3a'),roughness:.05,m
 /* --- live reflections: a cube map of the city around you, refreshed every second --- */
 const CENV={rt:null,cam:null,pm:null,tex:null,prev:null,t:.5,ok:true};
 const XENV=[];function carEnvMats(){const l=[CM.trim,CM.chrome,CM.glass,CM.lens,CM.rim,CM.headOff,CM.drlOff,CM.tire,tailOff,barOff,barOffB,...XENV];for(const k in bodyMats)l.push(bodyMats[k]);return l}
+let ENVH=null,envN=0;function envHide(){if(!ENVH||++envN>90){envN=0;ENVH=scene.children.filter(o=>o.isInstancedMesh&&(/^ey_(gnd3|lawn|fen3)/.test(o.name)||o.userData.ey3==='s'))}const r=[];for(const o of ENVH)if(o.visible){o.visible=false;r.push(o)}return r}
 function carEnvFrame(dt){
   // v131: the six cube faces are drawn one per frame (then one PMREM), instead of six full scene renders in a single frame every 0.5 s (a hitch twice a second)
-  if(!CENV.ok||game.mode==='menu')return;if(CENV.f==null)CENV.f=-1;if(CENV.f<0){CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:.5;CENV.f=0}
+  if(!CENV.ok||game.mode==='menu')return;if(CENV.f==null)CENV.f=-1;if(CENV.f<0){CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:window.__LITE&&!player.car&&!player.veh?1.2:.5;/* v150: standing still in the same light = the same reflection */const L=CENV.at,fx=focus.x,fz=focus.z;if(L&&Math.hypot(fx-L[0],fz-L[1])<.8&&Math.abs(focus.y-L[2])<.8&&Math.abs(game.hour-L[3])<.12)return;CENV.at=[fx,fz,focus.y,game.hour];CENV.f=0}
   try{
     if(!CENV.cam){CENV.rt=new THREE.WebGLCubeRenderTarget(window.__LITE?128:256,{format:THREE.RGBAFormat,type:window.__LITE?THREE.UnsignedByteType:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});CENV.cam=new THREE.CubeCamera(.5,700,CENV.rt);CENV.pm=new THREE.PMREMGenerator(renderer);scene.add(CENV.cam)}
     const pc=player.car,pv=player.veh;
     if(CENV.f<6){if(CENV.f===0){CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);CENV.cam.updateMatrixWorld(true)}
       if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
-      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);renderer.render(scene,CENV.cam.children[CENV.f]);renderer.setRenderTarget(prev);
+      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true}renderer.setRenderTarget(prev);
       renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true;CENV.f++;return}
     CENV.f=-1;const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
     for(const m of carEnvMats()){m.envMap=CENV.tex;if(first)m.needsUpdate=true}
@@ -17596,7 +17677,7 @@ const M3D=(function(){
     camera.position.set(T.x+Math.sin(T.yaw)*cp*T.d,g+Math.sin(T.pit)*T.d,T.z+Math.cos(T.yaw)*cp*T.d);camera.up.set(0,1,0);camera.lookAt(T.x,g,T.z);
     camera.fov=45;camera.near=Math.max(.5,T.d*.01);camera.far=Math.max(sav.far,T.d*5+600);camera.aspect=renderer.domElement.width/renderer.domElement.height;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     sky.position.copy(camera.position);try{updateSky(game.hour,T.x,T.z)}catch(e){}
-    try{FAC3.update(0)}catch(e){}try{WCCULL()}catch(e){}try{EYC.update(.5)}catch(e){}try{NAT.frame(0)}catch(e){}try{if(window.__BUSH3)__BUSH3.frame()}catch(e){}
+    try{FAC3.update(0)}catch(e){}try{WCCULL()}catch(e){}try{EYC.update(.5);LODI.frame()}catch(e){}try{NAT.frame(0)}catch(e){}try{if(window.__BUSH3)__BUSH3.frame()}catch(e){}
     renderFrame();if(!badge){badge=document.createElement('div');badge.textContent='👁️ תצוגה אמיתית של העולם';badge.style.cssText='position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:3;font:700 14px system-ui,sans-serif;padding:7px 12px;border-radius:10px;background:rgba(26,115,232,.92);color:#fff;pointer-events:none';$('mapwrap').appendChild(badge)}
     badge.style.display='block';labels(camera,g)}
   let lastG=-1;
@@ -19680,16 +19761,19 @@ const setCut=(cx,cz,a,hw,hd,y0,y1)=>{CUTA[0]=cx;CUTA[1]=cz;CUTA[2]=Math.cos(a);C
 const cutOff=()=>{CUTA[4]=0};
 // tag the static Even Yehuda materials (anything not hanging off a skeleton); my own materials are never tagged
 const MINE=new Set(),M4=new THREE.Matrix4(),SPH=new THREE.Sphere();
-function tagAll(H){let n=0;const hr=H?Math.max(H.RW,H.RD)+4:0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.inp)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+let TAGQ=[],tagN=0,preB=-1;const tagOne=m=>{if(m.defines&&m.defines.WCCUT!==undefined)return;m.defines=Object.assign({},m.defines||{},{WCCUT:''});m.needsUpdate=true};
+// v150: later=1 only queues the materials; one is recompiled every few frames (all at once froze the game for up to 0.8 s)
+function tagStep(all){while(TAGQ.length){tagOne(TAGQ.shift());if(!all)return}}
+function tagAll(H,later){let n=0;const qs=new Set(TAGQ);const hr=H?Math.max(H.RW,H.RD)+4:0;scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.inp)return;const ms=Array.isArray(o.material)?o.material:[o.material];
     if(!ms.some(m=>m&&!MINE.has(m)&&!(m.defines&&m.defines.WCCUT!==undefined)&&!m.isShaderMaterial&&(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial)))return;
     for(let p=o.parent;p;p=p.parent)if(p.isBone||p.isSkinnedMesh||p.userData.inp)return;
-    let x,z;if(o.isInstancedMesh){if(!o.count)return;o.getMatrixAt(0,M4);M4.premultiply(o.matrixWorld);x=M4.elements[12];z=M4.elements[14]}
+    let x,z;if(o.userData.lodi){x=H?H.Ox:1000;z=H?H.Oz:-5000}else if(o.isInstancedMesh){if(!o.count)return;o.getMatrixAt(0,M4);M4.premultiply(o.matrixWorld);x=M4.elements[12];z=M4.elements[14]}
     else{const g=o.geometry;if(!g)return;if(!g.boundingSphere){const pa=g.attributes&&g.attributes.position;if(!pa||!pa.array)return;g.computeBoundingSphere()}SPH.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);x=SPH.center.x;z=SPH.center.z}
     if(!(x>150&&x<3650&&z>-8750&&z<-2350))return;
     // only what can overlap this building (fewer shader recompiles = smaller memory spike on phones)
-    if(H){if(o.isInstancedMesh){if(Math.hypot(x-H.Ox,z-H.Oz)>420)return}else if(Math.hypot(x-H.Ox,z-H.Oz)>SPH.radius+hr)return}
+    if(H&&!o.userData.lodi){if(o.isInstancedMesh){if(Math.hypot(x-H.Ox,z-H.Oz)>420)return}else if(Math.hypot(x-H.Ox,z-H.Oz)>SPH.radius+hr)return}
     for(const m of ms){if(!m||MINE.has(m)||m.isShaderMaterial||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))continue;if(m.defines&&m.defines.WCCUT!==undefined)continue;
-      m.defines=Object.assign({},m.defines||{},{WCCUT:''});m.needsUpdate=true;n++}});return n}
+      if(later){if(!qs.has(m)){qs.add(m);TAGQ.push(m)}}else tagOne(m);n++}});if(!later)TAGQ=[];return n}
 // ---- 2. materials and textures of the interiors
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 const RR=(s=>()=>(s=s*16807%2147483647)/2147483647)(4242);
@@ -20061,10 +20145,12 @@ function shopsByB(){SHB=new Map();const L_=typeof LIVE!=='undefined'?LIVE:INT.LI
 function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)return;
   if(!SHB&&game.mode==='play')try{shopsByB()}catch(e){SHB=new Map();console.error('INP shops',e)}
   if(INTON){if(cur)drop();return}
-  if(chkT<=0){chkT=.3;let bd=16,bD=null;const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE();for(const D of L_){if(!D.inp)continue;const d=Math.abs(h.x-D.fx)+Math.abs(h.z-D.fz);if(d<bd){bd=d;bD=D}}
+  if(TAGQ.length&&++tagN%3===0)tagStep(inside);
+  if(chkT<=0){chkT=.3;let bd=16,bD=null,pd=46,pD=null;const fast=player.car&&Math.abs(player.car.vf||0)>5||player.veh;const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE();for(const D of L_){if(!D.inp)continue;const d=Math.abs(h.x-D.fx)+Math.abs(h.z-D.fz);if(d<bd){bd=d;bD=D}if(d<pd){pd=d;pD=D}}
+    if(pD&&!fast&&!cur&&pD.bi!==preB&&!TAGQ.length){preB=pD.bi;const b=__EYC.BL[pD.bi];if(b&&b.P)tagAll({Ox:b.cx,Oz:b.cz,RW:16,RD:16},1)}
     const inside=cur&&(()=>{const[u,v]=cur.toL(h.x,h.z);return cur.ins(u,v,0)||Math.abs(h.y-cur.fy(0))>1.5&&cur.ins(u,v)})();
     if(cur&&!inside&&(!bD||bD.bi!==cur.b.i)&&(bD||Math.min(...cur.doors.map(d=>Math.abs(h.x-d.x)+Math.abs(h.z-d.z)))>26))drop();
-    if(!cur&&bD){const b=__EYC.BL[bD.bi];if(b&&b.P){try{cur=build(bD,b);tagAll(cur);for(const o of cur.own)o.off=1;window.__INP_last=cur.ms}catch(e){window.__INPERR=bD.bi+':'+e.message;if(e.message!=='nocore'&&e.message!=='noshop')console.error('INP build',e);if(bD.shops)for(const q of bD.shops)q.inp=0;bD.inp=0;cur=null}}}}
+    if(!cur&&bD&&!fast){const b=__EYC.BL[bD.bi];if(b&&b.P){try{cur=build(bD,b);tagAll(cur,1);for(const o of cur.own)o.off=1;window.__INP_last=cur.ms}catch(e){window.__INPERR=bD.bi+':'+e.message;if(e.message!=='nocore'&&e.message!=='noshop')console.error('INP build',e);if(bD.shops)for(const q of bD.shops)q.inp=0;bD.inp=0;cur=null}}}}
   if(!cur)return;const H=cur;
   // doors: the hinged one opens by itself when you are close (E toggles it), sliding glass doors open as you walk up
   let dr=H.doors[0],dd=1e9;for(const d of H.doors){const q=Math.hypot(h.x-d.x,h.z-d.z);if(q<dd){dd=q;dr=d}
@@ -20074,7 +20160,7 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   const[pu,pv]=H.toL(h.x,h.z),pin=H.ins(pu,pv)||dd<.7;const cam=camera.position,[cu_,cv_]=H.toL(cam.x,cam.z),cin=H.ins(cu_,cv_,0)&&cam.y>H.fy(0)-.5&&cam.y<H.top+.2;
   inside=H.ins(pu,pv)&&!player.car&&!player.veh;
   if(pin&&!player.car&&!player.veh){if(!FPON){FPON=true;fpAuto=true}}else if(fpAuto){FPON=false;fpAuto=false}
-  window.__INPIN=cin?1:0;
+  window.__INPIN=cin?1:0;if(cin&&TAGQ.length)tagStep(1);
   if(cin)setCut(H.Ox,H.Oz,H.ang,H.RW+.45,H.RD+.45,H.fy(0)+.01,H.top-.04);else setCut(dr.x,dr.z,dr.ang,dr.hw,.42,H.fy(0)+.005,H.fy(0)+dr.hh);
   // lights in the rooms of the floor you are on
   if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;ROOMS.ensure(H,H._nx);H._nx=undefined}}
@@ -20653,27 +20739,22 @@ window.__CHUNKS=[];{const CS=window.__LITE?200:120;
       const g=new THREE.BufferGeometry();for(const k in A){const S=A[k],n=S.itemSize,src=S.array,arr=new src.constructor(order.length*n);for(let i=0;i<order.length;i++){const o2=order[i]*n;for(let j=0;j<n;j++)arr[i*n+j]=src[o2+j]}g.setAttribute(k,new THREE.BufferAttribute(arr,n,S.normalized))}
       g.setIndex(new THREE.BufferAttribute(order.length>65535?ni:new Uint16Array(ni),1));g.computeBoundingSphere();
       const m=new THREE.Mesh(g,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.frustumCulled=o.frustumCulled;
-      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();o.add(m);__CHUNKS.push(m)}
+      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();m._cs=o.position.lengthSq()===0&&o.quaternion.w===1&&o.scale.x===1&&o.parent===scene;o.add(m);__CHUNKS.push(m)}
     o.geometry=new THREE.BufferGeometry();G.dispose()}}
-/* the instanced street props (palms, lamps, bins, umbrellas, solar heaters…) were one InstancedMesh each for the whole map, so every
-   instance was drawn every frame (and again into the shadow map). Re-pack them into 100 m cells; WCCULL hides cells that are off-screen
-   and far from the player (and, on phones, everything beyond a draw distance). */
-window.__ICH=[];{const CS=window.__LITE?260:160,M=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),col=new THREE.Color();
-  for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&o.count>48&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
-    const n=o.count,cells=new Map();if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const gr=o.geometry.boundingSphere.radius+o.geometry.boundingSphere.center.length();
-    for(let i=0;i<n;i++){o.getMatrixAt(i,M);p.setFromMatrixPosition(M);if(p.y<-50)continue;const k=Math.floor(p.x/CS)*100003+Math.floor(p.z/CS);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(i)}
-    for(const L of cells.values()){const c=new THREE.InstancedMesh(o.geometry,o.material,L.length);const ctr=new THREE.Vector3();let r=0;
-      L.forEach((i,j)=>{o.getMatrixAt(i,M);c.setMatrixAt(j,M);M.decompose(p,q,s);ctr.add(p);if(o.instanceColor){o.getColorAt(i,col);c.setColorAt(j,col)}});ctr.multiplyScalar(1/L.length);
-      L.forEach(i=>{o.getMatrixAt(i,M);M.decompose(p,q,s);r=Math.max(r,p.distanceTo(ctr)+gr*Math.max(s.x,s.y,s.z))});
-      c.castShadow=o.castShadow&&!window.__LITE;c.receiveShadow=o.receiveShadow;c.frustumCulled=false;c.renderOrder=o.renderOrder;if(o.customDepthMaterial)c.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)c.customDistanceMaterial=o.customDistanceMaterial;
-      c.userData.sph=new THREE.Sphere(ctr,r);c.matrixAutoUpdate=false;scene.add(c);__ICH.push(c)}
-    o.visible=false;o.count=0}}
-const WCCULL=(()=>{const F=new THREE.Frustum(),PM=new THREE.Matrix4(),S=new THREE.Sphere();const LITE=!!window.__LITE;
+/* the instanced street props (palms, lamps, bins, umbrellas, solar heaters...) were one InstancedMesh each for the whole map. v150: lodinst.js packs only the
+   ones in view, with simpler shapes further away (before: up to 4000 meshes of 160 m cells, always at full detail). */
+{for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&o.count>48&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
+    const n=o.count;let col=null;if(o.instanceColor){const a=o.instanceColor.array;for(let i=0;i<n*3;i++)if(a[i]!==1){col=a.slice(0,n*3);break}}
+    LODI.add({g:o.geometry,mat:o.material,M:o.instanceMatrix.array.subarray(0,n*16),C:col,cast:o.castShadow&&!window.__LITE,receive:o.receiveShadow,depth:o.customDepthMaterial,dist:o.customDistanceMaterial,order:o.renderOrder,mask:o.layers.mask,name:o.name});
+    o.visible=false;o.count=0;o.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(16),16);if(o.instanceColor)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1),3);scene.remove(o)}
+  // the cypresses (core + sprigs share one matrix buffer)
+  {const a=scene.children.find(o=>o.name==='ey_cypress'),b=scene.children.find(o=>o.name==='ey_cypress2');if(a&&a.count){const n=a.count,M=a.instanceMatrix.array.slice(0,n*16),kp=q=>{const c=q.instanceColor&&q.instanceColor.array;return c&&c.some(v=>v!==1)?c.slice(0,n*3):null};
+    for(const q of[a,b])if(q){const S=LODI.add({g:q.geometry,mat:q.material,M:M.slice(),C:kp(q),cast:q.castShadow,receive:q.receiveShadow,depth:q.customDepthMaterial,mask:q.layers.mask,name:q.name});q.visible=false;scene.remove(q)}}}
+  MPARTS=null}
+const WCCULL=(()=>{const LITE=!!window.__LITE;
   for(const m of __CHUNKS){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()}
-  return function(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
-    const cx=camera.position.x,cz=camera.position.z,fx=focus.x,fz=focus.z,high=camera.position.y>80,far=LITE&&!high?620:1e9,propFar=LITE?(high?900:330):(high?2500:900);
-    for(const c of __ICH){const sp=c.userData.sph,d=Math.hypot(sp.center.x-cx,sp.center.z-cz)-sp.radius;
-      if(d>propFar){c.visible=false;continue}const df=Math.hypot(sp.center.x-fx,sp.center.z-fz)-sp.radius;S.copy(sp);S.radius+=10;c.visible=df<90||F.intersectsSphere(S)}
+  return function(){
+    if(!LITE)return;const cx=camera.position.x,cz=camera.position.z,high=camera.position.y>80,far=!high?620:1e9;
     if(LITE)for(const m of __CHUNKS){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<far}}})();
 /* phones: shrink every big texture (facade atlases, ground maps, avatar skins) to at most 512 px — the GPU and RAM copies of the
    2048 px canvases alone were several hundred MB, which is what made phones kill the page. Images loaded later go through wcShrink too. */
@@ -20966,7 +21047,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 149 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 150 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -21319,7 +21400,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · רהיטים: Poly Haven (CC0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 149';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 150';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -21718,4 +21799,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 149 · אנשים חדשים: פנים ועור אמיתיים, עיניים רטובות, שיער וזקן, בגדי רחוב ישראליים, נעליים, תיקים, כובעים ומשקפי שמש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 150 · אנשים חדשים: פנים ועור אמיתיים, עיניים רטובות, שיער וזקן, בגדי רחוב ישראליים, נעליים, תיקים, כובעים ומשקפי שמש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

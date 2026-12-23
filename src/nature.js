@@ -122,6 +122,7 @@ const FR=new THREE.Frustum(),PM_=new THREE.Matrix4(),SP=new THREE.Sphere();
 let nearTrees=[];
 // send only the instances in use to the GPU, not the whole buffer
 function wcUp(m,n){const a=m.instanceMatrix||m,k=(n===undefined?m.count:n)*a.itemSize;if(!k)return;a.updateRange.offset=0;a.updateRange.count=k;a.needsUpdate=true}
+let TCN=-1,TCA=[];const TCL=new Map();
 function treesFrame(){
   if(!TV.length)return;
   PM_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM_);
@@ -130,7 +131,11 @@ function treesFrame(){
   TIMP.begin();const TI=TIMP.on;
   nearTrees.length=0;
   const FARD=window.__LITE?TI?520:300:TI?900:560,FAR2=FARD*FARD;
-  for(const t of TR_){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
+  // v150: only the 96 m cells within reach are looked at (it was all 34,000 trees every frame)
+  if(TCN!==TR_.length){TCN=TR_.length;TCL.clear();for(const t of TR_){t.d=1e3;const k=Math.floor(t.x/96)*100003+Math.floor(t.z/96);let a=TCL.get(k);if(!a)TCL.set(k,a=[]);a.push(t)}}
+  const TC0=TCA;TCA=[];for(let i=Math.floor((cx-FARD)/96),i1=Math.floor((cx+FARD)/96);i<=i1;i++)for(let j=Math.floor((cz-FARD)/96),j1=Math.floor((cz+FARD)/96);j<=j1;j++){const a=TCL.get(i*100003+j);if(a)TCA.push(a)}
+  for(const a of TC0)if(!TCA.includes(a))for(const t of a){t.d=1e3;t.seed=0}
+  for(const a of TCA)for(const t of a){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
     if(d>62&&!window.__cam&&!FR.intersectsSphere(SP)){TIMP.cast(t);continue}
     const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];

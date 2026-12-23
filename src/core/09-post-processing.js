@@ -28,10 +28,11 @@ function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window
 /*@include src/beams.js*/
 const _gv=new THREE.Vector3(),_gv2=new THREE.Vector3(),_vp=new THREE.Matrix4(),_pvp=new THREE.Matrix4();let _pvpOk=false;function renderFrame(){
   UT.value=game.time;/*@if test*/if(window.__cam){const q=window.__cam(THREE);camera.position.copy(q[0]);camera.near=.05;camera.fov=q[2]||50;camera.updateProjectionMatrix();camera.lookAt(q[1]);camera.updateMatrixWorld()}/*@endif*/
+  LODI.frame();
   if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
   const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
-  if(AO&&AO.on&&!INTON&&!window.__INPIN){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k}else P.comp.uniforms.aoK.value=0;
-  renderer.setRenderTarget(P.rt);renderer.render(scene,camera);
+  if(AO&&AO.on&&!INTON&&!window.__INPIN){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k;scene.autoUpdate=false/* the AO pass has just updated every position */}else P.comp.uniforms.aoK.value=0;
+  renderer.setRenderTarget(P.rt);try{renderer.render(scene,camera)}finally{scene.autoUpdate=true}
   P.bright.uniforms.t.value=P.rt.texture;pass(P.bright,P.b1);
   for(let k=0;k<3;k++){const s=1+k*1.1;P.blur.uniforms.t.value=P.b1.texture;P.blur.uniforms.p.value.set(P.px.x*s,0);pass(P.blur,P.b2);P.blur.uniforms.t.value=P.b2.texture;P.blur.uniforms.p.value.set(0,P.px.y*s);pass(P.blur,P.b1)}
   BEAM.render(P,pass);

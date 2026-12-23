@@ -33,10 +33,15 @@
           .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>'+(kind?'':'\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);'))};
       m.customProgramCacheKey=()=>'eygnd3'+kind;return m};
     const KS=[[blades([650,900,1900][P]),0,RB],[stones([14,20,34][P]),1,RS]].map(([g,k,R])=>{const N=Math.ceil(R)*2+1,L=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-(N-1)/2,z=j-(N-1)/2;if(Math.hypot(x,z)<=R+.7)L.push([x,z])}
-      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L}});
+      const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L,R:k,buf:new Float32Array(L.length*16),y:new Float32Array(L.length),sig:-1}});const FG=new THREE.Frustum(),PG=new THREE.Matrix4(),SG=new THREE.Sphere();
     const M=new THREE.Matrix4(),RT=[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]];let lx=1e9,lz=1e9;window.__GND3=KS;if(window.__EYGRU)__EYGRU.uNB.value=RB;
     return()=>{const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
       if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
-      const sx=Math.round(cx),sz=Math.round(cz);for(const k of KS)k.m.visible=true;if(Math.abs(sx-lx)<2&&Math.abs(sz-lz)<2)return;lx=sx;lz=sz;
-      for(const k of KS){for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1],a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;
-          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,(a+b+c+d)/4,q[2],0,q[3],z,0,0,0,1);k.m.setMatrixAt(i,M)}k.m.instanceMatrix.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();
+      const sx=Math.round(cx),sz=Math.round(cz);if(Math.abs(sx-lx)>=2||Math.abs(sz-lz)>=2){lx=sx;lz=sz;
+      for(const k of KS){k.sig=-1;for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1];if(mask(x,z)&3&&mask(x-.6,z-.6)&3&&mask(x+.6,z-.6)&3&&mask(x-.6,z+.6)&3&&mask(x+.6,z+.6)&3){k.y[i]=-1e9;continue}
+          const a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;k.y[i]=(a+b+c+d)/4;
+          M.set(q[0],0,q[1],x,q[0]*gx+q[2]*gz,1,q[1]*gx+q[3]*gz,k.y[i],q[2],0,q[3],z,0,0,0,1);M.toArray(k.buf,i*16)}}}
+      // v150: only the 1 m tiles in view are drawn (all of them were, also behind you and under the street)
+      PG.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FG.setFromProjectionMatrix(PG);
+      for(const k of KS){const A=k.m.instanceMatrix.array;let n=0,sg=lx*31+lz;for(let i=0;i<k.L.length;i++){if(k.y[i]<-1e8)continue;SG.center.set(lx+k.L[i][0],k.y[i],lz+k.L[i][1]);SG.radius=1.1;if(!window.__cam&&!FG.intersectsSphere(SG))continue;sg=(sg*33+i)|0;k.ix=k.ix||new Uint16Array(k.L.length);k.ix[n++]=i}
+        k.m.count=n;k.m.visible=n>0;if(sg===k.sig||!n)continue;k.sig=sg;for(let j=0;j<n;j++){const o=k.ix[j]*16;for(let e=0;e<16;e++)A[j*16+e]=k.buf[o+e]}const q=k.m.instanceMatrix;q.updateRange.offset=0;q.updateRange.count=n*16;q.needsUpdate=true}}}catch(e){console.error('gnd3',e);return null}})();

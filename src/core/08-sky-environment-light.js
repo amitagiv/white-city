@@ -3,6 +3,7 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.Directi
 sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:window.__LITE||window.__MOB?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 scene.add(hemi,sun,sun.target);
 /*@include src/csm.js*/
+/*@include src/lodinst.js*/
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72},uC0:{value:null},uC1:{value:null},uCk:{value:1},uCo:{value:0},uCy:{value:0},uCp0:{value:new THREE.Vector3()},uCp1:{value:new THREE.Vector3()}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,20),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,

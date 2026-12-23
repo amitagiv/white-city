@@ -17,6 +17,7 @@ class Batch{
   box(x,y,z,w,h,d,col,bottom){this.sides(x,y,z,w,h,d,col);this.top(x,y+h,z,w,d,col);if(bottom)this.quad([x,y,z],[w/2,0,0],[0,0,d/2],[0,-1,0],[0,0,1,1],col)}
   geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);if(window.__LITE&&this.p.length>30000){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}return g}
 }
+let MPARTS=new WeakMap();// v150: geometry -> its parts, for the simpler levels of instanced props (lodinst.js); dropped after chunks.js
 function merge(list){ // [{g,m,c}]
   const P_=[],N_=[],C_=[],I_=[];const v=new THREE.Vector3(),nm=new THREE.Matrix3();
   for(const it of list){
@@ -24,7 +25,7 @@ function merge(list){ // [{g,m,c}]
     for(let k=0;k<pa.count;k++){v.fromBufferAttribute(pa,k).applyMatrix4(m);P_.push(v.x,v.y,v.z);v.fromBufferAttribute(na,k).applyMatrix3(nm).normalize();N_.push(v.x,v.y,v.z);C_.push(c.r,c.g,c.b)}
     if(g.index)for(let k=0;k<g.index.count;k++)I_.push(b+g.index.getX(k));else for(let k=0;k<pa.count;k++)I_.push(b+k);
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);return g;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.setIndex(I_);if(MPARTS&&list.length<=160)MPARTS.set(g,list);return g;
 }
 const T_=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z);
 const TR=(x,y,z,rx,ry,rz,sx,sy,sz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(sx||1,sy||1,sz||1));

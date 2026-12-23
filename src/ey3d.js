@@ -40,7 +40,10 @@
     const BASE=fk=>fk==='stone'||fk==='aptS'||fk==='sch2'||fk==='com'||fk==='pub'||fk==='sch'||fk==='off'?'n_st':fk==='modw'?'n_wd':'n_pl';
     // --- window kits: one merged geometry per kind (exact sizes, no scaling) -> one InstancedMesh per kit per tile
     const KIT=[];const kitId={};
-    function kit(name,o){const L=[],w=o.w,h=o.h,t=o.t||.12,D=o.D||.17,b=(sx,sy,sz,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(sx,sy,sz),m:T_(x,y,z),c:C(c)});
+    // v150: level 1 (from ~50 m) = the same parts without the faces nobody sees, level 2 (from ~120 m) = front faces, half as many bars, no louvres
+    const boxF=(sx,sy,sz,f)=>{const g=new THREE.BoxGeometry(sx,sy,sz),P=[],N=[],A=g.attributes;for(const k of f)for(let i=k*4;i<k*4+4;i++){P.push(A.position.getX(i),A.position.getY(i),A.position.getZ(i));N.push(A.normal.getX(i),A.normal.getY(i),A.normal.getZ(i))}
+      const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));const I=[];for(let k=0;k<f.length;k++)I.push(k*4,k*4+2,k*4+1,k*4+2,k*4+3,k*4+1);r.setIndex(I);return r};
+    function kit(name,o,lv){if(!lv&&!o.raw){const id=kit(name,o,3);KIT[id].geos=[KIT[id].g,kit(name,o,1),kit(name,o,2)];return id}if(lv===3)lv=0;const L=[],w=o.w,h=o.h,t=o.t||.12,D=o.D||.17,b=(sx,sy,sz,x,y,z,c,th)=>{if(lv===2&&th===2)return;L.push({g:!lv?new THREE.BoxGeometry(sx,sy,sz):boxF(sx,sy,sz,lv===2||th===2?[4]:th?[0,1,4]:[0,1,2,4]),m:T_(x,y,z),c:C(c)})};
       if(o.raw){const id=KIT.length;KIT.push({g:merge(o.raw),o,name});kitId[name]=id;return id}
       if(o.rev&&o.trim!==0){b(t,h+2*t,D,-(w/2+t/2),0,D/2,o.rev);b(t,h+2*t,D,w/2+t/2,0,D/2,o.rev);b(w,t,D,0,h/2+t/2,D/2,o.rev);if(!o.door)b(w,t,D,0,-h/2-t/2,D/2,o.rev)}
       const f=o.fc,fd=.07;const zi=-.09;b(.06,h,fd,-(w/2-.03),0,zi,f);b(.06,h,fd,w/2-.03,0,zi,f);b(w,.06,fd,0,h/2-.03,zi,f);b(w,.06,fd,0,-h/2+.03,zi,f);
@@ -48,11 +51,11 @@
       if(o.tr)b(w,.06,.05,0,h/2-o.tr,zi+.02,f);
       if(o.sb)b(w,.22,.1,0,h/2-.11,-.055,o.sbc||f);
       if(o.sill)b(w+.2,.055,.24,0,-h/2-.02,-.005,o.sill);
-      if(o.side){const lw=w/2+.03;for(const s of[-1,1]){const x=s*(w/2+(o.rev?t:0)+lw/2+.02);b(lw,h+.05,.045,x,0,.03,o.side);for(let k=0;k<7;k++)b(lw-.08,.025,.03,x,-h/2+.12+k*(h-.2)/6.3,.06,o.sideD||o.side)}}
-      if(o.bal){b(w+.1,.05,.05,0,-h/2+1.05,.32,'#4a4f53');for(let k=0;k<=Math.round(w/.12);k++)b(.02,1.0,.02,-w/2+k*w/Math.round(w/.12),-h/2+.52,.32,'#4a4f53')}
-      if(o.bars){const n=Math.max(4,Math.round(w/.12)),z=(o.trim===0?0:o.D||.17)+.06,bc=o.barc||'#3a3d40';for(let k=0;k<=n;k++)b(.022,h+.14,.022,-w/2+w*k/n,0,z,bc);for(const yy of[-h/2+.06,0,h/2-.06])b(w+.06,.03,.03,0,yy,z,bc);for(const sx of[-1,1])for(const yy of[-h/2+.06,h/2-.06])b(.03,.03,.09,sx*(w/2+.02),yy,z-.045,bc)}
+      if(o.side){const lw=w/2+.03;for(const s of[-1,1]){const x=s*(w/2+(o.rev?t:0)+lw/2+.02);b(lw,h+.05,.045,x,0,.03,o.side);for(let k=0;k<7;k++)b(lw-.08,.025,.03,x,-h/2+.12+k*(h-.2)/6.3,.06,o.sideD||o.side,2)}}
+      if(o.bal){b(w+.1,.05,.05,0,-h/2+1.05,.32,'#4a4f53');{const nb=Math.round(w/.12),st=lv===2?2:1;for(let k=0;k<=nb;k+=st)b(.02*st,1.0,.02,-w/2+k*w/nb,-h/2+.52,.32,'#4a4f53',1)}}
+      if(o.bars){const n=Math.max(4,Math.round(w/.12)),z=(o.trim===0?0:o.D||.17)+.06,bc=o.barc||'#3a3d40';for(let k=0,st=lv===2?2:1;k<=n;k+=st)b(.022*st,h+.14,.022,-w/2+w*k/n,0,z,bc,1);for(const yy of[-h/2+.06,0,h/2-.06])b(w+.06,.03,.03,0,yy,z,bc);for(const sx of[-1,1])for(const yy of[-h/2+.06,h/2-.06])b(.03,.03,.09,sx*(w/2+.02),yy,z-.045,bc,2)}
       if(o.arch){b(w+2*t+.1,.16,D+.04,0,h/2+t+.08,D/2,o.rev||'#e6e0d2')}
-      const id=KIT.length;KIT.push({g:merge(L),o,name});kitId[name]=id;return id}
+      if(lv)return merge(L);const id=KIT.length;KIT.push({g:merge(L),o,name});kitId[name]=id;return id}
     const WF='#f1f1ee',GF='#3b3f43',SIL='#d8d2c4',STN='#e4dccb';
     kit('house',{trim:0,w:1.3,h:1.35,fc:WF,sb:1,sill:SIL,mull:2,rev:'#f3f1ea'});
     kit('houseS',{trim:0,w:.7,h:.8,fc:WF,sill:SIL,rev:'#f3f1ea'});
@@ -144,10 +147,13 @@
       const im=new THREE.InstancedMesh(shared,mat,list.length);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
       list.forEach((o,k)=>{fn(o);im.setMatrixAt(k,m4);if(cfn){cfn(o);im.setColorAt(k,col)}x0=Math.min(x0,o[0]);x1=Math.max(x1,o[0]);y0=Math.min(y0,o[1]);y1=Math.max(y1,o[1]);z0=Math.min(z0,o[2]);z1=Math.max(z1,o[2])});
       shared.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+30);
-      im.castShadow=!!shadow&&!LITE;if(cfn){im.customDepthMaterial=CDM;im.customDistanceMaterial=CDD;im.layers.set(1)}im.receiveShadow=true;im.visible=false;im.userData.ey3=1;scene.add(im);let a=TILEIM.get(tk);if(!a)TILEIM.set(tk,a=[]);a.push(im)};
+      im.frustumCulled=true;/* v150: three never culls instanced meshes unless told to */im.castShadow=!!shadow&&!LITE;if(cfn){im.customDepthMaterial=CDM;im.customDistanceMaterial=CDD;im.layers.set(1)}im.receiveShadow=true;im.visible=false;im.userData.ey3=1;scene.add(im);let a=TILEIM.get(tk);if(!a)TILEIM.set(tk,a=[]);a.push(im)};
     const rig=o=>{E3.set(0,o[3],0);q4.setFromEuler(E3);m4.compose(v3.set(o[0],o[1],o[2]),q4,s3.set(1,1,1))};
     const scl=(o,sx,sy,sz)=>{E3.set(0,o[3],0);q4.setFromEuler(E3);m4.compose(v3.set(o[0],o[1],o[2]),q4,s3.set(sx,sy,sz))};
-    for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;mkIM(tk,KIT[id].g,kitM,list,rig,true)}
+    // v150: one packed set per window kit for the whole town (lodinst.js), shown for the tiles that wear their 3D walls
+    {const BY=new Map();for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;let a=BY.get(id);if(!a)BY.set(id,a=[]);a.push([tk,list])}
+      for(const[id,A]of BY){let n=0;for(const q of A)n+=q[1].length;const M=new Float32Array(n*16),TK=new Int32Array(n);let j=0;for(const[tk,list]of A)for(const o of list){rig(o);m4.toArray(M,j*16);TK[j++]=tk}
+        LODI.add({g:KIT[id].g,geos:KIT[id].geos,mat:kitM,M,tk:i=>TK[i],cast:!LITE,name:'kit_'+KIT[id].name,slim:1})}}
     for(const[k,list]of GL){const tk=Math.floor(k/2);mkIM(tk,unitP,k%2?glassL:glassU,list,o=>scl(o,o[4],o[5],1),false)}
     for(const[tk,list]of SHL)mkIM(tk,unitP,shutM,list,o=>scl(o,o[4],o[5],1),false,o=>col.setHSL(.09,.08,.78+o[6]*.18));
     for(const[tk,list]of UB)mkIM(tk,unitB,ubS,list,o=>scl(o,o[4],o[5],o[6]),true,o=>col.setRGB(o[7],o[8],o[9]));

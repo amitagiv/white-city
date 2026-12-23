@@ -10,4 +10,14 @@ const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const C=h=>new THREE.Color(h).convertSRGBToLinear();
 let seed=4711;const sr=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const srr=(a,b)=>a+sr()*(b-a), spick=a=>a[Math.floor(sr()*a.length)];
-
+// v150: positions are recalculated only for things that moved. three composed the matrix of every object (about 18,000) on every pass of every frame.
+{const P=THREE.Object3D.prototype;P.updateMatrixWorld=function(force){
+  if(this._st&&!force){const p=this.position;if(p.x===0&&p.y===0&&p.z===0)return;this._st=false}// town meshes: built in place, never move
+  if(this.matrixAutoUpdate){if(this.isBone)this.updateMatrix();else{const p=this.position,q=this.quaternion,s=this.scale;let k=this._mk;
+    if(!k||k[0]!==p.x||k[1]!==p.y||k[2]!==p.z||k[3]!==q._x||k[4]!==q._y||k[5]!==q._z||k[6]!==q._w||k[7]!==s.x||k[8]!==s.y||k[9]!==s.z){if(!k)k=this._mk=new Float64Array(10);k[0]=p.x;k[1]=p.y;k[2]=p.z;k[3]=q._x;k[4]=q._y;k[5]=q._z;k[6]=q._w;k[7]=s.x;k[8]=s.y;k[9]=s.z;this.updateMatrix()}}
+    if(this._mp!==this.parent){this._mp=this.parent;this.matrixWorldNeedsUpdate=true}}else this.matrixWorldNeedsUpdate=true;// its owner writes .matrix directly
+  if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+  const c=this.children;for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
+  if(this._st===undefined){const u=this.userData,p=this.position;this._st=!!(this.isMesh&&(u.ey||u.ey3||u.fk)&&this.parent&&this.parent.isScene&&p.x===0&&p.y===0&&p.z===0&&this.quaternion._w===1)}}}
+// v150: meshes that stand at the origin (the whole town) need no transform before the view test
+{const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)}return o0.call(this,o)}}

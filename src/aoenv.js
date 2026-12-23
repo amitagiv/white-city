@@ -50,9 +50,11 @@ const AO=(()=>{
       if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}
       const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
       const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
-      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
+      const cf0=camera.far;camera.far=Math.min(cf0,156);camera.updateProjectionMatrix();LODI.hide(true,2);/* v150: the effect fades out at 150 m, so nothing further is drawn here */
+      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
       const e=camera.projectionMatrix.elements;
-      for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
+      for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;/* 156 here */m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
+      camera.far=cf0;camera.updateProjectionMatrix();
       const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
       pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1.5/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1.5/h);pass(blM,a1);
     }};

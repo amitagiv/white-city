@@ -118,7 +118,7 @@ const M3D=(function(){
     camera.position.set(T.x+Math.sin(T.yaw)*cp*T.d,g+Math.sin(T.pit)*T.d,T.z+Math.cos(T.yaw)*cp*T.d);camera.up.set(0,1,0);camera.lookAt(T.x,g,T.z);
     camera.fov=45;camera.near=Math.max(.5,T.d*.01);camera.far=Math.max(sav.far,T.d*5+600);camera.aspect=renderer.domElement.width/renderer.domElement.height;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     sky.position.copy(camera.position);try{updateSky(game.hour,T.x,T.z)}catch(e){}
-    try{FAC3.update(0)}catch(e){}try{WCCULL()}catch(e){}try{EYC.update(.5)}catch(e){}try{NAT.frame(0)}catch(e){}try{if(window.__BUSH3)__BUSH3.frame()}catch(e){}
+    try{FAC3.update(0)}catch(e){}try{WCCULL()}catch(e){}try{EYC.update(.5);LODI.frame()}catch(e){}try{NAT.frame(0)}catch(e){}try{if(window.__BUSH3)__BUSH3.frame()}catch(e){}
     renderFrame();if(!badge){badge=document.createElement('div');badge.textContent='👁️ תצוגה אמיתית של העולם';badge.style.cssText='position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:3;font:700 14px system-ui,sans-serif;padding:7px 12px;border-radius:10px;background:rgba(26,115,232,.92);color:#fff;pointer-events:none';$('mapwrap').appendChild(badge)}
     badge.style.display='block';labels(camera,g)}
   let lastG=-1;

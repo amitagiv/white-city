@@ -11,27 +11,22 @@ window.__CHUNKS=[];{const CS=window.__LITE?200:120;
       const g=new THREE.BufferGeometry();for(const k in A){const S=A[k],n=S.itemSize,src=S.array,arr=new src.constructor(order.length*n);for(let i=0;i<order.length;i++){const o2=order[i]*n;for(let j=0;j<n;j++)arr[i*n+j]=src[o2+j]}g.setAttribute(k,new THREE.BufferAttribute(arr,n,S.normalized))}
       g.setIndex(new THREE.BufferAttribute(order.length>65535?ni:new Uint16Array(ni),1));g.computeBoundingSphere();
       const m=new THREE.Mesh(g,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.frustumCulled=o.frustumCulled;
-      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();o.add(m);__CHUNKS.push(m)}
+      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();m._cs=o.position.lengthSq()===0&&o.quaternion.w===1&&o.scale.x===1&&o.parent===scene;o.add(m);__CHUNKS.push(m)}
     o.geometry=new THREE.BufferGeometry();G.dispose()}}
-/* the instanced street props (palms, lamps, bins, umbrellas, solar heaters…) were one InstancedMesh each for the whole map, so every
-   instance was drawn every frame (and again into the shadow map). Re-pack them into 100 m cells; WCCULL hides cells that are off-screen
-   and far from the player (and, on phones, everything beyond a draw distance). */
-window.__ICH=[];{const CS=window.__LITE?260:160,M=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),col=new THREE.Color();
-  for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&o.count>48&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
-    const n=o.count,cells=new Map();if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const gr=o.geometry.boundingSphere.radius+o.geometry.boundingSphere.center.length();
-    for(let i=0;i<n;i++){o.getMatrixAt(i,M);p.setFromMatrixPosition(M);if(p.y<-50)continue;const k=Math.floor(p.x/CS)*100003+Math.floor(p.z/CS);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(i)}
-    for(const L of cells.values()){const c=new THREE.InstancedMesh(o.geometry,o.material,L.length);const ctr=new THREE.Vector3();let r=0;
-      L.forEach((i,j)=>{o.getMatrixAt(i,M);c.setMatrixAt(j,M);M.decompose(p,q,s);ctr.add(p);if(o.instanceColor){o.getColorAt(i,col);c.setColorAt(j,col)}});ctr.multiplyScalar(1/L.length);
-      L.forEach(i=>{o.getMatrixAt(i,M);M.decompose(p,q,s);r=Math.max(r,p.distanceTo(ctr)+gr*Math.max(s.x,s.y,s.z))});
-      c.castShadow=o.castShadow&&!window.__LITE;c.receiveShadow=o.receiveShadow;c.frustumCulled=false;c.renderOrder=o.renderOrder;if(o.customDepthMaterial)c.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)c.customDistanceMaterial=o.customDistanceMaterial;
-      c.userData.sph=new THREE.Sphere(ctr,r);c.matrixAutoUpdate=false;scene.add(c);__ICH.push(c)}
-    o.visible=false;o.count=0}}
-const WCCULL=(()=>{const F=new THREE.Frustum(),PM=new THREE.Matrix4(),S=new THREE.Sphere();const LITE=!!window.__LITE;
+/* the instanced street props (palms, lamps, bins, umbrellas, solar heaters...) were one InstancedMesh each for the whole map. v150: lodinst.js packs only the
+   ones in view, with simpler shapes further away (before: up to 4000 meshes of 160 m cells, always at full detail). */
+{for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&o.count>48&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
+    const n=o.count;let col=null;if(o.instanceColor){const a=o.instanceColor.array;for(let i=0;i<n*3;i++)if(a[i]!==1){col=a.slice(0,n*3);break}}
+    LODI.add({g:o.geometry,mat:o.material,M:o.instanceMatrix.array.subarray(0,n*16),C:col,cast:o.castShadow&&!window.__LITE,receive:o.receiveShadow,depth:o.customDepthMaterial,dist:o.customDistanceMaterial,order:o.renderOrder,mask:o.layers.mask,name:o.name});
+    o.visible=false;o.count=0;o.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(16),16);if(o.instanceColor)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1),3);scene.remove(o)}
+  // the cypresses (core + sprigs share one matrix buffer)
+  {const a=scene.children.find(o=>o.name==='ey_cypress'),b=scene.children.find(o=>o.name==='ey_cypress2');if(a&&a.count){const n=a.count,M=a.instanceMatrix.array.slice(0,n*16),kp=q=>{const c=q.instanceColor&&q.instanceColor.array;return c&&c.some(v=>v!==1)?c.slice(0,n*3):null};
+    for(const q of[a,b])if(q){const S=LODI.add({g:q.geometry,mat:q.material,M:M.slice(),C:kp(q),cast:q.castShadow,receive:q.receiveShadow,depth:q.customDepthMaterial,mask:q.layers.mask,name:q.name});q.visible=false;scene.remove(q)}}}
+  MPARTS=null}
+const WCCULL=(()=>{const LITE=!!window.__LITE;
   for(const m of __CHUNKS){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()}
-  return function(){camera.updateMatrixWorld();PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
-    const cx=camera.position.x,cz=camera.position.z,fx=focus.x,fz=focus.z,high=camera.position.y>80,far=LITE&&!high?620:1e9,propFar=LITE?(high?900:330):(high?2500:900);
-    for(const c of __ICH){const sp=c.userData.sph,d=Math.hypot(sp.center.x-cx,sp.center.z-cz)-sp.radius;
-      if(d>propFar){c.visible=false;continue}const df=Math.hypot(sp.center.x-fx,sp.center.z-fz)-sp.radius;S.copy(sp);S.radius+=10;c.visible=df<90||F.intersectsSphere(S)}
+  return function(){
+    if(!LITE)return;const cx=camera.position.x,cz=camera.position.z,high=camera.position.y>80,far=!high?620:1e9;
     if(LITE)for(const m of __CHUNKS){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<far}}})();
 /* phones: shrink every big texture (facade atlases, ground maps, avatar skins) to at most 512 px — the GPU and RAM copies of the
    2048 px canvases alone were several hundred MB, which is what made phones kill the page. Images loaded later go through wcShrink too. */

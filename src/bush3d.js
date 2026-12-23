@@ -13,13 +13,13 @@ const BUSH3=(()=>{
     const n=.62*vn(dx*1.9+3,dy*1.9+7,dz*1.9+1)+.38*vn(dx*4.3+9,dy*4.3+2,dz*4.3+5);
     const r=.78+.42*n;let x=dx*RX*r,y=dy*RY*r,z=dz*RX*r;if(y<-.25)y=-.25+(y+.25)*2.2;return[x,y+CY,z,n]};
   // ---- body
-  const mkBody=(PK)=>{const g0=new THREE.IcosahedronGeometry(1,IOS||LITE?2:3),p0=g0.attributes.position,M=new Map(),P=[],I=[];
+  const mkBody=(PK,DT)=>{const g0=new THREE.IcosahedronGeometry(1,DT||(IOS||LITE?2:3)),p0=g0.attributes.position,M=new Map(),P=[],I=[];
     for(let i=0;i<p0.count;i++){const x=p0.getX(i),y=p0.getY(i),z=p0.getZ(i),k=Math.round(x*1e4)+','+Math.round(y*1e4)+','+Math.round(z*1e4);let j=M.get(k);if(j===undefined){j=P.length/3;M.set(k,j);P.push(x,y,z)}I.push(j)}
     const N=P.length/3,col=new Float32Array(N*3),pos=new Float32Array(N*3),pk=new Float32Array(N);
     for(let i=0;i<N;i++){const q=shape(P[i*3],P[i*3+1],P[i*3+2]);pos[i*3]=q[0];pos[i*3+1]=q[1];pos[i*3+2]=q[2];
       const up=Math.max(0,Math.min(1,(q[1]-CY+.45)/1.0)),ao=(.38+.62*up)*(.75+.35*q[3]);col[i*3]=ao;col[i*3+1]=ao;col[i*3+2]=ao;if(PK){const v=vn(q[0]*3.1+5,q[1]*3.1+1,q[2]*3.1+8);pk[i]=Math.max(0,Math.min(1,(v-.42)*3+up*.6))}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('pk',new THREE.BufferAttribute(pk,1));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g};
-  const body=mkBody(0),bodyP=mkBody(1);
+  const body=mkBody(0),bodyP=mkBody(1);if(!window.__ULTRA){body.__lods=[mkBody(0,IOS||LITE?1:2),mkBody(0,1)];bodyP.__lods=[mkBody(1,IOS||LITE?1:2),mkBody(1,1)]}// v150: rounder near, 80 triangles from ~120 m
   const leafT=NAT.bushMat.map;
   const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.2,color:new THREE.Color(1,1,1)});
   bodyMat.customProgramCacheKey=()=>'bush3body';

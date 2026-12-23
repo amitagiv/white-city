@@ -9655,7 +9655,16 @@ function skel(J){const pos=[],inv=[];BN.forEach((k,i)=>{const p=PARI[i],j=J[k];p
 const SOFTSH=k=>THREE.ShaderChunk.lights_fragment_begin.split('? getShadow( directionalShadowMap').join('? '+k.toFixed(2)+'+'+(1-k).toFixed(2)+'*getShadow( directionalShadowMap');
 const SKIN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',SOFTSH(.2)).replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );',
   '{float wr=dot(geometry.normal,directLight.direction);vec3 wv=vec3(.13,.055,.03);vec3 sss=directLight.color*clamp((vec3(wr)+wv)/(1.+wv),0.,1.);\n#ifndef PHYSICALLY_CORRECT_LIGHTS\nsss*=PI;\n#endif\nreflectedLight.directDiffuse += ( 1.0 - clearcoatDHR ) * sss * BRDF_Diffuse_Lambert( material.diffuseColor );}'))};
-const SKINH=sh=>{SKIN(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.84)*vec3(1.,.99,1.);}')};
+// v149: the head atlas holds the eyes too (the only very smooth texels of the roughness map): wet cornea with a window of sky and the sun in it, dark rim where the lids touch
+const SKINH=sh=>{SKIN(sh);sh.fragmentShader=sh.fragmentShader.replace('vec3 wv=vec3(.13,.055,.03);','vec3 wv=vec3(.24,.085,.045);').replace('#include <common>','#include <common>\nfloat eyK=0.;').replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.92);}')
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\neyK=1.-smoothstep(.16,.24,roughnessFactor);roughnessFactor=mix(roughnessFactor,.3,eyK);')
+  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+if(eyK>.01){vec3 Ve=normalize(vViewPosition),Ne=normalize(normal),Re=reflect(-Ve,Ne);vec3 am=irradiance*RECIPROCAL_PI;float fr=.03+.6*pow(1.-clamp(dot(Ve,Ne),0.,1.),4.);
+ float wn=smoothstep(.955,.975,dot(Re,normalize(vec3(-.36,.52,.78))))+.35*smoothstep(.985,.992,dot(Re,normalize(vec3(.40,.18,.9))));vec3 sp=am*(wn*1.5+fr*smoothstep(-.2,.7,Re.y));
+#if NUM_DIR_LIGHTS > 0
+ sp+=directionalLights[0].color*pow(max(dot(Re,directionalLights[0].direction),0.),700.)*2.5*step(.02,dot(reflectedLight.directDiffuse,vec3(1.)));
+#endif
+ reflectedLight.directSpecular=mix(reflectedLight.directSpecular,sp,eyK);reflectedLight.indirectSpecular*=1.-eyK;}`)};
 
 // v141 strand hair: every lock knows its direction, so light runs across it in the two shifted bands of real hair; darker at the roots, fuller alpha far away
 let STRAND=null;const STRM=.584;
@@ -9695,7 +9704,7 @@ function load(n){if(cache[n])return cache[n];const A=cache[n]={n,ready:false,fai
   fetch(BASE+n+(window.__LITE||window.__MT0==='1'?'_l':'')+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(H=>{
     const b=atob(H.bin),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     const P={};for(const k in H.tex)P[k]=BASE+n+'_'+k+H.tex[k];if(RBHD.has(n)&&!window.__ULTRA&&window.__WCQ!=='low'&&(!window.__LITE||wcIsPlayerRB(n))){for(const k of['head','head_n','head_r','body','body_n','body_r'])P[k]=BASE+'hd/'+n+'_'+k+'.jpg';P.opacity=BASE+'hd/'+n+'_opacity.webp';A.hd=true}
-    const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?M.lum:null;if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(M.i32?new Uint32Array(v.buffer):new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
+    const M=H.meta;A.geo=decode(M,u.buffer);A.mh=M.mh?[M.lum[0],M.lum[1],M.lum[2],M.nd|0]:null;   /* nd: 1 / 2 = patterned top / trousers, never re-coloured */if(H.far){const b2=atob(H.far.i),v=new Uint8Array(b2.length);for(let i=0;i<v.length;i++)v[i]=b2.charCodeAt(i);const g=A.far=new THREE.BufferGeometry(),G=A.geo;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.morphAttributes=G.morphAttributes;g.morphTargetsRelative=true;g.setIndex(new THREE.BufferAttribute(M.i32?new Uint32Array(v.buffer):new Uint16Array(v.buffer),1));for(const[s,c,m]of H.far.g)g.addGroup(s,c,m);g.boundingSphere=G.boundingSphere}A.sk=skel(M.J);TCN=A;A.mats=mats(P,M);TCN=null;
       // v140: the cut-out hair gets a second, blended pass so hairline, eyebrows and lashes end softly
       if(M.mh&&!window.__ULTRA&&(!window.__LITE||wcIsPlayerRB(n))){for(const hn of['opacity','hair']){const hi=M.mats.indexOf(hn);if(hi<0)continue;{const m0=A.mats[hi],s=m0.clone();s.onBeforeCompile=m0.onBeforeCompile;s.customProgramCacheKey=m0.customProgramCacheKey;s.transparent=true;s.alphaToCoverage=false;s.alphaTest=.03;s.depthWrite=false;s.name=m0.name;const k=A.mats.push(s)-1;for(const g of A.geo.groups.slice())if(g.materialIndex===hi)A.geo.addGroup(g.start,g.count,k)}}}
       A.h=M.pmax[1];A.ready=true})
@@ -9823,7 +9832,7 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
     if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
     const P=of(h,look),mh=A.mh,q=v=>mh?1+(v-1)*.45:v,Pw=q(P.w),Pg=q(P.g),Ps=q(P.s),Pd=q(P.d);b[0].scale.set(Pw,1,Pw);b[1].scale.set(Pg/Pw,1,Pg/Pw);b[2].scale.set(Ps/Pg,1,Pd/Pg);
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/Ps,hs*P.hy,hs*P.hz/Pd);
-    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(!P.dyeH||/^C/.test(A.n))U.uHair.value.w=0}else U.uMH.value.w=0}
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C|M03|M06|M10|M14|F05/.test(A.n)||(h!==player.hum&&P.hair.x>.2&&P.hair.x-P.hair.z<.06))U.uHair.value.w=0}else U.uMH.value.w=0}
     return P.hgt}
   const api={of,mats,apply,sway,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();
 
@@ -20957,7 +20966,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 148 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 149 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -21251,7 +21260,7 @@ const V46=(()=>{
     try{clearStars()}catch(e){}camYaw=0;camPitch=-.15;game.mode='play';syncFocus();try{sfx('pick')}catch(e){}
     toast('🔄 התחדשתם','חזרתם לנקודת ההתחלה עם בריאות מלאה',2.5);try{save()}catch(e){}}
   // ---------------- character designer: any Rocketbox avatar, height, walk style; saved per device
-  const AV=[['P1','אלון · יום רגיל'],['P2','אלון · פולו'],['P3','אלון · אבן יהודה'],['P4','אלון · חליפה'],['P5','אלון · ז׳קט'],
+  const AV=[['P1','אלון · יום רגיל'],['P2','אלון · פשתן ומכנסיים קצרים'],['P3','אלון · קפוצ׳ון'],['P4','אלון · חליפה'],['P5','אלון · חולצת הפרדס'],
     ['M01','יואב'],['M02','משה'],['M03','יעקב'],['M04','דניאל'],['M05','עומר'],['M06','שמעון'],['M07','נועם'],['M08','אנדריי'],['M09','חסן'],['M10','פרופ׳ לוי'],['M11','קן'],['M12','איתי'],['M13','גיא'],['M14','רחמים'],
     ['F01','נועה'],['F02','שירה'],['F03','מיכל'],['F04','עדי'],['F05','רות'],['F06','טיגיסט'],['F07','אנה'],['F08','דליה'],['F09','מאי'],['F10','ליאור'],['F11','תמר'],['F12','הילה'],['F13','אורית'],['F14','יעל'],
     ['C1','שוטר'],['C2','שוטר 2'],['C3','שוטרת']];
@@ -21310,7 +21319,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · רהיטים: Poly Haven (CC0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 148';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 149';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -21672,4 +21681,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 148 · עננים תלת־ממדיים שזזים ומטילים צל, קרני אור, נזק אמיתי לכל מכונית, חתולי רחוב, פחים ופינות מיחזור</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 149 · אנשים חדשים: פנים ועור אמיתיים, עיניים רטובות, שיער וזקן, בגדי רחוב ישראליים, נעליים, תיקים, כובעים ומשקפי שמש</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

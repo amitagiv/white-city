@@ -19,11 +19,11 @@ def paint(a,bk,fx,seed=1):
             H+=n2*.0001
             if K=='hoodie':
                 y0=yb+.055;y1=y0+.185;u=np.abs(x);wd=.165-.055*smooth(y,y0+.06,y1);ins=np.minimum(np.minimum(wd-u,y-y0),y1-y);q=front*ss(ins);H+=q*.0022;c=c*(1-.38*front*ln(ins+.0015,.0018))[...,None];st=front*ln(ins-.006,.0007)*(np.sin((x+y)*1250)>-.3);H+=st*.0004;c=c*(1+.12*st)[...,None]
-        if K in('zip','track'):
-            q=front*ss(.0065-np.abs(x));tz=np.sign(np.sin(y*1450))*np.sign(x+1e-6);c=mix(c,f.get('zip','#b8bbbf') if K=='zip' else c2,q*(.75+.25*tz));H+=q*(.0012+.0004*tz);c=c*(1-.30*front*ln(np.abs(x)-.0085,.0016))[...,None]
+        if K in('zip','track') and part==1:
+            q=front*ss(.0065-np.abs(x));tz=np.sign(np.sin(y*1450))*np.sign(x+1e-6);c=mix(c,f.get('zip','#b8bbbf') if K=='zip' else '#8d9096',q*(.75+.25*tz));H+=q*(.0012+.0004*tz);c=c*(1-.30*front*ln(np.abs(x)-.0085,.0016))[...,None]
         if K=='track':
             if part==1:
-                q=arm*(ss(.0065-np.abs(z+.012-.0-.014))+ss(.0065-np.abs(z+.012+.014)))*(out>.0);c=mix(c,c2,np.clip(q,0,1));yo=(~arm)*ln(y-(1.335+.10*np.abs(x)),.004);c=mix(c,c2,np.clip(yo,0,1))
+                q=arm*(ss(.0065-np.abs(z+.012-.0-.014))+ss(.0065-np.abs(z+.012+.014)))*(out>.0);c=mix(c,c2,np.clip(q,0,1));
             else:q=(ss(.0065-np.abs(z+.004-.014))+ss(.0065-np.abs(z+.004+.014)))*(out>.15);c=mix(c,c2,np.clip(q,0,1))
         if K=='football':
             s_=f.get('style','v')
@@ -33,7 +33,7 @@ def paint(a,bk,fx,seed=1):
             elif s_=='sash':q=ss(.042-np.abs((x*.80+(y-1.20)*.60)))*(~arm)*(N[...,2]>-.15)
             else:q=arm*1.
             c=mix(c,c2,q*1.);tr=((k==2)|(k==1))*ss(.014-d);c=mix(c,f.get('trim',c2),tr);mes=np.sin(x*1900)*np.sin(y*1900);H+=mes*.00005;sh=ss(.022-np.hypot((x-.085)*1.05,(y-1.335)+.35*np.abs(x-.085)*0))*front;c=mix(c,f.get('trim','#f3d34a'),sh);c=mix(c,col if s_!='v' else '#1b1d22',ss(.0165-np.hypot(x-.085,y-1.335))*front);c=mix(c,'#f4f1e8',(ss(.0085-np.hypot(x-.085,y-1.338))-ss(.0045-np.hypot(x-.085,y-1.338)))*front)
-        if K=='breton':q=ss(np.cos((y-.02*0)*np.pi*2/f.get('pitch',.036))*.004-.0006)*(~((y>1.36)&~arm));c=mix(c,c2,q)
+        if K=='breton':q=ss(np.cos((y-.02*0)*np.pi*2/f.get('pitch',.036))*.004-.0006)*(y<1.36);c=mix(c,c2,q)
         if K=='linen':
             sl=fbm(p*np.array([30,900,30]),1,seed+3)-.5;sv=fbm(p*np.array([900,30,900]),1,seed+4)-.5;c=c*(1+.16*sl+.14*sv)[...,None];H+=(sl+sv)*.00016
         if K in('linen','shirt','check') and part==1:

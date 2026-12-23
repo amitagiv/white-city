@@ -133,13 +133,13 @@ def cap(H,skin,col='#2b3442',col2=None,back=False,seed=1):
         """hair curves (n,K,3): everything over the rim is pressed inside the crown"""
         C=C.copy();lift=C[...,1]>c0[1]-.012;q=(C-c0)/np.array([rx-.0055,ry-.006,rz-.0055]);r_=np.linalg.norm(q*[1,1,1],axis=-1);k=np.where(lift&(r_>.93),.93/np.maximum(r_,1e-6),1.);C2=c0+(C-c0)*k[...,None];C2[...,1]=np.where(lift,np.maximum(C2[...,1],c0[1]-.012),C2[...,1]);return C2
     return R,under
-def shades(J,H,lm,style='way',col='#15161a',lens='#0b0d10'):
+def shades(J,H,lm,style='way',col='#15161a',lens='#0b0d10',clear=False):
     """sunglasses: bent lenses, solid rims, bridge, temples to the ears"""
     R=[];ey=lm.ey-.001;zf=max(lm.eL[2],lm.eR[2])+.0245;ipd=(lm.eL[0]-lm.eR[0])/2;mf=plain(col,.28,32,.0);ml=maps(hexl(lens)*np.ones((64,64,3))*(np.linspace(.55,1.9,64)[:,None,None]),None,.05);hw,hh=(.0245,.0195) if style=='way' else (.0235,.0215) if style=='round' else (.0265,.0175);ex=2.0 if style=='round' else 3.4
     bend=lambda x:zf-.9*np.abs(x)**2*2.2
     for sg in(1,-1):
-        cx=sg*max(ipd,.0305);th=np.linspace(0,2*np.pi,33)[:-1];c_,s_=np.cos(th),np.sin(th);x=np.sign(c_)*np.abs(c_)**(2/ex)*hw;y=np.sign(s_)*np.abs(s_)**(2/ex)*hh;y=np.where(y>0,y*(1+.10*sg*x/hw),y*(1-.10*np.abs(x)/hw)) if style!='round' else y;Xr=cx+x;Yr=ey+y-.002;C=np.c_[Xr,Yr,bend(Xr)];r=.0024 if style!='wire' else .0011;b=tube(C,r,6,True,up=[0,0,1.]);R.append(part(b[0],b[1],b[2],one(len(b[0]),3),mf,0,.4))
-        k=np.linspace(0,1,5);P=np.concatenate([np.c_[cx+x*q,ey+y*q-.002,bend(cx+x*q)+.0012*(1-q*q)*2] for q in k]);F=grid(5,32);F=np.r_[F,[[i*32+31,(i+1)*32+31,(i+1)*32] for i in range(4)],[[i*32+31,(i+1)*32,i*32] for i in range(4)]];nn=np.cross(P[F[40,1]]-P[F[40,0]],P[F[40,2]]-P[F[40,0]]);F=F if nn[2]>0 else F[:,::-1];U=np.concatenate([np.c_[.5+x/hw*.45*q,.5+y/hh*.42*q] for q in k]);R.append(part(P,F,U,one(len(P),3),ml,0,.6))
+        cx=sg*max(ipd,.0305);th=np.linspace(0,2*np.pi,33)[:-1];c_,s_=np.cos(th),np.sin(th);x=np.sign(c_)*np.abs(c_)**(2/ex)*hw;y=np.sign(s_)*np.abs(s_)**(2/ex)*hh;y=np.where(y>0,y*(1+.10*sg*x/hw),y*(1-.10*np.abs(x)/hw)) if style!='round' else y;Xr=cx+x;Yr=ey+y-.002;C=np.c_[Xr,Yr,bend(Xr)];r=(.0016 if clear else .0024) if style!='wire' else .0011;b=tube(C,r,6,True,up=[0,0,1.]);R.append(part(b[0],b[1],b[2],one(len(b[0]),3),mf,0,.4))
+        k=np.linspace(0,1,5);P=np.concatenate([np.c_[cx+x*q,ey+y*q-.002,bend(cx+x*q)+.0012*(1-q*q)*2] for q in k]);F=grid(5,32);F=np.r_[F,[[i*32+31,(i+1)*32+31,(i+1)*32] for i in range(4)],[[i*32+31,(i+1)*32,i*32] for i in range(4)]];nn=np.cross(P[F[40,1]]-P[F[40,0]],P[F[40,2]]-P[F[40,0]]);F=F if nn[2]>0 else F[:,::-1];U=np.concatenate([np.c_[.5+x/hw*.45*q,.5+y/hh*.42*q] for q in k]);R+=[] if clear else [part(P,F,U,one(len(P),3),ml,0,.6)]
         x0=cx+sg*hw;s=np.linspace(0,1,9);ear=np.array([sg*(H.rx+.001),lm.ey-.004,H.c[2]-.002]);C=np.array([x0,ey+hh*.55,bend(x0)])*(1-s[:,None])+(ear+[0,.010,0])*s[:,None];C[:,0]+=sg*.004*np.sin(s*np.pi);C[-1]+=[-sg*.002,-.012,-.008];b=tube(C,.0026,6,sq=.6);R.append(part(b[0],b[1],b[2],one(len(b[0]),3),mf,0,.3))
     x=np.linspace(-1,1,7)*(max(ipd,.0305)-hw+.001);C=np.c_[x,ey+.006-.004*(x/.01)**2*.3,bend(x)+.0008];b=tube(C,.0021,6);R.append(part(b[0],b[1],b[2],one(len(b[0]),3),mf,0,.3));return R
 # ---------------------------------------------------------------- body

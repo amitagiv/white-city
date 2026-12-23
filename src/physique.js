@@ -91,6 +91,6 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
     if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
     const P=of(h,look),mh=A.mh,q=v=>mh?1+(v-1)*.45:v,Pw=q(P.w),Pg=q(P.g),Ps=q(P.s),Pd=q(P.d);b[0].scale.set(Pw,1,Pw);b[1].scale.set(Pg/Pw,1,Pg/Pw);b[2].scale.set(Ps/Pg,1,Pd/Pg);
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/Ps,hs*P.hy,hs*P.hz/Pd);
-    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(!P.dyeH||/^C/.test(A.n))U.uHair.value.w=0}else U.uMH.value.w=0}
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C/.test(A.n))U.uHair.value.w=0}else U.uMH.value.w=0}
     return P.hgt}
   const api={of,mats,apply,sway,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();

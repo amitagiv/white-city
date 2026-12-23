@@ -144,6 +144,7 @@ def garment(t,apose,q,W,parts,col,spec,shoes_y=.0):
             for i in range(len(Ls)):
                 if i!=top:lo=np.maximum(lo,(1-smooth(D[i][0],0,.30))*.45)
         ea=1+(ea-1)*(.55+.9*fbm(X,5.5,7)+.45*smooth(X[:,1],1.3,1.0)*(part==1))
+        ea=1+(ea-1)*(1-.55*smooth(tt,.25,.7))   # sleeves: room comes from the cut, a long loose tube would fold through the arm
         if not spec.get('stiff'):
             # coarse to fine: the big shape settles on the original triangles, each finer level adds smaller folds
             bd=spec.get('bend',.05) if part==1 else spec.get('bend2',.10);cur=None
@@ -153,7 +154,8 @@ def garment(t,apose,q,W,parts,col,spec,shoes_y=.0):
                 st0=None if cur is None else cur[vl];r_=simulate(X[loc],R[loc],mm[fs],pin[loc],rg[vs][loc],col,steps=stp,ease=ea[loc],bend=min(.95,bd*(1.6,1,.6)[lv]),floor=shoes_y+.012,start=st0,it=it,aw=arm[vs][loc],tether=(0,.05,.10)[lv],grav=(4.,1.5,.6)[lv])
                 full=X.copy() if False else None;base=x[:cnt].copy();base[vl]=r_
                 if lv<2:cur=np.r_[base,(base[(s1,s2)[lv][:,0]]+base[(s1,s2)[lv][:,1]])/2]
-                else:X2=calm(base[vs],F,pin,X,*spec.get('calm',(.14,(.25,1.35))));col.push(X2,rg[vs],.004,X2.copy(),0)
+                else:
+                    X2=calm(base[vs],F,pin,X,*spec.get('calm',(.14,(.25,1.35))));dv=X2-X;dl=np.linalg.norm(dv,axis=1);fa=np.where(tt>.02,np.minimum(1,(.016+.05*(1-smooth(tt,.05,.7)))/np.maximum(dl,1e-6)),1.);X2=X+lap(dv*fa[:,None],F,6,np.where(tt>.3,0.,1.));col.push(X2,rg[vs],.004,X2.copy(),0)
         else:
             X2=X.copy()
             if not spec.get('tailored'):col.push(X2,rg[vs],.004,X.copy(),0)   # a tailored jacket keeps its own layers in order
@@ -201,8 +203,8 @@ def bake(g,S):
     nc=Nc[s];Tv=ln(Tv-nc*(Tv*nc).sum(1)[:,None]);Bv=ln(Bv-nc*(Bv*nc).sum(1)[:,None]);nf=N[s];tn=np.c_[(nf*Tv).sum(1),(nf*Bv).sum(1),(nf*nc).sum(1)]
     W=f['W'];um=np.unique(np.c_[s,np.round(uv,5)],axis=0);sv=np.where(np.bincount(um[:,0].astype(int),minlength=len(x))>1)[0];ee=s[F];ee=np.r_[ee[:,:2],ee[:,1:],ee[:,[2,0]]];iv=np.zeros(len(x),bool);iv[sv]=True;ee=ee[iv[ee].all(1)];cc=comp_labels(ee[:,[0,1,1]],len(x)) if len(ee) else np.arange(len(x));sv=sv[np.bincount(cc)[cc[sv]]>40];arm=geo(x,s[F],sv)[0] if len(sv) else np.full(len(x),9.);arm=np.minimum(arm,9.);tex=np.sqrt(np.abs(du1[:,0]*du2[:,1]-du1[:,1]*du2[:,0])/(np.linalg.norm(np.cross(p1,p2),axis=1)+1e-12));tx=np.zeros(len(uv));ct=np.zeros(len(uv))
     for k in range(3):np.add.at(tx,F[:,k],tex);np.add.at(ct,F[:,k],1)
-    A=np.c_[tn,cv[s],f['dist'][s],np.cos(f['arc'][s]),f['kind'][s],arm[s],x[s],f['part'][s],N[s],tx/np.maximum(ct,1)*S,np.sin(f['arc'][s]),f['rad'][s]]
-    o=np.zeros((S,S,A.shape[1]));cov=np.zeros((S,S),np.int8);raster(U,F.astype(np.int64),A,S,o,cov);return dict(n=o[...,:3],cv=o[...,3],d=o[...,4],s=np.arctan2(o[...,16],o[...,5])*o[...,17],k=np.rint(o[...,6]),seam=o[...,7],p=o[...,8:11],part=np.rint(o[...,11]),N=o[...,12:15],px=o[...,15],m=cov>0)
+    A=np.c_[tn,cv[s],f['dist'][s],np.cos(f['arc'][s]),f['kind'][s],arm[s],x[s],f['part'][s],N[s],tx/np.maximum(ct,1)*S,np.sin(f['arc'][s]),f['rad'][s],W[:,4:10].sum(1)[s]]
+    o=np.zeros((S,S,A.shape[1]));cov=np.zeros((S,S),np.int8);raster(U,F.astype(np.int64),A,S,o,cov);return dict(n=o[...,:3],cv=o[...,3],d=o[...,4],s=np.arctan2(o[...,16],o[...,5])*o[...,17],k=np.rint(o[...,6]),seam=o[...,7],p=o[...,8:11],part=np.rint(o[...,11]),N=o[...,12:15],px=o[...,15],arm=o[...,18],m=cov>0)
 
 def fbm(p,f,seed=0):
     r=np.random.default_rng(seed);T=r.random((64,64)).astype(np.float32);u=p*f;return ndimage.map_coordinates(T,[(u[...,0]*1.7+u[...,2])%64,(u[...,1]+u[...,2]*.6)%64],order=1,mode='wrap')

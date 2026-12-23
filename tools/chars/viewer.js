@@ -15,6 +15,7 @@ window.go=async(names,views)=>{renderer.setSize(CW*views.length,CH*names.length)
   for(let c=0;c<views.length;c++){const v=views[c];for(const o of b)o.rotation.set(0,0,0);m.morphTargetInfluences[0]=v==='blink'?1:0;m.morphTargetInfluences[1]=v==='fist'?1:.22;
    const cam=new THREE.PerspectiveCamera(24,CW/CH,.05,50),B={};RBX.BN.forEach((n,i)=>B[n]=b[i]);let p=[.9,1.25,4.9],t=[0,.93,0];
    if(v==='back')p=[-1.4,1.3,-4.7];if(v==='side')p=[4.9,1.2,.2];if(v==='ear'){t=[0,1.62,0];p=[1.0,1.66,.3]}if(v==='swayH'||v==='stillH'){t=[0,1.45,0];p=[1.5,1.5,.1]}if(v==='face'||v==='blink'){const y=A.sk.inv[3].elements[13]*-1+.13;t=[0,y,.03];p=[.08,y+.02,1.12]}if(v==='face34'){const y=A.sk.inv[3].elements[13]*-1+.13;t=[0,y,.02];p=[.72,y+.04,.86]}
+   if(v==='shoe'){t=[0,.06,.05];p=[.75,.42,.95]}if(v==='shoe2'){t=[0,.06,.0];p=[1.0,.16,-.5]}if(v==='hoodb'){t=[0,1.4,0];p=[-.9,1.75,-1.7]}if(v==='wrist'){t=[.25,.88,0];p=[1.1,1.0,.6]}
    if(v==='chest'){t=[0,1.22,0];p=[.75,1.35,2.15]}if(v==='hem'){t=[0,.55,0];p=[1.0,.75,2.6]}if(v==='nape'){const y=A.sk.inv[3].elements[13]*-1+.1;t=[0,y,0];p=[-.75,y+.12,-1.15]}if(v==='top'){const y=A.sk.inv[3].elements[13]*-1+.16;t=[0,y,0];p=[.45,y+.75,.85]}
    for(const q of mm){const U=q.userData.U;if(U){const w=/^sway/.test(v);U.uSw.value.set(0,w?-.055:0,w?1:0,v==='sway2'?3.6:1.3);U.uSy.value=w?-.12:0}}
    if(v==='walk'||v==='sway'||v==='sway2'){B.tL.rotation.x=-.5;B.sL.rotation.x=.25;B.tR.rotation.x=.3;B.sR.rotation.x=.6;B.uL.rotation.x=.45;B.uR.rotation.x=-.45;B.fR.rotation.x=-.5;p=[3.4,1.2,3.5]}

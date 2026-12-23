@@ -15,7 +15,7 @@ const V46=(()=>{
     try{clearStars()}catch(e){}camYaw=0;camPitch=-.15;game.mode='play';syncFocus();try{sfx('pick')}catch(e){}
     toast('🔄 התחדשתם','חזרתם לנקודת ההתחלה עם בריאות מלאה',2.5);try{save()}catch(e){}}
   // ---------------- character designer: any Rocketbox avatar, height, walk style; saved per device
-  const AV=[['P1','אלון · יום רגיל'],['P2','אלון · פולו'],['P3','אלון · אבן יהודה'],['P4','אלון · חליפה'],['P5','אלון · ז׳קט'],
+  const AV=[['P1','אלון · יום רגיל'],['P2','אלון · פשתן ומכנסיים קצרים'],['P3','אלון · קפוצ׳ון'],['P4','אלון · חליפה'],['P5','אלון · חולצת הפרדס'],
     ['M01','יואב'],['M02','משה'],['M03','יעקב'],['M04','דניאל'],['M05','עומר'],['M06','שמעון'],['M07','נועם'],['M08','אנדריי'],['M09','חסן'],['M10','פרופ׳ לוי'],['M11','קן'],['M12','איתי'],['M13','גיא'],['M14','רחמים'],
     ['F01','נועה'],['F02','שירה'],['F03','מיכל'],['F04','עדי'],['F05','רות'],['F06','טיגיסט'],['F07','אנה'],['F08','דליה'],['F09','מאי'],['F10','ליאור'],['F11','תמר'],['F12','הילה'],['F13','אורית'],['F14','יעל'],
     ['C1','שוטר'],['C2','שוטר 2'],['C3','שוטרת']];
@@ -74,7 +74,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · רהיטים: Poly Haven (CC0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 148';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 149';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 

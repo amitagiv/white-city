@@ -9,7 +9,7 @@ from mhchar import smooth,normals
 nz=lambda v:v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-9)
 S=dict
 STY=dict(# len: metres on (top, front, sides, back, nape); lift: how far the hair stands off; comb: field name
- crop =S(len=(.042,.046,.015,.024,.010),lift=.42,comb='forward',n=2600,w=.0046,curl=.0012,mess=.24),
+ crop =S(len=(.040,.026,.015,.024,.010),lift=.42,comb='forward',n=2600,w=.0046,curl=.0012,mess=.24),
  quiff=S(len=(.056,.064,.016,.026,.010),lift=.62,comb='quiff',n=2700,w=.0046,curl=.0014,mess=.20),
  side =S(len=(.066,.072,.024,.034,.016),lift=.34,comb='side',n=2600,w=.0048,curl=.0008,mess=.13),
  buzz =S(len=(.012,.011,.007,.008,.005),lift=.7,comb='forward',n=3200,w=.0034,curl=0,mess=.22),
@@ -40,7 +40,7 @@ class Head:
         a,h=s.coords(p);x=np.abs(p[:,0]);return (a>72)&(a<128)&(((h<.14)&(x>s.rx*.90))|((h<.42)&(x>s.rx*1.0)))
     def line(s,a):
         """hairline height (h units) by angle: forehead, temples, in front of / behind the ear, nape"""
-        return np.interp(a,[0,18,34,50,62,72,80,97,108,122,150,180],[.585,.60,.60,.52,.36,.02,-.22,-.22,.0,-.30,-.70,-.78])
+        return np.interp(a,[0,18,34,50,62,72,80,97,108,122,150,180],[.585,.60,.60,.52,.36,.06,-.13,-.16,.0,-.30,-.70,-.78])
     def out(s,p,d0,it=2):
         """keeps points at least d0 outside the skin"""
         for _ in range(it):
@@ -120,7 +120,9 @@ def grow(H,st,seed=1,dens=1.):
         Tq=np.linspace(0,1,K)[None]*e[:,None]*(K-1);k0=np.minimum(Tq.astype(int),K-2);w=(Tq-k0)[...,None];C=C[i[:,None],k0]*(1-w)+C[i[:,None],k0+1]*w
     wd=st['w']*(.85+.4*r.random(n))*(1 if long else np.clip(ln/.03,.55,1));wd=np.where(bang,wd*.9,wd)*(1 if comb=='out' else .42+.58*edge)
     if comb=='part':# no lock may cross the face
-        x,y,z=C[...,0],C[...,1]-H.eye,C[...,2]-c[2];ok=~(((np.abs(np.arctan2(x,z))<np.radians(50))&(y<.052)&(y>-.115)).any(1)&~bang);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
+        x,y,z=C[...,0],C[...,1]-H.eye,C[...,2]-c[2];an_=np.abs(np.arctan2(x,z));mid=lambda q:(q[:,1:]+q[:,:-1])/2;am_=np.abs(np.arctan2(mid(x),mid(z)));ok=~((((an_<np.radians(57))&(y<.052)&(y>-.115)).any(1)|((am_<np.radians(57))&(mid(y)<.052)&(mid(y)>-.115)).any(1))&~bang);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
+    if not long and comb!='out':# nothing hangs over the ears
+        ok=~((C[...,1]<H.eye-.004)&(C[...,2]>c[2]-.045)&(C[...,2]<c[2]+.022)).any(1)&~((C[...,1]<H.eye+.012)&(np.abs(C[...,0])>H.rx*.96)&(C[...,2]>c[2]-.08)&(C[...,2]<c[2]+.022)).any(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
     out=[(C,wd,p,N,lay)]
     # ---- tail, bun, braid
     def tail(curve,m,spread,w,lenv=.25):

@@ -17,11 +17,11 @@
     const cyl=(k,x,y,z,r0,r1,h,col,seg)=>{const g=hg(k),c=C(col),S=seg||10;for(let s=0;s<S;s++){const a=s/S*PI*2,b=(s+1)/S*PI*2;
       quad(g,[x+Math.cos(a)*r0,y,z+Math.sin(a)*r0],[x+Math.cos(b)*r0,y,z+Math.sin(b)*r0],[x+Math.cos(b)*r1,y+h,z+Math.sin(b)*r1],[x+Math.cos(a)*r1,y+h,z+Math.sin(a)*r1],[Math.cos((a+b)/2),0,Math.sin((a+b)/2)],c,[s/S,0,(s+1)/S,0,(s+1)/S,1,s/S,1]);
       const k0=v3(g,x,y+h,z,0,1,0,.5,.5,c);v3(g,x+Math.cos(b)*r1,y+h,z+Math.sin(b)*r1,0,1,0,0,0,c);v3(g,x+Math.cos(a)*r1,y+h,z+Math.sin(a)*r1,0,1,0,1,0,c);g.i.push(k0,k0+1,k0+2)}};
-    const Y=(x,z)=>meshY(x,z);
+    const Y=(x,z)=>{const t=meshY(x,z),q=HADS(x,z);return q!==null&&q-.19>t?q-.19:t};
     // ground paving that follows the terrain: rectangle (centre, size, angle), 0.5 m cells, world-space UVs
     const PAVED=[];
     const pave=(k,cx,cz,w,d,ang,lift,col,uvS)=>{const g=hg(k),c=C(col||'#ffffff'),ca=Math.cos(ang),sa=Math.sin(ang),nx=Math.max(1,Math.ceil(w/.6)),nz=Math.max(1,Math.ceil(d/.6)),L=lift||.19,S=uvS||2;
-      PAVED.push({cx,cz,ca,sa,hw:w/2,hd:d/2});const k0=g.p.length/3;
+      PAVED.push({cx,cz,ca,sa,hw:w/2,hd:d/2,L});const k0=g.p.length/3;
       for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const lx=-w/2+w*i/nx,lz=-d/2+d*j/nz,x=cx+lx*ca+lz*sa,z=cz-lx*sa+lz*ca;v3(g,x,Y(x,z)+L,z,0,1,0,x/S,z/S,c)}
       for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=k0+j*(nx+1)+i,b=a+1,cc=a+nx+1,dd=cc+1;g.i.push(a,cc,b,b,cc,dd)}};
     // a straight strip from (x0,z0) to (x1,z1)
@@ -30,7 +30,7 @@
     // ---------------------------------------------------------------- textures (drawn, 2 m tiles)
     const cv=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c},R=(()=>{let s=86;return()=>(s=s*16807%2147483647)/2147483647})();
     const jit=(b,a)=>{const v=Math.round((R()-.5)*a);return Math.max(0,Math.min(255,b+v))};
-    const rgb=(h,a)=>{const n=parseInt(h.slice(1),16),r=jit(n>>16&255,a),g=jit(n>>8&255,a),b=jit(n&255,a);return'rgb('+r+','+g+','+b+')'};
+    const rgb=(h,a)=>{const n=parseInt(h.slice(1),16),l=jit(0+128,a)-128,c=v=>Math.max(0,Math.min(255,Math.round(v+l)));return'rgb('+c(n>>16&255)+','+c(n>>8&255)+','+c(n&255)+')'};// one brightness step for all three channels: no purple or green bricks
     const speck=(g,N,n,a)=>{const d=g.getImageData(0,0,N,N),q=d.data;for(let i=0;i<q.length;i+=4){const v=(R()-.5)*a;q[i]+=v;q[i+1]+=v;q[i+2]+=v}g.putImageData(d,0,0)};
     const herr=(cols,mort)=>{const N=512,c=cv(N),g=c.getContext('2d'),u=N/20;g.fillStyle=mort;g.fillRect(0,0,N,N);
       const br=(x,y,w,h)=>{for(const ox of[-N,0,N])for(const oy of[-N,0,N]){g.fillStyle=rgb(cols[Math.floor(R()*cols.length)],12);g.fillRect(x*u+ox+1.3,y*u+oy+1.3,w*u-2.6,h*u-2.6)}};
@@ -46,22 +46,23 @@
       g.putImageData(id,0,0);speck(g,N,N,20);return ctex(c,true)};
     const grassT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#5f7d36';g.fillRect(0,0,N,N);for(let i=0;i<5000;i++){g.strokeStyle=rgb(['#6f8f3c','#4f6b2c','#8a9a4a','#7d8a3f','#5d7a33'][i%5],30);g.lineWidth=1;const x=R()*N,y=R()*N;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*3,y-2-R()*5);g.stroke()}
       for(let i=0;i<40;i++){g.fillStyle='rgba(120,90,50,'+(.1+R()*.15)+')';g.beginPath();g.arc(R()*N,R()*N,4+R()*12,0,7);g.fill()}return ctex(c,true)})();
-    const dirtT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#a0553a';g.fillRect(0,0,N,N);for(let i=0;i<2600;i++){g.fillStyle=rgb(['#b8653f','#8e4a33','#c07a52','#7d4a37'][i%4],30);g.fillRect(R()*N,R()*N,1+R()*3,1+R()*3)}
+    const dirtT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#8d6a55';g.fillRect(0,0,N,N);for(let i=0;i<2600;i++){g.fillStyle=rgb(['#9c765f','#7f5f4d','#a98570','#735848'][i%4],30);g.fillRect(R()*N,R()*N,1+R()*3,1+R()*3)}
       for(let i=0;i<90;i++){g.fillStyle='rgba(90,110,50,'+(.15+R()*.25)+')';g.beginPath();g.arc(R()*N,R()*N,2+R()*6,0,7);g.fill()}return ctex(c,true)})();
     const sandT=(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#c49a68';g.fillRect(0,0,N,N);for(let i=0;i<3000;i++){g.fillStyle=rgb(['#d2aa78','#b88a5a','#a87c50','#dcb88a'][i%4],26);g.fillRect(R()*N,R()*N,1+R()*2,1+R()*2)}
       for(let i=0;i<60;i++){g.fillStyle='rgba(60,45,30,'+(.25+R()*.3)+')';g.fillRect(R()*N,R()*N,2+R()*6,1)}return ctex(c,true)})();
     const T={
-      herr:herr(['#5c3833','#664039','#53332f','#6d463e','#4d302d','#5f3d37','#714a40'],'#3f322e'),
-      herrD:herr(['#533431','#5c3a35','#4b302d','#643f38','#462d2a','#573833','#4f3430'],'#3a302d'),
+      herr:herr(['#64403a','#69443d','#5d3b35','#6c4840','#5a3934','#66423b','#6f4b42'],'#4a3a35'),
+      herrD:herr(['#654741','#6a4b44','#5f433d','#6f5049','#5c413b','#684a43','#634640'],'#4d3f3a'),
       grey:rows(['#6f6c69','#77736f','#65625f','#7d7975','#5f5c5a','#837e78'],'#4d4a47',.2,.1,1),
-      redsq:rows(['#7a4237','#82483c','#723d33','#8a4e41','#73443a'],'#5a3d35',.2,.2,0),
+      redsq:rows(['#86594f','#8d6055','#7d5249','#946a5e','#7f5a51'],'#6a5048',.2,.2,0),
       crazy:crazy(['#6f6e6c','#7d7b78','#62615f','#858380','#6a6865','#8d4b45','#7a7672','#59585a'],'#4a4745',26,0),
       cream:crazy(['#e3cfae','#d9c19c','#ead8b8','#d4b994','#e8d3b0'],'#bca582',18,0),
       wallS:crazy(['#d7bf8f','#cdb07c','#e1cc9e','#c7a774','#d9c49a','#b89a6c'],'#8f7b5f',34,1),
       grass:grassT,dirt:dirtT,sand:sandT};
-    const M={};for(const k in T)M[k]=new THREE.MeshStandardMaterial({map:T[k],roughness:k==='grass'?.95:.85,metalness:0});for(const k of['herr','herrD','redsq'])M[k].color.setRGB(.74,.7,.72);
+    const M={};for(const k in T)M[k]=new THREE.MeshStandardMaterial({map:T[k],roughness:k==='grass'?.95:.85,metalness:0});for(const k of['herr','herrD','redsq'])M[k].color.setRGB(.94,1.02,.98);
     M.col=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:0});
-    M.metal=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.6});
+    M.dirt.color.setRGB(.5,.56,.6);M.sand.color.setRGB(.72,.78,.84);
+    M.metal=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,vertexColors:true,roughness:.45,metalness:.6});
     M.wood=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:(()=>{const N=256,c=cv(N),g=c.getContext('2d');g.fillStyle='#cfc4b4';g.fillRect(0,0,N,N);
       for(let y=0;y<N;y+=2){g.fillStyle='rgba(80,50,30,'+(R()*.18)+')';g.fillRect(0,y,N,1+R()*1.5)}for(let i=0;i<14;i++){g.strokeStyle='rgba(60,40,25,.35)';g.beginPath();g.ellipse(R()*N,R()*N,6+R()*8,2+R()*2,0,0,7);g.stroke()}return ctex(c,true)})()});
     // long-leaf plants (clivia / agapanthus / dianella), as crossed cards with alpha
@@ -95,8 +96,7 @@
     // S1: from the gate north along the big lawn (herringbone with a cream edge on the lawn side), benches and trees on the lawn
     const GATE=[2386.5,-7553];
     path('herr',2386.5,-7553,2386.8,-7613,3.2);path('cream',2384.65,-7553,2384.95,-7613,.5,.2);
-    pave('grass',2361,-7585,44,44,0,.12,'#ffffff',3);
-    for(const z of[-7566,-7580,-7594])bench(2383.2,z,PI/2,'#7b3a2c');
+    for(const z of[-7566,-7580,-7594])if(!(paveAt(2383.2,z)&1))bench(2383.2,z,PI/2,'#7b3a2c');
     for(const[x,z]of[[2372,-7575],[2358,-7598],[2349,-7570],[2376,-7600]])trees.push([x,z,.9]);
     for(const s of[-1,1]){const x=GATE[0]+s*2.2;box('col',x,Y(x,GATE[1]),GATE[1],.5,2.2,.5,0,'#e9e6de');obb(x,GATE[1],0,.25,.25,2.2,Y(x,GATE[1]))}
     box('metal',GATE[0]+4.4,Y(GATE[0]+4.4,GATE[1])+.05,GATE[1]-.1,4,1.6,.06,0,'#2f5d3e');
@@ -112,14 +112,13 @@
     pave('dirt',2374,-7640.5,16,7,0,.15,'#ffffff',3);
     for(const[x,z,c]of[[2378,-7639,'#9fd2dc'],[2381.5,-7642,'#a9d8c4']])ptable(x,z,0,c);
     path('crazy',2389,-7649,2362,-7649,2.6,.2);
-    pave('grass',2375,-7645.4,26,2.2,0,.13,'#ffffff',3);
     bench(2370,-7651.3,PI,'#a8d5b8');bench(2377,-7651.3,PI,'#a8d5b8');
     {const x=2369,z=-7639.8,y=Y(x,z);box('wood',x,y,z,4.4,.38,3.6,0,'#8a5a3e');for(let k=0;k<12;k++)box('col',x-2.1+k*.37,y+.38,z,.02,.005,3.5,0,'#4f3424');obb(x,z,0,2.2,1.8,.4,y);
       ptable(x,z+.2,0,'#b07a4a');for(const[dx,dz]of[[-2.1,-1.7],[2.1,-1.7],[-2.1,1.7],[2.1,1.7]])box('metal',x+dx,y,z+dz,.1,2.4,.1,0,'#7a2f2a');box('metal',x,y+2.35,z-1.7,4.3,.1,.1,0,'#7a2f2a');box('metal',x,y+2.35,z+1.7,4.3,.1,.1,0,'#7a2f2a');
       cyl('col',x-2.7,y,z+1.6,.25,.28,.8,'#e8641e',10)}
     // S4: steps with red handrails into the herringbone plaza with wooden deck planters and young trees
     pave('herr',2348.5,-7649,25,6.2,0,.19,'#ffffff');pave('herr',2341.8,-7641,13.5,10,0,.19,'#ffffff');
-    steps(2362,-7649,-PI/2,2.6,3,0,.36);rail(2362.3,-7650.5,2360.8,-7650.5,'#8a2b24');rail(2362.3,-7647.5,2360.8,-7647.5,'#8a2b24');
+    rail(2362.3,-7650.5,2360.8,-7650.5,'#8a2b24');rail(2362.3,-7647.5,2360.8,-7647.5,'#8a2b24');
     deckBox(2354,-7650,2.6,2.2,0,1);deckBox(2344,-7649.5,2.4,2.4,0,1);deckBox(2340,-7639,2.6,2.6,0,1);
     blockB(2349,-7647,0);blockB(2345.5,-7641,PI/2);
     // S5: the grey yard, a cream flagstone tree island with a round white planter, red cordylines and a light pole, wooden benches
@@ -142,19 +141,33 @@
       for(let i=0;i<12;i++){const a=R()*6.3,r=R()*100;g.fillStyle='#f08a24';g.beginPath();g.arc(256+Math.cos(a)*r*1.1,410+Math.sin(a)*r*.6,12,0,7);g.fill()}
       const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.875),new THREE.MeshStandardMaterial({map:ctex(c,false),roughness:.7}));m.position.set(x,y+2.4,z+.08);scene.add(m);
       box('col',x,y+.9,z+.04,2.45,3,.04,0,'#ffffff');bed(x-2,z+.4,x+2,z+1.4,2.5)}
-    path('herrD',2269.6,-7663,2269.6,-7692,2.6);
+    // v146: the path stays level on a terrace (retaining walls down to the ground on both sides), as in the video
+    path('herrD',2269.6,-7661.5,2269.6,-7692,2.8);
+    {const wall=(x,z0,z1,c,top)=>{const g=hg('col'),cl=C(c);for(let z=z0;z>z1+.01;z-=1){const zb=Math.max(z1,z-1),ya=(HADS(x,Math.max(z1,z))||HADT.y0)+top,yb=(HADS(x,zb)||HADT.y1)+top,ga=meshY0(x-.3,z)-.3,gb=meshY0(x-.3,zb)-.3;for(const s of[-1,1]){const X=x+s*.09;const A=[X,Math.min(ga,ya),z],B_=[X,Math.min(gb,yb),zb],D=[X,yb,zb],E=[X,ya,z];if(s>0)quad(g,A,B_,D,E,[1,0,0],cl,[0,0,1,0,1,1,0,1]);else quad(g,B_,A,E,D,[-1,0,0],cl,[0,0,1,0,1,1,0,1])}quad(g,[x-.09,ya,z],[x+.09,ya,z],[x+.09,yb,zb],[x-.09,yb,zb],[0,1,0],cl,[0,0,1,0,1,1,0,1])}};
+      wall(2266.4,-7662,-7692,'#c9bda6',.06);wall(2273.35,-7662,-7692,'#86c9c2',.32);
+      pave('dirt',2272.2,-7676.8,2.3,30.4,0,.17,'#ffffff',2);
+      // twelve red brick steps down to the lower yard between stepped turquoise walls, a dark handrail on the right wall
+      const g=hg('redsq'),w=C('#ffffff'),X0=2268.2,X1=2271;for(let k=0;k<HADT.n;k++){const y1=HADT.y1-k*HADT.r,y0=y1-HADT.r,z=HADT.z1-k*HADT.tr,zb=z-HADT.tr;
+        quad(g,[X1,y0,z],[X0,y0,z],[X0,y1,z],[X1,y1,z],[0,0,-1],w,[0,0,1.4,0,1.4,.08,0,.08]);
+        if(k<HADT.n-1){quad(g,[X0,y0,z],[X1,y0,z],[X1,y0,zb],[X0,y0,zb],[0,1,0],w,[0,0,1.4,0,1.4,.16,0,.16]);box('col',2269.6,y0+.001,z-.03,2.8,.004,.05,0,'#5b3a33')}
+        for(const s of[-1,1])box('col',2269.6+s*1.52,Math.min(meshY0(2269.6,zb),45.3)-.2,z-HADT.tr/2,.24,y1+.42-(Math.min(meshY0(2269.6,zb),45.3)-.2),HADT.tr+.002,0,'#86c9c2')}
+      for(const s of[-1,1])obb(2269.6+s*1.52,HADT.z1-HADT.n*HADT.tr/2,0,.12,HADT.n*HADT.tr/2,HADT.y1+.5,44);
+      const za=HADT.z1,ze=za-HADT.n*HADT.tr;for(const[z,y]of[[za-.1,HADT.y1],[(za+ze)/2,(HADT.y1+45.54)/2],[ze+.1,45.54]])box('metal',2271.05,y+.2,z,.045,.85,.045,0,'#1f1f1f');
+      {const a=[2271.05,HADT.y1+1.05,za-.05],b=[2271.05,45.54+1.05,ze+.05],g2=hg('metal'),c=C('#1f1f1f');for(const o of[-.03,.03])quad(g2,[a[0]+o,a[1]-.05,a[2]],[b[0]+o,b[1]-.05,b[2]],[b[0]+o,b[1],b[2]],[a[0]+o,a[1],a[2]],[Math.sign(o),0,0],c,[0,0,1,0,1,1,0,1]);quad(g2,[a[0]-.03,a[1],a[2]],[a[0]+.03,a[1],a[2]],[b[0]+.03,b[1],b[2]],[b[0]-.03,b[1],b[2]],[0,1,0],c,[0,0,1,0,1,1,0,1])}
+      path('herrD',2269.6,ze+.02,2269.6,-7697.1,2.8,.2)}
     for(let z=-7681;z<-7665;z+=1.7)barFence(2273.2,z,2273.2,z+1.6,1.7);
-    pave('dirt',2267.3,-7678,1.6,20,0,.17,'#ffffff',2);bed(2266.7,-7688,2267.9,-7668,1.6);
-    for(const z of[-7686,-7676])palms.push([2266.6,z,.75,Y(2266.6,z)]);
-    for(let z=-7690;z<-7668;z+=2.6)bushes.push([2266.8,Y(2266.8,z)+.3,z,.7+R()*.4]);
-    steps(2269.6,-7692,PI,2.6,7,0,.36);for(const s of[-1,1]){const x=2269.6+s*1.45,y=Y(x,-7693.3);box('col',x,y,-7693.3,.22,.7,2.7,0,'#86c9c2');obb(x,-7693.3,0,.11,1.35,.7,y)}
-    rail(2270.9,-7691.6,2270.9,-7695,'#1f1f1f',.9);cyl('col',2269.4,Y(2269.4,-7696.4)+.2,-7696.4,.38,.38,.01,'#8d8478',16);
+    pave('dirt',2267.3,-7678,1.6,20,0,.17,'#ffffff',2);
+    for(const z of[-7689.6,-7680,-7671])palms.push([2266.9,z,.7+R()*.3,Y(2266.9,z)]);
+    cyl('col',2269.4,Y(2269.4,-7696.4)+.2,-7696.4,.38,.38,.01,'#5f584f',16);
     // S8: the lower path west along the class: red square pavers with grey concrete kerbs, sandy beds with trees, orange benches
-    path('redsq',2272,-7698.6,2242,-7699.4,3.2);
-    for(const s of[-1,1]){const L=30;for(let t=0;t<L;t+=1){const x=2272-t,z=-7698.6-.8*t/L+s*1.7;box('col',x-.5,Y(x-.5,z)+.14,z,1.02,.14,.14,0,'#8f8d88')}}
-    pave('sand',2254,-7694.5,22,4,0,.14,'#ffffff',2);
+    path('herrD',2272.6,-7698.9,2242,-7699.5,4.4);
+    for(const s of[-1,1]){const L=30;for(let t=0;t<L;t+=1){const x=2272-t,z=-7698.9-.6*t/L+s*2.25;if(s>0&&x>2267.6)continue;box('col',x-.5,Y(x-.5,z)+.14,z,1.02,.14,.14,0,'#8f8d88')}}
+    pave('sand',2254,-7694.3,22,3.6,0,.14,'#ffffff',2);
     for(const x of[2262,2253,2245])trees.push([x,-7694.5,.7]);
     bench(2258,-7696.6,PI,'#d9772a');bench(2249,-7696.6,PI,'#d9772a');
+    // the campus lawns: watered grass in the video, but the orthophoto classes do not reach this corner, so paint them (hard surfaces lie on top)
+    {const g2=groundC.getContext('2d'),GR_=groundC.__GR||3,q=(x0,x1,z0,z1,c,a)=>{g2.globalAlpha=a;g2.fillStyle=c;g2.fillRect((x0-B[0])/GR_,(z0-B[2])/GR_,(x1-x0)/GR_,(z1-z0)/GR_)};g2.save();
+      q(2222,2300,-7716,-7600,'#5f7f3c',.85);q(2300,2412,-7690,-7552,'#5f7f3c',.8);for(let i=0;i<46;i++){const x=2224+R()*180,z=-7712+R()*155;q(x,x+3+R()*7,z,z+3+R()*6,R()<.5?'#6d8a44':'#8f8a55',.35)}g2.restore();groundT.needsUpdate=true}
     // no trees or bushes on the paths
     if(typeof trees!=='undefined'){let w=0;for(const t of trees)if(!onPaved(t[0],t[1],.8))trees[w++]=t;trees.length=w}
     if(typeof bushes!=='undefined'){let w=0;for(const q of bushes)if(!onPaved(q[0],q[2],.3))bushes[w++]=q;bushes.length=w}
@@ -179,5 +192,5 @@
     for(const k in HG){const G=HG[k];if(!G.i.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));
       g.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(G.c,3));g.setIndex(G.i);g.computeBoundingSphere();
       const mat=M[k]||M.col;if(k==='wood'||k==='col'||k==='metal')mat.vertexColors=true;const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=!/^(herr|herrD|grey|redsq|crazy|cream|grass|dirt|sand|wallS)$/.test(k);m.userData.ey=1;m.name='had_'+k;scene.add(m)}
-    window.__HAD={GATE,ms:Math.round(performance.now()-T0)};console.log('Hadassim built',window.__HAD.ms,'ms')
+    for(let z=-7685;z<-7664;z+=1.05)bushes.push([2267.1+R()*.35,Y(2267.2,z)+.42,z,.55+R()*.4]);for(const[x,z]of[[2262.5,-7690],[2258,-7688.6],[2253,-7689.6],[2247,-7688.8],[2262,-7684]])bushes.push([x,Y(x,z)+.5,z,.8+R()*.5]);window.__HADGY=(x,z)=>{const q=HADS(x,z);if(q!==null)return q;let h=-1e9,y=null;for(const p of PAVED){const dx=x-p.cx,dz=z-p.cz;if(Math.abs(dx*p.ca-dz*p.sa)>p.hw||Math.abs(dx*p.sa+dz*p.ca)>p.hd)continue;if(y===null)y=Y(x,z);if(p.L<.3&&y+p.L>h)h=y+p.L}return h};window.__HAD={GATE,ms:Math.round(performance.now()-T0)};console.log('Hadassim built',window.__HAD.ms,'ms')
   }catch(e){console.error('Hadassim',e)}

@@ -22,7 +22,7 @@
       for(const x of[-.4,.4])for(const s of[-1,1]){const z=s*.72;b(.44,.05,.42,x,.44,z,'#e9e6de');b(.44,.42,.05,x,.68,z+s*.2,'#e9e6de');for(const u of[-.19,.19])for(const v of[-.17,.17])b(.035,.44,.035,x+u,.22,z+v,'#5b5f63')}return L})([])});
     const HP=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};   // the same hash as the v103 pergolas in eydet.js
     // which edge of a two storey house carries the balcony (the longest wall with open ground in front of it)
-    const balcEdge=b=>{if(b.k!=='house'||b.anx!==undefined||hs(b.cx*.9,b.cz*1.3)>.72)return -1;const P=b.P,n=P.length;let e=-1,m=4.4;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<=m)continue;const[nx,nz]=outN(a,c);if(openAt({a,dx:(c[0]-a[0])/L,dz:(c[1]-a[1])/L,nx,nz},L*.3,L*.7,1.2)){m=L;e=i}}return e};
+    const balcEdge=b=>{if(b.k!=='house'||b.anx!==undefined||(b.fact&&b.fact.bal!==undefined?!b.fact.bal:hs(b.cx*.9,b.cz*1.3)>.72))return -1;const P=b.P,n=P.length;let e=-1,m=4.4;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<=m)continue;const[nx,nz]=outN(a,c);if(openAt({a,dx:(c[0]-a[0])/L,dz:(c[1]-a[1])/L,nx,nz},L*.3,L*.7,1.2)){m=L;e=i}}return e};
     function ridge(tk,A,Bp,r,col){const dx=Bp[0]-A[0],dy=Bp[1]-A[1],dz=Bp[2]-A[2],l=Math.hypot(dx,dy,dz);if(l<.4)return;push(RDG,tk,[(A[0]+Bp[0])/2,(A[1]+Bp[1])/2,(A[2]+Bp[2])/2,Math.atan2(dx,dz),-Math.asin(dy/l),l,r,col.r,col.g,col.b])}
     function HX(b,W){const tk=tileK(b.cx,b.cz),base=b.base,top=b.top,H=b.h,nf=Math.max(1,Math.round(H/3.05)),fh=H/nf,h1=hs(b.cx*2.1,b.cz*.6),h2=hs(b.cx*.4,b.cz*2.3),house=b.k==='house',mod=b.fk==='mod'||b.fk==='modw',wc=b.wc||C('#f2efe8');
       const box=(M,x,y,z,w,h,d,ry,c)=>push(M,tk,[x,y,z,ry,w,h,d,c.r,c.g,c.b]),on=(w,t,o)=>[w.a[0]+w.dx*t+w.nx*o,w.a[1]+w.dz*t+w.nz*o];
@@ -34,7 +34,7 @@
       const dw=W.find(w=>w.i===b.de);let td=-99;if(dw){const q=segD(b.door[0],b.door[1],dw.a,dw.c);td=Math.hypot(q[1]-dw.a[0],q[2]-dw.a[1])}
       if(mod&&nf>1&&h2<.6)for(const w of W)if(w.L>1.2){const p=on(w,w.L/2,.05);box(UB,p[0],base+fh-.13,p[1],w.L+.1,.2,.1,w.ry,trim)}
       // balcony: slab, railing (bars / glass / plaster parapet)
-      let bw=null;if(b._bal){const{w,t,y}=b._bal;bw=w;const wd=Math.max(2.8,Math.min(w.L-.4,3.4+h1*2.4)),t0=Math.max(wd/2+.12,Math.min(w.L-wd/2-.12,t)),D=1.35,p=on(w,t0,D/2),st=h2<.38?0:h2<.72?1:2,rc=mod?GRD:C('#4a4f53');HXN.balc++;
+      let bw=null;if(b._bal){const{w,t,y}=b._bal;bw=w;const wd=Math.max(2.8,Math.min(w.L-.4,3.4+h1*2.4)),t0=Math.max(wd/2+.12,Math.min(w.L-wd/2-.12,t)),D=1.35,p=on(w,t0,D/2),st=b.fact&&b.fact.bal?b.fact.bal-1:h2<.38?0:h2<.72?1:2,rc=mod?GRD:C('#4a4f53');HXN.balc++;
         box(UB,p[0],y-.17,p[1],wd,.17,D,w.ry,mod?C('#efeeea'):C('#ddd6c8'));
         const side=(s,o,h,y0,th,M,c)=>{const q=[p[0]+w.dx*s*(wd/2-th/2)+w.nx*o,p[1]+w.dz*s*(wd/2-th/2)+w.nz*o];box(M,q[0],y0,q[1],th,h,D-th,w.ry,c)},f=on(w,t0,D-.05);
         if(st===2){box(UB,f[0],y,f[1],wd,.95,.1,w.ry,wc);for(const s of[-1,1])side(s,0,.95,y,.1,UB,wc);const g=on(w,t0,D-.05);box(UB,g[0],y+.95,g[1],wd+.08,.05,.16,w.ry,trim)}

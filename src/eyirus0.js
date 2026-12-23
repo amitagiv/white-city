@@ -20,6 +20,11 @@
     const add=(i,x0,z0,x1,z1)=>{const P=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];if(P[0][0]*P[1][1]-P[1][0]*P[0][1]+P[1][0]*P[2][1]-P[2][0]*P[1][1]+P[2][0]*P[3][1]-P[3][0]*P[2][1]+P[3][0]*P[0][1]-P[0][0]*P[3][1]<0)P.reverse();
       BL.push({i,k:'house',f:2,h:6.6,roof:0,n:null,door:[(x0+x1)/2,z0-.05],rect:null,P,A:Math.abs((x1-x0)*(z1-z0)),cx:(x0+x1)/2,cz:(z0+z1)/2,irAdd:1})};
     add(99301,1832.8,-5159.5,1845.2,-5146.5);add(99302,1846.4,-5155.5,1858.2,-5141.8);
+    // v146: the new neighbourhood south of the street (EYNEW): door = the middle of the side nearest a road
+    {let i=99310;for(const[cx,cz,w,d,an,f,ap,tl]of EYNEW){const c=Math.cos(an*Math.PI/180),s=Math.sin(an*Math.PI/180),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[cx+c*u*w/2-s*v*d/2,cz+s*u*w/2+c*v*d/2]);
+      let bd=1e9,door=null;for(let k=0;k<4;k++){const a=P[k],b=P[(k+1)%4],mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,ux=mx-cx,uz=mz-cz,l=Math.hypot(ux,uz),r=nearRoad(mx+ux/l*4,mz+uz/l*4,60,R=>DRIVE.has(R.cls)),q=r?r.d:99;if(q<bd){bd=q;door=[mx+ux/l*.05,mz+uz/l*.05]}}
+      const h=hs(cx*.37,cz*.53);BL.push({i,k:ap?'apartments':'house',f,h:f*3.15+.3,roof:tl?1:0,n:null,door,rect:[cx,cz,w,d,an*Math.PI/180],P,A:w*d,cx,cz,irAdd:1});
+      if(!ap)HADO[i]={k:'house',h:6.6+(h<.3?.5:0),f:2,fk:tl||h>=.55?'modp':'mod',c:W[Math.floor(h*4)]};i++}}
     for(const b of BL){if(!IRIN(b.cx,b.cz))continue;if(b.k!=='house'&&b.k!=='commercial'&&b.k!=='apartments')continue;if(b.A>700)continue;
       const h=hs(b.cx*.37,b.cz*.53),south=b.cz>-5135;HADO[b.i]={k:'house',h:b.A<60?3.4:6.6+(h<.3?.5:0),f:b.A<60?1:2,fk:h<.55?'mod':'modp',c:W[south?3+Math.floor(h*3):Math.floor(h*4)],ir:1};n++}
     window.__IRB=n}

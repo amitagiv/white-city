@@ -26,7 +26,7 @@
 :` float grow=max(step(aC.w,gr*1.8),step(aC.w,ye*.22+bare*.06)*step(.02,ye+bare));sc=grow*fd*mix(1.,.8,ye);
  float wv=sin(uT*1.7+cc.x*.6+cc.z*.4)+.5*sin(uT*3.9+cc.z*2.1+aC.z*6.);pc.xz+=vec2(wv,wv*.6)*pc.y*pc.y*1.6;
  vec3 g0=b*mix(vec3(.85,.95,.7),vec3(1.5,1.5,1.1),aC.z);if(aC.w>.93||gr<.3)g0=vec3(lu)*vec3(1.75,1.5,.85)*mix(.8,1.2,aC.z);
- vGc=g0*mix(vec3(.86,.8,.6),vec3(.88,1.,.6),step(.3,gr));vGs=mix(.45,1.5,clamp(position.y/.07,0.,1.));`)+`
+ vGc=g0*mix(vec3(.86,.8,.6),vec3(.86,.86,.95),step(.3,gr));vGs=mix(.45,1.5,clamp(position.y/.07,0.,1.));`)+`
  transformed=vec3(aC.x,0.,aC.y)+pc*sc-vec3(0.,(1.-min(sc,1.))*.03,0.);}
 #endif`);
         s.fragmentShader='varying vec3 vGc;varying float vGs;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb=vGc*vGs;')

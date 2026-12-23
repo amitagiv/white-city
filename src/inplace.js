@@ -347,7 +347,7 @@ trimRooms(rooms)}
   let piv=null;
   if(MODE!=='shop'){const e=ED,dcu=DP[0],dcv=DP[1],ryD=Math.atan2(-e.tv,e.tu);
     piv=new THREE.Group();const hu=dcu-e.tu*.48+e.nu*.08,hv=dcv-e.tv*.48+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
-    {const DL=[],dc=['#3b3f44','#5a4636','#2f3a33','#6b6f73','#2b2f36'][Math.floor(R()*5)];bx(DL,.95,2.1,.06,.475,0,0,dc);for(let j=0;j<4;j++)bx(DL,.012,1.7,.065,.2+j*.18,.2,0,'#1e1f21');bx(DL,.03,.7,.05,.83,.75,.07,'#cfcfcf');bx(DL,.03,.7,.05,.83,.75,-.07,'#cfcfcf');bx(DL,.1,.1,.02,.83,1.45,.04,'#d6c27a');
+    {const DL=[],dc=(R(),window.__EYDOOR?window.__EYDOOR(b):'#3b3f44');bx(DL,.95,2.1,.06,.475,0,0,dc);for(let j=0;j<4;j++)bx(DL,.012,1.7,.065,.2+j*.18,.2,0,'#1e1f21');bx(DL,.03,.7,.05,.83,.75,.07,'#cfcfcf');bx(DL,.03,.7,.05,.83,.75,-.07,'#cfcfcf');bx(DL,.1,.1,.02,.83,1.45,.04,'#d6c27a');
       const dm=new THREE.Mesh(mergeUV(DL,1),MS.shiny);dm.castShadow=dm.receiveShadow=true;dm.userData.inp=1;piv.add(dm)}
     bx(F,1.22,.06,WT+.3,dcu+e.nu*.1,y0-.04,dcv+e.nv*.1,'#bdb7aa',ryD);
     for(const sdn of[-1,1])bx(F,.08,2.2,.34,dcu+e.tu*sdn*.53+e.nu*.08,y0,dcv+e.tv*sdn*.53+e.nv*.08,'#e9e9e6',ryD);bx(F,1.14,.1,.34,dcu+e.nu*.08,y0+2.12,dcv+e.nv*.08,'#e9e9e6',ryD);

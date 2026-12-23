@@ -27,7 +27,11 @@ const EYG=(()=>{
     let h=dem(x,z);const d=[x-B[0],B[1]-x,z-B[2],B[3]-z];
     for(let e=0;e<4;e++){if(d[e]>=BL)continue;const t=eAt(e,e<2?z:x);if(t!==t)continue;h+=(t-h)*(1-sm(0,BL,d[e]))}
     // v80: מרכז קרסו stands on a levelled site (the DEM drops ~4 m across it): flat pad at the mean ground of the footprint, blended over 28 m
-    {const dx=Math.abs(x-KP[0])-KP[2],dz=Math.abs(z-KP[1])-KP[3],d=Math.max(dx,dz);if(d<28){if(KP[4]===null){let s=0,n=0;for(let u=-32;u<=32;u+=2)for(let v=-25;v<=25;v+=2){s+=dem(KP[0]+u,KP[1]+v);n++}KP[4]=s/n}h=KP[4]+(h-KP[4])*sm(0,28,d)}}if(window.__EYAP){const a=window.__EYAP(x,z);if(a>h)h=a}
+    {const dx=Math.abs(x-KP[0])-KP[2],dz=Math.abs(z-KP[1])-KP[3],d=Math.max(dx,dz);if(d<28){if(KP[4]===null){let s=0,n=0;for(let u=-32;u<=32;u+=2)for(let v=-25;v<=25;v+=2){s+=dem(KP[0]+u,KP[1]+v);n++}KP[4]=s/n}h=KP[4]+(h-KP[4])*sm(0,28,d)}}
+    // v146: כפר הנוער הדסים: the lower path and the class yard are level, and the ground beside the brick path falls to the foot of its steps
+    if(x>2215&&x<2300&&z>-7740&&z<-7640){const o=Math.max(2242-x,x-2274,-7714-z,z+7696,0);if(o<18)h=45.35+(h-45.35)*sm(0,18,o);
+      if(z>-7696){const dx=Math.abs(x-2269.6),t=z>-7670?47.2+(z+7670)*.03:z>-7680?45.95+(z+7680)*.125:z>-7690?45.5+(z+7690)*.045:45.35+(z+7700)*.015,w=(1-sm(5,14,dx))*(1-sm(-7662,-7650,z));h+=(t-h)*w}}
+    if(window.__EYAP){const a=window.__EYAP(x,z);if(a>h)h=a}
     return h}
   const inBox=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3];
   return{y,dem,coast,inBox,B}

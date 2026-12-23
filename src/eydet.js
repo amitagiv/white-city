@@ -17,3 +17,7 @@
       // slats across, every 0.32 m
       for(let d=.25;d<Dp+.1;d+=.32){const p=at(0,d);G.box(p[0],y0+Hh,p[1],W+.25,.1,.05,ry,col)}}
     console.log('EY pergolas',nP)}
+  // v146: real steps under every front door that sits above the ground outside it (the hinged-door houses add their own, identical ones up close)
+  {const SC=C('#c4bdae');let nS=0;const SG=new Map();window.__EYSTG=SG;for(const D of LIVE_ADD){if(D.bi===undefined||D.k==='class')continue;const b=BL[D.bi];if(!b||b.cust||b.out||b.anx!==undefined||!b.dn)continue;const[nx,nz]=b.dn,ry=Math.atan2(nx,nz),g=meshY(D.fx+nx*.95,D.fz+nz*.95),dh=b.base-g;if(dh<.22||dh>3)continue;
+      const n=Math.ceil(dh/.17),r=dh/n,G=tb(b.cx,b.cz,'det');let k=0;for(let j=0;j<n;j++){const d=.95+j*.29,x=D.fx+nx*d/2,z=D.fz+nz*d/2,ex=D.fx+nx*d,ez=D.fz+nz*d;if(j&&paveAt(ex,ez)&3)break;const top=b.base-.02-j*r,lo=Math.min(meshY(ex,ez),g)-.15;if(top<=lo)break;G.box(x,lo,z,1.72,top-lo,d,ry,SC);k++}
+      if(k){nS++;const q=[D.fx,D.fz,nx,nz,b.base-.02,r,k];const S_=new Set();for(const u of[-.3,.95+k*.29])for(const v of[-.86,.86])S_.add(Math.floor((D.fx+nx*u-nz*v)/8)*100003+Math.floor((D.fz+nz*u+nx*v)/8));for(const c of S_)(SG.get(c)||SG.set(c,[]).get(c)).push(q)}}window.__EYSTOOP=nS;console.log('EY door steps',nS)}

@@ -19,7 +19,9 @@
       const rcol=(T,h2)=>T.rcol?C(T.rcol):T.wood?WDC[Math.floor(h2*11)%WDC.length]:T.slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];
       const BAY=LITE?4.4:3.0;let nPv=0,nL=0,nLF=0,nLG=0;
       // one wall piece from (ax,az) to (bx,bz); n = towards the garden of the owner (front) or either side; ys street level, yl garden level
-      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15)return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(onAs(ax,az,bx,bz)||inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
+      // v146: plot lines measured before the new houses (EYNEW) were known never run through them
+      const NW=EYNEW.map(q=>[q[0],q[1],q[2]/2+.4,q[3]/2+.4,Math.cos(q[4]*Math.PI/180),Math.sin(q[4]*Math.PI/180)]),inNew=(x,z)=>x>1760&&x<2160&&z>-5090&&z<-4590&&NW.some(q=>{const a=x-q[0],b=z-q[1];return Math.abs(a*q[4]+b*q[5])<q[2]&&Math.abs(b*q[4]-a*q[5])<q[3]});
+      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15||inNew((ax+bx)/2,(az+bz)/2))return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(onAs(ax,az,bx,bz)||inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
         let ys,yl;if(front){ys=meshY0(x-nx*.35,z-nz*.35)+.15;yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15}else{const y1=meshY(x+nx*.5,z+nz*.5),y2=meshY(x-nx*.5,z-nz*.5);ys=Math.min(y1,y2)+.12;yl=Math.max(y1,y2)+.12}
         const y=yl>ys+.1?yl:ys,bot=Math.min(ys,yl)-.3;
         {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
@@ -45,7 +47,7 @@
         const t=tyOf(o),front=kind===0;let segN=0;
         for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.2)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L;let nx=-dz,nz=dx;
           if(front){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;let sA=0,sB=0;for(const e2 of[.8,1.4,2.2]){if(mask(mx+nx*e2,mz+nz*e2)&3)sA++;if(mask(mx-nx*e2,mz-nz*e2)&3)sB++}if(sA>sB){nx=-nx;nz=-nz}}
-          const n=Math.max(1,Math.ceil(L/(front?BAY:BAY*1.7))),bl=L/n,g=GP.get(o.i),gate=front&&g&&g.li===li&&g.i===i;
+          const n=Math.max(1,Math.ceil(L/(front?BAY:BAY*1.7))),bl=L/n,g=GP.get(o.i),gate=front&&g&&g.li===li&&g.i===i&&!HADIN(g.x,g.z);
           for(let k=0;k<n;k++){const ax=a[0]+dx*bl*k,az=a[1]+dz*bl*k,bx=ax+dx*bl,bz=az+dz*bl,x=(ax+bx)/2,z=(az+bz)/2;
             let T,cW=t.cW,cS=t.cS,cR;
             if(front&&IRIN(x,z)){segN=0;continue}if(front){const lab=kvLab(x,z,dx,dz);if(lab==='O'){segN=0;continue}T=GT[lab?GTC[lab]:t.typ];

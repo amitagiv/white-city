@@ -13,8 +13,9 @@
     const bv=[],bc=[],cW=C('#e9e7df'),cK=C('#2c2d2e'),cA=C('#4a4b4c');
     for(const R of ROADS){if(!BUMPC.has(R.cls)||R.P.length<2)continue;let Ltot=0;const S=[];for(let i=0;i+1<R.P.length;i++){const a=R.P[i],b=R.P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push(l);Ltot+=l}
       if(Ltot<80)continue;const n=Math.max(1,Math.floor((Ltot-40)/110));
-      for(let k=0;k<n;k++){const at=Ltot*(k+1)/(n+1);if(at<32||Ltot-at<32)continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
+      for(let k=0;k<n;k++)for(const of_ of[0,7,-7,14,-14]){const at=Ltot*(k+1)/(n+1)+of_;if(at<32||Ltot-at<32)continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
         const a=R.P[i],b=R.P[i+1],l=S[i]||1,t=(at-acc)/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;
+        if(PKS.some(p=>Math.abs(p[0]-x)<7&&Math.abs(p[1]-z)<7&&Math.abs((p[0]-x)*dx+(p[1]-z)*dz)<4.6))continue;// v146: never across a painted bay
         if(!inTown(x,z)||nearXW(x,z,25)||nearRB(x,z)||!(mask(x,z)&1))continue;
         // asphalt half-width measured from the mask, both sides
         const nx=-dz,nz=dx;let hw=[0,0];for(const s of[1,-1]){let v=0;while(v<R.w&&(mask(x+nx*s*(v+.25),z+nz*s*(v+.25))&1))v+=.25;hw[s>0?0:1]=v}
@@ -22,8 +23,11 @@
         const o={x,z,dx,dz,nx,nz,W0,W1,L:LL,H};BMP.push(o);reg(o,x-8,z-8,x+8,z+8);
         const NU=Math.max(4,Math.round((W1-W0)/.5)),NV=8;const P=(u,v)=>{const px=x+nx*u+dx*(v-LL/2),pz=z+nz*u+dz*(v-LL/2);return[px,meshY0(px,pz)+.07+H*Math.pow(Math.sin(Math.PI*v/LL),1.4)+.004,pz]};
         for(let iu=0;iu<NU;iu++)for(let iv=0;iv<NV;iv++){const u0=W0+(W1-W0)*iu/NU,u1=W0+(W1-W0)*(iu+1)/NU,v0=LL*iv/NV,v1=LL*(iv+1)/NV;
-          const top=iv>=2&&iv<NV-2,col=top?(iu%2?cK:cW):cA;const A=P(u0,v0),B_=P(u1,v0),Cc=P(u1,v1),Dd=P(u0,v1);
-          for(const q of[A,B_,Cc,A,Cc,Dd]){bv.push(q[0],q[1],q[2]);bc.push(col.r,col.g,col.b)}}}}
+          const col=cA;const A=P(u0,v0),B_=P(u1,v0),Cc=P(u1,v1),Dd=P(u0,v1);
+          for(const q of[A,B_,Cc,A,Cc,Dd]){bv.push(q[0],q[1],q[2]);bc.push(col.r,col.g,col.b)}}
+        // v146: like the street photos: rows of white triangles on both ramps, pointing up the hump, on plain dark asphalt
+        for(let u=W0+.35;u+.55<W1;u+=.8)for(const e of[0,1])for(let k=0;k<4;k++){const V=t=>e?LL-.12-t*1.15:.12+t*1.15,w=t=>.275*(1-t),t0=k/4,t1=(k+1)/4,c=u+.275,L_=(uu,v)=>{const p=P(uu,v);p[1]+=.007;return p};
+          const q=[L_(c-w(t0),V(t0)),L_(c+w(t0),V(t0)),L_(c+w(t1),V(t1)),L_(c-w(t1),V(t1))];for(const i of e?[0,2,1,0,3,2]:[0,1,2,0,2,3]){bv.push(...q[i]);bc.push(cW.r,cW.g,cW.b)}}break}}
     if(bv.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(bv,3));g.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));g.computeVertexNormals();
       const m=new THREE.Mesh(g,vcm({roughness:.82}));m.receiveShadow=true;m.userData.ey=1;m.name='ey_bumps';scene.add(m)}
     // ---- stairs
@@ -46,6 +50,9 @@
       for(const o of L){if(o.H!==undefined){const ex=x-o.x,ez=z-o.z,u=ex*o.nx+ez*o.nz,v=ex*o.dx+ez*o.dz+o.L/2;if(u>o.W0&&u<o.W1&&v>0&&v<o.L)h+=o.H*Math.pow(Math.sin(Math.PI*v/o.L),1.4)}
         else{const ex=x-o.x0,ez=z-o.z0,t=ex*o.dx+ez*o.dz,u=ex*-o.dz+ez*o.dx;if(t>=0&&t<=o.l&&Math.abs(u)<o.w/2){const k=Math.min(o.n-1,Math.floor(t/o.l*o.n)),dh=o.yb-o.ya,yt=o.ya+dh*(dh>0?(k+1)/o.n:k/o.n);if(yt>h-.6)h=Math.max(h,yt)}}}
       return h};
+    // v146: the steps under the front doors carry the player (eydet.js fills __EYSTG: [x,z,nx,nz,top,rise,steps])
+    {const g1=window.__EYGY,SG=window.__EYSTG;if(g1&&SG)window.__EYGY=(x,z)=>{const h=g1(x,z);if(h===null)return h;const L=SG.get(Math.floor(x/8)*100003+Math.floor(z/8));if(!L)return h;let H=h;
+      for(const q of L){const ax=x-q[0],az=z-q[1],d=ax*q[2]+az*q[3];if(d<-.3||d>.95+(q[6]-1)*.29)continue;if(Math.abs(az*q[2]-ax*q[3])>.86)continue;H=Math.max(H,q[4]-Math.max(0,Math.ceil((d-.95)/.29))*q[5])}return H}}
     window.__EYBUMP={BMP,STP};console.log('EY v114 bumps',BMP.length,'stairs',nSt,Math.round(performance.now()-T0),'ms')}catch(e){console.error('EY bumps',e)}}
   // v114: shade sails and other hung fabric move in the wind (world-space ripple, stronger towards the middle of each panel)
   {try{const m=MATS.sail;if(m){const ob=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);sh.uniforms.uT114=UT;

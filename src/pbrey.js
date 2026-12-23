@@ -16,10 +16,10 @@
     // v117 set they replace so the GovMap calibration holds; no softening: the surface is the photographed one (fine stucco, Jerusalem-stone
     // courses, red interlocking clay tiles, grey herringbone sidewalks with red bands, worn asphalt, composite wood slats, metal shutters).
     apply(N3.n_pl,'plaster3',{ns:1,rg:.92,then:()=>{N3.n_pl.color.setRGB(.95,.95,.94)/* v129: white plaster albedo ~.78 (was ~1) */}});
-    apply(N3.n_st,'stone3',{ns:1.1});
+    apply(N3.n_st,'stone3',{ns:1.1,then:()=>N3.n_st.color.setRGB(.95,.97,1.2)/* v146: street photos: Jerusalem stone is grey-cream (blue/red .85), the scan was khaki (.76) */});
     apply(N3.n_wd,'slat3',{ns:1});
     apply(MATS.roofT,'roof3',{ns:1.1,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofT,MATS.roofT.map.image,'roofT');if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof3_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
-    apply(MATS.gwS,'stonew3',{nor:false,rough:false});apply(MATS.gwP,'plaster3',{nor:false,rough:false,then:()=>MATS.gwP.color.setRGB(.93,.93,.93)});
+    apply(MATS.gwS,'stonew3',{nor:false,rough:false,then:()=>MATS.gwS.color.setRGB(.95,.97,1.14)});apply(MATS.gwP,'plaster3',{nor:false,rough:false,then:()=>MATS.gwP.color.setRGB(.93,.93,.93)});
     {let n=0;const w=()=>{if(N3.shut)apply(N3.shut,'shut3',{ns:1});else if(n++<60)setTimeout(w,2000)};w()}
     // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
     // interlocking sidewalk pavers, grey I-pavers on footways and garden paths, dirt, kerbs, flat roofs. Colour + normal + roughness, and on PC the

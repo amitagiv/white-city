@@ -52,7 +52,7 @@
           const xo=px+rx*(sOut+.6),zo=pz+rz*(sOut+.6);
           if(!(mask(xo,zo)&4)&&!pm(xo,zo)&&!wallAt(xo,zo,.9)){VB.push([xo,meshY(xo,zo)+.2,zo,.55+hs(xo,zo)*.3]);const x2=px+rx*(sOut+1.4),z2=pz+rz*(sOut+1.4);if(!(mask(x2,z2)&4)&&!pm(x2,z2)&&!wallAt(x2,z2,.9))VB.push([x2,meshY(x2,z2)+.25,z2,.6+hs(z2,x2)*.3])}
           else if(sOut-sIn>3){const v=sOut-.55,x=px+rx*v,z=pz+rz*v;VB.push([x,swY(x,z)+.18,z,.5+hs(x,z)*.2])}}
-        if(a2>=470&&a2-lastO>=3.2&&hs(px*.31,pz*.29)<.42){lastO=a2;const v=sOut+.55,x=px+rx*v,z=pz+rz*v,wq=wallAt(x,z,1.8);if(wq&&!(mask(x,z)&4))OVH.push([x,Math.max(meshY(x,z),swY(px+rx*(sOut-.1),pz+rz*(sOut-.1)))+1.75,z,.75+hs(x,z)*.35])}
+        if(a2>=470&&a2-lastO>=3.2&&hs(px*.31,pz*.29)<.42){lastO=a2;const v=sOut+.55,x=px+rx*v,z=pz+rz*v,wq=wallAt(x,z,1.8);if(wq&&!(mask(x,z)&4)){const bx=x+rx*.75,bz=z+rz*.75;if(!(mask(bx,bz)&7))OVH.push([bx,meshY(bx,bz)-.05,bz,1.45+hs(x,z)*.45])}/* v146: rooted in the garden behind the wall and taller than it (they used to hover at 1.75 m) */}
         for(let k=0;k<XWs.length;k++){if(usedX.has(k))continue;const q=XWs[k];if(Math.hypot(q[0]-px,q[1]-pz)<5.5){usedX.add(k);const v=sIn+.35,x=px+rx*v-s.dx*1.2,z=pz+rz*v-s.dz*1.2;XP.push([x,z,swY(x,z),Math.atan2(-s.dx,-s.dz)])}}
         if(!END&&a2>TOT-34)END={px,pz,rx,rz,dx:s.dx,dz:s.dz,sOut,sIn}}}
     for(const q of VB)bushes.push(q);for(const q of OVH)bushes.push(q);

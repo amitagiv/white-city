@@ -71,7 +71,7 @@ CH.shadowmap_pars_fragment=s.slice(0,i)+`
   vec2 g=u*${HN}.-.5,f=fract(g);g=floor(g);const vec4 w=vec4(1.,1./255.,1.,1./255.);
   vec4 a=wcHt(g)*w,b=wcHt(g+vec2(1.,0.))*w,c=wcHt(g+vec2(0.,1.))*w,d=wcHt(g+vec2(1.,1.))*w;
   vec4 h=mix(mix(a,b,f.x),mix(c,d,f.x),f.y);vec2 H=vec2(h.x+h.y,h.z+h.w)*${HH.toFixed(1)}+wcSU[1].z-P.y;
-  float o=max(H.y,0.)/7.*WCSK_A+max(H.x-.15,0.)/2.2*WCSK_B;return mix(max(1./(1.+o),.26),1.,smoothstep(.38,.49,k));}
+  float o=max(H.y,0.)/7.*WCSK_A+max(H.x-.15,0.)/2.2*WCSK_B;return mix(max(1./(1.+o),.3),1.,smoothstep(.38,.49,k));}
  #endif
 #endif
 `);
@@ -81,7 +81,7 @@ CH.lights_fragment_end=`#if defined( USE_SHADOWMAP ) && defined( RE_IndirectDiff
 #if NUM_DIR_LIGHT_SHADOWS > 0
  {float wv=wcSky(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz);
  #ifdef WCLEAF
- wv=mix(wv,1.,.7)*1.4;
+ wv=mix(wv,1.,.7)*1.75;
  #endif
 irradiance*=wv;iblIrradiance*=wv;
  #if defined( RE_IndirectSpecular )

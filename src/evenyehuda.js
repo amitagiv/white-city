@@ -421,18 +421,23 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     const bayAt=new Map();for(const q of PKS){const k=jk(q[4],q[5]);if(!bayAt.has(k))bayAt.set(k,[]);bayAt.get(k).push(q)}
     const nearBay=(x,z)=>{const L=bayAt.get(jk(x,z));if(L)for(const q of L)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const M=bayAt.get(jk(x+a*25,z+c*25));if(M)for(const q of M)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q}return null};
     for(const poly of SWp)for(const r of poly){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/1));
+        // v146: the unpainted faces and the pale strip are merged into long pieces wherever the ground runs straight (within 6 mm); same look, a fraction of the vertices
+        let run=null;const flushR=()=>{if(!run)return;const{q,nx,nz,g,sc}=run,A=q[0],B_=q[q.length-1],G=tb((A[0]+B_[0])/2,(A[1]+B_[1])/2,'curb'),t0=g?0:.16,t1=g?.3:.38;run=null;
+          if(g)G.quad([A[0],A[2]+.02,A[1]],[B_[0],B_[2]+.02,B_[1]],[B_[0],B_[2]+.19,B_[1]],[A[0],A[2]+.19,A[1]],nx,0,nz,GRY);
+          G.quad([A[0]-nx*t0,A[2]+.19,A[1]-nz*t0],[B_[0]-nx*t0,B_[2]+.19,B_[1]-nz*t0],[B_[0]-nx*t1,B_[2]+.186,B_[1]-nz*t1],[A[0]-nx*t1,A[2]+.186,A[1]-nz*t1],0,1,0,sc)};
         for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2;
           const qx=(z1-z0)*n/L,qz=-(x1-x0)*n/L,iA=paveAt(mx+qx*.12,mz+qz*.12)&2,iB=paveAt(mx-qx*.12,mz-qz*.12)&2;if(!!iA===!!iB)continue;/* v146: unit normal (it was divided by the whole edge: long straight edges probed a few cm out and got no kerb); an edge shared by two sidewalk pieces is no kerb */
           const so=iA?-1:1;if(![.25,.7,1.2].some(e=>{const p=paveAt(mx+qx*so*e,mz+qz*so*e);return(p&1)&&!(p&2)}))continue;   // only edges that face a road
           const st=Math.abs(Math.floor(mx*(x1-x0)/L*n+mz*(z1-z0)/L*n))%2,bq=nearBay(mx,mz),col=nearBS(mx,mz)?(st?RED:YEL):bq?(bq[3]?(st?BLU:WH):GRY):noPark(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY0(x0,z0),y0b=meshY0(x1,z1);
           let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(nx*qx*so+nz*qz*so<0){nx=-nx;nz=-nz}
-          G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col);
-          {const t0=col===GRY?0:.16,t1=col===GRY?.3:.38,sc=STRIP(mx,mz);// v146: the pale concrete strip behind every kerb (yellow on the new cream streets), as in the street photos
-            G.quad([x0-nx*t0,y0a+.19,z0-nz*t0],[x1-nx*t0,y0b+.19,z1-nz*t0],[x1-nx*t1,y0b+.186,z1-nz*t1],[x0-nx*t1,y0a+.186,z0-nz*t1],0,1,0,sc)}
+          if(col!==GRY)G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col);
+          {const g=col===GRY,sc=STRIP(mx,mz);let ok=run&&run.g===g&&run.sc===sc&&run.so===so&&run.k===k-1&&run.q.length<13;
+            if(ok){const A=run.q[0],m=run.q.length;for(let e=1;e<m&&ok;e++)if(Math.abs(A[2]+(y0b-A[2])*e/m-run.q[e][2])>.006)ok=false}
+            if(ok){run.q.push([x1,z1,y0b]);run.k=k}else{flushR();run={q:[[x0,z0,y0a],[x1,z1,y0b]],nx,nz,g,sc,so,k}}}
           if(col!==GRY){// painted kerb stones: the paint wraps over the top, with dark joints between the 1 m blocks
             const ux=(x1-x0)/L*n,uz=(z1-z0)/L*n,j=.012,ax=x0+ux*j,az=z0+uz*j,bx=x1-ux*j,bz=z1-uz*j,ti=.16;
             G.quad([ax,y0a+.192,az],[bx,y0b+.192,bz],[bx-nx*ti,y0b+.192,bz-nz*ti],[ax-nx*ti,y0a+.192,az-nz*ti],0,1,0,col);
-            G.quad([x0+nx*.002,y0a+.02,z0+nz*.002],[x0+ux*j+nx*.002,y0a+.02,z0+uz*j+nz*.002],[x0+ux*j+nx*.002,y0a+.193,z0+uz*j+nz*.002],[x0+nx*.002,y0a+.193,z0+nz*.002],nx,0,nz,JNT)}}}}};
+            if(!window.__MOB)G.quad([x0+nx*.002,y0a+.02,z0+nz*.002],[x0+ux*j+nx*.002,y0a+.02,z0+uz*j+nz*.002],[x0+ux*j+nx*.002,y0a+.193,z0+uz*j+nz*.002],[x0+nx*.002,y0a+.193,z0+nz*.002],nx,0,nz,JNT)}}flushR()}}};
   // centre dashes on the main streets, zebra crossings at junctions
   {const W_=C('#ecebe4');
     // v123: plus the centre lines the GovMap photo shows on narrower roads (EYMK.C: road, from, to in dm along it)
@@ -621,7 +626,7 @@ PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1
     // v81 boundary types seen on Even Yehuda streets: P plaster wall, S Jerusalem stone; cap = coping; rail/slat = metal railing or wood/aluminium slats on a plinth; hedge = bushes behind
     const NGT0=10,GT=[{w:'P',h:1.1,cap:1},{w:'S',h:.95,cap:1,hedge:1},{hedge:2},{w:'P',h:.55,cap:1,rail:.95},{w:'S',h:.42,slat:1.25,wood:1},{w:'P',h:.8,cap:1,hedge:1},{w:'S',h:.5,slat:1.1},{w:'S',h:.7,cap:1,rail:.75},{w:'S',h:.22,rail:1.25},{w:'P',h:.45,slat:1.3,wood:1},
       // v95 (bus video): tall sand block wall, fieldstone base with white plaster top, white slats on stone, construction hoarding, green shade-cloth fence, black steel fence on a white plinth, brick wall with rail
-      {w:'P',h:1.75,cap:1,col:'#d6c29c'},{w:'S',h:.85,cap:0,up:.85,col:'#b49a76'},{w:'S',h:.5,slat:1.2,rcol:'#f1f1ec'},{w:'P',h:2.3,col:'#e6e7e3',hoard:1},{w:'P',h:.12,slat:1.75,rcol:'#2f8a42'},{w:'P',h:.6,cap:1,rail:1.3,col:'#f2f1ec',rcol:'#1e2022'},{w:'P',h:.7,cap:1,rail:.9,col:'#9c4f39',rcol:'#3a3e42'},
+      {w:'P',h:1.75,cap:1,col:'#d6c29c'},{w:'S',h:1.1,cap:0,up:.85,col:'#a2959f'/* measured: photo 160 fieldstone 206,183,159 */},{w:'S',h:.5,slat:1.2,rcol:'#f1f1ec'},{w:'P',h:2.3,col:'#e6e7e3',hoard:1},{w:'P',h:.12,slat:1.75,rcol:'#2f8a42'},{w:'P',h:.6,cap:1,rail:1.3,col:'#f2f1ec',rcol:'#1e2022'},{w:'P',h:.7,cap:1,rail:.9,col:'#9c4f39',rcol:'#3a3e42'},
       // v108 (walk video): stepped grey concrete-block retaining wall with planting on the ledges and a steel railing on top
       {w:'S',h:.45,terr:1,rail:1.0,col:'#a9a59b',rcol:'#c9ccce'},
       // v126: fences where a fence belongs (rear plots on open land, yards): galvanised / green welded mesh on a low kerb, dark bar fence on a low kerb

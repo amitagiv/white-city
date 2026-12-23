@@ -69,4 +69,6 @@
             piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;if(IRIN(x,z))(window.__IRW=window.__IRW||[]).push([front?1:0,Math.round(x),Math.round(z)]);
             if(segN===0||k===0||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
           if(i===P.length-2){const T=front?GT[t.typ]:IRIN(c[0],c[1])?GT[23]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
+      for(const q of EYWALLX){const T=GT[GTC[q[0]]],L=Math.hypot(q[3]-q[1],q[4]-q[2]),dx=(q[3]-q[1])/L,dz=(q[4]-q[2])/L,r=nearRoad((q[1]+q[3])/2,(q[2]+q[4])/2,30,R=>DRIVE.has(R.cls));let nx=-dz,nz=dx;if(r&&((q[1]+q[3])/2-r.x)*nx+((q[2]+q[4])/2-r.z)*nz<0){nx=-nx;nz=-nz}
+        const n=Math.max(1,Math.round(L/2.4));for(let k=0;k<n;k++)piece(T,q[1]+dx*L*k/n,q[2]+dz*L*k/n,q[1]+dx*L*(k+1)/n,q[2]+dz*L*(k+1)/n,nx,nz,true,T.col?C(T.col):PLC[0],T.col?C(T.col):STC[0],RLC[0],.12)}
       console.log('EY plot walls',nL,'front',nLF,'gates',nLG,'skipped on paving',nPv);window.__EYPV=nPv}

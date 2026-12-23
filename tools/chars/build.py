@@ -216,7 +216,10 @@ def build(name,sp):
     def add(src,uv,F,Q3,W,mat,maps,scale,part=None,blink=None,flip=False,fistd=None,nrm=None,loose=None):ms.append(dict(L=loose,src=src,uv=uv,F=F,P=Q3,W=W,mat=mat,maps=maps,scale=scale,part=part,blink=blink,fist=fistd,N=nrm))
     # skin
     Q=slope(po.apply(P,D,relax),sex);Qf=slope(po.apply(P,D,fist),sex);Fs=b.src[b.idx];Nn=normals(Q,Fs)
-    G=[];ed0=po.weights(D,Q);col=cloth.Collider();uF=np.unique(Fs);col.add(Q,Nn,Fs,ed0);tuck=any('tucked' in t.n for t in wear) or sp.get('tuck');SP=spec_of(wear,sp,sex,tuck);ord_={'shoes':0,'bottom':3 if tuck else 1,'outfit':2,'top':2}
+    G=[];ed0=po.weights(D,Q);col=cloth.Collider();uF=np.unique(Fs);col.add(Q,Nn,Fs,ed0);tuck=any('tucked' in t.n for t in wear) or sp.get('tuck');SP=spec_of(wear,sp,sex,tuck);SP['J']=po.J;ord_={'shoes':0,'bottom':3 if tuck else 1,'outfit':2,'top':2}
+    if ft_ and ft_[0] in gear.SHOE:   # v152: trousers fall on the modelled shoes, not through them
+        XS_=gear.sneakers({k:Q[uF][ed0[uF][:,i_]>.5] for k,i_ in(('L',12),('R',15))},ft_[0],*ft_[1:]);SP['shoe']=[np.concatenate([x_['P'][x_['P'][:,0]*sd_>0] for x_ in XS_]) for sd_ in(1,-1)]
+        for x_ in XS_:f_=x_['F'].reshape(-1,3);col.add(x_['P'],normals(x_['P'],f_),f_,x_['W'])
     for t in sorted(wear,key=lambda t:ord_[t.I['kind'] if not t.keep else ('','top','bottom')[t.keep]]):
         W=itemw(D,t);A3=fit(t,P);q=slope(po.apply(A3,W,relax),sex);t.idx_src=t.src[t.idx];w=po.weights(W,q);Nq=normals(q,t.idx_src)
         if t.I['kind']=='shoes':col.add(q,Nq,t.idx_src,w);G.append((t,w,q,Nq,None));continue

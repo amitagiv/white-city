@@ -31,7 +31,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
   // v108: Amit: Karaso is a lot bigger in real life -> grow it a further 20 % to the north and east (the south-west corner on the street stays; B1103 next door becomes part of it)
   {const b=BL[1115];if(b){let ax=1e9,az=-1e9;for(const q of b.P){ax=Math.min(ax,q[0]);az=Math.max(az,q[1])}const s=1.2,f=q=>[ax+(q[0]-ax)*s,az+(q[1]-az)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);{const c=f([b.cx,b.cz]);b.cx=c[0];b.cz=c[1]}if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
-  const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));window.__EYR=ROADS;
+  const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:r[3]?r[3]/10:RWD[r[0]],mw:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));window.__EYR=ROADS;
   const DRIVE=new Set(['trunk','primary','secondary','tertiary','residential','unclassified','living_street','service','unknown','motorway']);
   const SIDEW=new Set(['primary','secondary','tertiary','residential','unclassified','living_street']);
   const LU=D.L.map(l=>({c:LCL[l[0]],n:l[1]>=0?NM[l[1]]:null,polys:l[2].map(p=>p.map(dec))}));window.__EYLU=LU;
@@ -73,11 +73,20 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   function segD(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=((px-a[0])*dx+(pz-a[1])*dz)/l2;t=t<0?0:t>1?1:t;const x=a[0]+dx*t,z=a[1]+dz*t;return[Math.hypot(px-x,pz-z),x,z,dx,dz]}
   // v128: exact paving test on the real polygons (the 2 m mask is too coarse for kerb-to-kerb work): bit 1 asphalt (RA), bit 2 sidewalk (SWp);
   //  even-odd per polygon over the rings whose bbox holds the point (32 m grid, built on first use)
-  let PVG=null;const paveAt=(x,z)=>{if(!PVG){PVG=new Map();let pid=0;const addP=(polys,bit)=>{for(const P of polys){const id=pid++;for(const r of P){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of r){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}
-        const o={x0,x1,z0,z1,r,id,bit};for(let i=Math.floor(x0/32);i<=Math.floor(x1/32);i++)for(let j=Math.floor(z0/32);j<=Math.floor(z1/32);j++){const k=i*100003+j;let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}}};addP(RA,1);addP(SWp,2)}
-    const L=PVG.get(Math.floor(x/32)*100003+Math.floor(z/32));if(!L)return mask(x,z)&3;let m=0,acc=0,last=-1;const par={};
-    for(const o of L){if(x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;const r=o.r;let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}if(c)par[o.id]=(par[o.id]||0)^o.bit}
-    for(const k in par)m|=par[k];return m};
+  // v152: exact pavement test (bit 1 asphalt, 2 sidewalk). Every 8 m cell keeps the edges that touch it and whether its corner is inside; a question counts
+  // the few edges between that corner and the point (it walked rings of 10,000 points before: most of the loading time once the streets were rounded)
+  let PVG=null,PVB=null,PVE=null;const paveAt=(x,z)=>{const S=8,OF=.03719;/* no corner of the data lies on a cell corner */if(!PVG){PVG=new Map();PVB=[1e9,-1e9,1e9,-1e9];const key=(i,j)=>i*100003+j;
+      const addP=(polys,bit)=>{for(const P of polys){const loc=new Map(),get=(i,j)=>{const k=key(i,j);let o=loc.get(k);if(!o)loc.set(k,o={bit,p:0,e:[]});return o},rows=new Map();
+        for(const r of P)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),z0=Math.min(a[1],b[1]),z1=Math.max(a[1],b[1]);if(x0<PVB[0])PVB[0]=x0;if(x1>PVB[1])PVB[1]=x1;if(z0<PVB[2])PVB[2]=z0;if(z1>PVB[3])PVB[3]=z1;
+          for(let q=Math.floor((z0-OF)/S);q<=Math.floor((z1-OF)/S);q++){const zr=q*S+OF;if((a[1]>zr)!==(b[1]>zr)){let R=rows.get(q);if(!R)rows.set(q,R=[]);R.push((b[0]-a[0])*(zr-a[1])/(b[1]-a[1])+a[0])}
+            let u0=x0,u1=x1;if(z1-z0>S){const f=v=>a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(v-a[1])/(b[1]-a[1]))),c=f(zr),d=f(zr+S);u0=Math.min(c,d)-.01;u1=Math.max(c,d)+.01}
+            for(let i2=Math.floor((u0-OF)/S);i2<=Math.floor((u1-OF)/S);i2++)get(i2,q).e.push(a[0],a[1],b[0],b[1])}}
+        for(const[q,R]of rows){R.sort((m,n)=>m-n);for(let k=0;k+1<R.length;k+=2)for(let i=Math.ceil((R[k]-OF)/S);i*S+OF<R[k+1];i++)get(i,q).p=1}
+        for(const[k,o]of loc){let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}};addP(RA,1);addP(SWp,2);
+      // packed: all edges in one typed array, cells that lie wholly inside share one entry
+      let n=0;for(const L of PVG.values())for(const o of L)n+=o.e.length;PVE=new Float64Array(n);n=0;const IN=[0,1,2].map(bit=>[{bit,p:1,s:0,n:0}]);for(const[k,L]of PVG){if(L.length===1&&!L[0].e.length){PVG.set(k,IN[L[0].bit]);continue}PVG.set(k,L.map(o=>{const s=n;PVE.set(o.e,n);n+=o.e.length;return{bit:o.bit,p:o.p,s,n}}))}}
+    const i=Math.floor((x-OF)/S),j=Math.floor((z-OF)/S),L=PVG.get(i*100003+j);if(!L)return x<PVB[0]||x>PVB[1]||z<PVB[2]||z>PVB[3]?mask(x,z)&3:0;const rx=i*S+OF,rz=j*S+OF;let m=0;
+    for(const o of L){if(m&o.bit)continue;let c=o.p;const e=PVE;for(let k=o.s;k<o.n;k+=4){const ax=e[k],az=e[k+1],bx=e[k+2],bz=e[k+3];if((ax>=rx)!==(bx>=rx)){const v=az+(bz-az)*(rx-ax)/(bx-ax);if(v>rz&&v<=z)c^=1}if((az>z)!==(bz>z)){const v=ax+(bx-ax)*(z-az)/(bz-az);if(v>rx&&v<=x)c^=1}}if(c)m|=o.bit}return m};
   // v135: a wall/fence/pillar whose middle stands on asphalt or sidewalk (both sides of its line too) is not built: it blocked roads and sidewalks
   // inPv: the point lies at least 0.3 m inside asphalt/sidewalk (so a thin wall there really stands in the way)
   // onAs: some point of the segment (0.25 m margin) lies on asphalt: a wall there would stop a car in its lane (v142)
@@ -392,14 +401,14 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const XW=[],PKS=[];const CURBS=()=>{const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
     const nearJ=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=jg.get(jk(x+a*25,z+c*25));if(L)for(const j of L)if(Math.hypot(j[0]-x,j[1]-z)<15)return true}return false};
     const BST=INF.filter(q=>q.c==='bus_stop'),YEL=C('#e3b51c'),nearBS=(x,z)=>BST.some(q=>Math.abs(q.x-x)<16&&Math.abs(q.z-z)<16&&Math.hypot(q.x-x,q.z-z)<16);const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
-    const STC_=C('#c4bfb2'),STY_=C('#cdbf97'),STRIP=(x,z)=>{const q=wkRoad(x,z);return wkStyle(x,z,q&&q[0])==='ir_wc'?STY_:STC_};
+    const STC_=C('#c4bfb2'),STY_=C('#c9c0a9'),STRIP=(x,z)=>{const q=wkRoad(x,z);return wkStyle(x,z,q&&q[0])==='ir_wy'?STY_:STC_};
     const xg=new Map();for(const q of XW){const k=jk(q[0],q[1]);if(!xg.has(k))xg.set(k,[]);xg.get(k).push(q)}for(const q of INF)if(q.c==='bus_stop'){const k=jk(q.x,q.z);if(!xg.has(k))xg.set(k,[]);xg.get(k).push([q.x,q.z,1])}
     const nearX=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=xg.get(jk(x+a*25,z+c*25));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<(q[2]?13:11))return true}return false};
-    const KRED=new Set(['הבנים','העצמאות','הנוטר']);const noPark=(x,z)=>inPlz(x,z)||nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>(R.w>=10||KRED.has(R.n))&&!(R.n==='העצמאות'&&z<-6830&&z>-6975/* photos 144-147: bare concrete kerbs here */)&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
+    const KRED=new Set(['הבנים','העצמאות','הנוטר']);const noPark=(x,z)=>inPlz(x,z)||nearJ(x,z)||nearX(x,z)||!!nearRoad(x,z,9,R=>(R.mw>=10||KRED.has(R.n))&&!(R.n==='העצמאות'&&z<-6830&&z>-6975/* photos 144-147: bare concrete kerbs here */)&&DRIVE.has(R.cls)),paid=(x,z)=>Math.hypot(x-3800-EYSH[0],(z+900-EYSH[1])*1.6)<430;
     // parking bays: one side of the residential streets (both on wide ones), 5.6 m bays, not in front of a driveway/door, never where the curb is red-white
     {const PR=new Set(['residential','unclassified','living_street']),BAYL=5.6;let nb=0;
       ROADS.forEach((R,ri)=>{if(!PR.has(R.cls))return;const side=hs(ri*.37,ri*1.91)<.5?1:-1;
-        for(const sg of[-1,1]){if(sg!==side&&R.w<10)continue;for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<BAYL+4)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;let run=0;
+        for(const sg of[-1,1]){if(sg!==side&&R.mw<10)continue;for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<BAYL+4)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;let run=0;
           for(let t=2;t+BAYL<L-2;t+=BAYL){const m0=t+BAYL/2,cx=a[0]+dx*m0,cz=a[1]+dz*m0;if(!inTown(cx,cz)){run=0;continue}
             let e=0;while(e<7&&(mask(cx+nx*(e+.25),cz+nz*(e+.25))&1))e+=.25;let e2=0;while(e2<7&&(mask(cx-nx*(e2+.25),cz-nz*(e2+.25))&1))e2+=.25;
             const kx=cx+nx*(e+.3),kz=cz+nz*(e+.3);let ok=e>=3.6&&e+e2>=7.4&&(mask(kx+nx*.6,kz+nz*.6)&2);
@@ -442,9 +451,9 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   {const W_=C('#ecebe4');
     // v123: plus the centre lines the GovMap photo shows on narrower roads (EYMK.C: road, from, to in dm along it)
     const MKC=new Map();if(typeof EYMK!=='undefined')for(const c of EYMK.C){if(!MKC.has(c[0]))MKC.set(c[0],[]);MKC.get(c[0]).push([c[1]/10,c[2]/10])}
-    ROADS.forEach((R,ri)=>{const pc=MKC.get(ri);if(!DRIVE.has(R.cls)||(R.w<10&&!pc)||!R.P.some(q=>inEY(q[0],q[1])))return;let s=0;const tot=R.P.reduce((a,q,i)=>i?a+Math.hypot(q[0]-R.P[i-1][0],q[1]-R.P[i-1][1]):0,0);
+    ROADS.forEach((R,ri)=>{const pc=MKC.get(ri);if(!DRIVE.has(R.cls)||(R.mw<10&&!pc)||!R.P.some(q=>inEY(q[0],q[1])))return;let s=0;const tot=R.P.reduce((a,q,i)=>i?a+Math.hypot(q[0]-R.P[i-1][0],q[1]-R.P[i-1][1]):0,0);
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-        for(let t=0;t<L;t+=1){const g=(s+t)%9;if(R.w<10&&!pc.some(q=>s+t>=q[0]&&s+t<q[1]))continue;if(g<4.5&&s+t>10&&s+t<tot-10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY0(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY0(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY0(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}});
+        for(let t=0;t<L;t+=1){const g=(s+t)%9;if(R.mw<10&&!pc.some(q=>s+t>=q[0]&&s+t<q[1]))continue;if(g<4.5&&s+t>10&&s+t<tot-10){const x=a[0]+dx*t,z=a[1]+dz*t;if(mask(x,z)&1){const G=tb(x,z,'mark'),y=meshY0(x,z)+.095;G.quad([x-dz*.07,y,z+dx*.07],[x+dx-dz*.07,meshY0(x+dx,z+dz)+.095,z+dz+dx*.07],[x+dx+dz*.07,meshY0(x+dx,z+dz)+.095,z+dz-dx*.07],[x+dz*.07,y,z-dx*.07],0,1,0,W_)}}}s+=L}});
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
     // v81: crosswalks only where Even Yehuda has them: junctions on the main streets, with a sidewalk at both ends, at least 45 m from the next junction's crossings
     const MAINC=new Set(['trunk','primary','secondary','tertiary']),ZB=new Map(),zk=(x,z)=>Math.floor(x/45)*100000+Math.floor(z/45);let nZ=0,nZ0=0,ji=0;
@@ -465,7 +474,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
         let eL=0,eR=0;while(eL<hw+1.5&&(paveAt(cx+dz*(eL+.1),cz-dx*(eL+.1))&1))eL+=.1;while(eR<hw+1.5&&(paveAt(cx-dz*(eR+.1),cz+dx*(eR+.1))&1))eR+=.1;if(eL+eR<3.5)continue;
         if(zebra2(cx,cz,dx,dz,eL,eR)>=3){XW.push([cx,cz]);nZ++}}}
     else for(const j of JUN){ji++;if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;nZ0+=L.length;
-      if(!L.some(q=>q.R.w>=10||MAINC.has(q.R.cls)))continue;
+      if(!L.some(q=>q.R.mw>=10||MAINC.has(q.R.cls)))continue;
       for(const q of L){const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<9)continue;const dx=dx0/l,dz=dz0/l,cx=q.e[0]+dx*(q.R.w*.55+4),cz=q.e[1]+dz*(q.R.w*.55+4);
         // v80: span the real asphalt (probe the road raster to both kerbs) instead of the nominal OSM width
         if(!(mask(cx,cz)&1))continue;let sL=0,sR=0;while(sL<14&&(mask(cx+dz*(sL+.5),cz-dx*(sL+.5))&1))sL+=.5;while(sR<14&&(mask(cx-dz*(sR+.5),cz+dx*(sR+.5))&1))sR+=.5;if(sL+sR<4)continue;
@@ -633,7 +642,7 @@ PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1
       {w:'S',h:.25,cap:1,mesh:1.55,rcol:'#8e989c'},{w:'S',h:.25,cap:1,mesh:1.45,rcol:'#3f5a48'},{w:'S',h:.3,cap:1,rail:1.35,rcol:'#2b2f32'},
       // v130 (אירוס הארגמן videos): low white wall + grey horizontal aluminium slats, the main-road wall (white plaster + pale panels), tall white wall
       {w:'P',h:.75,cap:1,slat:1.05,col:'#f0efea',rcol:'#b3b9bd'},{w:'P',h:1.35,cap:1,slat:.9,col:'#efeee9',rcol:'#b8bfc3'},{w:'P',h:1.65,cap:1,col:'#efeee9'}];
-    const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c'].map(C),ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
+    const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c','#5a3a26','#b48a5c','#8d8071'].map(C)/* ipe, walnut stain, cedar, dark ipe, new pine, weathered pine */,ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
     const STEP=LITE?3.2:2.2;let nW=0,nKV=0,nRW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
 PACK();/*@include src/eylotw.js*/
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
@@ -748,10 +757,17 @@ PACK();/*@include src/eylotw.js*/
     const nt=b.k==='house'?2+Math.floor(hs(b.cx,b.cz)*2.5):3;for(let k=0;k<nt;k++){const a=rr(0,PI*2),d=R+rr(2.2,7),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(!free(x,z,2.2))continue;
       const r_=rnd();if(r_<.16)PALMS.push([x,z,rr(.8,1.15),meshY(x,z)]);else if(r_<.3)FLOW.push([x,meshY(x,z),z,rr(.7,1.2)]);else TREES.push([x,z,rr(.55,1.05)])}
     for(let k=0;k<3;k++){const a=rr(0,PI*2),d=R+rr(1.2,3),x=b.cx+Math.cos(a)*d,z=b.cz+Math.sin(a)*d;if(free(x,z,.8))BUSH.push([x,meshY(x,z)+.3,z,rr(.45,.85)])}}
-  for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.w>=10;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
+  for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const main=R.mw>=10;for(const sg of[-1,1]){let acc=rr(0,12);for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
         for(let t=acc;t<L;t+=main?13:11){const x=a[0]+dx*t+nx*(R.w/2+1.5),z=a[1]+dz*t+nz*(R.w/2+1.5);if(!inTown(x,z)||!(mask(x,z)&2)||mask(x,z)&5||inPlz(x,z))continue;
-          if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.25)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}
-          if(hs(x*2,z)<.22)LAMPS.push([x+nx*.4,z+nz*.4,meshY(x,z)+.17,Math.atan2(-nx,-nz)])}acc=0}}}
+          if(hs(x,z)<(main?.75:.5)){if(main&&hs(z,x)<.25)PALMS.push([x,z,rr(.95,1.2),meshY(x,z)+.17]);else TREES.push([x,z,rr(.6,.95)])}}acc=0}}}
+  // v152: street lamps at a regular distance (was a 22 % chance every 11 m: two side by side, then nothing for 80 m). One side of a small street
+  // every 30 m, both sides staggered on main streets every 34 m; at the kerb, on the pavement, never closer than 17 m to another one
+  {const LG=new Map(),lk=(x,z)=>Math.floor(x/20)*4099+Math.floor(z/20),okL=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const S=LG.get(lk(x+i*20,z+j*20));if(S)for(const q of S)if(Math.hypot(q[0]-x,q[1]-z)<17)return false}return true};let nL=0;
+    for(const R of ROADS.slice().sort((a,b)=>b.mw-a.mw)){if(!SIDEW.has(R.cls))continue;const main=R.mw>=10,nm=R.n||R.cls;let hh=0;for(let i=0;i<nm.length;i++)hh=(hh*31+nm.charCodeAt(i))%997;
+      for(const sg of main?[-1,1]:[hh%2?1:-1]){const sp=main?34:30;let s0=main&&sg>0?0:sp/2,s1=0;for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
+        for(;s0<s1+L;s0+=sp){const t=s0-s1;for(const e of[0,3,-3,6]){const X=a[0]+dx*(t+e),Z=a[1]+dz*(t+e);let o=R.w/2-.8;while(o<R.w/2+2.6&&!(paveAt(X+nx*o,Z+nz*o)&2))o+=.15;if(o>=R.w/2+2.6)continue;o+=.45;const x=X+nx*o,z=Z+nz*o;if(!inTown(x,z)||paveAt(x,z)&1||!(paveAt(x,z)&2)||inPlz(x,z)||!okL(x,z))continue;
+          LAMPS.push([x,z,meshY(x,z)+.17,Math.atan2(-nx,-nz)]);const k=lk(x,z);if(!LG.has(k))LG.set(k,[]);LG.get(k).push([x,z]);nL++;break}}
+        s1+=L}}}console.log('EY street lamps',nL)}
   // v73: thick hedges and shrubs along the property lines behind the sidewalks (street photos: HaHadarim, the moshava lanes)
   {let nH=0;const capH=window.__MT0==='1'?-1:LITE?6000:26000;for(const R of ROADS){if(!SIDEW.has(R.cls)||nH>capH)continue;for(const sg of[-1,1]){for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<4)continue;
       if(hs(a[0]*.7+sg,a[1]*.9)>.42)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg,off=R.w/2+2.3+1.1;
@@ -787,7 +803,7 @@ const n=1+Math.floor(rc()*1.6);
     let nA=0;window.__EYCYA=(x,z)=>{if(nA>=XC)return false;const b=nearB(x,z,16);if(rc()>.12)return false;if(!b||(b.k!=='house'&&b.k!=='apartments')||mask(x,z)&15||pip(b.P,x,z))return false;for(const[u,v]of[[4.5,0],[-4.5,0],[0,4.5],[0,-4.5]])if(mask(x+u,z+v)&3)return false;
       const y=meshY(x,z);q.setFromAxisAngle(ax,rc()*6.28);const s=.95+rc()*.45;sc.set(s,7+rc()*5,s);ps.set(x,y-.1,z);mt.compose(ps,q,sc);IM.setMatrixAt(IM.count,mt);IM.count++;IM.instanceMatrix.needsUpdate=true;CY.push([x,y,z]);solidCirc(x,z,.3,3);nA++;return true};window.__EYCY=CY;console.log('EY cypresses',CY.length)}}catch(e){console.error('EY cypress',e)}
   // v69: inside the town every tree is the real one, traced from aerial imagery (position + crown radius); random garden/street/park trees go
-  {/*@include src/ext/eytrees.js*/const T=EYTR.t;{let w=0;for(const t of TREES)if(!inEY(t[0],t[1]))TREES[w++]=t;TREES.length=w}{let w=0;for(const t of PALMS)if(!inEY(t[0],t[1]))PALMS[w++]=t;PALMS.length=w}{let w=0;for(const q of BUSH)if(!inEY(q[0],q[2]))BUSH[w++]=q;BUSH.length=w}let n=0,np=0;for(let i=0;i<T.length;i+=3){const x=B[0]+T[i]/10,z=B[2]+T[i+1]/10,r=T[i+2]/10;if(LITE&&r<2.4&&hs(x,z)<.55)continue;const h=hs(x*1.7,z*.3);{const k=Math.min(1.3,.35+r*.25);let rd=false;for(const[a,b]of[[0,0],[k,0],[-k,0],[0,k],[0,-k]])if(mask(x+a,z+b)&1){rd=true;break}if(rd){window.__nRd=(window.__nRd||0)+1;continue}}if(r<=2&&window.__EYCYA&&__EYCYA(x,z)){}else if(r>1.6&&r<3.2&&h<.1){PALMS.push([x,z,Math.min(1.3,.75+r*.12),meshY(x,z)]);np++}else TREES.push([x,z,Math.max(.5,Math.min(3.2,r/1.95))]);n++}const Bb=EYTR.b;for(let i=0;i<Bb.length;i+=3){const x=B[0]+Bb[i]/10,z=B[2]+Bb[i+1]/10,r=Bb[i+2]/10;if(mask(x,z)&1)continue;BUSH.push([x,meshY(x,z)+.3,z,Math.min(1.4,r*.9)])}console.log('EY aerial trees',n,'palms',np,'bushes',Bb.length/3)}
+  {/*@include src/ext/eytrees.js*//*@include src/ext/eyspecies.js*/const T=EYTR.t;{let w=0;for(const t of TREES)if(!inEY(t[0],t[1]))TREES[w++]=t;TREES.length=w}{let w=0;for(const t of PALMS)if(!inEY(t[0],t[1]))PALMS[w++]=t;PALMS.length=w}{let w=0;for(const q of BUSH)if(!inEY(q[0],q[2]))BUSH[w++]=q;BUSH.length=w}let n=0,np=0;for(let i=0;i<T.length;i+=3){const x=B[0]+T[i]/10,z=B[2]+T[i+1]/10,r=T[i+2]/10;if(LITE&&r<2.4&&hs(x,z)<.55)continue;const h=hs(x*1.7,z*.3);{const k=Math.min(1.3,.35+r*.25);let rd=false;for(const[a,b]of[[0,0],[k,0],[-k,0],[0,k],[0,-k]])if(mask(x+a,z+b)&1){rd=true;break}if(rd){window.__nRd=(window.__nRd||0)+1;continue}}if(r<=2&&window.__EYCYA&&__EYCYA(x,z)){}else if(r>1.6&&r<3.2&&h<.1){PALMS.push([x,z,Math.min(1.3,.75+r*.12),meshY(x,z)]);np++}else TREES.push([x,z,Math.max(.5,Math.min(3.2,r/1.95)),+EYSPC[i/3]]);n++}const Bb=EYTR.b;for(let i=0;i<Bb.length;i+=3){const x=B[0]+Bb[i]/10,z=B[2]+Bb[i+1]/10,r=Bb[i+2]/10;if(mask(x,z)&1)continue;BUSH.push([x,meshY(x,z)+.3,z,Math.min(1.4,r*.9)])}console.log('EY aerial trees',n,'palms',np,'bushes',Bb.length/3)}
   // v115: street trees in sidewalk pits (dark soil square) along town streets where the aerial shows no tree within 8 m: 0.8 m in from the kerb, every 11 m on main streets / 14 m elsewhere
   // v146: the kerbside trees the street photos show on הבנים and העצמאות (ficus / jacaranda in a square pit behind the kerb)
   try{let n=0;for(const q of EYTRS){const nx=-q[3]*q[4],nz=q[2]*q[4];const r=nearRoad(q[0],q[1],9,R=>SIDEW.has(R.cls));if(!r)continue;let o=0;while(o<9&&!(paveAt(r.x+nx*o,r.z+nz*o)&2))o+=.2;if(o>=9||o<2)continue;const x=r.x+nx*(o+.75),z=r.z+nz*(o+.75);if(XW.some(p=>Math.hypot(p[0]-x,p[1]-z)<5)||TREES.some(t=>Math.abs(t[0]-x)<3&&Math.abs(t[1]-z)<3))continue;
@@ -796,7 +812,7 @@ const n=1+Math.floor(rc()*1.6);
     const near=(x,z,r)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=G.get(gk(x+a*8,z+b*8));if(L)for(const t of L)if(Math.abs(t[0]-x)<r&&Math.abs(t[1]-z)<r)return true}return false};
     const XWs=window.__XW||[],nearX=(x,z)=>{for(const q of XWs)if(Math.abs(q[0]-x)<7&&Math.abs(q[1]-z)<7)return true;return false};
     let ns=0;const cap=LITE?500:window.__MT0==='1'?700:3200,soil=C('#4b3c2e'),rim=C('#b5b0a6');
-    for(const R of ROADS){if(!SIDEW.has(R.cls)||ns>cap)continue;const main=R.w>=10,step=main?11:14;for(const sg of[-1,1]){let acc=4+hs(R.P[0][0]+sg,R.P[0][1])*8;
+    for(const R of ROADS){if(!SIDEW.has(R.cls)||ns>cap)continue;const main=R.mw>=10,step=main?11:14;for(const sg of[-1,1]){let acc=4+hs(R.P[0][0]+sg,R.P[0][1])*8;
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
         let t=acc;for(;t<L;t+=step){const bx=a[0]+dx*t,bz=a[1]+dz*t;if(!inEY(bx,bz))continue;let o=R.w*.35;while(o<R.w/2+4&&!(mask(bx+nx*o,bz+nz*o)&2))o+=.25;if(o>=R.w/2+4)continue;
           let e=o;while(e<o+6&&(mask(bx+nx*e,bz+nz*e)&2))e+=.25;if(e-o<2.1)continue;const x=bx+nx*(o+.8),z=bz+nz*(o+.8);

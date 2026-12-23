@@ -74,13 +74,19 @@ for c, q in zip(ci, pi):
 for c in range(len(CG)):
     if c not in got: acc.setdefault(int(own[tree.nearest(CG[c].representative_point())]), []).append(CG[c])
 print('plots')
-blockless = unary_union([ST] + WA)
+class Grid:   # a big union diced into 60 m tiles: every lot only meets the few pieces round it (same result, minutes -> seconds)
+    def __init__(s, g, c=60):
+        import shapely; shapely.prepare(g); x0, y0, x1, y1 = g.bounds; s.p = []
+        t = [box(x, y, x + c + .01, y + c + .01) for x in np.arange(x0, x1, c) for y in np.arange(y0, y1, c)]
+        s.p = [q for q in shapely.intersection(np.array(t), shapely.clip_by_rect(g, *g.bounds)) if not q.is_empty]; s.t = STRtree(s.p)
+    def near(s, g): return unary_union([s.p[k] for k in s.t.query(g)])
+blockless = unary_union([ST] + WA); GB = Grid(blockless)
 LOT = {}
 for i, cs in acc.items():
     reg = unary_union(cs)
     g = FP[i]
     lim = g.buffer(13, join_style=2)
-    p = reg.intersection(lim).difference(blockless).buffer(0)
+    p = reg.intersection(lim).difference(GB.near(lim)).buffer(0)
     if p.is_empty: continue
     if p.geom_type != 'Polygon':
         ps = [q for q in getattr(p, 'geoms', []) if q.geom_type == 'Polygon']
@@ -95,12 +101,12 @@ print('lots', len(LOT))
 # wall lines: every lot ring, edges classified; shared edges once
 allfp = unary_union([g for g in FP if not g.is_empty]).buffer(.05)
 lt = list(LOT.items()); LG = [p for _, p in lt]; LT = STRtree(LG)
-streetsB = blockless.buffer(.45)
+streetsB = Grid(blockless.buffer(.45)); allfp = Grid(allfp)
 out = []; nseg = 0; tot = {0: 0, 1: 0, 2: 0}
 def emit(kind, a, b_, line):
     global nseg
-    if kind: line = line.simplify(1.3)
-    line = line.difference(allfp)
+    line = line.simplify(1.3 if kind else .22)   # fronts follow the round street corners
+    line = line.difference(allfp.near(line))
     if line.is_empty: return
     gs = list(line.geoms) if hasattr(line, 'geoms') else [line]
     gs = [g for g in gs if g.geom_type == 'LineString']
@@ -114,8 +120,8 @@ def emit(kind, a, b_, line):
         out.append([kind, a, b_, o]); tot[kind] += g.length; nseg += 1
 for li, (i, p) in enumerate(lt):
     ring = LineString(p.exterior.coords)
-    front = ring.intersection(streetsB)
-    rest = ring.difference(streetsB)
+    sb = streetsB.near(ring); front = ring.intersection(sb)
+    rest = ring.difference(sb)
     emit(0, i, -1, front)
     # shared with a neighbour plot (only from the lower index, so once) or open rear
     shared_any = []

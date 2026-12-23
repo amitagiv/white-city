@@ -4,17 +4,17 @@
    The model is fitted to the procedural car's wheelbase and track, so physics, wheels and the cockpit camera keep working. */
 const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
-  const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch']};
-  const NOINT={bus:1,truck:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
+  const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch'],truck:['truck_box','truck_tip','truck_bin','truck_flat']};   // v152: four modelled trucks (tools/models/iltrucks.py); dressTruck picks one per truck (c._tk)
+  const NOINT={bus:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
   const nearD=ULTRA?0:LITE?90:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
-    loader.load((window.__MODEL_BASE||'models/')+k+(LITE&&/^car_il/.test(k)?'_l':'')+'.glb',g=>{try{TPL[k]=prep(g,k)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
+    loader.load((window.__MODEL_BASE||'models/')+k+(LITE&&/^(car_il|truck_)/.test(k)?'_l':'')+'.glb',g=>{try{TPL[k]=prep(g,k)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
   function prep(g,k0){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
     S.updateMatrixWorld(true);
     S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0],m=o.material;o.userData.p=p;
       if(/\|paint/.test(m.name))parts.paint.push(o);else(parts[p]||parts.body).push(o);
-      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18);if(/^car_il/.test(k0)){m.opacity=.66;m.color.setRGB(.05,.06,.07)}}
+      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18);if(/^(car_il|truck_)/.test(k0)){m.opacity=.66;m.color.setRGB(.05,.06,.07)}}
       else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
@@ -50,7 +50,7 @@ const RCAR=(()=>{
   function brakeMat(src){const mp=src.map||src.emissiveMap;const k=mp?mp.uuid:'none';let m=BRK.get(k);if(m)return m;
     m=new THREE.MeshBasicMaterial({map:mp||null,color:new THREE.Color(mp?2.6:1.2,mp?.5:.06,mp?.4:.04),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
     BRK.set(k,m);return m}
-  function pick(c){const L=MAP[c.id];if(!L)return NOINT[c.id]||c.custom?null:'car_lgn';let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
+  function pick(c){const L=MAP[c.id];if(c._tk)return nearD?c._tk:null;if(!L)return NOINT[c.id]||c.custom?null:'car_lgn';let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
   function attachInt(c,k){const T=TPL[k],R=new THREE.Group();
     // interior only: uniform scale from the cabin width, placed so the model's driver eye sits on the game's driver eye
     const W=c.t.W||1.8,s=Math.min(1.15,Math.max(.85,(W*.82)/(T.track*2)));R.scale.setScalar(s);
@@ -67,7 +67,7 @@ const RCAR=(()=>{
   function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
-    const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.material.name==='plate'&&c.mP){n.material=c.mP.material;n.castShadow=false}if(o.userData.p==='brake'){n.material=brakeMat(o.material);n.visible=false;n.renderOrder=3;c._rbrake=(c._rbrake||[]).concat(n)}}};
+    const add=list=>{for(const o of list){const n=o.clone();n.matrixAutoUpdate=true;R.add(n);if(o.material.name==='sign'&&c._tkSign){n.material=c._tkSign;n.castShadow=false}else if(o.material.name==='plate'&&(c._tkPl||c.mP)){n.material=c._tkPl||c.mP.material;n.castShadow=false}if(o.userData.p==='brake'){n.material=brakeMat(o.material);n.visible=false;n.renderOrder=3;c._rbrake=(c._rbrake||[]).concat(n)}}};
     add(T.parts.body);add(T.parts.int);add(T.parts.glass);add(T.parts.brake);
     for(const o of T.parts.paint){const n=o.clone();n.material=paintMat(o.material,c.col||'#b0b4b8');R.add(n)}
     // steering wheel: a pivot at the model's steering position, turned like the game's own wheel
@@ -81,7 +81,7 @@ const RCAR=(()=>{
     c.b.add(R);
     // hide the procedural body, rims and steering wheel (layer 31: not drawn, no shadow)
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
-    for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
+    for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm,...(c._tkO||[])])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
     if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
     const e=T.E.eye;c._real={R,rims,sp,hid,k,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
   function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;

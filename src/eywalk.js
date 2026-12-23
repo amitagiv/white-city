@@ -10,9 +10,9 @@
     let rx0=1e9,rx1=-1e9,rz0=1e9,rz1=-1e9;for(const q of RT){rx0=Math.min(rx0,q[0]);rx1=Math.max(rx1,q[0]);rz0=Math.min(rz0,q[1]);rz1=Math.max(rz1,q[1])}rx0-=40;rx1+=40;rz0-=40;rz1+=40;
     const PIX=new Map(),pAdd=(polys,bit)=>{for(const p of polys){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const r of p)for(const q of r){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
         if(x1<rx0||x0>rx1||z1<rz0||z0>rz1)continue;const o={p,bit,x0,x1,z0,z1};for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){if(i*16>rx1||i*16+16<rx0||j*16>rz1||j*16+16<rz0)continue;const k=i*100003+j;let L=PIX.get(k);if(!L)PIX.set(k,L=[]);L.push(o)}}};
-    pAdd(RA,1);pAdd(SWp,2);pAdd(RPp,2);pAdd(RDp,2);
+    pAdd(RPp,2);pAdd(RDp,2);
     const inP=(p,x,z)=>{let c=false;for(const r of p)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-    const pm=(x,z)=>{const L=PIX.get(Math.floor(x/16)*100003+Math.floor(z/16));if(!L)return mask(x,z)&3;let m=0;for(const o of L){if(m&o.bit||x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;if(inP(o.p,x,z))m|=o.bit}return m};
+    const pm=(x,z)=>{const L=PIX.get(Math.floor(x/16)*100003+Math.floor(z/16));let m=paveAt(x,z);if(!L)return m;for(const o of L){if(m&o.bit||x<o.x0||x>o.x1||z<o.z0||z>o.z1)continue;if(inP(o.p,x,z))m|=o.bit}return m};
     // first v (step .25, then bisection) along the probe from v0 where test(m) changes; dir +1/-1 picks the side of the route
     const edge=(px,pz,rx,rz,v0,v1,test)=>{let prev=v0;for(let v=v0;v<v1;v+=.25){if(test(pm(px+rx*v,pz+rz*v))){let lo=prev,hi=v;for(let it=0;it<5;it++){const m=(lo+hi)/2;if(test(pm(px+rx*m,pz+rz*m)))hi=m;else lo=m}return hi}prev=v}return -1};
     const swY=(x,z)=>meshY0(x,z)+(pm(x,z)&2&&!(pm(x,z)&1)?.17:.07*(pm(x,z)&1));// v112: the sidewalk surface is 0.17 over the bare terrain

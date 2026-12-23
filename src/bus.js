@@ -44,16 +44,29 @@ function dressBus0(c,oi){const op=BUSOPS[oi%BUSOPS.length],t=c.t,L=t.L,W=t.W,hw=
   const r=BUSROUTES[Math.floor(Math.random()*BUSROUTES.length)];add(new THREE.PlaneGeometry(2.0,.26),new THREE.MeshBasicMaterial({map:ledTex(r),toneMapped:false}),0,2.86,L/2+.035,0,false);
   add(new THREE.PlaneGeometry(.8,.24),new THREE.MeshBasicMaterial({map:ledTex([r[0],'']),toneMapped:false}),0,2.86,-L/2-.035,PI,false);
   add(new THREE.BoxGeometry(1.7,.28,3.2),new THREE.MeshStandardMaterial({color:C('#e6e8e8'),roughness:.5}),0,3.19,1.2);}
-function dressTruck(c){const t=c.t,L=t.L,W=t.W,hw=W/2,B=c.b,col=c.col||'#1c4f8c',wz=t.wb/2;stripCar(c);const cab=paintMat(col),boxM=paintMat(pick(['#f4f4f1','#ececea','#dfe3e6']));
-  const add=(g,m,x,y,z,ry,sh)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.castShadow=sh!==false;o.receiveShadow=true;B.add(o);return o};
-  const z0=1.55,z1=L/2;add(rbox(W-.19,1.75-.19,z1-z0,.16,2),cab,0,1.88,(z0+z1)/2);add(new THREE.BoxGeometry(W,.5,z1-z0),cab,0,.78,(z0+z1)/2);
-  add(new THREE.PlaneGeometry(W-.24,.95),VMAT.glass,0,2.15,z1+.02,0,false);for(const s of[1,-1]){add(new THREE.PlaneGeometry(1.25,.85),VMAT.glass,s*(hw+.01),2.15,(z0+z1)/2+.05,s*PI/2,false);add(new THREE.BoxGeometry(.08,.4,.2),VMAT.dark,s*(hw+.35),2.25,z1-.25,0,false)}
-  add(new THREE.BoxGeometry(W-.3,.36,.1),VMAT.dark,0,.95,z1+.02);for(const s of[1,-1])add(new THREE.BoxGeometry(.36,.16,.05),VMAT.head,s*(hw-.35),1.25,z1+.05,0,false);
-  const L0=-L/2+.05,L1=1.42;add(new THREE.BoxGeometry(W+.04,2.45,L1-L0),boxM,0,1.15+1.225,(L0+L1)/2);
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const g=cv.getContext('2d');g.fillStyle=pick(['#1c4f8c','#b3261e','#2e7d32','#e67e22']);g.fillRect(0,170,1024,40);g.font='bold 92px Arial';g.fillStyle='#1b1d20';g.textBaseline='middle';g.fillText(pick(['הובלות והפצה','שליחויות עד הבית','קירור ומזון','חומרי בניין']),40,90);
-  const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;for(const s of[1,-1])add(new THREE.PlaneGeometry(L1-L0-.3,2.1),new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),s*(hw+.03),2.4,(L0+L1)/2,s*PI/2,false);
-  add(new THREE.PlaneGeometry(W-.1,2.35),new THREE.MeshStandardMaterial({color:C('#b9bcbf'),roughness:.45,metalness:.4}),0,2.38,L0-.025,PI,false);for(const s of[1,-1])add(new THREE.BoxGeometry(.18,.3,.05),VMAT.tail,s*(hw-.2),.9,L0-.04,0,false);
-  add(new THREE.BoxGeometry(W-.5,.25,L-.6),VMAT.dark,0,.66,0);for(const s of[1,-1])for(const[a,b2]of[[L0,-wz-.6],[-wz+.6,z0]])add(new THREE.BoxGeometry(.05,.35,b2-a),VMAT.dark,s*(hw-.05),.85,(a+b2)/2,0,false)}
+/* v152: trucks. Near the camera the modelled truck (www/models/truck_*.glb through RCAR) is drawn: box truck with tail-lift, tipper with sand, garbage
+   truck, flatbed with a crane. What is built here is the simple body for far away, in the same shape and colours, plus the sign on the box, the
+   number plate and the twin rear wheels. Made-up company names, no logos. */
+const TKS=[['truck_box',44],['truck_tip',18],['truck_bin',12],['truck_flat',26]],TKC={truck_box:['#f2f2ef','#f2f2ef','#e4e6e6','#1c4f8c','#b3261e'],truck_tip:['#d9a520','#f0f0ec','#c2501c','#2d5e94'],truck_bin:['#f2f2ef'],truck_flat:['#f2f2ef','#b3261e','#2a5a94','#d9a520']};
+const TKN=[['קירור השרון','הובלת מזון בקירור','#1b6fb3'],['משלוחי המושבה','מהמחסן עד הבית','#c9571a'],['פירות וירקות הפרדס','טרי כל בוקר','#3b8b34'],['הובלות אלון ובניו','דירות · משרדים · מנוף','#a3271f'],['מאפיית לב השרון','לחם חם כל יום','#9a5b1c']];
+const TKT={};
+function tkSign(i,kind){const k=kind+i;if(TKT[k])return TKT[k];const c=document.createElement('canvas');c.width=1024;c.height=kind==='truck_bin'?410:328;const g=c.getContext('2d'),W=1024,H=c.height;g.clearRect(0,0,W,H);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+  if(kind==='truck_bin'){g.fillStyle='#2f7d3a';g.font='bold 118px Arial';g.fillText('שומרים על ניקיון',W/2,H*.34,W-60);g.font='bold 64px Arial';g.fillText('פינוי אשפה ומיחזור',W/2,H*.62,W-120);g.lineWidth=9;g.strokeStyle='#2f7d3a';g.beginPath();g.moveTo(130,H*.84);g.quadraticCurveTo(W/2,H*.74,W-130,H*.86);g.stroke()}
+  else{const[n,s,col]=TKN[i%TKN.length];g.fillStyle=col;g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.86);g.bezierCurveTo(W*.3,H*.62,W*.55,H*1.02,W,H*.72);g.lineTo(W,H);g.fill();g.globalAlpha=.35;g.beginPath();g.moveTo(0,H*.84);g.bezierCurveTo(W*.3,H*.58,W*.55,H*.98,W,H*.66);g.lineTo(W,H*.71);g.bezierCurveTo(W*.55,H*1.01,W*.3,H*.61,0,H*.87);g.fill();g.globalAlpha=1;g.fillStyle=col;g.font='bold 104px Arial';g.fillText(n,W/2,H*.27,W-90);g.fillStyle='#3a3d42';g.font='52px Arial';g.fillText(s,W/2,H*.53,W-160)}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return TKT[k]=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.42,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false})}
+const TKG={};
+function dressTruck(c,kind){const t=c.t,L=t.L,hw=1.23,B=c.b,wz=t.wb/2;let k=kind;if(!k){let r=Math.random()*100;for(const q of TKS){k=q[0];r-=q[1];if(r<0)break}}
+  c._tk=k;c._tkPl=c.mP&&c.mP.material;if(k!=='truck_box'||!c.col||Math.random()<.7)c.col=pick(TKC[k]);const si=Math.floor(Math.random()*TKN.length);stripCar(c);c._tkO=[];if(k==='truck_box'||k==='truck_bin')c._tkSign=tkSign(k==='truck_bin'?0:si,k);
+  // far body: one vertex-coloured mesh per kind and colour
+  const key=k+c.col;if(!TKG[key]){const cb=C(c.col),dk=C('#191b1d'),gl=C('#1a2126'),bx=(w,h,d,x,y,z,col)=>({g:new THREE.BoxGeometry(w,h,d),m:new THREE.Matrix4().makeTranslation(x,y,z),c:col}),P=[bx(2.3,1.75,1.9,0,1.85,2.82,cb),bx(2.26,.6,.95,0,.68,3.3,cb),bx(2.06,.92,.03,0,2.0,3.79,gl),bx(2.32,.78,1.15,0,1.98,2.82,gl),bx(.95,.3,6.6,0,.86,-.45,dk),bx(2.2,.14,.1,0,.5,-3.7,C('#c9ccce'))];
+    if(k==='truck_box')P.push(bx(2.46,2.36,5.28,0,2.28,-1.12,C('#f1f1ee')),bx(2.0,.55,1.1,0,3.0,2.5,cb));
+    else if(k==='truck_tip')P.push(bx(2.46,.86,5.1,0,1.62,-1.12,C('#c98a1e')),bx(2.2,.2,4.4,0,2.1,-1.12,C('#c6a876')),bx(2.46,1.5,.06,0,1.92,1.44,C('#c98a1e')));
+    else if(k==='truck_bin')P.push(bx(2.44,2.3,5.2,0,2.2,-1.1,C('#f0f1ee')),bx(2.47,.3,3.6,0,1.22,-.36,C('#2f7d3a')),bx(1.9,.7,.05,0,1.5,-3.72,dk));
+    else P.push(bx(2.46,.45,4.38,0,1.32,-1.57,C('#bfc3c6')),bx(2.2,.9,2.2,0,1.75,-2.42,C('#99968f')),bx(.4,1.3,.4,0,1.9,1.18,C('#d9531e')));
+    const g=merge(P.map(q=>({g:q.g,m:q.m,c:q.c})));TKG[key]=g}
+  const o=new THREE.Mesh(TKG[key],dressTruck.m||(dressTruck.m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5})));o.castShadow=o.receiveShadow=true;B.add(o);c._tkO.push(o);
+  // twin rear wheels: a second pair of tyres inside the outer ones
+  if(c.wR&&c.wR.children[0]&&!c._tw){c._tw=1;const a=c.wR.children[0],m=new THREE.Mesh(a.geometry,a.material);m.scale.x=.70;m.castShadow=true;c.wR.add(m)}}
 /*@include src/bus2.js*/
 /*@include src/seats.js*/
-window.__spawnBus=(id,x,z,h,oi)=>{const c=newCar(id,x,z,h,id==='truck'?{col:'#1c4f8c'}:{});if(id==='bus')dressBus(c,oi||0);if(id==='truck')dressTruck(c);return c};
+window.__spawnBus=(id,x,z,h,oi)=>{const c=newCar(id,x,z,h,id==='truck'?{col:'#1c4f8c'}:{});if(id==='bus')dressBus(c,oi||0);if(id==='truck')dressTruck(c,typeof oi==='string'?oi:null);return c};

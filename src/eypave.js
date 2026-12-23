@@ -10,6 +10,7 @@
     ir_wd:{p:0,j:'#b5a28f',dot:1,c:{'#8f7065':5,'#987a6e':4,'#86685f':4,'#a08478':2,'#7d655d':2}},
     ir_wp:{p:0,j:'#b59a88',c:{'#b0816f':5,'#ba8c79':4,'#a67866':4,'#c19a88':2}},
     ir_wc:{p:0,j:'#8d8672',c:{'#a39d86':5,'#aea78f':4,'#98927c':4,'#b5ae98':2,'#8f8a78':2}},
+    ir_wy:{p:0,j:'#9a8d78',c:{'#aea088':5,'#b8aa91':4,'#a1947f':4,'#c2b59c':2,'#978b78':2,'#ac967c':1}},// v152: yellow sand pavers
     ir_wr:{p:1,j:'#6f5a4e',c:{'#7d4038':5,'#8a4a40':4,'#713a34':4,'#934f43':3,'#66352f':2,'#9c6256':1}}};
   const WKM={};const wkMat=(k,o)=>{const S=WKST[k]||o,pal=[];for(const h in S.c)for(let i=0;i<S.c[h];i++)pal.push(C(h));const N=32,d=new Uint8Array(N*4),mean=new THREE.Color(0,0,0);// the palette, weights baked in
     for(let i=0;i<N;i++){const c=pal[Math.floor((i+.5)*pal.length/N)],s=c.clone().convertLinearToSRGB();d[i*4]=s.r*255;d[i*4+1]=s.g*255;d[i*4+2]=s.b*255;d[i*4+3]=255;mean.r+=c.r/N;mean.g+=c.g/N;mean.b+=c.b/N}
@@ -57,9 +58,9 @@ float wkH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract
   // which street has which paving: photographed streets first, then the aerial colour (cream / grey), then one style per street name
   const WKN=new Map(),wkStyle=(x,z,R)=>{const wl=window.__WALKL;
     if(wl)for(const q of wl)if(Math.abs(q[0]-x)<16&&Math.abs(q[1]-z)<16)return 'ir_wr';
-    if(!R)return 'ir_wh';if(R.n==='הנוטר'||x>2360&&x<2560&&z<-6830&&z>-7120&&[1104,1105,2076,2079,2080,2063].includes(R.ri))return 'ir_wc';
+    if(!R)return 'ir_wh';if(R.n==='הנוטר'||x>2360&&x<2560&&z<-6830&&z>-7120&&[1104,1105,2076,2079,2080,2063].includes(R.ri))return 'ir_wy';
     if(R.n==='הבנים')return x<2150?'ir_wd':x<2300?'ir_wh':'ir_wd';if(R.n==='מרבד הקסמים')return 'ir_wh';if(R.n==='העצמאות')return z<-6830?'ir_wp':'ir_wm';
-    const e=typeof EYSTR!=='undefined'?EYSTR[R.ri]:null;if(e&&e[0]===2)return 'ir_wc';
+    const e=typeof EYSTR!=='undefined'?EYSTR[R.ri]:null;if(e&&e[2])return [0,'ir_wc','ir_wy','ir_wd','ir_wm','ir_wh','ir_wp','ir_wr'][e[2]];/* v152: the hue measured on the orthophoto */
     const k=R.n||('#'+R.ga[0]);let v=WKN.get(k);if(v===undefined){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%9973;h=(h*.6180339)%1;v=h<.36?'ir_wm':h<.62?'ir_wh':h<.84?'ir_wd':'ir_wp';WKN.set(k,v)}return v};
   let wkA=0;const wkName=(x,z)=>{const q=wkRoad(x,z);wkA=q?q[1]:0;return wkStyle(x,z,q&&q[0])};
   // asphalt age per street from the aerial (dark = new, pale = old)

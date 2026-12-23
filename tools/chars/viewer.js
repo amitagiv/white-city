@@ -17,11 +17,12 @@ window.go=async(names,views)=>{renderer.setSize(CW*views.length,CH*names.length)
    if(v==='back')p=[-1.4,1.3,-4.7];if(v==='side')p=[4.9,1.2,.2];if(v==='ear'){t=[0,1.62,0];p=[1.0,1.66,.3]}if(v==='swayH'||v==='stillH'){t=[0,1.45,0];p=[1.5,1.5,.1]}if(v==='face'||v==='blink'){const y=A.sk.inv[3].elements[13]*-1+.13;t=[0,y,.03];p=[.08,y+.02,1.12]}if(v==='face34'){const y=A.sk.inv[3].elements[13]*-1+.13;t=[0,y,.02];p=[.72,y+.04,.86]}
    if(v==='shoe'){t=[0,.06,.05];p=[.75,.42,.95]}if(v==='shoe2'){t=[0,.06,.0];p=[1.0,.16,-.5]}if(v==='hoodb'){t=[0,1.4,0];p=[-.9,1.75,-1.7]}if(v==='wrist'){t=[.25,.88,0];p=[1.1,1.0,.6]}
    if(v==='chest'){t=[0,1.22,0];p=[.75,1.35,2.15]}if(v==='hem'){t=[0,.55,0];p=[1.0,.75,2.6]}if(v==='nape'){const y=A.sk.inv[3].elements[13]*-1+.1;t=[0,y,0];p=[-.75,y+.12,-1.15]}if(v==='top'){const y=A.sk.inv[3].elements[13]*-1+.16;t=[0,y,0];p=[.45,y+.75,.85]}
-   for(const q of mm){const U=q.userData.U;if(U){const w=/^sway/.test(v);U.uSw.value.set(0,w?-.055:0,w?1:0,v==='sway2'?3.6:1.3);U.uSy.value=w?-.12:0}}
+   for(const q of mm){const U=q.userData.U;if(U){const w=/^sway/.test(v);U.uSw.value.set(0,w?-.055:0,w?1:0,v==='sway2'?3.6:1.3);U.uSy.value=w?-.12:0;U._later=1}}
    if(v==='walk'||v==='sway'||v==='sway2'){B.tL.rotation.x=-.5;B.sL.rotation.x=.25;B.tR.rotation.x=.3;B.sR.rotation.x=.6;B.uL.rotation.x=.45;B.uR.rotation.x=-.45;B.fR.rotation.x=-.5;p=[3.4,1.2,3.5]}
    if(v==='arms'){B.uL.rotation.z=1.35;B.uR.rotation.z=-1.35;B.fR.rotation.x=-1.4}
    if(v==='fist'||v==='hand'){t=[-.25,.82,0];p=[-1,.95,1.0]}
    if(v==='sit'){B.tL.rotation.x=B.tR.rotation.x=-1.5;B.sL.rotation.x=B.sR.rotation.x=1.5;p=[3.4,1.2,3.5]}
+   for(const q of mm){const U=q.userData.U;if(U&&U.uWr){const w=n=>Math.min(1,Math.max(0,(2*Math.acos(Math.min(1,Math.abs(B[n].quaternion.w)))-.12)/1.1)),y=i=>-A.sk.inv[i].elements[13];U.uWr.value.set(w('sL'),w('sR'),w('fL'),w('fR'));U.uWh.value.set(w('tL'),w('tR'));U.uWj.value.set(y(11),y(0),y(5))}}
    cam.position.set(...p);cam.lookAt(...t);cam.updateMatrixWorld();const y=CH*(names.length-1-r);renderer.setViewport(c*CW,y,CW,CH);renderer.setScissor(c*CW,y,CW,CH);renderer.render(scene,cam)}
   scene.remove(m)}return info}
 </script>`;

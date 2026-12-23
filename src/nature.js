@@ -49,7 +49,12 @@ function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.hei
 const oneLeaf=ctex(64,64,g=>{g.clearRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,3);g.bezierCurveTo(54,14,56,40,32,60);g.bezierCurveTo(8,40,10,14,32,3);g.fill();g.strokeStyle='rgba(120,110,90,.55)';g.lineWidth=2;g.beginPath();g.moveTo(32,6);g.lineTo(32,60);g.stroke();g.lineWidth=1;for(let k=0;k<5;k++){const y=16+k*8;g.beginPath();g.moveTo(32,y+4);g.lineTo(20+k,y-3);g.moveTo(32,y+4);g.lineTo(44-k,y-3);g.stroke()}});
 
 /* ---------- trees (ez-tree, MIT — procedural, 3 LODs, instanced) ---------- */
-const VAR=[['Oak Medium',35729,'oak',2.9],['Oak Medium',1207,'oak',2.9],['Ash Medium',36330,'ash',2.7],['Ash Small',26867,'ash',2.5]];
+// v152: the trees of the Sharon: [preset, seed, leaf, width, {k crown start, h height, w leaf size, n leaf count, t leaf tint, b bark tint}]
+//  0 ficus / carob, 1 olive, 2 jacaranda / poinciana, 3 citrus and garden fruit; PC also 4 eucalyptus, 5 stone pine
+const VAR=[['Oak Medium',35729,'oak',2.9,{k:.38,h:1,w:1.22,n:1.9,t:[.80,.90,.74]}],['Oak Medium',1207,'oak',2.8,{k:.30,h:.86,w:1.0,n:1.7,t:[1.22,1.22,1.34]}],
+ ['Ash Medium',36330,'ash',2.8,{k:.42,h:1.02,w:1.12,n:1.7,t:[.98,1.04,.84]}],['Ash Small',26867,'oak',2.5,{k:.24,h:.86,w:1.12,n:2.0,t:[.84,1.04,.62]}],
+ ['Ash Medium',7741,'ash',2.5,{k:.46,h:1.42,w:1.18,n:1.35,t:[1.06,1.08,1.08]}],['Oak Medium',52011,'ash',3.0,{k:.62,h:1.18,w:.92,n:2.0,t:[.74,.92,.80]}]].slice(0,window.__LITE||window.__MOB||window.__ULTRA?4:6);
+const SPT=VAR.map(V=>new THREE.Vector3(...V[4].t));
 const LODD=[{},{sectionStride:3,segmentFactor:.75,leafStride:2,leafScale:1.3},{sectionStride:6,segmentFactor:.4,leafStride:3,leafScale:1.6,billboard:'single'}];
 function prepLeaves(g,ctr,rad){
   const p=g.attributes.position,n=g.attributes.normal,cnt=p.count,col=new Float32Array(cnt*3);
@@ -67,13 +72,13 @@ function prepLeaves(g,ctr,rad){
 function buildVariant(V){
   const t=new EZT.Tree();t.loadFromJson(EZT.loadPreset(V[0]));t.options.seed=V[1];
   // v82: fuller crowns like the real street trees (ficus, oak, ash): ~1.8x the leaf clusters, a bit smaller each
-  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*1.8);t.options.leaves.size*=1.22;t.generate()}
+  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*V[4].n);t.options.leaves.size*=V[4].w;t.generate()}
   const geos=LODD.map(d=>t.createGeometry(d));
   const hb=new THREE.Box3().setFromBufferAttribute(geos[0].branches.attributes.position).union(new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position));
   const H=hb.max.y-hb.min.y,W=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z)/2;
   // v151: town trees are pruned to a clear trunk: the crown starts at 42 % of the height, not at a quarter
-  {const lp=geos[0].leaves.attributes.position,ys=[];for(let i=0;i<lp.count;i+=7)ys.push(lp.getY(i)-hb.min.y);ys.sort((a,b)=>a-b);const y0=ys[ys.length*.03|0],k0=.4*H/y0;
-    if(k0>1.02&&y0>0)for(const G of geos)for(const g of[G.branches,G.leaves]){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)-hb.min.y;p.setY(i,hb.min.y+(y<y0?(g===G.leaves?.4*H-(y0-y)*.3:y*k0):.4*H+(y-y0)*.6*H/(H-y0)))}p.needsUpdate=true}}
+  {const lp=geos[0].leaves.attributes.position,ys=[];for(let i=0;i<lp.count;i+=7)ys.push(lp.getY(i)-hb.min.y);ys.sort((a,b)=>a-b);const y0=ys[ys.length*.03|0],KS=V[4].k,k0=KS*H/y0;
+    if(Math.abs(k0-1)>.02&&y0>0)for(const G of geos)for(const g of[G.branches,G.leaves]){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)-hb.min.y;p.setY(i,hb.min.y+(y<y0?(g===G.leaves?KS*H-(y0-y)*.3:y*k0):KS*H+(y-y0)*(1-KS)*H/(H-y0)))}p.needsUpdate=true}}
   const s=Math.min(7.2/H,V[3]/W);
   const lb=new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position);
   const ctr=lb.getCenter(new THREE.Vector3()).sub(new THREE.Vector3(0,hb.min.y,0)).multiplyScalar(s),rad=lb.getSize(new THREE.Vector3()).multiplyScalar(s*.5);
@@ -82,13 +87,13 @@ function buildVariant(V){
 }
 const barkMat=windShader(new THREE.MeshStandardMaterial({map:barkC,normalMap:barkN,normalScale:new THREE.Vector2(1.2,1.2),color:C('#a89c8f'),roughness:.93,envMapIntensity:.25}),0,0,false);
 barkC.repeat.set(1,1/8);barkN.repeat.set(1,1/8);
-const VCOL=['#a9ac90','#bdb994','#a8ab8e','#a3a894'];   // v145: tints of the photographed leaves (was a calibration that made them blue)
+const VCOL=['#a9ac90','#bdb994','#a8ab8e','#a3a894','#aeb097','#a5a890'];   // v145: tints of the photographed leaves (was a calibration that made them blue)
 // v145: leaves let the sun through (yellow-green glow when it stands behind them); alpha keeps its coverage in the mipmaps and gets a clean edge
 const LEAFTR=`#if NUM_DIR_LIGHTS > 0
 {vec3 tl=directionalLights[0].direction;float bk=max(dot(-geometry.normal,tl)*.6+.25,0.),vw=pow(max(dot(-geometry.viewDir,tl),0.),4.);reflectedLight.directDiffuse+=directionalLights[0].color*wcLS*(bk*.26+vw*.4)*diffuseColor.rgb*vec3(1.3,1.2,.45);}
 #endif
 `,LEAFA=`#include <map_fragment>
-{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb);}`,
+{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb)*spT;}`,
   // photo leaves are lime; the town's ficus, oak and carob are a dustier olive
   LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(.88,1.12,.7),.74)*1.08;}/* v146: measured on 11 street photos: real crowns are far less saturated (blue 55, the game had 7) */\n';
 function leafMatFor(type,depth,vi,bush){
@@ -96,7 +101,7 @@ function leafMatFor(type,depth,vi,bush){
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
   if(bush)windShader(m,2,.03,true);else windShader(m,0,0,true);
   if(!depth)m.defines=Object.assign(m.defines||{},{WCLEAF:1});// csm.js: a crown must not count itself as its own roof
-  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
+  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.uniforms.spT={value:vi===undefined?new THREE.Vector3(1,1,1):SPT[vi]};s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>\nuniform vec3 spT;'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
   return m}
 const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
@@ -111,7 +116,7 @@ function initTrees(list){
 }
 const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
-  for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],Math.min(o[2]*1.05,(2.9+2.9*o[2])/7.2)*(1+.08*Math.sin(o[0])),o[2]));// v151: height follows the real crown width (5 m wide = 6 m tall, 12 m wide = 12 m); it was 1.85 x the width, up to 23 m
+  for(const o of list){const v=o[3]!==undefined?(o[3]<VAR.length?o[3]:o[3]===4?2:0):(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],Math.min(o[2]*1.05,(2.9+2.9*o[2])/7.2)*(1+.08*Math.sin(o[0]))*VAR[v][4].h,o[2]));// v151: height follows the real crown width (5 m wide = 6 m tall, 12 m wide = 12 m); it was 1.85 x the width, up to 23 m
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
   initTrees(TR_);window.__TRS=TR_;window.__TV=TV;
   // v119: far trees (LOD 2) are solid leafy crowns instead of alpha cards: the cards' leaves thin out in the mipmaps, so from the air or a few

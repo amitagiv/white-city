@@ -2,7 +2,7 @@
   //  (הנוטר and the other divided streets), the street photos show a green strip between them: black-white kerb, low ground cover, young trees and tall dark
   //  green lamps with two arms. Without it the two asphalt strips touched and read as one very wide road.
   {try{const gctx=groundC.getContext('2d'),GRr=groundC.__GR||3,gx=x=>(x-B[0])/GRr,gz=z=>(z-B[2])/GRr,LM2=[],GRC=C('#a6a39b'),BLK=C('#2b2b2b'),WHT2=C('#e9e7e0'),TVM=(Gb,x,y,z)=>Gb.v(x,y,z,0,1,0,WHITE,(x-B[0])/(B[1]-B[0]),(z-B[2])/(B[3]-B[2]));
-    const DV=ROADS.filter(R=>R.n&&R.w>=8&&DRIVE.has(R.cls)&&R.cls!=='residential'&&!(window.__EYRBT||[]).some(q=>R.P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<q[2]+9)));let nM=0,mLen=0;
+    const DV=ROADS.filter(R=>R.n&&R.mw>=8&&DRIVE.has(R.cls)&&R.cls!=='residential'&&!(window.__EYRBT||[]).some(q=>R.P.every(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<q[2]+9)));let nM=0,mLen=0;
     const near2=(R,x,z,dx,dz)=>{let best=null;for(const Q of DV){if(Q===R||Q.n!==R.n)continue;for(let i=0;i<Q.P.length-1;i++){const a=Q.P[i],b=Q.P[i+1],ex=b[0]-a[0],ez=b[1]-a[1],L=Math.hypot(ex,ez);if(L<1)continue;if((ex*dx+ez*dz)/L>-.9)continue;const t=((x-a[0])*ex+(z-a[1])*ez)/(L*L);if(t<0||t>1)continue;const px=a[0]+ex*t,pz=a[1]+ez*t,d=Math.hypot(px-x,pz-z);if(d>5.5&&d<14&&(!best||d<best[2]))best=[px,pz,d]}}return best};
     const seen=[];
     for(const R of DV){let run=[];const flush=()=>{const S=run;run=[];if(S.length<10)return;const K=S.slice(3,-3);nM++;mLen+=K.length*1.5;

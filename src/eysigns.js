@@ -1,6 +1,6 @@
   // ---------------------------------------------------------------- v94: traffic signs from Amit's walk on העצמאות: where a side street meets a main
   //  street, a "give way" triangle or a STOP octagon on a black-and-white striped post at the right-hand kerb of the side street.
-  {try{const T0=performance.now(),MAIN=new Set(['trunk','primary','secondary','tertiary']),isMain=R=>R.w>=10||MAIN.has(R.cls);
+  {try{const T0=performance.now(),MAIN=new Set(['trunk','primary','secondary','tertiary']),isMain=R=>R.mw>=10||MAIN.has(R.cls);
     const c=cvs(256,128),g=c.getContext('2d');g.clearRect(0,0,256,128);
     // give way (white triangle, red border, point down)
     g.fillStyle='#c8102e';g.beginPath();g.moveTo(6,8);g.lineTo(122,8);g.lineTo(64,118);g.closePath();g.fill();g.fillStyle='#ffffff';g.beginPath();g.moveTo(24,18);g.lineTo(104,18);g.lineTo(64,96);g.closePath();g.fill();
@@ -12,7 +12,7 @@
     const ends=new Map();ROADS.forEach(R=>{if(!DRIVE.has(R.cls)||R.cls==='service')return;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const k=Math.round(e[0])+'_'+Math.round(e[1]);if(!ends.has(k))ends.set(k,[]);ends.get(k).push({R,e,o})}});
     let nS=0;const POS=window.__EYTSP=[];
     for(const j of JUN){if(!inEY(j[0],j[1]))continue;const L=ends.get(Math.round(j[0])+'_'+Math.round(j[1]));if(!L||L.length<3)continue;const mains=L.filter(q=>isMain(q.R));if(!mains.length||mains.length===L.length)continue;
-      const big=mains.some(q=>q.R.cls==='primary'||q.R.cls==='secondary'||q.R.w>=12);
+      const big=mains.some(q=>q.R.cls==='primary'||q.R.cls==='secondary'||q.R.mw>=12);
       for(const q of L){if(isMain(q.R))continue;const dx0=q.o[0]-q.e[0],dz0=q.o[1]-q.e[1],l=Math.hypot(dx0,dz0);if(l<8)continue;const dx=dx0/l,dz=dz0/l,rx=dz,rz=-dx;
         // stand on the sidewalk just right of the side street's mouth (traffic arriving at the junction drives along -d)
         let x=0,z=0,ok=false;for(const along of[q.R.w*.6+4,q.R.w*.6+6,q.R.w*.6+8])for(let s=q.R.w/2;s<q.R.w/2+4;s+=.5){const px=q.e[0]+dx*along+rx*s,pz=q.e[1]+dz*along+rz*s;if(ok)break;const m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)&&!(mask(px-rx*.6,pz-rz*.6)&4)){x=px+rx*.25;z=pz+rz*.25;ok=true}}

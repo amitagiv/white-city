@@ -18,13 +18,12 @@ const leafMat=windy(vc({map:leafTex,alphaTest:.45,roughness:.95,envMapIntensity:
   trees.forEach(o=>solidCirc(o[0],o[1],.28*o[2],3));
   {/*@include src/bush3d.js*/
 BUSH3.init(bushes);if(window.__EYFLOW)BUSH3.add(window.__EYFLOW,{pink:1})}if(!window.__LITE)NAT.laundry();
-  const tp=[];for(let k=0;k<9;k++)tp.push({g:new THREE.CylinderGeometry(.19-.008*k,.23-.008*k,.82,9),m:T_(Math.sin(k*.35)*.05,.4+k*.78,0),c:C(k%2?'#8f7350':'#a08460')});
-  const fr=new Batch();for(let k=0;k<15;k++){const a=k/15*2*PI+(k%3)*.1,ca=Math.cos(a),sa=Math.sin(a),lift=[.55,.2,-.1][k%3];let y=7.1,r=.05;const n=5;for(let s=0;s<n;s++){const t=s/n,dy=lift*(1-t*2.2)-.12-t*.62,y2=y+dy*.75,r2=r+.72-t*.2,w=.62,mid=[ca*(r+r2)/2,(y+y2)/2,sa*(r+r2)/2],al=[ca*(r2-r)/2,(y2-y)/2,sa*(r2-r)/2];fr.quad2(mid,[-sa*w,0,ca*w],al,[ca*.3,.9,sa*.3],[0,t,1,t+1/n],WHITE);y=y2;r=r2}}
+/*@include src/palm.js*/
   // v151: real palms: 11-18 m to the top (they were 6-9 m); the trunk stretches, the crown keeps its natural size on top of it. Small potted ones (<.7) stay small
   const palmH=o=>o[2]<.7?7*o[2]:10+Math.max(0,Math.min(1,(o[2]-.75)/.45))*6.4,pb_=(o,h,w)=>TR(o[0],o[3]!==undefined?o[3]+.02:.1,o[1],Math.sin(o[0]*7)*.03,o[0]+o[1]*2,Math.cos(o[1]*5)*.03,w,h,w),
     pf=o=>pb_(o,palmH(o)/7.1,o[2]<.7?o[2]:.95+o[2]*.12),pfr=o=>{const w=o[2]<.7?o[2]:.95+o[2]*.2,h=palmH(o);return pb_(o,1,1).multiply(TR(0,h-7.1*w,0,0,0,0,w,w,w))};
-  (INAME='palm_trunk',inst(merge(tp),vc(),palms,pf,true));const frm=windy(vc({map:frondTex,alphaTest:.4,roughness:.9,envMapIntensity:.3}),.02),frd=windy(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:frondTex,alphaTest:.4}),.02);
-  (INAME='palm_crown',inst(fr.geo(),frm,palms,pfr,true)).customDepthMaterial=frd;palms.forEach(o=>solidCirc(o[0],o[1],.32,14));
+  (INAME='palm_trunk',inst(PALM.T,vc({map:PALM.scar,bumpMap:PALM.scar,bumpScale:.012,roughness:.95,envMapIntensity:.3}),palms,pf,true));const frm=windy(vc({map:PALM.leaf,alphaTest:.4,roughness:.8,envMapIntensity:.3}),.02),frd=windy(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:PALM.leaf,alphaTest:.4}),.02);
+  (INAME='palm_crown',inst(PALM.C,frm,palms,pfr,true)).customDepthMaterial=frd;palms.forEach(o=>solidCirc(o[0],o[1],.32,14));
   const sol=(()=>{const L=[],A=.70,ca=Math.cos(A),sa=Math.sin(A),GAL='#9ea4a6',AL='#c9cdcf';
   const bx=(w,h,d,x,y,z,rx,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:TR(x,y,z,rx||0,0,0),c:C(c)});
   // tank: enamel cylinder with domed ends, two straps

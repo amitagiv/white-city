@@ -90,14 +90,14 @@
         const Gm=tb(ex,ez,'mark');for(let s=.35;s<hw-.3;s+=.9){const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
           Gm.quad([p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1])}
         // splitter island on the wider approaches
-        if(R.w>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.w>=9.5?.85:.5,W1=.15;
+        if(R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
           for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}
           const yy=meshY0(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
               for(let k=0;k<nb;k++){const t0=(k+.5)/nb,kx=a[0]+(b2[0]-a[0])*t0,kz=a[1]+(b2[1]-a[1])*t0;Gs.box(kx,meshY0(kx,kz)+.04,kz,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?bw?C('#26262a'):RED:WHT)}}
           const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
         // v123: a zebra crossing on every approach (the GovMap photo shows one on each arm, across the splitter island), unless one is there already
-        {const al=R.w>=8?Math.min(9,3.6+ri*.25):4.5,ax=ex+dx*al,az=ez+dz*al;if((mask(ax,az)&1)&&!XW.some(p=>Math.hypot(p[0]-ax,p[1]-az)<13)){let sL=0,sR=0;while(sL<12&&(mask(ax+dz*(sL+.5),az-dx*(sL+.5))&1))sL+=.5;while(sR<12&&(mask(ax-dz*(sR+.5),az+dx*(sR+.5))&1))sR+=.5;
-          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(R.w>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
+        {const al=R.mw>=8?Math.min(9,3.6+ri*.25):4.5,ax=ex+dx*al,az=ez+dz*al;if((mask(ax,az)&1)&&!XW.some(p=>Math.hypot(p[0]-ax,p[1]-az)<13)){let sL=0,sR=0;while(sL<12&&(mask(ax+dz*(sL+.5),az-dx*(sL+.5))&1))sL+=.5;while(sR<12&&(mask(ax-dz*(sR+.5),az+dx*(sR+.5))&1))sR+=.5;
+          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(R.mw>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
             Gz.quad(Y(x-hx-bx,z-hz-bz),Y(x+hx-bx,z+hz-bz),Y(x+hx+bx,z+hz+bz),Y(x-hx+bx,z-hz+bz),0,1,0,WHITE,[0,0,1,0,1,1,0,1])}}}}
         // the sign post on the sidewalk to the right of the entering lane
         let sx=0,sz=0,ok=false;for(const al of[3,5,7,9])for(let s=hw;s<hw+4&&!ok;s+=.5){const px=ex+dx*al+rx*s,pz=ez+dz*al+rz*s,m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)){sx=px;sz=pz;ok=true}}

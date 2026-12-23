@@ -64,6 +64,6 @@ function cockpitCam(dt,moved){
 }
 function cockpitFrame(dt){
   const c=player.car;
-  if(c&&(carZoom===3||FPON)&&!c.dead){if(c.custom){if(!c.fpIn)c.fpIn=busCk(c);c.fpIn.visible=true;if(lastCk&&lastCk!==c.fpIn)lastCk.visible=false;lastCk=c.fpIn}const g=c.t.geo;if(CLU.mesh.parent!==c.b){c.b.add(CLU.mesh);CLU.mesh.position.set(c.t.W*.21,g.belt+.035,g.dashZ-.075);CLU.mesh.scale.setScalar(.85)}CLU.mesh.visible=true;CLU.t-=dt;if(CLU.t<=0){CLU.t=1/15;drawCluster(c)}}
+  if(c&&(carZoom===3||FPON)&&!c.dead){if(c.custom&&!(c._tk&&c._realOn)){/* v152: a modelled truck has its own cab */if(!c.fpIn)c.fpIn=busCk(c);c.fpIn.visible=true;if(lastCk&&lastCk!==c.fpIn)lastCk.visible=false;lastCk=c.fpIn}const g=c.t.geo;if(CLU.mesh.parent!==c.b){c.b.add(CLU.mesh);CLU.mesh.position.set(c.t.W*.21,g.belt+.035,g.dashZ-.075);CLU.mesh.scale.setScalar(.85)}CLU.mesh.visible=true;CLU.t-=dt;if(CLU.t<=0){CLU.t=1/15;drawCluster(c)}}
   else{if(CLU.mesh.parent)CLU.mesh.parent.remove(CLU.mesh);if(lastCk){lastCk.visible=false;lastCk=null}}
 }

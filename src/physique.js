@@ -58,16 +58,24 @@ vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),
  float fw=fwidth(fu.x)+fwidth(fu.y);vec2 dH=vec2(dFdx(h),dFdy(h))*(phCl*(1.-smoothstep(.10,.34,fw))*.00045);
  vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}
 #endif`;
+  // v152: creases that come and go with the joints. uWr = how far knees and elbows are bent (L,R,L,R), uWh = the hips; uWj = heights of knee, hip, elbow in the rest pose
+  const FABW=`#ifdef PHYCLOTH
+if(phCl>.02&&uWr.x+uWr.y+uWr.z+uWr.w+uWh.x+uWh.y>.12){vec3 q=vBP;float L=step(0.,q.x),ax=abs(q.x),wd=.35+.65*sin(q.x*31.+q.y*23.+sin(q.z*41.)*1.7)*sin(q.y*17.-q.z*29.),h=0.;
+ if(ax>.165&&q.y>uWj.x+.25){float b=mix(uWr.w,uWr.z,L),d=q.y-uWj.z;h=b*exp(-d*d/.0042)*pow(.5+.5*sin(d*190.+q.z*26.+sin(q.x*47.)*1.2),1.6)*(.55+.45*smoothstep(-.03,.03,q.z))*wd*.0060;}
+ else{float b=mix(uWr.y,uWr.x,L),d=q.y-uWj.x,bk=smoothstep(.035,-.035,q.z);h=b*exp(-d*d/.0072)*pow(.5+.5*sin(d*165.+abs(ax-.092)*60.+sin(q.z*39.)*1.1),1.6)*(.30+.70*bk)*wd*.0080;
+  float hp=mix(uWh.y,uWh.x,L);vec2 c=vec2(ax+.01,q.y-uWj.y+.07);float r=length(c);h+=hp*smoothstep(.03,.07,r)*smoothstep(.25,.13,r)*smoothstep(-.02,.05,q.z)*pow(.5+.5*cos(atan(c.y,c.x)*11.+sin(q.y*33.)),1.6)*wd*.0070;}
+ float fw=fwidth(q.y)*170.;vec2 dH=vec2(dFdx(h),dFdy(h))*phCl*(1.-smoothstep(1.2,3.,fw));vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}
+#endif`;
   const FABR=`#ifdef PHYCLOTH
 roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
 #endif`;
   const FABS=`#ifdef PHYCLOTH
-{float sv=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(sv,3.)*.35*phCl;}
+{float sv=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*pow(sv,3.)*.35*phCl;reflectedLight.directSpecular*=1.-.88*phCl;}
 #endif`;
   // v141: cloth and long hair hang loose. aHT.w = how free a point is (0 at collar and scalp, 1 at hems and tips); it lags behind the movement and
   // the turn, flutters with speed and never goes into the body (motion along the inner normal is taken out)
-  const SWC=`{float lw=max(aHT.w,0.);vec3 dv=vec3(uSw.x,0.,uSw.y)*lw*.62;float th=uSy*lw;dv.xz+=vec2(position.z,-position.x)*th*.5;dv-=normal*min(dot(dv,normal),0.)*.92;
- float fl=sin(position.y*19.+position.x*23.+uSw.w)*sin(position.z*17.-position.y*9.+uSw.w*.73);dv+=normal*(fl*.5+.5)*uSw.z*lw*.016;transformed+=dv;}`,
+  const SWC=`{float lw=max(aHT.w,0.);vec3 dv=vec3(uSw.x,0.,uSw.y)*lw*.95;float th=uSy*lw;dv.xz+=vec2(position.z,-position.x)*th*.5;dv-=normal*min(dot(dv,normal),0.)*.92;
+ float fl=sin(position.y*19.+position.x*23.+uSw.w)*sin(position.z*17.-position.y*9.+uSw.w*.73);fl+=.55*sin(position.y*31.-uSw.w*1.9+position.x*9.);dv+=normal*(fl*.32+.5)*uSw.z*lw*.024;transformed+=dv;}`,
     SWH=`{float lw=max(aHT.w,0.);vec3 dv=vec3(uSw.x,abs(uSw.y)*.35,uSw.y)*lw*1.25;float th=uSy*lw;dv.xz+=vec2(position.z,-position.x)*th*1.5;dv-=normal*min(dot(dv,normal),0.)*.75;
  float fl=sin(position.y*13.+position.x*31.+uSw.w)*.6+sin(position.z*27.+position.y*7.+uSw.w*1.31)*.4;dv+=(normal*.6+vec3(.5,0.,.3))*fl*uSw.z*lw*.013;transformed+=dv;}`;
   function sway(o,h,dt,x,y,z,hd,still){let s=h._sw;if(!s)s=h._sw={x,y,z,hd,vx:0,vz:0,ox:0,oz:0,ux:0,uz:0,a:0,ua:0,f:0,ph:(h.sd||0)*7%6.28};
@@ -76,21 +84,21 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
     const c=Math.cos(hd),n=Math.sin(hd),lx=s.vx*c-s.vz*n,lz=s.vx*n+s.vz*c,bob=Math.sin(s.ph*1.1)*Math.min(sp,6)*.0011,tx=clamp(-lx*.0095,-.05,.05),tz=clamp(-lz*.0095+bob,-.055,.055),ta=clamp(-w*.035,-.22,.22);
     for(let k=0;k<2;k++){const e=t/2;s.ux+=((tx-s.ox)*95-s.ux*8.5)*e;s.uz+=((tz-s.oz)*95-s.uz*8.5)*e;s.ua+=((ta-s.a)*70-s.ua*7)*e;s.ox+=s.ux*e;s.oz+=s.uz*e;s.a+=s.ua*e}
     s.f+=(clamp(.10+sp*.17+Math.abs(dy)/Math.max(dt,.004)*.12,0,1)-s.f)*q;s.ph=(s.ph+t*(1.6+sp*2.3))%628.318;
-    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(U){U.uSw.value.set(s.ox,s.oz,s.f,s.ph);U.uSy.value=s.a}}}
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(U){U.uSw.value.set(s.ox,s.oz,s.f,s.ph);U.uSy.value=s.a;if(U.uWr&&o.b){const q=i=>{const w=Math.abs(o.b[i].quaternion.w);return w>=1?0:clamp((2*Math.acos(w)-.12)/1.1,0,1)};U.uWr.value.set(q(11),q(14),q(5),q(8));U.uWh.value.set(q(10),q(13))}}}}
   function cloneMat(m0,kind){const c=m0.clone(),ob=m0.onBeforeCompile,key=m0.customProgramCacheKey?m0.customProgramCacheKey():'';
-    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)},uSw:{value:new THREE.Vector4(0,0,0,0)},uSy:{value:0}};c.userData.U=U;c.userData.phy=kind;
+    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)},uSw:{value:new THREE.Vector4(0,0,0,0)},uSy:{value:0},uWr:{value:new THREE.Vector4(0,0,0,0)},uWh:{value:new THREE.Vector2(0,0)},uWj:{value:new THREE.Vector3(.496,.895,1.143)}};c.userData.U=U;c.userData.phy=kind;
     c.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m0,sh,r);Object.assign(sh.uniforms,U);
-      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;'+(kind==='head'?'':'uniform vec4 uSw;uniform float uSy;'+(sh.vertexShader.includes('attribute vec4 aHT')?'':'attribute vec4 aHT;'))).replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;'+(kind==='head'?'':kind==='hair'?SWH:SWC));
-      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
-      if(kind==='body'&&window.__MT0!=='1'&&!window.__ULTRA&&/vViewPosition/.test(sh.fragmentShader)&&sh.fragmentShader.includes('#include <normal_fragment_maps>')){sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FABN).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+FABR).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FABS)}};
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;varying vec3 vBP;'+(kind==='head'?'':'uniform vec4 uSw;uniform float uSy;'+(sh.vertexShader.includes('attribute vec4 aHT')?'':'attribute vec4 aHT;'))).replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;vBP=position;'+(kind==='head'?'':kind==='hair'?SWH:SWC));
+      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;uniform vec4 uWr;uniform vec2 uWh;uniform vec3 uWj;\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
+      if(kind==='body'&&window.__MT0!=='1'&&!window.__ULTRA&&/vViewPosition/.test(sh.fragmentShader)&&sh.fragmentShader.includes('#include <normal_fragment_maps>')){sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FABN+'\n'+FABW).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+FABR).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FABS)}};
     if(kind==='body')c.extensions=Object.assign({},c.extensions||{},{derivatives:true});
-    c.customProgramCacheKey=()=>key+'|phy'+kind+'|sway141';return c}
+    c.customProgramCacheKey=()=>key+'|phy'+kind+'|sway152';return c}
   const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'||k==='rbstrand'?'hair':null};
   function mats(o,A){const M=o._pm||(o._pm=new Map());let a=M.get(A);if(!a){a=A.mats.map(m=>{const k=kindOf(m);return k?cloneMat(m,k):m});M.set(A,a)}o._pa=a;return a}
   function apply(o,h,look,A){const b=o.b;
     if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
     const P=of(h,look),mh=A.mh,q=v=>mh?1+(v-1)*.45:v,Pw=q(P.w),Pg=q(P.g),Ps=q(P.s),Pd=q(P.d);b[0].scale.set(Pw,1,Pw);b[1].scale.set(Pg/Pw,1,Pg/Pw);b[2].scale.set(Ps/Pg,1,Pd/Pg);
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/Ps,hs*P.hy,hs*P.hz/Pd);
-    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C|M03|M06|M10|M14|F05/.test(A.n)||(h!==player.hum&&P.hair.x>.2&&P.hair.x-P.hair.z<.06))U.uHair.value.w=0}else U.uMH.value.w=0}
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;if(A.sk&&A.sk.pos&&!U.wj){U.wj=1;const y=i=>-A.sk.inv[i].elements[13];U.uWj.value.set(y(11),y(0),y(5))}U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C|M03|M06|M10|M14|F05/.test(A.n)||(h!==player.hum&&P.hair.x>.2&&P.hair.x-P.hair.z<.06))U.uHair.value.w=0}else U.uMH.value.w=0}
     return P.hgt}
   const api={of,mats,apply,sway,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();

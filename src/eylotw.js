@@ -44,10 +44,10 @@
       EYLOT.L.forEach((e,li)=>{if(e[0]!==0)return;const o=BI.get(e[1]);if(!res(o))return;const P=dec(e[3]);for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],r=segD(o.door[0],o.door[1],a,c);if(r[0]<28&&(!GP.has(o.i)||r[0]<GP.get(o.i).d))GP.set(o.i,{d:r[0],li,i,x:r[1],z:r[2]})}});
       EYLOT.L.forEach((e,li)=>{const kind=e[0];let o=BI.get(e[1]);const o2=e[2]>=0?BI.get(e[2]):null;if(!res(o)){if(kind===1&&res(o2))o=o2;else return}
         const P=dec(e[3]);if(P.length<2)return;{const m=P[P.length>>1];if(!inTown(m[0],m[1]))return}
-        const t=tyOf(o),front=kind===0;let segN=0;
+        const t=tyOf(o),front=kind===0;let segN=0,pdx=0,pdz=0;
         for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.2)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L;let nx=-dz,nz=dx;
           if(front){const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;let sA=0,sB=0;for(const e2 of[.8,1.4,2.2]){if(mask(mx+nx*e2,mz+nz*e2)&3)sA++;if(mask(mx-nx*e2,mz-nz*e2)&3)sB++}if(sA>sB){nx=-nx;nz=-nz}}
-          const n=Math.max(1,Math.ceil(L/(front?BAY:BAY*1.7))),bl=L/n,g=GP.get(o.i),gate=front&&g&&g.li===li&&g.i===i&&!HADIN(g.x,g.z);
+          const soft=dx*pdx+dz*pdz>.87;pdx=dx;pdz=dz;const n=Math.max(1,Math.ceil(L/(front?BAY:BAY*1.7))),bl=L/n,g=GP.get(o.i),gate=front&&g&&g.li===li&&g.i===i&&!HADIN(g.x,g.z);
           for(let k=0;k<n;k++){const ax=a[0]+dx*bl*k,az=a[1]+dz*bl*k,bx=ax+dx*bl,bz=az+dz*bl,x=(ax+bx)/2,z=(az+bz)/2;
             let T,cW=t.cW,cS=t.cS,cR;
             if(front&&IRIN(x,z)){segN=0;continue}if(front){const lab=kvLab(x,z,dx,dz);if(lab==='O'){segN=0;continue}T=GT[lab?GTC[lab]:t.typ];
@@ -63,11 +63,15 @@
               for(const s of[-1,1]){const px=gx+dx*s*.93,pz=gz+dz*s*.93;if(inPv(px,pz)||onAs(px,pz,px,pz))continue;G.box(px,y-.25,pz,.36,1.75,.36,ry,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,ry,STC[1]);obb(px,pz,Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}
               {const ys2=meshY0(gx-nx*.35,gz-nz*.35)+.02,yl2=meshY(gx+nx*.6,gz+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(gx+nx*.6,gz+nz*.6)&3)){const ns=Math.min(6,Math.ceil(dh/.17)),rs=dh/ns;for(let q=0;q<ns;q++)G.box(gx-nx*(q*.3-.15),ys2-.2,gz-nz*(q*.3-.15),1.4,dh-q*rs+.2,.3,ry,STC[1])}}
               {const hx=gx-dx*.75,hz=gz-dz*.75,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*1.5,hz+oz*1.5,y+.04,1.35,cR,1.2)}
-              {const tx=o.door[0],tz=o.door[1],Lp=Math.hypot(tx-gx,tz-gz);if(Lp>1&&Lp<28){const ux=(tx-gx)/Lp,uz=(tz-gz)/Lp,px=-uz*.7,pz=ux*.7,np=Math.ceil(Lp/1.2),PP=tb(gx,gz,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));
-                for(let q=0;q<np;q++){const a2=q/np*Lp,b2=Math.min(Lp,(q+1)/np*Lp+.02),qax=gx+ux*a2,qaz=gz+uz*a2,qbx=gx+ux*b2,qbz=gz+uz*b2,ya=Math.max(meshY(qax,qaz),__EYAP(qax,qaz))+.1,yb=Math.max(meshY(qbx,qbz),__EYAP(qbx,qbz))+.1;PP.quad([qax-px,ya,qaz-pz],[qbx-px,yb,qbz-pz],[qbx+px,yb,qbz+pz],[qax+px,ya,qaz+pz],0,1,0,pc,[0,a2/1.2,0,b2/1.2,1.17,b2/1.2,1.17,a2/1.2])}}}
+              {const tx=o.door[0],tz=o.door[1],Lp=Math.hypot(tx-gx,tz-gz);if(Lp>1&&Lp<28){const PP=tb(gx,gz,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6'])),kc=Lp*.42,dn=[o.door[2]||0,o.door[3]||0],dl=Math.hypot(dn[0],dn[1])||1,s1=(dn[0]*(gx-tx)+dn[1]*(gz-tz))<0?-1:1,s0=(nx*(tx-gx)+nz*(tz-gz))<0?-1:1;
+                // v152: the path leaves the gate and meets the door square on and bends softly in between (no kink)
+                const B=[[gx,gz],[gx+nx*s0*kc,gz+nz*s0*kc],[tx+dn[0]/dl*s1*kc,tz+dn[1]/dl*s1*kc],[tx,tz]],np=Math.max(3,Math.min(16,Math.ceil(Lp/.9)));let pv=null;
+                for(let q=0;q<=np;q++){const w=q/np,v=1-w,X=v*v*v*B[0][0]+3*v*v*w*B[1][0]+3*v*w*w*B[2][0]+w*w*w*B[3][0],Z=v*v*v*B[0][1]+3*v*v*w*B[1][1]+3*v*w*w*B[2][1]+w*w*w*B[3][1];let ex=3*v*v*(B[1][0]-B[0][0])+6*v*w*(B[2][0]-B[1][0])+3*w*w*(B[3][0]-B[2][0]),ez=3*v*v*(B[1][1]-B[0][1])+6*v*w*(B[2][1]-B[1][1])+3*w*w*(B[3][1]-B[2][1]);const el=Math.hypot(ex,ez)||1;ex/=el;ez/=el;
+                  const wd=.7+.35*Math.pow(1-Math.min(1,Math.min(w,1-w)*Lp/1.1),2),y2=Math.max(meshY(X,Z),__EYAP(X,Z))+.1,c={x:X,z:Z,px:-ez*wd,pz:ex*wd,y:y2,s:pv?pv.s+Math.hypot(X-pv.x,Z-pv.z):0,w:wd};
+                  if(pv)PP.quad([pv.x-pv.px,pv.y,pv.z-pv.pz],[c.x-c.px,c.y,c.z-c.pz],[c.x+c.px,c.y,c.z+c.pz],[pv.x+pv.px,pv.y,pv.z+pv.pz],0,1,0,pc,[.58-pv.w/1.2,pv.s/1.2,.58-c.w/1.2,c.s/1.2,.58+c.w/1.2,c.s/1.2,.58+pv.w/1.2,pv.s/1.2]);pv=c}}}
               segN=0;continue}
             piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,.12);nL++;if(front)nLF++;if(IRIN(x,z))(window.__IRW=window.__IRW||[]).push([front?1:0,Math.round(x),Math.round(z)]);
-            if(segN===0||k===0||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
+            if(segN===0||(k===0&&!soft)||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,front,cW,cS,cR);segN++}
           if(i===P.length-2){const T=front?GT[t.typ]:IRIN(c[0],c[1])?GT[23]:kind===2?GT[RGT[t.rear]]:SGT[t.side];pillar(T,c[0],c[1],Math.atan2(nx,nz),front,t.cW,t.cS,rcol(T,t.h2))}}});
       for(const q of EYWALLX){const T=GT[GTC[q[0]]],L=Math.hypot(q[3]-q[1],q[4]-q[2]),dx=(q[3]-q[1])/L,dz=(q[4]-q[2])/L,r=nearRoad((q[1]+q[3])/2,(q[2]+q[4])/2,30,R=>DRIVE.has(R.cls));let nx=-dz,nz=dx;if(r&&((q[1]+q[3])/2-r.x)*nx+((q[2]+q[4])/2-r.z)*nz<0){nx=-nx;nz=-nz}
         const n=Math.max(1,Math.round(L/2.4));for(let k=0;k<n;k++)piece(T,q[1]+dx*L*k/n,q[2]+dz*L*k/n,q[1]+dx*L*(k+1)/n,q[2]+dz*L*(k+1)/n,nx,nz,true,T.col?C(T.col):PLC[0],T.col?C(T.col):STC[0],RLC[0],.12)}

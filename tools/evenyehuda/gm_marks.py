@@ -54,7 +54,7 @@ def boxfracv(cx, cz, dx, dz, along, a0, a1, nl=4):
     bi = np.minimum(nl - 1, ((S - a0) / (a1 - a0 + 1e-9) * nl).astype(int))
     return np.stack([v[:, :, bi == b].mean((1, 2)) for b in range(nl)], 1)
 X = []; C = []
-RO = [(k, RCL[r[0]], RWD[r[0]], dec(r[2])) for k, r in enumerate(D['R'])]
+RO = [(k, RCL[r[0]], r[3] / 10 if len(r) > 3 else RWD[r[0]], dec(r[2])) for k, r in enumerate(D['R'])]
 for k, cls, w, P in RO:
     if cls not in DRIVE or cls == 'service': continue
     if not any(inEY.contains_point(q) for q in P): continue

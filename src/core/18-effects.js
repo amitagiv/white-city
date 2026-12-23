@@ -154,7 +154,7 @@ function drawPeople(dt){
   if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
-    const o=pool[n++],m=o.m,look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
+    const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
     if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
@@ -237,7 +237,7 @@ function stepCar(c,dt){
   const k=1.2,gf=carFloor(c.x+f[0]*k,c.z+f[1]*k,c.y),gb=carFloor(c.x-f[0]*k,c.z-f[1]*k,c.y);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
   // walls
   for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y+CLIMB);
-    if(r.hit){const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
+    if(r.hit){const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){GLASS.bump(c.x+fx-r.nx*t.W/2,c.y,c.z+fz-r.nz*t.W/2,-vn);hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
   // lamps
   if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;hurtCar(c,3);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}
   c.vf=c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);c.slip=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));

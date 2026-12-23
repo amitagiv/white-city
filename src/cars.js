@@ -321,7 +321,7 @@ const barOffB=new THREE.MeshStandardMaterial({color:C('#141c3a'),roughness:.05,m
 
 /* --- live reflections: a cube map of the city around you, refreshed every second --- */
 const CENV={rt:null,cam:null,pm:null,tex:null,prev:null,t:.5,ok:true};
-const XENV=[];function carEnvMats(){const l=[CM.trim,CM.chrome,CM.glass,CM.lens,CM.rim,CM.headOff,CM.drlOff,CM.tire,tailOff,barOff,barOffB,...XENV];for(const k in bodyMats)l.push(bodyMats[k]);return l}
+function carEnvMats(){const l=[CM.trim,CM.chrome,CM.glass,CM.lens,CM.rim,CM.headOff,CM.drlOff,CM.tire,tailOff,barOff,barOffB,...XENV];for(const k in bodyMats)l.push(bodyMats[k]);return l}
 let ENVH=null,envN=0;function envHide(){if(!ENVH||++envN>90){envN=0;ENVH=scene.children.filter(o=>o.isInstancedMesh&&(/^ey_(gnd3|lawn|fen3)/.test(o.name)||o.userData.ey3==='s'))}const r=[];for(const o of ENVH)if(o.visible){o.visible=false;r.push(o)}return r}
 function carEnvFrame(dt){
   // v131: the six cube faces are drawn one per frame (then one PMREM), instead of six full scene renders in a single frame every 0.5 s (a hitch twice a second)
@@ -331,7 +331,7 @@ function carEnvFrame(dt){
     const pc=player.car,pv=player.veh;
     if(CENV.f<6){if(CENV.f===0){CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);CENV.cam.updateMatrixWorld(true)}
       if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
-      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true}renderer.setRenderTarget(prev);
+      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();for(const o of pool)if(o._h===player.hum&&o.m.visible){o.m.visible=false;hd.push(o.m)}LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true}renderer.setRenderTarget(prev);
       renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true;CENV.f++;return}
     CENV.f=-1;const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
     for(const m of carEnvMats()){m.envMap=CENV.tex;if(first)m.needsUpdate=true}

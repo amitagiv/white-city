@@ -264,7 +264,7 @@ function fade(mid){if(!fadeEl){fadeEl=document.createElement('div');fadeEl.style
 /*@include src/eshops.js*//*@include src/mall.js*/
 
 function build(D,V){V=V||{};const K=newCtx(),R=(()=>{let s=(Math.floor((D.seed||.5)*1e9)+(V.f||0)*7919+((V.a===undefined?-1:V.a)+1)*104729)%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647})();
-  if(D.k==='class')CLASSR(K,R,D,V);else if(D.k==='mall')MALL2(K,R,D,V);else if(D.k==='eshop'){ESHOP(K,R,D);if(V.mall){const M_=V.mall,ui=V.ui;K.back=()=>enter(M_,{at:ui});K.backT='חזרה לקניון ההדרים'}}else if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else HOMES.scene(K,R,D,V);
+  if(D.k==='class')CLASSR(K,R,D,V);else if(D.k==='mall')MALL2(K,R,D,V);else if(D.k==='eshop'){TELE(K,R,D,V);if(V.mall){const M_=V.mall,ui=V.ui;K.back=()=>enter(M_,{at:ui});K.backT='חזרה לקניון ההדרים'}}else if(D.k==='cabin')cabin(K,R,D);else if(D.k==='terminal')terminal(K,R);else if(D.k==='old')oldHouse(K,R);else if(D.k==='office')office(K,R,D.name);else HOMES.scene(K,R,D,V);
   const G=new THREE.Group();G.position.set(IX,IY,IZ);
   const add=(list,mat)=>{if(!list.length)return;const m=new THREE.Mesh(merge(list),mat);m.castShadow=m.receiveShadow=true;G.add(m)};add(K.L,M.furn);add(K.W,M.wall);add(K.S,M.stoneW);add(K.G,M.glow);for(const m of K.meshes)G.add(m);
   // exit door on the inside of the entrance wall
@@ -273,20 +273,20 @@ function build(D,V){V=V||{};const K=newCtx(),R=(()=>{let s=(Math.floor((D.seed||
   scene.add(G);window.__intDim=K.bright?0:1;{const e=K.env||(K.bright?1:.4);M.wall.envMapIntensity=.55*e;M.furn.envMapIntensity=e;M.shiny.envMapIntensity=e;M.stoneW.envMapIntensity=e;G.traverse(o=>{if(o.isMesh&&o.material&&!Object.values(M).includes(o.material)&&o.material.envMapIntensity!==undefined)o.material.envMapIntensity*=e})}
   const bx=[];for(const[x0,x1,z0,z1,y1,y0]of K.COL)bx.push(solidBox(IX+(x0+x1)/2,IZ+(z0+z1)/2,x1-x0,z1-z0,IY+y1,IY+y0));
   let mx=1e9,Mx=-1e9,mz=1e9,Mz=-1e9;for(const c of K.COL){mx=Math.min(mx,c[0]);Mx=Math.max(Mx,c[1]);mz=Math.min(mz,c[2]);Mz=Math.max(Mz,c[3])}INTB.x0=IX+mx;INTB.x1=IX+Mx;INTB.z0=IZ+mz;INTB.z1=IZ+Mz;INTB.y=IY;
-  const Lp=K.lights||[];LT.forEach((l,i)=>{const p=Lp[i];if(p){l.position.set(IX+p[0],IY+p[1],IZ+p[2]);l.intensity=K.li||(K.bright?.9:1.0);l.distance=K.bright?40:16}else l.intensity=0});HEMI.intensity=K.hemi||(K.bright?.25:.45);
+  const Lp=K.lights||[];LT.forEach((l,i)=>{const p=Lp[i];if(p){l.position.set(IX+p[0],IY+p[1],IZ+p[2]);l.intensity=K.li||(K.bright?.9:1.0);l.distance=K.bright?40:16}else l.intensity=0});HEMI.intensity=K.hemi||(K.bright?.25:.45);if(K.late)K.late(G);
   return{D,G,bx,K}}
-function clear(){if(!cur)return;scene.remove(cur.G);cur.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(M).includes(o.material)){if(o.material.map&&!Object.values(TX).includes(o.material.map)&&!Object.values(VIEW).includes(o.material.map)&&o.material.map!==fidsTex)o.material.map.dispose();o.material.dispose()}});
+function clear(){if(!cur)return;if(cur.K.free)cur.K.free();scene.remove(cur.G);cur.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(M).includes(o.material)){if(o.material.map&&!Object.values(TX).includes(o.material.map)&&!Object.values(VIEW).includes(o.material.map)&&o.material.map!==fidsTex)o.material.map.dispose();o.material.dispose()}});
   const S=new Set(cur.bx);for(let i=boxes.length-1;i>=0;i--)if(S.has(boxes[i]))boxes.splice(i,1);for(const c of cells.values())if(c.b.length)c.b=c.b.filter(b=>!S.has(b));
   for(const n of cur.K.npcs){const k=humans.indexOf(n);if(k>=0)humans.splice(k,1)}
   for(const l of LT)l.intensity=0;HEMI.intensity=0;cur=null;INTON=false}
-function enter(D,V){if(player.car||player.veh)return;fade(()=>{clear();cur=build(D,V);cur.V=V||{};INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=s[2]||0;h.sit=null;camYaw=h.h;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
+function enter(D,V){if(player.car||player.veh)return;fade(()=>{V=V||{};if(D.k==='eshop'&&!V.hall)V._sv=streetPic(D,V);clear();cur=build(D,V);cur.V=V||{};INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=s[2]||0;h.sit=null;camYaw=h.h;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
 function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
 function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!cur){const q=INP.prompt();if(q)return q}
   if(cur){const e=cur.K.exit;{const ed=hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6));let ba=null,bd=9;for(const a of cur.K.acts||[]){const ax=a.n?a.n.x:IX+a.x,az=a.n?a.n.z:IZ+a.z,d=hyp(h.x-ax,h.z-az);if(d<(a.r||1.4)&&d<bd&&(d<ed||ed>1.6)){bd=d;ba=a}}if(ba)return{k:'E',t:ba.t,f:ba.f}}if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return cur.K.back?{k:'E',t:cur.K.backT,f:cur.K.back}:{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
     for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{k:'E',t:'עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
   let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{k:'E',t:'כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
-function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
+function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}try{SHOPG.update(dt)}catch(e){console.error('SHOPG',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
 return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;

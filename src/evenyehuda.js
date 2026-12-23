@@ -242,7 +242,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   window.__EYRCN(roofTileMat,roofTileT.image,'roofT');window.__EYRCN(roofFlatMat,roofFlatT.image,'roofF');
   const vcm=o=>new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.85,metalness:0,envMapIntensity:.4},o));
   const detMat=triMat(ctex(gwPlC,true),'d',.5,{roughness:.85,envMapIntensity:.4}),metMat=vcm({roughness:.45,metalness:.5});// v81: every detail box gets plaster grain
-  const glassMat=new THREE.MeshStandardMaterial({color:C('#2c3a44'),roughness:.06,metalness:.5,envMapIntensity:1.3});try{XENV.push(glassMat)}catch(e){}
+  const glassMat=new THREE.MeshStandardMaterial({color:C('#2c3a44'),roughness:.06,metalness:.5,envMapIntensity:1.3});GLASS.patch(glassMat,{solid:1});
   // ---------------------------------------------------------------- fast geometry batches (per 400 m tile)
   const TS=400,tileK=(x,z)=>Math.floor((x-B[0])/TS)*100+Math.floor((z-B[2])/TS);
   class GB{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}

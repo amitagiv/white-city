@@ -14,8 +14,8 @@
         const[nx,nz]=outN(a,b),s=uvS||4;G.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b1[0],y1,b1[1]],[a1[0],y1,a1[1]],nx,0,nz,col,[u/s,y0/s,(u+L)/s,y0/s,(u+L)/s,y1/s,u/s,y1/s]);u+=L}};
     const capDown=(G,Q,y,col)=>{const v=Q.map(q=>new THREE.Vector2(q[0],q[1]));let t=[];try{t=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){return}const k=G.p.length/3;
       for(const q of Q)G.v(q[0],y,q[1],0,-1,0,col,q[0]/4,q[1]/4);const p=G.p;for(const f of t){const ax=p[(k+f[0])*3],az=p[(k+f[0])*3+2],cy=(p[(k+f[1])*3+2]-az)*(p[(k+f[2])*3]-ax)-(p[(k+f[1])*3]-ax)*(p[(k+f[2])*3+2]-az);if(cy>=0)G.i.push(k+f[0],k+f[2],k+f[1]);else G.i.push(k+f[0],k+f[1],k+f[2])}};
-    const shopGlass=new THREE.MeshStandardMaterial({color:C('#27313a'),roughness:.05,metalness:.55,envMapIntensity:1.6,emissive:C('#ffd7a0'),emissiveIntensity:.12});try{XENV.push(shopGlass)}catch(e){}
-    const railGlass=new THREE.MeshStandardMaterial({color:C('#bcd3da'),roughness:.05,metalness:.2,transparent:true,opacity:.32,side:THREE.DoubleSide,envMapIntensity:1.4,depthWrite:false});try{XENV.push(railGlass)}catch(e){}
+    const shopGlass=new THREE.MeshStandardMaterial({color:C('#27313a'),roughness:.05,metalness:.55,envMapIntensity:1.6,emissive:C('#ffd7a0'),emissiveIntensity:.12});GLASS.patch(shopGlass,{solid:1});
+    const railGlass=new THREE.MeshStandardMaterial({color:C('#bcd3da'),roughness:.05,metalness:.2,transparent:true,opacity:.32,side:THREE.DoubleSide,envMapIntensity:1.4,depthWrite:false});GLASS.patch(railGlass,{tint:.16,f0:.1});
     const lidMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.05,envMapIntensity:.8});
     N3.k_glass=shopGlass;N3.k_rail=railGlass;N3.k_lid=lidMat;
     // ---------- Karaso centre

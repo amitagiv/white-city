@@ -61,8 +61,8 @@ function MALL2(K,R,D,V){V=V||{};const SH0=(D.shops&&D.shops.length?D.shops:[{nam
   const gridCeil=(x0,x1,z0,z1,y)=>{const t=TT.grid.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/1.2,(z1-z0)/1.2);const m=std({map:t,emissiveMap:t,emissive:C('#8a8a88'),roughness:.9});plane(x1-x0,z1-z0,m,(x0+x1)/2,y,(z0+z1)/2,0,Math.PI/2);
     for(let x=x0+1.2;x<x1-.6;x+=2.4)for(let z=z0+1.2;z<z1-.6;z+=2.4)CY(K,.17,.17,.03,x,y-.02,z,'#fff4d8',16,K.G)};
   // ---- floors
-  {const m=std({map:TT.diag.clone(),roughness:.3,envMapIntensity:.7});m.map.needsUpdate=true;m.map.repeat.set(2*CWd/2.263,CL/2.263);plane(2*CWd,CL,m,0,.004,CL/2,0,-Math.PI/2)}
-  {const m=std({map:TT.atr,roughness:.32,envMapIntensity:.7});plane(2*AW,AS,m,0,.004,AC,0,-Math.PI/2)}
+  {const m=std({map:TT.diag.clone(),roughness:.3,envMapIntensity:.7});GLASS.floor(m,.3);m.map.needsUpdate=true;m.map.repeat.set(2*CWd/2.263,CL/2.263);plane(2*CWd,CL,m,0,.004,CL/2,0,-Math.PI/2)}
+  {const m=std({map:TT.atr,roughness:.32,envMapIntensity:.7});GLASS.floor(m,.3);plane(2*AW,AS,m,0,.004,AC,0,-Math.PI/2)}
   for(const s of[-1,1])B(K,.45,.012,CL,s*(CWd-.24),.008,CL/2,'#9c5038');
   // piano keys where the corridor opens into the atrium
   for(let x=-CWd+.25;x<CWd;x+=.5)B(K,.5,.012,.55,x,.009,CL-.3,Math.round((x+CWd)/.5)%2?'#151515':'#f2efe6');

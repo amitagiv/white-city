@@ -35,7 +35,11 @@
       const sq=(i,s,o,yc,w,h)=>{const[x,z]=W(s,o),k=SG.length/3,v1=1-i/UN.length,v0=v1-1/UN.length;
         const rx=nz,rz=-nx;for(const[a,bb,u,v]of[[-1,-1,0,v0],[1,-1,1,v0],[1,1,1,v1],[-1,1,0,v1]]){SG.push(x+rx*a*w/2,yc+bb*h/2,z+rz*a*w/2);SN.push(nx,0,nz);SU.push(u,v)}SI.push(k,k+1,k+2,k,k+2,k+3)};
       // ---------- body: plaster walls, flat grey roof with a parapet, roof-top AC units
-      ring(Gd,P,y-.25,y+H+.45,CREAM);cap(Gd,inset(P,.22),y+H+.08,C('#a9a8a3'),4);
+      {for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length];if(i!==1){Gd.quad([a[0],y-.25,a[1]],[q[0],y-.25,q[1]],[q[0],y+H+.45,q[1]],[a[0],y+H+.45,a[1]],...(()=>{const n=outN(a,q);return[n[0],0,n[1]]})(),CREAM);continue}
+          // v153: the front is a real opening at every lit shop: header, pier between units, floor, ceiling and partitions behind the glass
+          const wq=(s0,s1,y0,y1)=>{const u=W(s0,0),v=W(s1,0);Gd.quad([u[0],y0,u[1]],[v[0],y0,v[1]],[v[0],y1,v[1]],[u[0],y1,u[1]],nx,0,nz,CREAM)};wq(0,L,y+2.7,y+H+.45);wq(0,L,y-.25,y+.02);for(const u of UN)if(u[8])wq(u[0],u[1],y,y+2.7);else{wq(u[0],u[0]+.15,y,y+2.7);wq(u[1]-.15,u[1],y,y+2.7);const w=u[1]-u[0],m=(u[0]+u[1])/2;let[x,z]=W(m,-2.45);Gd.box(x,y-.1,z,w,.1,4.9,ry,C('#d9d4c8'));Gd.box(x,y+3.2,z,w,.1,4.9,ry,C('#efece4'));for(const s of[u[0]+.04,u[1]-.04]){[x,z]=W(s,-2.45);Gd.box(x,y,z,.08,3.2,4.9,ry,C('#ece8e0'))}
+            const a2=W(u[0],-4.85),c2=W(u[1],-4.85);Gp.quad([a2[0],y,a2[1]],[c2[0],y,c2[1]],[c2[0],y+3.2,c2[1]],[a2[0],y+3.2,a2[1]],nx,0,nz,WHITE,[u[0]*.3,0,u[0]*.3+w/4,0,u[0]*.3+w/4,1,u[0]*.3,1]);
+            const[px,pz]=W(m,0);(window.__SHOPU=window.__SHOPU||[]).push({x:px,y,z:pz,nx,nz,W:w-.2,D:4.55,H:3.1,sh:{cat:u[6],name:u[2],bg:u[4],fg:u[5],sub:u[3],v:u[7]}});GLASS.pane(px,y+1.5,pz,nx,nz,w-.3,2.4)}}}cap(Gd,inset(P,.22),y+H+.08,C('#a9a8a3'),4);
       for(const[s,o]of[[6,-4],[11,-7],[17,-5],[23,-8]]){const[x,z]=W(s,o);Gd.box(x,y+H+.08,z,1.0,.75,.7,ry,C('#d9dbd8'));Gd.box(x+nx*.36,y+H+.25,z+nz*.36,.6,.42,.02,ry,C('#3a3d40'))}
       // threshold / plinth strip along the front (the walk below may be lower than the shop floor)
       {let gmin=1e9;for(let s=0;s<=L;s+=2){const[x,z]=W(s,.4);gmin=Math.min(gmin,meshY(x,z))}const[x,z]=W(L/2,.25);Gd.box(x,gmin,z,L+.1,y+.02-gmin,.5,ry,C('#b9b2a4'))}
@@ -50,7 +54,7 @@
         if(shut){const a=W(s0+.15,.07),c=W(s1-.15,.07);Gt.quad([a[0],y+.02,a[1]],[c[0],y+.02,c[1]],[c[0],y+2.62,c[1]],[a[0],y+2.62,a[1]],nx,0,nz,WHITE,[0,0,(w-.3),0,(w-.3),2.6/.8,0,2.6/.8]);
           const[x,z]=W(sm,.1);Gd.box(x,y+2.6,z,w-.2,.26,.26,ry,C('#a4a8ab'));for(const s of[s0+.12,s1-.12]){const[x2,z2]=W(s,.08);Gd.box(x2,y,z2,.09,2.62,.12,ry,FR)}return}
         // glass shop front with aluminium (black on the restaurants) frame, kick plate, mullions; door in the middle
-        {const a=W(s0+.15,.04),c=W(s1-.15,.04);Gp.quad([a[0],y+.28,a[1]],[c[0],y+.28,c[1]],[c[0],y+2.7,c[1]],[a[0],y+2.7,a[1]],nx,0,nz,WHITE,[i*1.3,0,i*1.3+(w-.3)/4,0,i*1.3+(w-.3)/4,1,i*1.3,1])}
+        {const a=W(s0+.15,.04),c=W(s1-.15,.04);(N3.k_sg?K('k_sg'):Gp).quad([a[0],y+.28,a[1]],[c[0],y+.28,c[1]],[c[0],y+2.7,c[1]],[a[0],y+2.7,a[1]],nx,0,nz,WHITE,[i*1.3,0,i*1.3+(w-.3)/4,0,i*1.3+(w-.3)/4,1,i*1.3,1])}
         const fc=dark?BLK:FR;{const[x,z]=W(sm,.07);Gd.box(x,y,z,w-.2,.28,.1,ry,C('#3b3e41'));Gd.box(x,y+2.66,z,w-.2,.1,.12,ry,fc)}
         const nm=Math.max(2,Math.round((w-.3)/1.3));for(let k=0;k<=nm;k++){const[x,z]=W(s0+.15+(w-.3)*k/nm,.08);Gd.box(x,y,z,.08,2.72,.12,ry,fc)}
         {const[x,z]=W(sm,.1);Gd.box(x,y+2.2,z,1.9,.07,.1,ry,fc);for(const s of[-1,1]){const[x2,z2]=W(sm+s*.12,.18);Gd.box(x2,y+.8,z2,.03,1.1,.03,ry,C('#c9ced2'))}}

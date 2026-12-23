@@ -29,10 +29,10 @@
           for(let k=0;k<3;k++){const x=40+r()*430,h=170+r()*50;g.fillStyle='rgba(30,24,20,.7)';g.beginPath();g.ellipse(x,W-h-12,14,16,0,0,7);g.fill();g.fillRect(x-19,W-h+4,38,h)}
           g.fillStyle='rgba(20,22,24,.95)';for(const x of[0,W/2])g.fillRect(x,0,7,W);g.fillRect(0,96,W,6);g.fillRect(0,W-10,W,10);
           const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-          N3.k_shop=new THREE.MeshStandardMaterial({map:t,color:C('#8d949a'),emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.15,roughness:.05,metalness:.45,envMapIntensity:1.5});try{XENV.push(N3.k_shop)}catch(e){}}
+          N3.k_shop=new THREE.MeshStandardMaterial({map:t,color:C('#8d949a'),emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.15,roughness:.6,metalness:0,envMapIntensity:.4});}
         N3.k_wh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:0,envMapIntensity:.75});
         N3.k_bulb=new THREE.MeshStandardMaterial({color:C('#fff1cf'),emissive:C('#ffc56a'),emissiveIntensity:.3,roughness:.3})}
-      if(!N3.k_sg){N3.k_sg=new THREE.MeshStandardMaterial({color:C('#a9bcc4'),roughness:.04,metalness:.25,transparent:true,opacity:.22,envMapIntensity:1.6,depthWrite:false});try{XENV.push(N3.k_sg)}catch(e){}}
+      if(!N3.k_sg)N3.k_sg=GLASS.patch(new THREE.MeshStandardMaterial({color:C('#dfeaec'),roughness:.04}),{tint:.05});
       const Gsg=K('k_sg'),Gw=K('k_wh'),Gs=K('k_slat'),Gp=K('k_shop'),Gd=K('k_det'),Gr=K('k_rail'),Gl=K('k_lid');
       // ---------- outline: corner-keeping smoothing (the courtyard corners P0..P3 and every corner sharper than ~57° stay sharp),
       //  edge tags: 1 = courtyard edge (P0->P1, P1->P2, P2->P3)
@@ -81,7 +81,7 @@
             Gw.quad([a[0],yf+.03,a[1]],[a2[0],yf+.03,a2[1]],[c2[0],yf+.03,c2[1]],[c[0],yf+.03,c[1]],0,1,0,FLc);
             Gw.quad([a[0],yc,a[1]],[c[0],yc,c[1]],[c2[0],yc,c2[1]],[a2[0],yc,a2[1]],0,-1,0,CLc)}
           glassR(Gp,I,yf,yc)}
-        b.kG0=g0;b.kG1=g1;b.kY1=Y1;window.__KARB=b}
+        b.kG0=g0;b.kG1=g1;b.kY1=Y1;for(const[q,y0,h]of[[g0,y,3.8],[g1,Y1,3]])for(let i=0;i<q.length;i++){const a=q[i],e=q[(i+1)%q.length],l=Math.hypot(e[0]-a[0],e[1]-a[1]);if(l<.3)continue;const[nx,nz]=outN(a,e);GLASS.pane((a[0]+e[0])/2,y0+h/2,(a[1]+e[1])/2,nx,nz,l,h)}window.__KARB=b}
       // ---------- v108: the outdoor stair up to the upper gallery (Super-Pharm, Maccabi, Bouquet are upstairs) on the longest street edge
       let ST=null;{let bi=-1,bl=0,de=-1,dd=1e9;for(let i=0;i<m;i++){const q=segD(b.door[0],b.door[1],Q[i],Q[(i+1)%m]);if(q[0]<dd){dd=q[0];de=i}}
         for(let i=0;i<m;i++){if(notch(i)||i===de)continue;const a=Q[i],c=Q[(i+1)%m],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L>bl){bl=L;bi=i}}

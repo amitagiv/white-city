@@ -36,6 +36,9 @@ function sfx(n,x,z){if(window.__VIBF&&x===undefined)window.__VIBF(n);
   else if(n==='win'){[523,659,784,1047].forEach((f,k)=>tone(f,t+k*.13,.35,'triangle',.22))}
   else if(n==='fail'){[392,330,262,196].forEach((f,k)=>tone(f,t+k*.17,.35,'triangle',.2))}
   else if(n==='star'){tone(660,t,.12,'sawtooth',.07);tone(440,t+.12,.16,'sawtooth',.07)}
+  else if(n==='slide'){noise(t,.32,.16*v,900,'bandpass');noise(t+.3,.05,.3*v,420)}
+  else if(n==='glass'){noise(t,.05,.5*v,5200,'highpass');noise(t+.02,.5,.34*v,6800,'highpass');for(let k=0;k<9;k++)tone(2100+Math.random()*4200,t+.02+k*.035+Math.random()*.05,.09,'triangle',.07*v)}
+  else if(n==='crackg'){noise(t,.03,.4*v,4200,'highpass');tone(2900,t,.05,'triangle',.12*v,null,1500)}
   else if(n==='click')tone(300,t,.04,'square',.08);
 }
 const mf=m=>440*Math.pow(2,(m-69)/12);

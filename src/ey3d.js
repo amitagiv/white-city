@@ -88,14 +88,14 @@
     for(const b of BL){if(!FK3.has(b.fk))continue;const P=b.P,n=P.length,fk=b.fk,base=b.base,top=b.top,H=b.h;if(!(H>2.2))continue;
       const tk=tileK(b.cx,b.cz),nf=Math.max(1,Math.round(H/3.05)),fh=H/nf,wc=b.wc||C('#f2efe8');const sgf=b.sgf&&H>4,shopB=fk==='shop'||fk==='com'||sgf;
       let maxL=0;for(let i=0;i<n;i++)maxL=Math.max(maxL,Math.hypot(P[(i+1)%n][0]-P[i][0],P[(i+1)%n][1]-P[i][1]));
-      const dark=wc.clone().multiplyScalar(.9),WL=[],bE=nf>1?balcEdge(b):-1;b._bal=null;
+      const WO=[]/* v153: every opening [edge, along, y above base, w, h, kind 0 window 1 glass door 2 shop front], so the walk-in rooms open in the same places */,dark=wc.clone().multiplyScalar(.9),WL=[],bE=nf>1?balcEdge(b):-1;b._bal=null;
       for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)continue;const[nx,nz]=outN(a,c),ry=Math.atan2(nx,nz),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L;
         const fkE=fk!=='mod'?fk:L>=maxL*.8?'mod':hs(b.cx+i,b.cz)<.3?'modw':'modp';
         // v142: the plain wall is built after the layout, with openings (WALLS in eyhouse.js)
         const ops=[],W_={i,a,c,L,nx,nz,ry,dx,dz,ops,fkE};WL.push(W_);
         const P_=t=>[a[0]+dx*t,a[1]+dz*t];
         let td=-99;if(b.de===i){const q=segD(b.door[0],b.door[1],a,c);td=Math.hypot(q[1]-a[0],q[2]-a[1])}
-        const FW=b.fact&&b.fact.w,put=(kn,t,y,f)=>{if(FW&&/^(house|stoneW|tus|old|apt|aptS|modW)$/.test(kn)&&kitId[FW]!==undefined){const h0=KIT[kitId[kn]].o.h;kn=FW;y=y-h0/2+KIT[kitId[FW]].o.h/2}{const K0=KIT[kitId[kn]].o,av=L<2.6?L:L/Math.max(1,Math.floor(L/(fk==='mod'?3.7:3.3)));if(K0.w+.2>av){const lo=y-K0.h/2;kn=/^mod/.test(kn)?'modS':'houseS';const K1=KIT[kitId[kn]].o;if(K1.w+.3>L)return;y=K0.door?lo-.02+(kn==='modS'?1.7:1.95):y+(K0.h-K1.h)/2}}if(f===0&&kitId[kn+'B']!==undefined&&hs(b.cx*1.37+i*.1,b.cz*.71)<(b.k==='apartments'?.7:.55))kn=kn+'B';const id=kitId[kn],K=KIT[id].o,p=P_(t),x=p[0],z=p[1];if(y+K.h/2>top-.12)return;{const t0=t-K.w/2,t1=t+K.w/2,y0=y-K.h/2,y1=y+K.h/2;if(t0<.05||t1>L-.05||ops.some(o=>o[0]<t1+.02&&o[1]>t0-.02&&o[2]<y1&&o[3]>y0))return;ops.push([t0,t1,y0,y1]);HXN.open++;push(REVL,tk,[x,y,z,ry,K.w,K.h,wc.r,wc.g,wc.b])}
+        const FW=b.fact&&b.fact.w,put=(kn,t,y,f)=>{if(FW&&/^(house|stoneW|tus|old|apt|aptS|modW)$/.test(kn)&&kitId[FW]!==undefined){const h0=KIT[kitId[kn]].o.h;kn=FW;y=y-h0/2+KIT[kitId[FW]].o.h/2}{const K0=KIT[kitId[kn]].o,av=L<2.6?L:L/Math.max(1,Math.floor(L/(fk==='mod'?3.7:3.3)));if(K0.w+.2>av){const lo=y-K0.h/2;kn=/^mod/.test(kn)?'modS':'houseS';const K1=KIT[kitId[kn]].o;if(K1.w+.3>L)return;y=K0.door?lo-.02+(kn==='modS'?1.7:1.95):y+(K0.h-K1.h)/2}}if(f===0&&kitId[kn+'B']!==undefined&&hs(b.cx*1.37+i*.1,b.cz*.71)<(b.k==='apartments'?.7:.55))kn=kn+'B';const id=kitId[kn],K=KIT[id].o,p=P_(t),x=p[0],z=p[1];if(y+K.h/2>top-.12)return;{const t0=t-K.w/2,t1=t+K.w/2,y0=y-K.h/2,y1=y+K.h/2;if(t0<.05||t1>L-.05||ops.some(o=>o[0]<t1+.02&&o[1]>t0-.02&&o[2]<y1&&o[3]>y0))return;ops.push([t0,t1,y0,y1]);WO.push(i,t,y-base,K.w,K.h,K.door?1:0);HXN.open++;push(REVL,tk,[x,y,z,ry,K.w,K.h,wc.r,wc.g,wc.b])}
           push(KL,tk*64+id,[x,y,z,ry]);const sb=K.sb?.22:0,gw=K.w-.1,gh=K.h-.1-sb,gy=y-sb/2;const s=hs(x*1.7,y*3.1+z);
           push(GL,tk*2+(s<.38?1:0),[x-nx*.1,gy,z-nz*.1,ry,gw,gh]);
           if(K.sb){const sv=s<.45?0:s<.8?.25+(s-.45)*1.8:1;if(sv>0)push(SHL,tk,[x-nx*.05,y+K.h/2-sb-sv*(K.h-sb-.05)/2,z-nz*.05,ry,K.w-.08,sv*(K.h-sb-.05),hs(z,x)])}nWin++};
@@ -104,7 +104,7 @@
         let f0=0;if(shopB&&L>3.5&&b.A<9000){f0=1;nShop++;const nb=Math.max(1,Math.round((L-.4)/3.4)),bw=L/nb,AL=C('#3a3e42');
           for(let k=0;k<=nb;k++)ub(UBM,k*bw,base,.12,3.05,.16,AL);ub(UBM,L/2,base+3.0,L,.14,.16,AL);ub(UBM,L/2,base+3.1,L,.5,.07,C('#2c2f33'));
           for(let k=0;k<nb;k++){const t=(k+.5)*bw;ub(UBM,t,base,bw-.12,.28,.12,C('#55595d'));ub(UBM,t,base+2.42,bw-.12,.06,.1,AL);
-            if(Math.abs(t-td)<bw*.5)continue;const p=P_(t);push(GL,tk*2+1,[p[0]+nx*.04,base+1.64,p[1]+nz*.04,ry,bw-.14,2.68])}}
+            if(Math.abs(t-td)<bw*.5)continue;const p=P_(t);WO.push(i,t,1.36,bw-.16,2.1,2);push(GL,tk*2+1,[p[0]+nx*.04,base+1.64,p[1]+nz*.04,ry,bw-.14,2.68])}}
         if(fkE==='shop'||(fkE==='com'&&nf===1))continue;
         // slab bands and cornices
         if(/apt|com|pub|off|sch/.test(fkE))for(let f=1;f<nf;f++)ub(UB,L/2,base+f*fh-.12,L+.08,.24,.1,dark);
@@ -132,7 +132,7 @@
             if(r<.12)continue;if(f===0&&r>.82&&bw>2.7){put('houseD',t,fy+.02+1.125,f);continue}
             if(r<.22){put('houseS',t,fy+1.55+.4,f);continue}
             put(fkE==='stone'?'stoneW':'house',t,fy+.95+.675,f)}}}
-      HX(b,WL);WALLS(b,WL)}
+      if(WO.length&&(b.k==='house'||b.k==='apartments'||shopB||EYBIZB.has(b.i)))b.wo=new Float32Array(WO);HX(b,WL);WALLS(b,WL)}
     // --- instanced meshes per tile
     const unitB=new THREE.BoxGeometry(1,1,1);unitB.translate(0,.5,0);const unitP=new THREE.PlaneGeometry(1,1);
     const slC=(()=>{const c=cvs(64,128),g=c.getContext('2d');for(let y=0;y<128;y+=8){g.fillStyle='#d9d9d6';g.fillRect(0,y,64,8);g.fillStyle='#f4f4f2';g.fillRect(0,y+1,64,3);g.fillStyle='#8f8f8c';g.fillRect(0,y+7,64,1)}return c})();
@@ -154,6 +154,7 @@
     {const BY=new Map();for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;let a=BY.get(id);if(!a)BY.set(id,a=[]);a.push([tk,list])}
       for(const[id,A]of BY){let n=0;for(const q of A)n+=q[1].length;const M=new Float32Array(n*16),TK=new Int32Array(n);let j=0;for(const[tk,list]of A)for(const o of list){rig(o);m4.toArray(M,j*16);TK[j++]=tk}
         LODI.add({g:KIT[id].g,geos:KIT[id].geos,mat:kitM,M,tk:i=>TK[i],cast:!LITE,name:'kit_'+KIT[id].name,slim:1})}}
+    for(const[,list]of GL)for(const o of list)GLASS.pane(o[0],o[1],o[2],Math.sin(o[3]),Math.cos(o[3]),o[4],o[5]);
     for(const[k,list]of GL){const tk=Math.floor(k/2);mkIM(tk,unitP,k%2?glassL:glassU,list,o=>scl(o,o[4],o[5],1),false)}
     for(const[tk,list]of SHL)mkIM(tk,unitP,shutM,list,o=>scl(o,o[4],o[5],1),false,o=>col.setHSL(.09,.08,.78+o[6]*.18));
     for(const[tk,list]of UB)mkIM(tk,unitB,ubS,list,o=>scl(o,o[4],o[5],o[6]),true,o=>col.setRGB(o[7],o[8],o[9]));

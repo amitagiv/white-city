@@ -19,6 +19,7 @@ function fireGun(w,mx,my,mz,dx,dy,dz,by,noH,noC,acc){
     if(r.type==='human'){const head=r.y-r.obj.y>1.52&&r.obj.down<=0,mult=by==='player'?1:.2;hurtHuman(r.obj,W.dmg*(head?2.4:1)*mult,by,x*1.2,z*1.2,W.rays>3&&r.t<7);hitFx(r.x,r.y,r.z,3);hit=true}
     else if(r.type==='car'){hurtCar(r.obj,W.dmg*(by==='player'?.32:.09),by);spark(r.x,r.y,r.z,3);if(r.obj===player.car&&by!=='player')hurtPlayer(W.dmg*.12);if(by==='player'&&r.obj.cop&&r.obj.ai)crime(.35,r.x,r.z,true);hit=true}
     else if(r.type==='heli'){heli.hp-=W.dmg;spark(r.x,r.y,r.z,4);hit=true}
+    else if(r.type==='wall'&&GLASS.hit(r.x,r.y,r.z,W.rays>3?.3:.52)){}
     else if(r.type)dust(r.x-x*.1,r.y-y*.1,r.z-z*.1,2);
   }
   return hit;

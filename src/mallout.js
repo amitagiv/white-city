@@ -22,9 +22,9 @@
       go.putImageData(im,0,0);const t=new THREE.CanvasTexture(c),tn=new THREE.CanvasTexture(o);for(const x of[t,tn]){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=8}t.encoding=THREE.sRGBEncoding;
       N3.m_brick=new THREE.MeshStandardMaterial({map:t,normalMap:tn,normalScale:new THREE.Vector2(.8,.8),vertexColors:true,roughness:.88,envMapIntensity:.45})}
     const std=(o)=>new THREE.MeshStandardMaterial(o),em=(c,e,i,o)=>std(Object.assign({color:C(c),emissive:C(e),emissiveIntensity:i,roughness:.45},o||{}));
-    N3.m_det=detMat;N3.m_cr=vcm({roughness:.82,envMapIntensity:.55});N3.m_dl=em('#fff1c4','#ffc63f',1.4);N3.m_gl=std({color:C('#1b232a'),roughness:.08,metalness:.5,envMapIntensity:1.2});try{XENV.push(N3.m_gl)}catch(e){}
+    N3.m_det=detMat;N3.m_cr=vcm({roughness:.82,envMapIntensity:.55});N3.m_dl=em('#fff1c4','#ffc63f',1.4);N3.m_gl=std({color:C('#1b232a'),roughness:.08,metalness:.5,envMapIntensity:1.2});GLASS.patch(N3.m_gl,{solid:1});
     N3.m_tb=em('#f6f8f4','#eef4e6',.6);N3.m_pk=vcm({roughness:.8,emissive:C('#dfe4d2'),emissiveIntensity:.1});N3.m_fl=em('#eef2f6','#eaf2ff',.1);
-    N3.m_rl=std({color:C('#7f8d92'),roughness:.08,metalness:.35,transparent:true,opacity:.62,side:THREE.DoubleSide,envMapIntensity:1.5,depthWrite:false});try{XENV.push(N3.m_rl)}catch(e){}
+    N3.m_rl=std({color:C('#7f8d92'),roughness:.08,metalness:.35,transparent:true,opacity:.62,side:THREE.DoubleSide,envMapIntensity:1.5,depthWrite:false});GLASS.patch(N3.m_rl,{tint:.3,f0:.1});
     const NG=N3.m_night=[[N3.m_dl,'emissiveIntensity',.5,2.6],[N3.m_tb,'emissiveIntensity',.7,2.6],[N3.m_pk,'emissiveIntensity',.05,.36],[N3.m_fl,'emissiveIntensity',.05,5]];
     const Gb=K('m_brick'),Gd=K('m_det'),Gc=K('m_cr'),Gl=K('m_gl'),Gr=K('m_rl'),Gs=K('k_shop'),Gf=K('fence'),Gt=K('m_tb'),Gk=K('m_pk');
     const CREAM=C('#ddcfae'),CREAM2=C('#d2c5a4'),SOF=C('#ead9b4'),SOFD=C('#8f8674'),YEL=C('#dfa638'),COP=C('#a3a199'),CONC=C('#aaa79d'),COLG=C('#8f9699'),MET=C('#6b7174'),STP=C('#c9c1b0'),WHB=C('#e9e7df'),DRK=C('#3a3431'),CAPC=C('#c9bba0'),GRN=C('#a9ad94');

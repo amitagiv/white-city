@@ -124,7 +124,7 @@
     const GT_=new THREE.CanvasTexture(GA);GT_.encoding=THREE.sRGBEncoding;
     const glassM=new THREE.MeshStandardMaterial({map:GT_,transparent:true,roughness:.06,metalness:.1,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:1});
     const fn=o=>TR(o[0],o[1],o[2],0,o[3],0);
-    im(bodyG,vcm({roughness:.45,metalness:.35}),BUS,fn,true);const gIM=im(glassG,glassM,BUS,fn,false);if(gIM)gIM.renderOrder=2;
+    (INAME='bus_stop',im(bodyG,vcm({roughness:.45,metalness:.35}),BUS,fn,true));const gIM=im(glassG,glassM,BUS,fn,false);if(gIM)gIM.renderOrder=2;
     // collision: back wall, side wing, ad box, pole, bin (OBBs in world space)
     for(const q of BUS){const ca=Math.cos(q[3]),sa=Math.sin(q[3]),W=(lx,lz)=>[q[0]+lx*ca+lz*sa,q[2]-lx*sa+lz*ca],a=-q[3];
       const o=(lx,lz,hw,hd,h)=>{const p=W(lx,lz);obb(p[0],p[1],a,hw,hd,q[1]+h,q[1]-.5)};

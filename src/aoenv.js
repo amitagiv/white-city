@@ -39,7 +39,7 @@ const AO=(()=>{
     let W=0,H=0,sweepT=0;
     camera.layers.enable(1);sun.shadow.camera.layers.enable(1);
     function sweep(){ // things the depth pre-pass can't represent (skinned people, alpha-cut foliage, particles, glass) stay out of the AO
-      scene.traverse(o=>{if(o===sky||!o.layers||o.layers.mask===2)return;const m=o.material;if(!m&&!o.isPoints&&!o.isLine&&!o.isSprite)return;
+      scene.traverse(o=>{if(o===sky||!o.layers||o.layers.mask===2||o.layers.mask===(1<<31))return;/* v151: layer 31 = hidden on purpose (the old headlight lens came back as a white patch on real cars) */const m=o.material;if(!m&&!o.isPoints&&!o.isLine&&!o.isSprite)return;
         const bad=x=>x&&(x.alphaTest>0||x.transparent||x.isShaderMaterial||x.isPointsMaterial||x.isSpriteMaterial||x.isLineBasicMaterial);
         if(o.isPoints||o.isLine||o.isSprite||o.isSkinnedMesh||(Array.isArray(m)?m.some(bad):bad(m)))o.layers.set(1)});
       try{if(typeof CENV!=='undefined'&&CENV.cam)CENV.cam.children.forEach(c=>c.layers.enable(1))}catch(e){}

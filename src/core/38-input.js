@@ -22,7 +22,7 @@ function act(code){if(window.HOUSE2&&game.mode==='play'){if(HOUSE2.key(code))ret
   else if(code==='KeyR'&&!player.car){startReload()}
   else if(code==='KeyR'&&player.car){AU.st=(AU.st+1)%STATIONS.length;AU.step=0;toast('',STATIONS[AU.st],1.4)}
   else if(code==='KeyH'&&player.car){sfx('horn');CATS.horn();for(const h of humans)if(h.kind==='ped'&&pd(h)<11&&h.state==='walk'){h.state='flee';h.flee=1.5;h.ai.fx=focus.x;h.ai.fz=focus.z}for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&pd(c)<16)c.ai.rude=2}
-  else if(code==='KeyX'){inp.walk=!inp.walk;toast('',inp.walk?'הליכה':'ריצה קלה',1.2)}
+  else if(code==='KeyX'){inp.walk=!inp.walk;toast('',inp.walk?'הליכה איטית':'הליכה רגילה',1.2)}
   else if((code==='KeyV'||code==='KeyB')&&!player.car&&!player.veh&&player.cur==='fist'&&player.cd<=0){meleeStrike(code==='KeyV'?'kick':'knee')}
   else if(code==='KeyC'&&!player.car&&!player.veh){const h=player.hum;if(!h.swim){h.crouch=!h.crouch;toast('',h.crouch?'התכופפות / התגנבות':'עמידה',1)}}
   else if(code==='KeyC'&&player.veh){FPON=!FPON;toast('',FPON?'מבט מתא הטייס':'מבט מבחוץ',1.2)}

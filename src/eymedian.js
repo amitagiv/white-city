@@ -23,5 +23,5 @@
       flush()}
     if(LM2.length){const L=[],cG='#2c4238',add=(g,m)=>L.push({g,m,c:C(cG)});add(new THREE.CylinderGeometry(.07,.12,4.6,8),T_(0,2.3,0));add(new THREE.CylinderGeometry(.2,.24,.12,8),T_(0,.06,0));
       for(const s of[-1,1]){add(tubeG([[0,4.4,0],[s*.16,6,0],[s*.55,7.8,0],[s*1.15,8.9,0],[s*1.55,9.1,0]],.05),T_(0,0,0));add(new THREE.BoxGeometry(.62,.07,.26),T_(s*1.8,9.12,0))}
-      const g=merge(L);im(g,vcm({roughness:.45,metalness:.35}),LM2,o=>TR(o[0],o[2],o[1],0,o[3],0),true);if(N3.w_led)im(new THREE.BoxGeometry(.5,.02,.2),N3.w_led,LM2.flatMap(o=>[-1,1].map(s=>[...o,s])),o=>TR(o[0]+Math.cos(o[3])*1.8*o[4],o[2]+9.07,o[1]-Math.sin(o[3])*1.8*o[4],0,o[3],0),false)}
+      const g=merge(L);(INAME='lamp_median',im(g,vcm({roughness:.45,metalness:.35}),LM2,o=>TR(o[0],o[2],o[1],0,o[3],0),true));if(N3.w_led)im(new THREE.BoxGeometry(.5,.02,.2),N3.w_led,LM2.flatMap(o=>[-1,1].map(s=>[...o,s])),o=>TR(o[0]+Math.cos(o[3])*1.8*o[4],o[2]+9.07,o[1]-Math.sin(o[3])*1.8*o[4],0,o[3],0),false)}
     if(nM)groundT.needsUpdate=true;window.__EYMED={nM,mLen,LM2};console.log('EY medians',nM,Math.round(mLen)+'m')}catch(e){console.error('EY medians',e)}}

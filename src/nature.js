@@ -71,6 +71,9 @@ function buildVariant(V){
   const geos=LODD.map(d=>t.createGeometry(d));
   const hb=new THREE.Box3().setFromBufferAttribute(geos[0].branches.attributes.position).union(new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position));
   const H=hb.max.y-hb.min.y,W=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z)/2;
+  // v151: town trees are pruned to a clear trunk: the crown starts at 42 % of the height, not at a quarter
+  {const lp=geos[0].leaves.attributes.position,ys=[];for(let i=0;i<lp.count;i+=7)ys.push(lp.getY(i)-hb.min.y);ys.sort((a,b)=>a-b);const y0=ys[ys.length*.03|0],k0=.4*H/y0;
+    if(k0>1.02&&y0>0)for(const G of geos)for(const g of[G.branches,G.leaves]){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)-hb.min.y;p.setY(i,hb.min.y+(y<y0?(g===G.leaves?.4*H-(y0-y)*.3:y*k0):.4*H+(y-y0)*.6*H/(H-y0)))}p.needsUpdate=true}}
   const s=Math.min(7.2/H,V[3]/W);
   const lb=new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position);
   const ctr=lb.getCenter(new THREE.Vector3()).sub(new THREE.Vector3(0,hb.min.y,0)).multiplyScalar(s),rad=lb.getSize(new THREE.Vector3()).multiplyScalar(s*.5);
@@ -93,7 +96,7 @@ function leafMatFor(type,depth,vi,bush){
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
   if(bush)windShader(m,2,.03,true);else windShader(m,0,0,true);
   if(!depth)m.defines=Object.assign(m.defines||{},{WCLEAF:1});// csm.js: a crown must not count itself as its own roof
-  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>'+LEAFG).replace('#include <map_fragment>',LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
+  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
   return m}
 const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
@@ -108,9 +111,9 @@ function initTrees(list){
 }
 const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
-  for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[2]*(1+.08*Math.sin(o[0])),o[2]));
+  for(const o of list){const v=(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],Math.min(o[2]*1.05,(2.9+2.9*o[2])/7.2)*(1+.08*Math.sin(o[0])),o[2]));// v151: height follows the real crown width (5 m wide = 6 m tall, 12 m wide = 12 m); it was 1.85 x the width, up to 23 m
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
-  initTrees(TR_);window.__TRS=TR_;
+  initTrees(TR_);window.__TRS=TR_;window.__TV=TV;
   // v119: far trees (LOD 2) are solid leafy crowns instead of alpha cards: the cards' leaves thin out in the mipmaps, so from the air or a few
   // hundred metres away the town looked almost treeless next to the photo. One InstancedMesh of a lumpy icosphere sized to each variant's crown.
   // v145: that lump is gone; its size is kept for the far shadow casters (treeimp.js draws far trees)

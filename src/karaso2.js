@@ -58,7 +58,7 @@
       // glass with shop-interior uv (u: 4 m, v: 0..1 floor..ceiling)
       const glassR=(G,A,y0,y1,only)=>{let s=0;for(let i=0;i<A.length;i++){const a=A[i],c=A[(i+1)%A.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1e-4)continue;if(only&&!only(i)){s+=L;continue}const[nx,nz]=outN(a,c);
           G.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],nx,0,nz,WHITE,[s/4,0,(s+L)/4,0,(s+L)/4,1,s/4,1]);s+=L}};
-      const H1=5.9,S1=.9,H2=11.5,LID=1.4,Y1=y+H1+S1,notch=i=>TG[i]===1;
+      const H1=4.4,S1=.55,H2=8.35,LID=1.05/* v151: two real shop storeys, 9.7 m to the top of the roof edge (was 13.2) */,Y1=y+H1+S1,notch=i=>TG[i]===1;
       // ---------- ground floor (shop glass where the shop doors are: same ring as eyshops.js), stone plinth, wood piers, dark fascia
       const g0=chaikin(inset(chaikin(P,2),1.2),1);glassR(Gsg,g0,y,y+H1-.6);ring(Gd,g0,y-.4,y+.18,STONE);ring(Gd,chaikin(inset(chaikin(P,2),1.15),1),y+H1-.6,y+H1,C('#2b2e31'));
       for(const q of along(g0,2.0,.6))Gd.box(q[0]+q[2]*.04,y,q[1]+q[3]*.04,.07,H1-.6,.09,Math.atan2(q[2],q[3]),MET);

@@ -1,0 +1,1415 @@
+[
+{
+"k": "person.player",
+"he": "השחקן (יחף)",
+"ax": "y",
+"min": 1.74,
+"max": 1.78,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "person.men",
+"he": "גברים, ממוצע (יחפים)",
+"ax": "y",
+"min": 1.71,
+"max": 1.81,
+"src": "NCD-RisC mean adult height, Israel: men 176.0, women 162.2 cm (geofactbook.com/countries/israel/average-height)",
+"ok": 1
+},
+{
+"k": "person.women",
+"he": "נשים, ממוצע (יחפות)",
+"ax": "y",
+"min": 1.58,
+"max": 1.67,
+"src": "NCD-RisC mean adult height, Israel: men 176.0, women 162.2 cm (geofactbook.com/countries/israel/average-height)",
+"ok": 1
+},
+{
+"k": "person.hand",
+"he": "כף יד של גבר",
+"ax": "y",
+"min": 0.175,
+"max": 0.205,
+"src": "Body proportions of adults (hand about 0.108, eye height about 0.936 of the stature), common anthropometry tables",
+"ok": 0
+},
+{
+"k": "person.eye",
+"he": "גובה עיניים / גובה",
+"ax": "y",
+"min": 0.925,
+"max": 0.947,
+"src": "Body proportions of adults (hand about 0.108, eye height about 0.936 of the stature), common anthropometry tables",
+"ok": 0
+},
+{
+"k": "person.head",
+"he": "רוחב ראש של גבר",
+"ax": "x",
+"min": 0.145,
+"max": 0.175,
+"src": "Body proportions of adults (hand about 0.108, eye height about 0.936 of the stature), common anthropometry tables",
+"ok": 0
+},
+{
+"k": "car.il_city",
+"he": "רכב עירוני",
+"ax": "z",
+"min": 3.5,
+"max": 3.75,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_city",
+"he": "רכב עירוני",
+"ax": "x",
+"min": 1.58,
+"max": 1.72,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_city",
+"he": "רכב עירוני",
+"ax": "y",
+"min": 1.45,
+"max": 1.55,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_hatch",
+"he": "האצ'בק",
+"ax": "z",
+"min": 4.0,
+"max": 4.4,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_hatch",
+"he": "האצ'בק",
+"ax": "x",
+"min": 1.75,
+"max": 1.9,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_hatch",
+"he": "האצ'בק",
+"ax": "y",
+"min": 1.42,
+"max": 1.5,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_ev",
+"he": "סדאן חשמלית",
+"ax": "z",
+"min": 4.65,
+"max": 4.8,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_ev",
+"he": "סדאן חשמלית",
+"ax": "x",
+"min": 1.83,
+"max": 1.96,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_ev",
+"he": "סדאן חשמלית",
+"ax": "y",
+"min": 1.42,
+"max": 1.5,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_sedan",
+"he": "סדאן",
+"ax": "z",
+"min": 4.55,
+"max": 4.8,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_sedan",
+"he": "סדאן",
+"ax": "x",
+"min": 1.78,
+"max": 1.9,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_sedan",
+"he": "סדאן",
+"ax": "y",
+"min": 1.41,
+"max": 1.48,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_suv",
+"he": "קרוסאובר",
+"ax": "z",
+"min": 4.3,
+"max": 4.6,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_suv",
+"he": "קרוסאובר",
+"ax": "x",
+"min": 1.8,
+"max": 1.95,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_suv",
+"he": "קרוסאובר",
+"ax": "y",
+"min": 1.6,
+"max": 1.72,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_van",
+"he": "רכב מסחרי קטן",
+"ax": "z",
+"min": 4.3,
+"max": 4.6,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_van",
+"he": "רכב מסחרי קטן",
+"ax": "x",
+"min": 1.8,
+"max": 1.95,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_van",
+"he": "רכב מסחרי קטן",
+"ax": "y",
+"min": 1.8,
+"max": 1.9,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_pickup",
+"he": "טנדר",
+"ax": "z",
+"min": 5.2,
+"max": 5.4,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_pickup",
+"he": "טנדר",
+"ax": "x",
+"min": 1.8,
+"max": 2.0,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.il_pickup",
+"he": "טנדר",
+"ax": "y",
+"min": 1.75,
+"max": 1.87,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.sedan",
+"he": "סדאן ישנה",
+"ax": "z",
+"min": 4.25,
+"max": 4.7,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.sedan",
+"he": "סדאן ישנה",
+"ax": "x",
+"min": 1.7,
+"max": 1.9,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.sedan",
+"he": "סדאן ישנה",
+"ax": "y",
+"min": 1.4,
+"max": 1.55,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.van",
+"he": "שירות",
+"ax": "z",
+"min": 4.9,
+"max": 5.6,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.van",
+"he": "שירות",
+"ax": "x",
+"min": 1.9,
+"max": 2.05,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.van",
+"he": "שירות",
+"ax": "y",
+"min": 1.95,
+"max": 2.7,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.suv",
+"he": "ג'יפון",
+"ax": "z",
+"min": 4.3,
+"max": 4.7,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.suv",
+"he": "ג'יפון",
+"ax": "x",
+"min": 1.8,
+"max": 1.95,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.suv",
+"he": "ג'יפון",
+"ax": "y",
+"min": 1.6,
+"max": 1.75,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.mini",
+"he": "מיני",
+"ax": "z",
+"min": 3.4,
+"max": 3.75,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.mini",
+"he": "מיני",
+"ax": "x",
+"min": 1.55,
+"max": 1.75,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.mini",
+"he": "מיני",
+"ax": "y",
+"min": 1.4,
+"max": 1.52,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.bus",
+"he": "אוטובוס",
+"ax": "z",
+"min": 11.9,
+"max": 12.2,
+"src": "Mercedes-Benz Citaro facts sheet: 12.135 x 2.55 m, Citaro U 3.095 m high (mercedes-benz-bus.com)",
+"ok": 1
+},
+{
+"k": "car.bus",
+"he": "אוטובוס",
+"ax": "x",
+"min": 2.5,
+"max": 2.55,
+"src": "Mercedes-Benz Citaro facts sheet: 12.135 x 2.55 m, Citaro U 3.095 m high (mercedes-benz-bus.com)",
+"ok": 1
+},
+{
+"k": "car.bus",
+"he": "אוטובוס",
+"ax": "y",
+"min": 3.0,
+"max": 3.32,
+"src": "Mercedes-Benz Citaro facts sheet: 12.135 x 2.55 m, Citaro U 3.095 m high (mercedes-benz-bus.com)",
+"ok": 1
+},
+{
+"k": "car.truck",
+"he": "משאית",
+"ax": "z",
+"min": 6.0,
+"max": 8.5,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.truck",
+"he": "משאית",
+"ax": "x",
+"min": 2.2,
+"max": 2.55,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.truck",
+"he": "משאית",
+"ax": "y",
+"min": 2.6,
+"max": 3.6,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.sport_h",
+"he": "מכוניות ספורט, חציון גובה",
+"ax": "y",
+"min": 1.1,
+"max": 1.35,
+"src": "Typical published size of this class of car (manufacturers list length / width without mirrors / height)",
+"ok": 0
+},
+{
+"k": "car.eye",
+"he": "גובה עיניים של נהג בסדאן",
+"ax": "y",
+"min": 1.1,
+"max": 1.21,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "prop.bin_240",
+"he": "פח ירוק 240 ליטר",
+"ax": "x",
+"min": 0.57,
+"max": 0.57,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.bin_walk",
+"he": "פח ירוק (מסלול ההליכה)",
+"ax": "x",
+"min": 0.57,
+"max": 0.57,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.bin_240",
+"he": "פח ירוק 240 ליטר",
+"ax": "y",
+"min": 1.06,
+"max": 1.06,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.bin_walk",
+"he": "פח ירוק (מסלול ההליכה)",
+"ax": "y",
+"min": 1.06,
+"max": 1.06,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.bin_240",
+"he": "פח ירוק 240 ליטר",
+"ax": "z",
+"min": 0.72,
+"max": 0.72,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.bin_walk",
+"he": "פח ירוק (מסלול ההליכה)",
+"ax": "z",
+"min": 0.72,
+"max": 0.72,
+"src": "EN 840 wheelie bins: 240 l = 1060 x 570 x 720 mm (wealden.gov.uk bin sizes)",
+"ok": 1
+},
+{
+"k": "prop.trash_bag",
+"he": "שקית זבל",
+"ax": "y",
+"min": 0.45,
+"max": 0.7,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.recycling_point",
+"he": "פינת מיחזור",
+"ax": "y",
+"min": 1.4,
+"max": 1.85,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.bench_green",
+"he": "ספסל רחוב",
+"ax": "x",
+"min": 1.5,
+"max": 2.0,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.bench_wood",
+"he": "ספסל עץ",
+"ax": "x",
+"min": 1.5,
+"max": 2.0,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.bench_wood",
+"he": "ספסל עץ",
+"ax": "y",
+"min": 0.75,
+"max": 0.95,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "bus.roof",
+"he": "תחנת אוטובוס: גובה הגג",
+"ax": "y",
+"min": 2.4,
+"max": 2.8,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "bus.len",
+"he": "תחנת אוטובוס: אורך הגג",
+"ax": "x",
+"min": 3.8,
+"max": 4.6,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "bus.pole",
+"he": "עמוד תחנה",
+"ax": "y",
+"min": 2.7,
+"max": 3.2,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "bus.seat",
+"he": "ספסל בתחנה",
+"ax": "y",
+"min": 0.43,
+"max": 0.5,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.lamp_modern",
+"he": "פנס רחוב מודרני",
+"ax": "y",
+"min": 6,
+"max": 8,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.lamp_green",
+"he": "פנס ירוק",
+"ax": "y",
+"min": 4,
+"max": 6.2,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.lamp_walk",
+"he": "פנס לד",
+"ax": "y",
+"min": 7,
+"max": 10,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.lamp_led",
+"he": "פנס לד (אירוס)",
+"ax": "y",
+"min": 6,
+"max": 8.5,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.power_pole",
+"he": "עמוד חשמל",
+"ax": "y",
+"min": 8,
+"max": 11,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.pylon_hv",
+"he": "עמוד מתח גבוה",
+"ax": "y",
+"min": 30,
+"max": 45,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.elec_cabinet",
+"he": "ארון חשמל",
+"ax": "y",
+"min": 1.2,
+"max": 1.6,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.hydrant",
+"he": "ברז כיבוי",
+"ax": "y",
+"min": 0.6,
+"max": 1.1,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "light.head",
+"he": "רמזור: גובה הראש",
+"ax": "y",
+"min": 0.84,
+"max": 0.95,
+"src": "Swarco CIWAY / CILANE 3 x 200 mm signal head: 280 x 840-915 x 158 mm (swarco.com)",
+"ok": 1
+},
+{
+"k": "light.head",
+"he": "רמזור: רוחב הראש",
+"ax": "x",
+"min": 0.26,
+"max": 0.33,
+"src": "Swarco CIWAY / CILANE 3 x 200 mm signal head: 280 x 840-915 x 158 mm (swarco.com)",
+"ok": 1
+},
+{
+"k": "prop.traffic_light",
+"he": "רמזור: גובה כולל",
+"ax": "y",
+"min": 3.1,
+"max": 3.6,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.crossing_pole",
+"he": "עמוד מעבר חציה",
+"ax": "y",
+"min": 2.5,
+"max": 3.2,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "street.kerb",
+"he": "אבן שפה מעל הכביש",
+"ax": "y",
+"min": 0.1,
+"max": 0.15,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "street.bay",
+"he": "מפרץ חניה: רוחב",
+"ax": "x",
+"min": 2.0,
+"max": 2.5,
+"src": "Access Israel parking guide 2025: car bay 2.5 x 5.0 m (aisrael.org)",
+"ok": 1
+},
+{
+"k": "street.bay",
+"he": "מפרץ חניה: אורך",
+"ax": "z",
+"min": 5.0,
+"max": 6.0,
+"src": "Access Israel parking guide 2025: car bay 2.5 x 5.0 m (aisrael.org)",
+"ok": 1
+},
+{
+"k": "street.clear",
+"he": "מרווח בין מכונית נוסעת לחונה",
+"ax": "x",
+"min": 0.3,
+"max": 1.5,
+"src": "Common street practice, not confirmed in a standard",
+"ok": 0
+},
+{
+"k": "prop.door_leaf",
+"he": "דלת כניסה",
+"ax": "x",
+"min": 0.95,
+"max": 1.05,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "prop.door_leaf",
+"he": "דלת כניסה",
+"ax": "y",
+"min": 2.05,
+"max": 2.15,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "prop.door_city0",
+"he": "דלת בניין",
+"ax": "y",
+"min": 2.1,
+"max": 2.5,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "prop.door_frame",
+"he": "גגון מעל דלת",
+"ax": "y",
+"min": 2.3,
+"max": 2.6,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "house.storey",
+"he": "גובה קומה",
+"ax": "y",
+"min": 2.9,
+"max": 3.2,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "house.ceiling",
+"he": "גובה תקרה בחדר",
+"ax": "y",
+"min": 2.7,
+"max": 2.8,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "house.step",
+"he": "מדרגה: רום",
+"ax": "y",
+"min": 0.15,
+"max": 0.175,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "house.rail",
+"he": "מעקה מדרגות",
+"ax": "y",
+"min": 0.9,
+"max": 1.1,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.house",
+"he": "חלון רגיל",
+"ax": "x",
+"min": 1.2,
+"max": 1.6,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.house",
+"he": "חלון רגיל",
+"ax": "y",
+"min": 1.1,
+"max": 1.5,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.houseS",
+"he": "חלון שירותים",
+"ax": "x",
+"min": 0.6,
+"max": 0.95,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.houseD",
+"he": "יציאה למרפסת",
+"ax": "y",
+"min": 2.1,
+"max": 2.35,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.balD",
+"he": "דלת מרפסת",
+"ax": "y",
+"min": 2.1,
+"max": 2.35,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.apt",
+"he": "חלון דירה",
+"ax": "x",
+"min": 1.2,
+"max": 1.8,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.tus",
+"he": "חלון עם תריסים פתוחים",
+"ax": "x",
+"min": 2.0,
+"max": 2.6,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "kit.gas",
+"he": "בלון גז",
+"ax": "y",
+"min": 1.25,
+"max": 1.4,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "fence.rail",
+"he": "גדר סורגים (מעל הקיר)",
+"ax": "y",
+"min": 0.9,
+"max": 1.3,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "fence.slat",
+"he": "גדר שלבים",
+"ax": "y",
+"min": 1.0,
+"max": 1.5,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "fence.mesh",
+"he": "גדר רשת",
+"ax": "y",
+"min": 1.4,
+"max": 2.0,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "fence.wall",
+"he": "קיר גינה (חציון)",
+"ax": "y",
+"min": 0.7,
+"max": 1.8,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "prop.solar_heater",
+"he": "דוד שמש",
+"ax": "y",
+"min": 1.6,
+"max": 2.1,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.solar_heater",
+"he": "דוד שמש",
+"ax": "x",
+"min": 1.6,
+"max": 2.1,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.ac_unit",
+"he": "מנוע מזגן",
+"ax": "x",
+"min": 0.78,
+"max": 0.92,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.ac_unit",
+"he": "מנוע מזגן",
+"ax": "y",
+"min": 0.55,
+"max": 0.7,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.ac_unit",
+"he": "מנוע מזגן",
+"ax": "z",
+"min": 0.29,
+"max": 0.37,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "dish.d",
+"he": "צלחת לוויין: קוטר",
+"ax": "x",
+"min": 0.6,
+"max": 0.9,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "karaso.h",
+"he": "מרכז קרסו",
+"ax": "y",
+"min": 9,
+"max": 10,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "mall.h",
+"he": "קניון ההדרים (מהמדרכה)",
+"ax": "y",
+"min": 11,
+"max": 15,
+"src": "Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine",
+"ok": 0
+},
+{
+"k": "palm.h",
+"he": "דקל",
+"ax": "y",
+"min": 11,
+"max": 18,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "prop.ey_cypress",
+"he": "ברוש",
+"ax": "y",
+"min": 7,
+"max": 12,
+"src": "Amit's brief: the player is 1.76 m; palms 11-18 m, cypresses 7-12 m, Karaso 9-10 m, ceilings 2.7-2.8 m, front door 1.0 x 2.1 m, sedan eye 1.15 m",
+"ok": 1
+},
+{
+"k": "tree.p50",
+"he": "עץ רחוב, חציון גובה",
+"ax": "y",
+"min": 4.5,
+"max": 8,
+"src": "Typical grown size of the species in towns, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "tree.p95",
+"he": "עץ גדול",
+"ax": "y",
+"min": 7,
+"max": 13,
+"src": "Typical grown size of the species in towns, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "tree.ratio",
+"he": "רוחב הצמרת / גובה",
+"ax": "x",
+"min": 0.6,
+"max": 1.1,
+"src": "Typical grown size of the species in towns, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "bush.h",
+"he": "שיחים, חציון",
+"ax": "y",
+"min": 0.7,
+"max": 1.6,
+"src": "Typical grown size of the species in towns, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "cat.shoulder",
+"he": "חתול: גובה כתף",
+"ax": "y",
+"min": 0.23,
+"max": 0.25,
+"src": "House cat: 23-25 cm at the shoulder, body 46 cm, tail 30 cm (Wikipedia, Cat)",
+"ok": 1
+},
+{
+"k": "cat.body",
+"he": "חתול: אורך גוף",
+"ax": "z",
+"min": 0.43,
+"max": 0.5,
+"src": "House cat: 23-25 cm at the shoulder, body 46 cm, tail 30 cm (Wikipedia, Cat)",
+"ok": 1
+},
+{
+"k": "home.sofa3",
+"he": "ספה תלת",
+"ax": "x",
+"min": 1.78,
+"max": 2.44,
+"src": "Sofas 76-91 cm high, 178-244 cm long (bassettfurniture.com standard dimensions)",
+"ok": 1
+},
+{
+"k": "home.sofa3",
+"he": "ספה תלת",
+"ax": "y",
+"min": 0.76,
+"max": 0.91,
+"src": "Sofas 76-91 cm high, 178-244 cm long (bassettfurniture.com standard dimensions)",
+"ok": 1
+},
+{
+"k": "home.sofa2",
+"he": "ספה דו",
+"ax": "x",
+"min": 1.4,
+"max": 1.85,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.armch",
+"he": "כורסה",
+"ax": "x",
+"min": 0.75,
+"max": 1.0,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.ctrec",
+"he": "שולחן סלון",
+"ax": "y",
+"min": 0.35,
+"max": 0.46,
+"src": "Coffee tables 41-46 cm high (bassettfurniture.com; low modern ones from 35 cm)",
+"ok": 1
+},
+{
+"k": "home.dinrec",
+"he": "שולחן אוכל",
+"ax": "y",
+"min": 0.71,
+"max": 0.76,
+"src": "Dining tables 71-76 cm high (bassettfurniture.com standard dimensions)",
+"ok": 1
+},
+{
+"k": "home.dinrec",
+"he": "שולחן אוכל",
+"ax": "x",
+"min": 1.6,
+"max": 2.2,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.dinrnd",
+"he": "שולחן עגול",
+"ax": "y",
+"min": 0.71,
+"max": 0.76,
+"src": "Dining tables 71-76 cm high (bassettfurniture.com standard dimensions)",
+"ok": 1
+},
+{
+"k": "home.chw",
+"he": "כיסא",
+"ax": "y",
+"min": 0.76,
+"max": 0.95,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.stool",
+"he": "כיסא בר",
+"ax": "y",
+"min": 0.8,
+"max": 1.1,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.kitw",
+"he": "משטח מטבח",
+"ax": "t",
+"min": 0.86,
+"max": 0.95,
+"src": "Counter height 34-36 in = 86-91 cm, with worktop up to 95 cm",
+"ok": 1
+},
+{
+"k": "home.kitw",
+"he": "משטח מטבח",
+"ax": "z",
+"min": 0.6,
+"max": 0.67,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.isl",
+"he": "אי",
+"ax": "t",
+"min": 0.86,
+"max": 0.95,
+"src": "Counter height 34-36 in = 86-91 cm, with worktop up to 95 cm",
+"ok": 1
+},
+{
+"k": "home.fr1",
+"he": "מקרר",
+"ax": "x",
+"min": 0.83,
+"max": 0.93,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.fr1",
+"he": "מקרר",
+"ax": "y",
+"min": 1.75,
+"max": 1.95,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.oven",
+"he": "תנור בנוי",
+"ax": "x",
+"min": 0.59,
+"max": 0.64,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.bedu",
+"he": "מיטה זוגית",
+"ax": "x",
+"min": 1.5,
+"max": 2.0,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.bedu",
+"he": "מיטה זוגית",
+"ax": "z",
+"min": 1.98,
+"max": 2.25,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.beds",
+"he": "מיטת יחיד",
+"ax": "x",
+"min": 0.9,
+"max": 1.05,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.beds",
+"he": "מיטת יחיד",
+"ax": "z",
+"min": 1.95,
+"max": 2.12,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.crib",
+"he": "עריסה",
+"ax": "x",
+"min": 0.65,
+"max": 0.78,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.crib",
+"he": "עריסה",
+"ax": "z",
+"min": 1.24,
+"max": 1.42,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.nst",
+"he": "שידת לילה",
+"ax": "y",
+"min": 0.45,
+"max": 0.62,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wardh",
+"he": "ארון",
+"ax": "y",
+"min": 2.1,
+"max": 2.45,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wardh",
+"he": "ארון",
+"ax": "z",
+"min": 0.55,
+"max": 0.65,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.tvw",
+"he": "טלוויזיה 75 אינץ",
+"ax": "x",
+"min": 1.65,
+"max": 1.72,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.tvw",
+"he": "טלוויזיה 75 אינץ",
+"ax": "y",
+"min": 0.94,
+"max": 1.0,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wc",
+"he": "אסלה",
+"ax": "t",
+"min": 0.4,
+"max": 0.46,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wc",
+"he": "אסלה",
+"ax": "x",
+"min": 0.35,
+"max": 0.4,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.tubb",
+"he": "אמבטיה",
+"ax": "x",
+"min": 1.6,
+"max": 1.8,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.tubb",
+"he": "אמבטיה",
+"ax": "y",
+"min": 0.52,
+"max": 0.63,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.showr",
+"he": "מקלחון",
+"ax": "y",
+"min": 1.9,
+"max": 2.15,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wash",
+"he": "מכונת כביסה",
+"ax": "x",
+"min": 0.59,
+"max": 0.61,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.wash",
+"he": "מכונת כביסה",
+"ax": "y",
+"min": 0.84,
+"max": 0.87,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.deskm",
+"he": "שולחן עבודה",
+"ax": "t",
+"min": 0.72,
+"max": 0.76,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.chairo",
+"he": "כיסא משרדי",
+"ax": "y",
+"min": 0.9,
+"max": 1.25,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.pianou",
+"he": "פסנתר עומד",
+"ax": "y",
+"min": 1.1,
+"max": 1.32,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.pianou",
+"he": "פסנתר עומד",
+"ax": "x",
+"min": 1.4,
+"max": 1.55,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.o_pooltable",
+"he": "ביליארד",
+"ax": "t",
+"min": 0.75,
+"max": 1.0,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.ac",
+"he": "מזגן עילי",
+"ax": "x",
+"min": 0.75,
+"max": 1.1,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.ac",
+"he": "מזגן עילי",
+"ax": "y",
+"min": 0.27,
+"max": 0.34,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.ball",
+"he": "כדורגל",
+"ax": "y",
+"min": 0.215,
+"max": 0.225,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+},
+{
+"k": "home.mirf",
+"he": "מראת עמידה",
+"ax": "y",
+"min": 1.5,
+"max": 1.9,
+"src": "Typical size of this product, not confirmed in one document",
+"ok": 0
+}
+]

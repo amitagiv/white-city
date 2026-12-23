@@ -26,7 +26,7 @@ function clipH(c,ph){const t=(ph-Math.floor(ph))*c.n,a=Math.floor(t)%c.n,b=(a+1)
 const _mqc=new THREE.Quaternion(),_e=new THREE.Euler();
 function mocapPose(h,b,dt,car){
   if(car||h.swim)return;
-  const sp=h.sp||0;h.asp=h.asp===undefined?sp:h.asp+(sp-h.asp)*(1-Math.exp(-dt*7));const as=h.asp,run=smooth(2.2,3.2,as),spr=smooth(4.4,6.4,as),mv=smooth(.08,.8,as);
+  const sp=h.sp||0;h.asp=h.asp===undefined?sp:h.asp+(sp-h.asp)*(1-Math.exp(-dt*7));const as=h.asp,run=smooth(2.2,3.2,as),spr=smooth(4.2,5.7,as),mv=smooth(.08,.8,as);
   const G_=GAIT(h),W=G_[0],R_=G_[1],S_=G_[2],bk=(h.look&&h.look.k||1)*(h._phy&&h._phy.hgt||1),L=lerp(lerp(W.dist,R_.dist,run),S_.dist,spr)*bk*(run>0?1:lerp(.8,1,smooth(.4,1.1,as)));   // taller people take longer steps
   h.mph=(h.mph||0)+dt*Math.max(h.asp,.0)/L;
   const iph=(game.time+(h.sd||0)*5)/MC.idle.per,gph=(game.time+(h.sd||0)*3)/MC.guard.per;

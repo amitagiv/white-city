@@ -37,14 +37,14 @@
     // tall grey LED lamp (tapered pole, collar, upswept arm, slim LED head)
     const lg=merge([{g:new THREE.CylinderGeometry(.15,.18,.4,12),m:T_(0,.2,0),c:dk},{g:new THREE.CylinderGeometry(.06,.1,7.8,10),m:T_(0,4.2,0),c:grey},
       {g:new THREE.CylinderGeometry(.03,.04,1.6,6),m:TR(0,8.1,.75,1.38,0,0),c:grey},{g:new THREE.BoxGeometry(.26,.09,.66),m:T_(0,8.22,1.7),c:C('#6c7276')},{g:new THREE.BoxGeometry(.32,.5,.05),m:T_(0,1.4,-.1),c:C('#a2a7aa')}]);
-    im(lg,vcm({roughness:.45,metalness:.45}),LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+    (INAME='lamp_led',im(lg,vcm({roughness:.45,metalness:.45}),LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),true));
     const led=N3.w_led||(N3.w_led=new THREE.MeshStandardMaterial({color:C('#f4f6ff'),emissive:C('#eef2ff'),emissiveIntensity:.3,roughness:.4}));
     im(new THREE.BoxGeometry(.22,.02,.56).translate(0,8.165,1.7),led,LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),false);
     // standpipe hydrant (grey-green barrel on a round foot, two outlets, cap)
     const hg=merge([{g:new THREE.CylinderGeometry(.2,.22,.06,14),m:T_(0,.03,0),c:C('#8c9a96')},{g:new THREE.CylinderGeometry(.11,.12,.62,12),m:T_(0,.37,0),c:C('#3d5652')},
       {g:new THREE.CylinderGeometry(.14,.14,.07,12),m:T_(0,.7,0),c:C('#425c58')},{g:new THREE.CylinderGeometry(.07,.09,.12,10),m:T_(0,.79,0),c:C('#425c58')},
       {g:new THREE.CylinderGeometry(.045,.045,.12,8),m:TR(.14,.52,0,0,0,PI/2),c:C('#2f4542')},{g:new THREE.CylinderGeometry(.045,.045,.12,8),m:TR(-.14,.52,0,0,0,PI/2),c:C('#2f4542')}]);
-    im(hg,vcm({roughness:.5,metalness:.4}),HYD,o=>TR(o[0],o[2],o[1],0,o[0],0),true);
+    (INAME='hydrant',im(hg,vcm({roughness:.5,metalness:.4}),HYD,o=>TR(o[0],o[2],o[1],0,o[0],0),true));
     // beds: ring of curved concrete kerb blocks + mulch disc + low shrubs
     {const ring=[],mul=[];for(const o of BED){const[x,z,y,r]=o,n=Math.max(10,Math.round(r*2*PI/.45));for(let k=0;k<n;k++){const a=k/n*2*PI,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;ring.push([cx,cz,meshY0(cx,cz)+.12,-a])}
         mul.push([x,z,y+.2,r]);bushes.push([x+r*.55,y+.45,z+r*.2,.45]);bushes.push([x-r*.4,y+.42,z-r*.5,.4])}
@@ -56,7 +56,7 @@
     // green bench (steel frame, wooden slats painted green)
     {const g_=C('#2f7a64'),f_=C('#2b2e30'),L=[];for(let k=0;k<4;k++)L.push({g:new THREE.BoxGeometry(1.7,.04,.1),m:T_(0,.45,-.2+k*.12),c:g_});for(let k=0;k<3;k++)L.push({g:new THREE.BoxGeometry(1.7,.09,.03),m:TR(0,.62+k*.13,-.28,-.2,0,0),c:g_});
       for(const s of[-.72,.72]){L.push({g:new THREE.BoxGeometry(.05,.45,.05),m:T_(s,.22,.2),c:f_});L.push({g:new THREE.BoxGeometry(.05,.85,.05),m:T_(s,.42,-.27),c:f_});L.push({g:new THREE.BoxGeometry(.05,.05,.5),m:T_(s,.47,0),c:f_})}
-      im(merge(L),vcm({roughness:.6,metalness:.2}),BNC,o=>TR(o[0],o[2],o[1],0,o[3],0),true)}
+      (INAME='bench_green',im(merge(L),vcm({roughness:.6,metalness:.2}),BNC,o=>TR(o[0],o[2],o[1],0,o[3],0),true))}
     // white cycle symbols painted on the red path
     {const c=cvs(256,128),g=c.getContext('2d');g.clearRect(0,0,256,128);g.strokeStyle='#fff';g.lineWidth=9;g.lineCap='round';
       g.beginPath();g.arc(62,82,32,0,7);g.stroke();g.beginPath();g.arc(194,82,32,0,7);g.stroke();g.beginPath();g.moveTo(62,82);g.lineTo(110,30);g.lineTo(170,30);g.lineTo(194,82);g.moveTo(110,30);g.lineTo(128,82);g.lineTo(170,30);g.moveTo(100,22);g.lineTo(122,22);g.moveTo(170,30);g.lineTo(165,14);g.stroke();

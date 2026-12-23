@@ -63,7 +63,7 @@
       const stex=new THREE.CanvasTexture(sc);stex.encoding=THREE.sRGBEncoding;
       const pc=document.createElement('canvas');pc.width=4;pc.height=64;const pg=pc.getContext('2d');for(let i=0;i<16;i++){pg.fillStyle=i%2?'#f2f2f2':'#151515';pg.fillRect(0,i*4,4,4)}
       const ptex=new THREE.CanvasTexture(pc);ptex.encoding=THREE.sRGBEncoding;
-      im(new THREE.CylinderGeometry(.04,.04,2.9,8).translate(0,1.45,0),new THREE.MeshStandardMaterial({map:ptex,roughness:.5,metalness:.3}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+      (INAME='crossing_pole',im(new THREE.CylinderGeometry(.04,.04,2.9,8).translate(0,1.45,0),new THREE.MeshStandardMaterial({map:ptex,roughness:.5,metalness:.3}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),true));
       const pl=new THREE.PlaneGeometry(.6,.6);pl.translate(0,2.6,.06);im(pl,new THREE.MeshStandardMaterial({map:stex,roughness:.4,side:THREE.DoubleSide}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}
     // the end: recycling board, dirt lot, site barriers
     if(END){const{px,pz,rx,rz,dx,dz,sOut}=END,ry=Math.atan2(rx,rz);
@@ -89,16 +89,16 @@
     // tall dark-green LED lamp: tapered pole, base collar, one straight arm tilted up, flat LED head with a glowing panel underneath
     const POLE=C('#23382d');const lg=merge([{g:new THREE.CylinderGeometry(.16,.19,.45,12),m:T_(0,.22,0),c:POLE},{g:new THREE.CylinderGeometry(.065,.11,7.6,10),m:T_(0,4.2,0),c:POLE},
       {g:new THREE.CylinderGeometry(.035,.045,1.75,6),m:TR(0,7.95,.82,1.42,0,0),c:POLE},{g:new THREE.BoxGeometry(.24,.1,.62),m:T_(0,8.05,1.85),c:C('#4b5054')},{g:new THREE.BoxGeometry(.5,.5,.03),m:TR(0,1.7,-.12,0,0,0,.35,1,1),c:C('#9aa0a3')}]);
-    im(lg,vcm({roughness:.5,metalness:.35}),LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+    (INAME='lamp_walk',im(lg,vcm({roughness:.5,metalness:.35}),LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),true));
     N3.w_led=new THREE.MeshStandardMaterial({color:C('#f4f6ff'),emissive:C('#eef2ff'),emissiveIntensity:.3,roughness:.4});
     im(new THREE.BoxGeometry(.2,.02,.52).translate(0,7.99,1.85),N3.w_led,LMP,o=>TR(o[0],o[2],o[1],0,o[3],0),false);
     // green 240 l wheelie bin
     const BG=C('#2f6a43');const bg=merge([{g:new THREE.BoxGeometry(.58,.92,.7),m:T_(0,.5,0),c:BG},{g:new THREE.BoxGeometry(.62,.06,.76),m:T_(0,.98,-.02),c:C('#295c3a')},{g:new THREE.BoxGeometry(.5,.05,.08),m:T_(0,.88,-.38),c:C('#244f33')},
       {g:new THREE.CylinderGeometry(.1,.1,.06,10),m:TR(.26,.1,-.3,0,0,PI/2),c:C('#1a1a1a')},{g:new THREE.CylinderGeometry(.1,.1,.06,10),m:TR(-.26,.1,-.3,0,0,PI/2),c:C('#1a1a1a')}]);
-    const binIM=im(bg,vcm({roughness:.7}),BIN,o=>TR(o[0],o[2],o[1],0,o[3],0),true);if(binIM){binIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);binIM.frustumCulled=false}
+    const binIM=(INAME='bin_walk',im(bg.scale(.92,1.045,.925),vcm({roughness:.7}),BIN,o=>TR(o[0],o[2],o[1],0,o[3],0),true));if(binIM){binIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);binIM.frustumCulled=false}
     // grey electricity cabinet on a concrete plinth
     const cg=merge([{g:new THREE.BoxGeometry(1.0,.12,.5),m:T_(0,.06,0),c:C('#a9a69e')},{g:new THREE.BoxGeometry(.92,1.25,.4),m:T_(0,.75,0),c:C('#cfd1cc')},{g:new THREE.BoxGeometry(.96,.05,.46),m:T_(0,1.4,0),c:C('#bfc1bc')},
       {g:new THREE.BoxGeometry(.01,1.1,.02),m:T_(0,.75,.21),c:C('#8e918d')},{g:new THREE.BoxGeometry(.06,.12,.02),m:T_(.12,.9,.21),c:C('#555')}]);
-    im(cg,vcm({roughness:.6,metalness:.2}),CAB,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+    (INAME='elec_cabinet',im(cg,vcm({roughness:.6,metalness:.2}),CAB,o=>TR(o[0],o[2],o[1],0,o[3],0),true));
     if(typeof obb==='function'){for(const o of LMP)obb(o[0],o[1],0,.13,.13,o[2]+8,o[2]-1);for(const o of CAB)obb(o[0],o[1],-o[3],.47,.22,o[2]+1.45,o[2]-1);for(const o of BIN){obb(o[0],o[1],-o[3],.3,.36,o[2]+1,o[2]-1);o.obb=OBB[OBB.length-1]}}
     window.__WALK={RT,LMP,BIN,CAB,CAR,binIM};console.log('EY walk v109: lamps',LMP.length,'bins',BIN.length,'cabinets',CAB.length,'parked',CAR.length,'verge',VB.length,'creepers',OVH.length,'xing',XP.length,Math.round(performance.now()-T0),'ms')}catch(e){console.warn('EY walk',e)}}

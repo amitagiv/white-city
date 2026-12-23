@@ -86,7 +86,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
   let NF,SH;if(MODE==='apt'){NF=Math.max(2,Math.min(14,Math.round(b.h/3.0)));SH=b.h/NF;while(SH<2.75&&NF>2){NF--;SH=b.h/NF}}
   else if(MODE==='shop'){NF=1;SH=b.h<5.2?b.h:b.h/Math.max(1,Math.round(b.h/3.6));SH=Math.max(2.8,Math.min(SH,b.h))}
   else{NF=Math.max(1,Math.min(3,Math.round(b.h/3.05)));SH=b.h/NF;if(SH<2.6&&NF>1){NF--;SH=b.h/NF}}
-  const fy=k=>b.base+k*SH,TH=.22,WT=.2,SK=.15,WI=.06,TOP=MODE==='shop'?b.base+SH:b.top,MOB=!!window.__MOB;
+  const fy=k=>b.base+k*SH,TH=MODE==='shop'?.3:Math.max(.3,SH-2.76)/* v151: slab + tiles; rooms come out 2.75 m high */,WT=.2,SK=.15,WI=.06,TOP=MODE==='shop'?b.base+SH:b.top,MOB=!!window.__MOB;
   // the door on the real footprint
   const[dU,dV]=toL(D.fx,D.fz);let de=0,dd=1e9;for(let i=0;i<L.length;i++){const q=segD(dU,dV,L[i],L[(i+1)%L.length]);if(q<dd){dd=q;de=i}}
   const E=L.map((a,i)=>{const c=L[(i+1)%L.length],len=Math.hypot(c[0]-a[0],c[1]-a[1])||1,tu=(c[0]-a[0])/len,tv=(c[1]-a[1])/len;let nu=-tv,nv=tu;const mu=(a[0]+c[0])/2,mv=(a[1]+c[1])/2;if(!pipL(L,mu+nu*.3,mv+nv*.3)){nu=-nu;nv=-nv}return{a,c,len,tu,tv,nu,nv}});
@@ -123,7 +123,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
     const m=new THREE.Mesh(g,mat);m.material.side=THREE.DoubleSide;m.receiveShadow=true;list.push(m)};
   const extra=[];
   for(let k=0;k<NF;k++){const hole=k>0&&HO?HO:null;slab(fy(k)+.002,true,hole,k===0||MODE==='shop'?MS.porc:MS.parq,extra);
-    const ctop=k===NF-1?TOP-.12:fy(k+1)-TH;slab(ctop,false,k<NF-1&&HO?HO:null,MS.ceil,extra);floors.push({y:fy(k),ct:ctop})}
+    const ctop=k===NF-1?(MODE==='shop'?TOP-.12:Math.min(TOP-.12,fy(k)+2.76)):fy(k+1)-TH;slab(ctop,false,k<NF-1&&HO?HO:null,MS.ceil,extra);floors.push({y:fy(k),ct:ctop})}
   if(ST){for(let k=0;k<NF-1;k++){const y0=fy(k);for(let j=0;j<ST.nR;j++){const a=ST.dir>0?ST.x0+j*ST.tr:ST.x1-(j+1)*ST.tr,top=y0+(j+1)*ST.rise;bx(W,ST.tr,top-y0-.03,1.0,a+ST.tr/2,y0,(ST.z0+ST.z1)/2,'#e6e1d6');bx(F,ST.tr+.02,.03,1.02,a+ST.tr/2,top-.03,(ST.z0+ST.z1)/2,'#cfc6b6')}
       // banister on the open side, slab edges around the hole
       const zo=ST.z0<0?ST.z1+.02:ST.z0-.02,ub=ST.dir>0?ST.x0:ST.x1,ut=ST.dir>0?ST.x1:ST.x0,sl=Math.atan2(SH,ST.SL);

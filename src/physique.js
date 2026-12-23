@@ -26,7 +26,7 @@ const PHY=(()=>{
     let B=BUILD[0];{let t=r();for(const b of BUILD){t-=b.p;if(t<0){B=b;break}}}
     const CH=me&&window.__WCCH||{};if(me)B=BUILD.find(b=>b.n===(CH.b||'ath'))||BUILD[2];if(cop&&B.n==='thin')B=BUILD[1];
     const j=k=>1+gauss(r)*k;
-    const P={b:B.n,hgt:me?1:Math.max(.9,Math.min(1.1,B.h*j(.045)*(sex==='f'?.985:1))),g:B.g*j(.03),s:B.s*j(.025)*(sex==='f'?.95:1),d:B.d*j(.03),w:B.w*j(.025)*(sex==='f'?1.05:1),
+    const P={b:B.n,hgt:me?.985:Math.max(.86,Math.min(1.1,B.h*j(.045)*(sex==='f'?.947:1)))/* v151: women 1.62 m on average, men 1.76 (barefoot) */,g:B.g*j(.03),s:B.s*j(.025)*(sex==='f'?.95:1),d:B.d*j(.03),w:B.w*j(.025)*(sex==='f'?1.05:1),
       hx:j(.03),hy:j(.025),hz:j(.03)};
     if(sex==='f'){P.g=Math.min(P.g,1.18)}
     const sk=me?(CH.skn!=null&&SKIN[+CH.skn]?SKIN[+CH.skn]:[1,1,1]):SKIN[wpick(r,SKW)];P.skin=new THREE.Vector3(sk[0],sk[1],sk[2]);P.skin2=me?P.skin:new THREE.Vector3().copy(P.skin).multiplyScalar(0).addScalar(.9+r()*.16);P.dye=me||r()<.7;P.dyeH=me||r()<.6;   // v140 people have their own skin tone and outfit: only a light variation, 7 of 10 get other colours

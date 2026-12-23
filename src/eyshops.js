@@ -95,11 +95,11 @@
         G.box(px+nx*.06,y,pz+nz*.06,2.05,2.85,.12,ry,MET);Gg.box(px+nx*.13,y+.04,pz+nz*.13,1.86,2.72,.03,ry,WHITE);G.box(px+nx*.135,y+2.72,pz+nz*.135,1.9,.1,.04,ry,MET);G.box(px+nx*.135,y,pz+nz*.135,.06,2.75,.05,ry,MET);
         for(const s of[-1,1]){G.box(px+nx*.18+tx_*s*.16,y+.7,pz+nz*.18+tz_*s*.16,.03,1.2,.03,ry,C('#c9ced2'));G.box(px+nx*.15+tx_*s*.5,y+1.18,pz+nz*.15+tz_*s*.5,.8,.09,.035,ry,C(bg))}
         // fascia sign + light box
-        const sy=kar?y+4.2:bi===1267?y+3.35:y+Math.min(3.5,Math.max(3.0,b.h-.45)),sw=kar?3.9:bi===1267?3.3:3.5,shh=kar?.5:bi===1267?.44:.72,so=kar?.18:.17;G.box(px+nx*(so-.06),sy-shh/2-.05,pz+nz*(so-.06),sw+.12,shh+.1,.08,ry,C(bg));quad(si,px+nx*so,sy,pz+nz*so,nx,nz,sw,shh);
+        const sy=kar?y+(UPp?3.12:4.05):bi===1267?y+3.35:y+Math.min(3.5,Math.max(3.0,b.h-.45)),sw=kar?3.9:bi===1267?3.3:3.5,shh=kar?.5:bi===1267?.44:.72,so=kar?.18:.17;G.box(px+nx*(so-.06),sy-shh/2-.05,pz+nz*(so-.06),sw+.12,shh+.1,.08,ry,C(bg));quad(si,px+nx*so,sy,pz+nz*so,nx,nz,sw,shh);
         // blade sign hanging from the gallery slab (Karaso) / from the wall (mall)
-        {const bo=kar?2.3:.75,by=kar?y+3.85:y+2.65,bx=px+nx*bo+tx_*1.2,bz=pz+nz*bo+tz_*1.2;quad(si,bx+tx_*.025,by,bz+tz_*.025,tx_,tz_,.95,.42);quad(si,bx-tx_*.025,by,bz-tz_*.025,-tx_,-tz_,.95,.42);
-          xb(.04,.5,.98,bx,by-.25,bz,ry,bg);if(kar){for(const s of[-1,1])xb(.02,y+4.5-(by+.21),.02,bx+nx*s*.4,by+.21,bz+nz*s*.4,ry,'#2f3236')}else xb(.04,.04,.8,px+nx*.4+tx_*1.2,by+.23,pz+nz*.4+tz_*1.2,ry,'#2f3236')}
-        const out=(o,t)=>{if(UPp)o=Math.min(o,2.7);return[px+nx*o+tx_*t,pz+nz*o+tz_*t]};if(kar)fitOut(px,pz,nx,nz,tx_,tz_,y,UPp?4.2:5.3,cat,v,bg,fg);const fo=kar?1.5:.5;
+        {const bo=kar?2.3:.75,by=kar?y+(UPp?2.55:3.2):y+2.65,bx=px+nx*bo+tx_*1.2,bz=pz+nz*bo+tz_*1.2;quad(si,bx+tx_*.025,by,bz+tz_*.025,tx_,tz_,.95,.42);quad(si,bx-tx_*.025,by,bz-tz_*.025,-tx_,-tz_,.95,.42);
+          xb(.04,.5,.98,bx,by-.25,bz,ry,bg);if(kar){for(const s of[-1,1])xb(.02,y+(UPp?3.4:4.4)-(by+.21),.02,bx+nx*s*.4,by+.21,bz+nz*s*.4,ry,'#2f3236')}else xb(.04,.04,.8,px+nx*.4+tx_*1.2,by+.23,pz+nz*.4+tz_*1.2,ry,'#2f3236')}
+        const out=(o,t)=>{if(UPp)o=Math.min(o,2.7);return[px+nx*o+tx_*t,pz+nz*o+tz_*t]};if(kar)fitOut(px,pz,nx,nz,tx_,tz_,y,UPp?2.9:3.8,cat,v,bg,fg);const fo=kar?1.5:.5;
         if(cat==='cafe'||cat==='rest'||cat==='pizza'){for(const t of[-1.9,1.9]){const[x,z]=out(kar?4.4:3.0,t);if(mask(x,z)&5||window.__KPIT&&__KPIT(x,z))continue;const gy=meshY(x,z);
             xc(.38,.38,.04,x,gy+.72,z,'#e8e4da',16);xc(.03,.03,.72,x,gy,z,'#2c2f31',6);for(const s of[-1,1]){const cx=x+tx_*s*.7,cz=z+tz_*s*.7;xb(.42,.05,.42,cx,gy+.44,cz,ry,'#3d3a36');xb(.05,.45,.42,cx+tx_*s*.2,gy+.46,cz+tz_*s*.2,ry+P2,'#3d3a36')}
             xc(.025,.025,2.3,x,gy,z,'#d9d9d9',6);EXT.push({g:new THREE.CylinderGeometry(.08,1.35,.42,8),m:T_(x,gy+2.36,z),c:C(bg==='#1f1f1f'||bg==='#2b2b2b'?'#efe6d2':bg)})}}

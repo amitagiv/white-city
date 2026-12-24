@@ -30,7 +30,7 @@ function updatePlayer(dt){
 function moveHuman(h,dt){
   const ox=h.x,oz=h.z;h.x+=h.vx*dt;h.z+=h.vz*dt;const r=pushOut(h.x,h.z,.32,h.y+.1);if(r.hit){h.x=r.x;h.z=r.z;const vn=h.vx*r.nx+h.vz*r.nz;if(vn<0){h.vx-=r.nx*vn;h.vz-=r.nz*vn}}
   if(!h.hide&&h.down<=0)for(const c of cars){const dx=h.x-c.x,dz=h.z-c.z;if(dx*dx+dz*dz>12||h.y>c.y+c.t.roof[1]-.1)continue;const s=Math.sin(c.h),k=Math.cos(c.h),a=dx*s+dz*k,b=dx*k-dz*s,pa=c.t.L/2+.28-Math.abs(a),pb=c.t.W/2+.28-Math.abs(b);if(pa>0&&pb>0){if(pb<pa){const q=Math.sign(b)||1;h.x+=k*q*pb;h.z-=s*q*pb}else{const q=Math.sign(a)||1;h.x+=s*q*pa;h.z+=k*q*pa}}}
-  const pl_=h===player.hum,fl_=pl_?-1.4:-99;let gy=Math.max(fl_,groundY(h.x,h.z),pl_?topAt(h.x,h.z,h.y):-99,window.__INPF?__INPF(h.x,h.z,h.y):-99,window.__KARF?__KARF(h.x,h.z,h.y):-99);if(gy-h.y>(pl_?.45+Math.hypot(h.vx,h.vz)*dt*.9:.75)&&!(pl_&&h.swim&&gy<.2)){h.x=ox;h.z=oz;gy=Math.max(fl_,groundY(ox,oz),window.__KARF?__KARF(ox,oz,h.y):-99);h.vx=h.vz=0}
+  const pl_=h===player.hum,fl_=pl_?-1.4:-99;let gy=Math.max(fl_,groundY(h.x,h.z),pl_?topAt(h.x,h.z,h.y):-99,window.__INPF?__INPF(h.x,h.z,h.y):-99,window.__KARF?__KARF(h.x,h.z,h.y):-99,INTON&&window.__INTF?__INTF(h.x,h.z,h.y):-99);if(gy-h.y>(pl_?.45+Math.hypot(h.vx,h.vz)*dt*.9:.75)&&!(pl_&&h.swim&&gy<.2)){h.x=ox;h.z=oz;gy=Math.max(fl_,groundY(ox,oz),window.__KARF?__KARF(ox,oz,h.y):-99,INTON&&window.__INTF?__INTF(ox,oz,h.y):-99);h.vx=h.vz=0}
   if(pl_&&h.swim){h.onG=true;h.vy=0}else{if(h.onG){if(h.y-gy>.45){h.onG=false;h.vy=0}else h.y=lerp(h.y,gy,Math.min(1,dt*18))}}
   if(!h.onG){h.vy-=9.81*dt;h.y+=h.vy*dt;if(h.y<=gy){if(h.vy<-3.4)h.land=1;if(h.vy<-10.1&&h===player.hum&&!h.swim){hurtPlayer(Math.min(70,(-h.vy-10.1)*11));h.down=1.5;h.tiltT=-PI/2;h.vx*=.4;h.vz*=.4}h.y=gy;h.onG=true;h.vy=0}}
 }

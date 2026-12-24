@@ -33,7 +33,7 @@
         /* v159: a picture of each shop's own room on its back wall (tools/shops/roompics.mjs): what the glass shows until the 3D room is built */
         /*@include src/ext/roompics.js*/
         {const t=new THREE.Texture();t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.__wcKeep=1024;N3.k_rm=new THREE.MeshStandardMaterial({color:C('#5a5a5a'),emissive:C('#ffffff'),emissiveIntensity:0,roughness:.7,metalness:0,envMapIntensity:.4});
-          const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{t.image=im;t.needsUpdate=true;const m=N3.k_rm;m.map=m.emissiveMap=t;m.emissiveIntensity=.55;m.needsUpdate=true};im.src=(window.__MODEL_BASE||'')+'tex/ey/'+(window.__MOB||LITE?'rooms_l':'rooms')+'.jpg';
+          const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{t.image=im;t.needsUpdate=true;const m=N3.k_rm;m.map=m.emissiveMap=t;m.emissiveIntensity=.55;m.needsUpdate=true;window.__RMT=t};im.src=(window.__MODEL_BASE||'')+'tex/ey/'+(window.__MOB||LITE?'rooms_l':'rooms')+'.jpg';
           window.__RMQ=(name,ax,az,cx,cz,y0,y1,nx,nz)=>{const r=(window.__RMP||{})[name];if(!r)return false;const f=(cx-ax)*nz-(cz-az)*nx<0,u0=f?r[2]:r[0],u1=f?r[0]:r[2];tb(BL[1115].cx,BL[1115].cz,'k_rm').quad([ax,y0,az],[cx,y0,cz],[cx,y1,cz],[ax,y1,az],nx,0,nz,WHITE,[u0,r[1],u1,r[1],u1,r[3],u0,r[3]]);return true}}
         N3.k_wh=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:0,envMapIntensity:.75});
         N3.k_bulb=new THREE.MeshStandardMaterial({color:C('#fff1cf'),emissive:C('#ffc56a'),emissiveIntensity:.3,roughness:.3})}

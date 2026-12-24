@@ -14,6 +14,7 @@ await p.addInitScript(()=>{window.__NOGOV=1;const S=window.__PF={on:0,skip:1,c:0
   w('bufferData',function(o,a){const x=a[1];S.up+=typeof x==='number'?x:x?x.byteLength:0;S.upn++;return o.apply(this,a)});
   w('bufferSubData',function(o,a){S.up+=a[4]?a[4]*a[2].BYTES_PER_ELEMENT:a[2].byteLength;S.upn++;return o.apply(this,a)});
   for(const n of['texImage2D','texSubImage2D'])w(n,function(o,a){S.tex++;return o.apply(this,a)});w('linkProgram',function(o,a){S.link++;return o.apply(this,a)});
+  S.lk=[];for(const n of['getProgramInfoLog','getProgramParameter','getShaderInfoLog'])w(n,function(o,a){const t=performance.now(),r=o.apply(this,a),d=performance.now()-t;if(S.on&&d>4)S.lk.push([S.fr.length,d|0,S.who||'']);return r});// v158: shader programs that made a frame wait, and for which object
   const R=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>R(t=>{const a=performance.now(),c=S.c,k=S.t,u=S.up,x=S.tex,l=S.link;f(t);if(S.on&&S.c>c)S.fr.push([performance.now()-a,S.c-c,S.t-k,S.up-u,S.tex-x,S.link-l])})});
 if(process.env.BLOCK){const R=new RegExp(process.env.BLOCK);await p.route('**/*',r=>R.test(r.request().url())?r.abort():r.continue())}
 const t0=Date.now();await p.goto('http://localhost:8080/'+page+'?ey&nogov'+(process.env.Q||'')+'#test',{waitUntil:'domcontentloaded',timeout:400000});await p.waitForFunction(()=>window.__go,null,{timeout:400000});
@@ -21,7 +22,7 @@ const ready=(Date.now()-t0)/1000;
 await p.evaluate(()=>{__go(9);const S=__PF,W=__wc,r=W.renderer,o=r.renderBufferDirect;W.game.hour=11;
   r.renderBufferDirect=function(cam,sc,g,m,ob,gr){if(S.on){const rt=r.getRenderTarget(),dp=m.isMeshDepthMaterial||m.isMeshDistanceMaterial,ps=dp?(rt&&rt.width===rt.height?'shadow':'depth'):!rt?'screen':rt.isWebGLCubeRenderTarget?'env':cam.isOrthographicCamera&&ob.geometry&&ob.geometry.attributes.position&&ob.geometry.attributes.position.count<7?'post':rt===((W.POST&&W.POST.rt)||0)?'main':m.isMeshNormalMaterial?'normals':'rt';
       let n=ob.name||(ob.userData&&ob.userData.n)||'';if(!n){let q=ob.parent;while(q&&!n&&q!==W.scene){n=q.name;q=q.parent}}const k=ps+' | '+(ob.isSkinnedMesh?'person ':ob.isInstancedMesh?'inst ':'')+(n||'#'+((g.index?g.index.count:g.attributes.position?g.attributes.position.count:0)/3|0)+'t '+(ob.isInstancedMesh?'':(ob.geometry.type||'')))+' | '+(m.name||m.type.replace('Mesh','').replace('Material',''));
-      let e=S.by.get(k);if(!e)S.by.set(k,e={c:0,t:0,ps});S.cur=e}const q=o.call(this,cam,sc,g,m,ob,gr);S.cur=null;return q}});
+      let e=S.by.get(k);if(!e)S.by.set(k,e={c:0,t:0,ps});S.cur=e;S.who=k+' '+(m.name||m.type)}const q=o.call(this,cam,sc,g,m,ob,gr);S.cur=null;return q}});
 await p.waitForTimeout(12000);
 const SC={karaso:{at:null,m:'walk'},drive:{st:'העצמאות',m:'drive'},mall:{at:[2822,-5706],m:'walk'},iris:{at:[1846,-5150],m:'walk'}},out={device:D,page,ready:+ready.toFixed(0),sc:{}};
 for(const n of(process.env.SC||'karaso,drive,mall,iris').split(',')){
@@ -30,11 +31,12 @@ for(const n of(process.env.SC||'karaso,drive,mall,iris').split(',')){
   await p.waitForTimeout(7000);
   const cdp=process.env.PROF?await ctx.newCDPSession(p):null;if(cdp){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:200});await cdp.send('Profiler.start')}
   await p.evaluate(()=>{const S=__PF;S.fr=[];S.by.clear();S.ps={};S.on=1});await p.waitForTimeout(secs*1000);
-  const r=await p.evaluate(()=>{const S=__PF,h=__wc.player.hum;S.on=0;clearInterval(window.__PFW);return{fr:S.fr,by:[...S.by],ps:S.ps,heap:performance.memory.usedJSHeapSize/1e6|0,geo:__wc.renderer.info.memory.geometries,tx:__wc.renderer.info.memory.textures,pr:__wc.renderer.getPixelRatio(),pos:[h.x|0,h.z|0],hum:__wc.humansList.length,cars:__wc.cars.length}});
+  const r=await p.evaluate(()=>{const S=__PF,h=__wc.player.hum;S.on=0;clearInterval(window.__PFW);return{lk:S.lk.splice(0),fr:S.fr,by:[...S.by],ps:S.ps,heap:performance.memory.usedJSHeapSize/1e6|0,geo:__wc.renderer.info.memory.geometries,tx:__wc.renderer.info.memory.textures,pr:__wc.renderer.getPixelRatio(),pos:[h.x|0,h.z|0],hum:__wc.humansList.length,cars:__wc.cars.length}});
   if(!r.fr.length){console.log("no frames in "+n);continue}const N=r.fr.length,ms=r.fr.map(f=>f[0]).sort((a,b)=>a-b),av=i=>r.fr.reduce((s,f)=>s+f[i],0)/N,q=k=>+ms[Math.min(N-1,Math.floor(N*k))].toFixed(1);
   const o=out.sc[n]={frames:N,ms50:q(.5),ms95:q(.95),max:q(1),calls:av(1)|0,ktri:av(2)/1e3|0,upKB:av(3)/1024|0,tex:+av(4).toFixed(1),links:r.fr.reduce((s,f)=>s+f[5],0),heap:r.heap,pr:r.pr,pos:r.pos,humans:r.hum,cars:r.cars,pass:Object.fromEntries(Object.entries(r.ps).map(([k,v])=>[k,[v.c/N|0,(v.t/N/1e3|0)+'k']]))};
   console.log('== '+n+' '+JSON.stringify(o));const L=(i)=>r.by.sort((a,b)=>b[1][i]-a[1][i]).slice(0,TOP).map(([k,v])=>'  '+String((v.c/N).toFixed(1)).padStart(7)+' calls '+String((v.t/N/1e3).toFixed(0)).padStart(6)+'k  '+k).join('\n');
   console.log(' most triangles\n'+L('t')+'\n most calls\n'+L('c'));
+  if(r.lk.length)console.log(' shader waits [frame,ms,object]: '+r.lk.sort((a,b)=>b[1]-a[1]).slice(0,12).map(a=>a.join(' ')).join(' ; '));
   const bad=r.fr.map((f,i)=>[i,...f]).filter(f=>f[1]>ms[N>>1]*2.2).slice(0,8);if(bad.length)console.log(' stutters [frame,ms,calls,tris,bytes,tex,links]: '+bad.map(f=>f.map(v=>Math.round(v)).join(',')).join('  '));
   if(cdp){const{profile}=await cdp.send('Profiler.stop'),id=new Map(profile.nodes.map(n=>[n.id,n])),cn=new Map(),pa=new Map(),se=new Map(),inc=new Map();let tot=0;for(const s of profile.samples)cn.set(s,(cn.get(s)||0)+1);for(const n of profile.nodes)for(const c of n.children||[])pa.set(c,n.id);
     const key=n=>{const c=n.callFrame;return(/three/.test(c.url)?'[three] ':'')+(c.functionName||'(anon)')+(/three/.test(c.url)?'':':'+(c.lineNumber+1))};

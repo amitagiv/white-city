@@ -115,3 +115,9 @@ truck_box, truck_tip, truck_bin, truck_flat (and the `_l` phone versions): own w
 
 Tree sprigs and bark (v163, src/ext/tex/sp_*.webp, bark3_*.jpg): put together with tools/tex/sprigs.py from leaves and bark of the Poly Haven
 (https://polyhaven.com) models searsia_lucida, island_tree_01 and jacaranda_tree, CC0.
+
+Cars (v168): car_c_mini, car_c_ccc, car_c_patrol, car_c_mkz, car_c_charger, car_c_cop, car_c_copsuv, car_c_sprinter, car_c_t2, car_c_amb, car_c_fire, car_c_micra, car_c_tesla, car_c_leon, car_c_c3, car_c_prius, car_c_jeep, car_c_pat0 (.glb and _l.glb)
+made from vehicle models of the CARLA simulator (CARLA Team, https://carla.org, https://bitbucket.org/carla-simulator/carla-content),
+licensed under Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Changes: converted, reduced, maker's badges removed,
+Hebrew lettering, new plates; micra, tesla, leon, c3, prius, jeep and pat0 have new cabins made for this game.
+car_il_*.glb and all modelled cabins: own work (tools/models), CC0.

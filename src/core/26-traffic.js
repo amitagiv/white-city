@@ -22,7 +22,7 @@ function spawnTraffic(){
     const a=rnd(-PI,PI),r=rnd(60,170),i=clamp(Math.round((focus.x+Math.sin(a)*r+HALF)/P),0,N),j=clamp(Math.round((focus.z+Math.cos(a)*r+HALF)/P),0,N),d=pick(DIRS);if(!okN(i+d[0],j+d[1]))continue;
     const[nx,nz]=nodeP(i,j),u=rnd(13,44),x=nx+d[0]*u-d[1]*LANE,z=nz+d[1]*u+d[0]*LANE,dd=hyp(x-focus.x,z-focus.z);if(dd<50||dd>190||(dd<105&&onScreen(x,z)))continue;
     if(cars.some(c=>hyp(c.x-x,c.z-z)<11))continue;
-    const id=trafficPick();
+    const id=trafficPick();if(!CT[id].geo&&game.warm){carGeos(id);return}
     const c=newCar(id,x,z,Math.atan2(d[0],d[1]),id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,Math.floor(Math.random()*BUSOPS.length));if(id==='truck')dressTruck(c);c.sleep=false;c.vx=d[0]*8;c.vz=d[1]*8;c.traffic=true;makeTraffic(c,i,j,d);return;
   }
 }

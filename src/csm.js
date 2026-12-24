@@ -27,7 +27,7 @@ const rnBack=()=>{for(const o of RN.hid)o.visible=true;RN.hid.length=0;if(RN.gl)
 const both=()=>{const g=renderer.getContext(),e=g.enable;renderer.state.enable(2884);g.disable(2884);g.enable=function(k){if(k!==2884)e.call(g,k)};RN.gl=g};
 {const sm=renderer.shadowMap,r0=sm.render;sm.render=function(a,b,c){r0.call(sm,a,b,c);
   // asked for by rainMap(): three can only draw a depth map in the middle of a render call, so it is done here, in the next one of the scene
-  if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
+  if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;const sa=S.autoUpdate;S.autoUpdate=sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;S.autoUpdate=sa;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
   if(RN.gl)rnBack()}}
 // instanced props are never frustum-culled by three: skip the ones outside the tile being drawn
 let SC=[];const im4=new THREE.Matrix4(),iv=new THREE.Vector3();
@@ -114,7 +114,11 @@ irradiance*=wv;iblIrradiance*=wv;
 for(const k of['standard','physical','phong','lambert','shadow','toon']){const l=THREE.ShaderLib[k];if(l)l.uniforms.wcSU={value:U}}}
 return window.__CSM={U,hooks,RN,RR,HH,
   // the rain map on its own, for when the sun throws no shadows
-  rainMap(){const sm=renderer.shadowMap;if(RN.on&&!(sun.castShadow&&sm.enabled&&sm.autoUpdate)&&rnDue())RN.want=true},
+  rainMap(){const sm=renderer.shadowMap;if(RN.on&&!(S.autoUpdate&&sun.castShadow&&sm.enabled&&sm.autoUpdate)&&rnDue())RN.want=true},
+  // v164: shadows off without a single new shader (switching castShadow recompiles everything): the sun tiles are wiped to "lit everywhere" and no longer drawn
+  mute(b){if(S.autoUpdate===!b)return;S.autoUpdate=!b;if(!b){first=true;C1=C2=null;return}
+    const T=S.mapSize.x,M=S.map,R=renderer,pt=R.getRenderTarget(),cc=R.getClearColor(new THREE.Color()).clone(),ca=R.getClearAlpha(),st=M.scissorTest,sc=M.scissor.clone();R.setClearColor(0xffffff,1);M.scissorTest=true;
+    for(const q of[[0,0,2*T,T],[0,T,T,T]]){M.scissor.set(...q);R.setRenderTarget(M);R.clear()}M.scissorTest=st;M.scissor.copy(sc);R.setClearColor(cc,ca);R.setRenderTarget(pt)},
   R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   // called from updateSky with the shadow centre in light space
   set(u,w,d){C=[u,w,d]},

@@ -28,6 +28,7 @@ function act(code){if(window.HOUSE2&&game.mode==='play'){if(HOUSE2.key(code))ret
   else if(code==='KeyC'&&!player.car&&!player.veh){const h=player.hum;if(!h.swim){h.crouch=!h.crouch;toast('',h.crouch?'התכופפות / התגנבות':'עמידה',1)}}
   else if(code==='KeyC'&&player.veh){FPON=!FPON;toast('',FPON?'מבט מתא הטייס':'מבט מבחוץ',1.2)}
   else if(code==='KeyC'){carZoom=(carZoom+1)%4;if(player.car)toast('',['מצלמה קרובה','מצלמה רגילה','מצלמה רחוקה','מבט נהג'][carZoom],1.2)}
+  else if(code==='KeyY'){if(inp.k.ShiftLeft||inp.k.ShiftRight)TP.back();else TP.look()}
   else if(code==='KeyM')openMap();
   else if(code==='KeyP'||code==='Escape')setPause(true);
 }
@@ -45,11 +46,11 @@ function enableTouch(){if(touchMode)return;touchMode=true;gameEl.classList.add('
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0){enableTouch();pr=Math.min(pr,1.2);resize()}
 gameEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;enableTouch();if(game.mode!=='play')return;const b=e.target.closest&&e.target.closest('.tb');
-  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='kick')FIGHT.press(inp.aim?'push':'kick');else if(k==='grab')FIGHT.press('grab');else if(k==='guard'){inp.aim=!inp.aim;b.classList.toggle('lit',inp.aim)}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
+  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='tp'){inp.tb.tp=true;TP.look()}else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='kick')FIGHT.press(inp.aim?'push':'kick');else if(k==='grab')FIGHT.press('grab');else if(k==='guard'){inp.aim=!inp.aim;b.classList.toggle('lit',inp.aim)}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
   const w=window.innerWidth,h=window.innerHeight;
   if(e.clientX<w*.46&&e.clientY>h*.42){tp[e.pointerId]={st:true};inp.stick.on=true;stick(e)}else tp[e.pointerId]={x:e.clientX,y:e.clientY};
 });
 function stick(e){const r=$('stick').getBoundingClientRect(),x=clamp((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1),y=clamp((e.clientY-r.top-r.height/2)/(r.height*.4),-1,1);inp.stick.x=Math.abs(x)<.12?0:x;inp.stick.y=Math.abs(y)<.12?0:-y;$('knob').style.transform='translate('+x*r.width*.29+'px,'+y*r.height*.29+'px)'}
 gameEl.addEventListener('pointermove',e=>{const t=tp[e.pointerId];if(!t)return;if(t.st)stick(e);else if(t.x!==undefined){inp.mx+=(e.clientX-t.x)*2.4;inp.my+=(e.clientY-t.y)*2;t.x=e.clientX;t.y=e.clientY;inp.lastMouse=game.time}});
-const tend=e=>{const t=tp[e.pointerId];if(!t)return;delete tp[e.pointerId];if(t.b){t.b.classList.remove('on');if(t.k==='fire')inp.fire=false;else if(t.k==='jump'||t.k==='run')inp.tb[t.k]=false}if(t.st){inp.stick.on=false;inp.stick.x=inp.stick.y=0;$('knob').style.transform=''}};
+const tend=e=>{const t=tp[e.pointerId];if(!t)return;delete tp[e.pointerId];if(t.b){t.b.classList.remove('on');if(t.k==='fire')inp.fire=false;else if(t.k==='jump'||t.k==='run'||t.k==='tp')inp.tb[t.k]=false}if(t.st){inp.stick.on=false;inp.stick.x=inp.stick.y=0;$('knob').style.transform=''}};
 gameEl.addEventListener('pointerup',tend);gameEl.addEventListener('pointercancel',tend);

@@ -97,6 +97,7 @@ button:disabled{opacity:.4;cursor:default}
  .touch .tb{width:54px!important;height:54px!important;font-size:12px}
  .touch .tb[data-k="fire"]{right:max(20px,env(safe-area-inset-right))!important;bottom:88px!important;width:66px!important;height:66px!important}
  .touch .tb.wcf{font-size:23px}.touch .tb[data-k="kick"]{right:max(24px,env(safe-area-inset-right))!important;bottom:162px!important}.touch .tb[data-k="guard"]{right:calc(max(20px,env(safe-area-inset-right)) + 66px)!important;bottom:170px!important}.touch .tb[data-k="grab"]{right:calc(max(20px,env(safe-area-inset-right)) + 128px)!important;bottom:156px!important}
+ .touch .tb[data-k="tp"]{right:calc(max(20px,env(safe-area-inset-right)) + 204px)!important;bottom:104px!important;width:46px!important;height:46px!important;font-size:21px!important}
  .touch .tb[data-k="jump"]{right:max(26px,env(safe-area-inset-right))!important;bottom:20px!important}
  .touch .tb[data-k="enter"]{right:calc(max(20px,env(safe-area-inset-right)) + 78px)!important;bottom:104px!important}
  .touch .tb[data-k="run"]{right:calc(max(20px,env(safe-area-inset-right)) + 76px)!important;bottom:34px!important}
@@ -130,6 +131,7 @@ button:disabled{opacity:.4;cursor:default}
       <div class="tb" data-k="run" style="right:104px;bottom:44px">ריצה</div>
       <div class="tb" data-k="use" style="right:26px;bottom:192px">פעולה</div>
       <div class="tb" data-k="gun" style="right:100px;bottom:196px;width:54px;height:54px">נשק</div>
+      <div class="tb" data-k="tp" style="right:180px;bottom:150px;width:50px;height:50px;font-size:22px" aria-label="שיגור">⚡</div>
       <div class="tb wcf" data-k="kick" aria-label="בעיטה">🦵</div><div class="tb wcf" data-k="guard" aria-label="הגנה">🛡️</div><div class="tb wcf" data-k="grab" aria-label="תפיסה">🤼</div>
       <div class="tb" data-k="pause" style="left:50%;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;margin-left:-22px">II</div>
       <div class="tb" data-k="friends" style="left:50%;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;margin-left:30px;font-size:20px">🌐</div>
@@ -178,7 +180,11 @@ const srr=(a,b)=>a+sr()*(b-a), spick=a=>a[Math.floor(sr()*a.length)];
     if(!k||k[0]!==p.x||k[1]!==p.y||k[2]!==p.z||k[3]!==q._x||k[4]!==q._y||k[5]!==q._z||k[6]!==q._w||k[7]!==s.x||k[8]!==s.y||k[9]!==s.z){if(!k)k=this._mk=new Float64Array(10);k[0]=p.x;k[1]=p.y;k[2]=p.z;k[3]=q._x;k[4]=q._y;k[5]=q._z;k[6]=q._w;k[7]=s.x;k[8]=s.y;k[9]=s.z;this.updateMatrix()}}
     if(this._mp!==this.parent){this._mp=this.parent;this.matrixWorldNeedsUpdate=true}}else this.matrixWorldNeedsUpdate=true;// its owner writes .matrix directly
   if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
-  const c=this.children;for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
+  const c=this.children;
+  // v164: hidden things need no place in the world (they look after themselves on the first frame they are shown again); things standing still far away are checked every 4th frame
+  if(this.isScene&&!force){const f=this._fr=(this._fr|0)+1,w=this._cp;for(let i=0,n=c.length;i<n;i++){const o=c[i];if(o._st&&o.position.x===0&&o.position.z===0)continue;if(!o.visible)continue;
+      if(o.isGroup&&w&&o._mk){const p=o.position,k=o._mk,dx=p.x-w.x,dz=p.z-w.z;if((f+i&3)&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[4]===o.quaternion._y&&dx*dx+dz*dz>14400&&!o.matrixWorldNeedsUpdate&&o._vs){continue}}o._vs=true;o.updateMatrixWorld(false)}}
+  else for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
   if(this._st===undefined){const u=this.userData,p=this.position;this._st=!!(this.isMesh&&(u.ey||u.ey3||u.fk)&&this.parent&&this.parent.isScene&&p.x===0&&p.y===0&&p.z===0&&this.quaternion._w===1)}}}
 // v150: meshes that stand at the origin (the whole town) need no transform before the view test
 {const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)}return o0.call(this,o)}}
@@ -238,6 +244,45 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 if(window.__LITE&&!/[?&]pp\b/.test(location.search))window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);
+scene._cp=camera.position;
+/* ---------- v164: shaders are compiled in the background ----------
+   The longest freezes (up to 0.6 s) were frames in which something new came into view and the browser had to finish compiling its shader before it could go on.
+   Now a new shader is only STARTED (two or three a frame) and the object is drawn from the frame in which the graphics driver reports it ready; an object whose
+   material merely changed keeps its old shader until then. three.js itself is untouched: the two WebGL calls that would wait are intercepted while an object
+   of the game's own scene (or its shadow) is drawn. Shaders are also never thrown away, so leaving and entering a shop does not compile them again.
+   SHC.sync(true) = wait as before (loading, photos of a room). Debug: window.__SHC {n started, wait still compiling, skip objects left out in the last frame}; ?nosha = off. */
+const SHC=(()=>{
+  const gl=renderer.getContext(),OFF=/[?&]nosha\b/.test(location.search),ext=gl.getExtension('KHR_parallel_shader_compile'),DONE=0x91B1,UNI=35718,E_={sha:1,p:null},T=new Map(),props=renderer.properties,ob=renderer.renderBufferDirect,cp=gl.createProgram.bind(gl),lp=gl.linkProgram.bind(gl),gp=gl.getProgramParameter.bind(gl);
+  if(!/[?&]sherr\b/.test(location.search))renderer.debug.checkShaderErrors=false;// asking for the error text also waits
+  const S={n:0,wait:0,skip:0,sk:0,on:false},MAXN=window.__MOB?2:3,MAXF=window.__MOB?2:4,LIM=6;// at most 6 ms a frame for new shaders
+  let tS=0,fr=0,act=false,made=0,fin=0,ms=0,LV=-1,hold=0;
+  const ready=p=>{const t=T.get(p);if(!t)return true;if(fin>=MAXF||ms>LIM&&fin>0)return false;
+    if(performance.now()-t[0]>12000||(ext?gp(p,DONE):fr-t[1]>=4&&fin<1)){T.delete(p);fin++;if(!tS)tS=performance.now();return true}return false};
+  gl.createProgram=()=>{if(act&&(made>=MAXN||ms>LIM&&made+fin>0&&S.rush<=0)){E_.p=null;throw E_}if(act&&!tS)tS=performance.now();made++;return cp()};
+  gl.linkProgram=p=>{S.n++;lp(p);T.set(p,[performance.now(),fr])};
+  gl.getProgramParameter=(p,k)=>{if(k===UNI&&T.has(p)){if(act){if(!ready(p)){E_.p=p;throw E_}}else T.delete(p)}return gp(p,k)};
+  const keep=q=>{if(q&&!q.__k&&renderer.info.programs.length<(window.__MOB?360:700)){q.__k=1;q.usedTimes++}};
+  const draw=(a,b,g,m,o,r)=>{const k=made+fin;tS=0;act=true;try{ob.call(renderer,a,b,g,m,o,r)}finally{act=false;if(made+fin!==k&&tS)ms+=performance.now()-tS}};
+  renderer.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){
+    if(!S.on||hold||sc!==scene&&sc!==null){return ob.call(renderer,cam,sc,geo,mat,obj,grp)}
+    const p=props.get(mat),had=p.currentProgram;
+    if(!had){if(p.__n?!ready(p.__n):made>=MAXN){S.sk++;return}}
+    else if(p.__w&&ready(p.__w)){p.__w=null;p.__version=-1}
+    const I=!!obj.isInstancedMesh;if(had&&p.__i!==undefined&&p.__i!==I)p.__version=-1;// the shader in use was made for the other kind of object (one / many copies)
+    const v0=p.__version,l0=p.lightsStateVersion;
+    try{draw(cam,sc,geo,mat,obj,grp);if(p.currentProgram!==had||p.__i===undefined){p.__n=null;p.__i=I;keep(p.currentProgram)}if(p.lightsStateVersion>LV)LV=p.lightsStateVersion;return}catch(e){if(e!==E_)throw e}
+    const np=E_.p;S.sk++;
+    if(!had){p.__n=np;p.__version=-1;return}
+    if(p.lightsStateVersion>LV)LV=p.lightsStateVersion;
+    if(p.__i===I&&(v0!==mat.version||l0!==LV)){// the material changed: the old shader goes on until the new one is ready
+      const U=p.uniforms,L=p.uniformsList;if(U&&L&&L.every(u=>U[u.id])){p.__version=mat.version;p.lightsStateVersion=LV;p.__w=np||cp0;try{draw(cam,sc,geo,mat,obj,grp);S.sk--;return}catch(e){/* the old shader does not fit any more (e.g. the number of shadows changed): left out until the new one is ready */}}}
+    p.__version=-1};
+  const cp0={};// "not started yet, try again in the next frame": never in T, so always ready
+  S.frame=()=>{if(++fr===4&&!OFF)S.on=true;/* the first pictures (behind the loading screen) wait as before */ms=0;made=S.rush>0?-60:0;fin=S.rush>0?-60:0;if(S.rush>0)S.rush--;S.skip=S.sk;S.sk=0;if(ext&&T.size&&!(fr&3))for(const p of T.keys())if(gp(p,DONE))T.delete(p);S.wait=T.size};
+  S.sync=b=>{hold=Math.max(0,hold+(b?1:-1))};
+  S.rush=0;// frames in which as many as needed are started (behind the starting curtain)
+  return window.__SHC=S})();
+
 camera.layers.enable(1);   // v139: layer 1 = coloured instanced things (3D fences, shutters, animals); it was only switched on by the AO pass, so phones and medium quality never drew them
 scene.fog=new THREE.Fog(0xbfd8e0,120,620);
 window.__MAC=/Mac/.test(navigator.platform||'')&&!(navigator.maxTouchPoints>1);let pr=window.__WCQ==='med'?Math.min(window.devicePixelRatio||1,1.15):window.__WCQ==='max'?Math.min((window.devicePixelRatio||1)*1.5,2.6):Math.min(window.devicePixelRatio||1,window.__MIN?.85:window.__LITE?1:window.__MAC?1.2:1.6);
@@ -831,7 +876,7 @@ const rnBack=()=>{for(const o of RN.hid)o.visible=true;RN.hid.length=0;if(RN.gl)
 const both=()=>{const g=renderer.getContext(),e=g.enable;renderer.state.enable(2884);g.disable(2884);g.enable=function(k){if(k!==2884)e.call(g,k)};RN.gl=g};
 {const sm=renderer.shadowMap,r0=sm.render;sm.render=function(a,b,c){r0.call(sm,a,b,c);
   // asked for by rainMap(): three can only draw a depth map in the middle of a render call, so it is done here, in the next one of the scene
-  if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
+  if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;const sa=S.autoUpdate;S.autoUpdate=sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;S.autoUpdate=sa;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
   if(RN.gl)rnBack()}}
 // instanced props are never frustum-culled by three: skip the ones outside the tile being drawn
 let SC=[];const im4=new THREE.Matrix4(),iv=new THREE.Vector3();
@@ -918,7 +963,11 @@ irradiance*=wv;iblIrradiance*=wv;
 for(const k of['standard','physical','phong','lambert','shadow','toon']){const l=THREE.ShaderLib[k];if(l)l.uniforms.wcSU={value:U}}}
 return window.__CSM={U,hooks,RN,RR,HH,
   // the rain map on its own, for when the sun throws no shadows
-  rainMap(){const sm=renderer.shadowMap;if(RN.on&&!(sun.castShadow&&sm.enabled&&sm.autoUpdate)&&rnDue())RN.want=true},
+  rainMap(){const sm=renderer.shadowMap;if(RN.on&&!(S.autoUpdate&&sun.castShadow&&sm.enabled&&sm.autoUpdate)&&rnDue())RN.want=true},
+  // v164: shadows off without a single new shader (switching castShadow recompiles everything): the sun tiles are wiped to "lit everywhere" and no longer drawn
+  mute(b){if(S.autoUpdate===!b)return;S.autoUpdate=!b;if(!b){first=true;C1=C2=null;return}
+    const T=S.mapSize.x,M=S.map,R=renderer,pt=R.getRenderTarget(),cc=R.getClearColor(new THREE.Color()).clone(),ca=R.getClearAlpha(),st=M.scissorTest,sc=M.scissor.clone();R.setClearColor(0xffffff,1);M.scissorTest=true;
+    for(const q of[[0,0,2*T,T],[0,T,T,T]]){M.scissor.set(...q);R.setRenderTarget(M);R.clear()}M.scissorTest=st;M.scissor.copy(sc);R.setClearColor(cc,ca);R.setRenderTarget(pt)},
   R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   // called from updateSky with the shadow centre in light space
   set(u,w,d){C=[u,w,d]},
@@ -1392,7 +1441,7 @@ const AO=(()=>{
       const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
       const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
       const cf0=camera.far;camera.far=Math.min(cf0,156);camera.updateProjectionMatrix();LODI.hide(true,2);/* v150: the effect fades out at 150 m, so nothing further is drawn here */
-      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
+      renderer.setRenderTarget(drt);renderer.clear();try{renderer.render(scene,camera)}finally{LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask}
       const e=camera.projectionMatrix.elements;
       for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;/* 156 here */m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
       camera.far=cf0;camera.updateProjectionMatrix();
@@ -2510,7 +2559,7 @@ let spT=0;
 const CLN=[];for(const P of CLANES){const[e,f]=lanes(P,()=>2.6);CLN.push(e,f)}
 function spawnRoad(){const mine=cars.filter(c=>c.ai&&c.ai.mode==='road').length;if(mine>=13)return;
   for(let tr=0;tr<12;tr++){const L=pick((cityName(focus.x,focus.z)&&CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400).length?CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400):null)||(window.__LIFE&&__LIFE.lanes(focus))||LANES),i=Math.floor(Math.random()*(L.length-6)),p=L[i],d=Math.hypot(p.x-focus.x,p.z-focus.z);if(d<55||d>200||(d<120&&onScreen(p.x,p.z)))continue;
-    if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';
+    if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';if(!CT[id].geo&&game.warm){carGeos(id);return}/* v164: a type nobody has seen yet is built in a frame of its own */
     const c=newCar(id,p.x,p.z,p.hd,id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,0);if(id==='truck')dressTruck(c);
     c.sleep=false;const v=spd(p.x,p.z)*.7;c.vx=Math.sin(p.hd)*v;c.vz=Math.cos(p.hd)*v;c.traffic=true;c.stuck=0;c.ai={mode:'road',L,k:i,v:rnd(12.5,15.5),panic:0,rude:0};return}}
 function near(){return!!(window.__LIFE&&__LIFE.lanes(focus))||Math.abs(focus.z)>1500||focus.x>236||(focus.z>250&&focus.x>200)}
@@ -15873,8 +15922,8 @@ function carEnvFrame(dt){
     const pc=player.car,pv=player.veh;
     if(CENV.f<6){if(CENV.f===0){CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);CENV.cam.updateMatrixWorld(true)}
       if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
-      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();for(const o of pool)if(o._h===player.hum&&o.m.visible){o.m.visible=false;hd.push(o.m)}LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true}renderer.setRenderTarget(prev);
-      renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true;CENV.f++;return}
+      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();for(const o of pool)if(o._h===player.hum&&o.m.visible){o.m.visible=false;hd.push(o.m)}LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true;renderer.setRenderTarget(prev);renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true}
+      CENV.f++;return}
     CENV.f=-1;const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
     for(const m of carEnvMats()){m.envMap=CENV.tex;if(first)m.needsUpdate=true}
   }catch(e){CENV.ok=false;CENV.f=-1;console.warn('car env',e)}
@@ -16698,7 +16747,7 @@ function spawnTraffic(){
     const a=rnd(-PI,PI),r=rnd(60,170),i=clamp(Math.round((focus.x+Math.sin(a)*r+HALF)/P),0,N),j=clamp(Math.round((focus.z+Math.cos(a)*r+HALF)/P),0,N),d=pick(DIRS);if(!okN(i+d[0],j+d[1]))continue;
     const[nx,nz]=nodeP(i,j),u=rnd(13,44),x=nx+d[0]*u-d[1]*LANE,z=nz+d[1]*u+d[0]*LANE,dd=hyp(x-focus.x,z-focus.z);if(dd<50||dd>190||(dd<105&&onScreen(x,z)))continue;
     if(cars.some(c=>hyp(c.x-x,c.z-z)<11))continue;
-    const id=trafficPick();
+    const id=trafficPick();if(!CT[id].geo&&game.warm){carGeos(id);return}
     const c=newCar(id,x,z,Math.atan2(d[0],d[1]),id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,Math.floor(Math.random()*BUSOPS.length));if(id==='truck')dressTruck(c);c.sleep=false;c.vx=d[0]*8;c.vz=d[1]*8;c.traffic=true;makeTraffic(c,i,j,d);return;
   }
 }
@@ -17306,19 +17355,7 @@ const WM=(function(){
   let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(game.mode==='map')draw()})};
   function zoomAt(f,px,py){const wx=V.cx+(px-450)/V.s,wz=V.cz+(py-450)/V.s;V.s*=f;clampV();V.cx=wx-(px-450)/V.s;V.cz=wz-(py-450)/V.s;clampV();redraw()}
   // v97: tap (or click without dragging) anywhere on the big map = instant teleport there, on foot or with your car
-  function teleport(wx,wz){if(!(wx>=-2700&&wx<=5600&&wz>=-9800&&wz<=1300))return;
-    try{const I=window.__INT;if(I&&I.on)I.exit()}catch(e){}
-    try{if(player.veh&&window.__veh&&__veh.exit)__veh.exit(player.veh,true)}catch(e){}
-    // v136: land on a free spot: not inside a building, wall or tree trunk; with a car on the nearest asphalt (spiral search up to 90 m)
-    {const car=!!player.car,R=car?2.4:.6,TR=window.__TRS||[],PV=window.__PAVE;
-      const near=TR.filter(t=>Math.abs(t.x-wx)<100&&Math.abs(t.z-wz)<100);
-      const free=(x,z)=>{if(car&&PV&&(x>150&&x<3650&&z>-8750&&z<-2350)&&!(PV(x,z)&1))return false;const y=groundY(x,z);if(!(y>-1))return false;pushOut(x,z,R,y+.2);if(PO.hit)return false;for(const t of near){const dx=t.x-x,dz=t.z-z;if(dx*dx+dz*dz<(R+1.2)**2)return false}return true};
-      let ok=free(wx,wz);if(!ok)for(let r=1.5;r<=90&&!ok;r+=1.5){const n=Math.max(8,Math.round(r*4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=wx+Math.cos(a)*r,z=wz+Math.sin(a)*r;if(free(x,z)){wx=x;wz=z;ok=true;break}}}}
-    const y=groundY(wx,wz),c=player.car;
-    if(c){c.x=wx;c.z=wz;c.y=y+.4;c.vx=c.vz=c.vy=0;c.vf=0;c.air=0;c.onG=true}
-    else{const h=player.hum;h.x=wx;h.z=wz;h.y=y+.05;h.vx=h.vz=h.vy=0;h.onG=true;h.down=0;h.hide=false;if('swim'in h)h.swim=false}
-    syncFocus();try{closeMap()}catch(e){}try{sfx('pick')}catch(e){}try{toast('📍 שוגרתם','',1.6)}catch(e){}}
-  window.__wcTP=teleport;
+  const teleport=(x,z)=>TP.go(x,z);// v164: src/teleport.js
   function bind(){const c=$('bigmap');c.style.touchAction='none';c.style.cursor='grab';const pts=new Map();let pinch=0,tap=null;
     const loc=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*900/r.height]};
     c.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);zoomAt(Math.exp(-e.deltaY*.0015),p[0],p[1])},{passive:false});
@@ -17429,7 +17466,7 @@ const M3D=(function(){
     T.x=Math.max(X0,Math.min(X1,T.x));T.z=Math.max(Z0,Math.min(Z1,T.z))}
   const rc_=new THREE.Raycaster(),v2_=new THREE.Vector2(),hit=new THREE.Vector3(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
   function tp(cx,cy){const C_=real?camera:cam;if(!C_)return;if(real)gp.constant=-(groundY(T.x,T.z)||0);else gp.constant=0;const r=renderer.domElement.getBoundingClientRect();v2_.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);rc_.setFromCamera(v2_,C_);
-    if(rc_.ray.intersectPlane(gp,hit)){if(hit.x>=X0&&hit.x<=X1&&hit.z>=Z0&&hit.z<=Z1)setPin(hit.x,hit.z);else try{toast('המקום הזה מחוץ לעולם','',1.5)}catch(e){}}}
+    if(rc_.ray.intersectPlane(gp,hit))setPin(Math.max(X0,Math.min(X1,hit.x)),Math.max(Z0,Math.min(Z1,hit.z)))}
   // v136: a tap drops a pin with a launch button (a stray tap while panning no longer throws you across town)
   let pinW=null,pop=null;
   function setPin(x,z){pinW={x,z};if(!pop){pop=document.createElement('div');pop.style.cssText='position:absolute;z-index:4;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none';
@@ -17488,7 +17525,7 @@ window.__WM=WM;
 const FLYT=(()=>{const T=$('touch');if(!T)return{tick(){}};
   const R='max(14px,env(safe-area-inset-right))',L='max(18px,env(safe-area-inset-left))';
   const st=document.createElement('style');st.textContent=
-   '.wcfly .tb[data-k=fire],.wcfly .tb[data-k=jump],.wcfly .tb[data-k=run],.wcfly .tb[data-k=use],.wcfly .tb[data-k=gun],.wcfly .tb[data-k=enter],.wcfly .wcpedal{display:none!important}'+
+   '.wcfly .tb[data-k=fire],.wcfly .tb[data-k=jump],.wcfly .tb[data-k=run],.wcfly .tb[data-k=use],.wcfly .tb[data-k=gun],.wcfly .tb[data-k=enter],.wcfly .tb[data-k=tp],.wcfly .wcpedal{display:none!important}'+
    '.wcft{position:absolute;display:none;align-items:center;justify-content:center;font:800 14px system-ui,sans-serif;color:#f3f5f1;background:rgba(12,32,40,.58);box-shadow:inset 0 0 0 2px rgba(243,245,241,.5);border-radius:14px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'+
    '.wcft.on{background:#ffb25c;color:#2a1500}.wcfly .wcft.p{display:flex}.wcfly.wch .wcft.p{display:none}.wcfly.wch .wcft.h{display:flex}.wcfly .wcft.b{display:flex}'+
    '#wcthr{width:62px;height:200px;border-radius:16px;overflow:hidden}#wcthr i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ff7a3c,#ffb25c 30%,#4fc3ff);opacity:.75}'+
@@ -17683,6 +17720,7 @@ function act(code){if(window.HOUSE2&&game.mode==='play'){if(HOUSE2.key(code))ret
   else if(code==='KeyC'&&!player.car&&!player.veh){const h=player.hum;if(!h.swim){h.crouch=!h.crouch;toast('',h.crouch?'התכופפות / התגנבות':'עמידה',1)}}
   else if(code==='KeyC'&&player.veh){FPON=!FPON;toast('',FPON?'מבט מתא הטייס':'מבט מבחוץ',1.2)}
   else if(code==='KeyC'){carZoom=(carZoom+1)%4;if(player.car)toast('',['מצלמה קרובה','מצלמה רגילה','מצלמה רחוקה','מבט נהג'][carZoom],1.2)}
+  else if(code==='KeyY'){if(inp.k.ShiftLeft||inp.k.ShiftRight)TP.back();else TP.look()}
   else if(code==='KeyM')openMap();
   else if(code==='KeyP'||code==='Escape')setPause(true);
 }
@@ -17700,16 +17738,16 @@ function enableTouch(){if(touchMode)return;touchMode=true;gameEl.classList.add('
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0){enableTouch();pr=Math.min(pr,1.2);resize()}
 gameEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;enableTouch();if(game.mode!=='play')return;const b=e.target.closest&&e.target.closest('.tb');
-  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='kick')FIGHT.press(inp.aim?'push':'kick');else if(k==='grab')FIGHT.press('grab');else if(k==='guard'){inp.aim=!inp.aim;b.classList.toggle('lit',inp.aim)}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
+  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='tp'){inp.tb.tp=true;TP.look()}else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='kick')FIGHT.press(inp.aim?'push':'kick');else if(k==='grab')FIGHT.press('grab');else if(k==='guard'){inp.aim=!inp.aim;b.classList.toggle('lit',inp.aim)}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
   const w=window.innerWidth,h=window.innerHeight;
   if(e.clientX<w*.46&&e.clientY>h*.42){tp[e.pointerId]={st:true};inp.stick.on=true;stick(e)}else tp[e.pointerId]={x:e.clientX,y:e.clientY};
 });
 function stick(e){const r=$('stick').getBoundingClientRect(),x=clamp((e.clientX-r.left-r.width/2)/(r.width*.4),-1,1),y=clamp((e.clientY-r.top-r.height/2)/(r.height*.4),-1,1);inp.stick.x=Math.abs(x)<.12?0:x;inp.stick.y=Math.abs(y)<.12?0:-y;$('knob').style.transform='translate('+x*r.width*.29+'px,'+y*r.height*.29+'px)'}
 gameEl.addEventListener('pointermove',e=>{const t=tp[e.pointerId];if(!t)return;if(t.st)stick(e);else if(t.x!==undefined){inp.mx+=(e.clientX-t.x)*2.4;inp.my+=(e.clientY-t.y)*2;t.x=e.clientX;t.y=e.clientY;inp.lastMouse=game.time}});
-const tend=e=>{const t=tp[e.pointerId];if(!t)return;delete tp[e.pointerId];if(t.b){t.b.classList.remove('on');if(t.k==='fire')inp.fire=false;else if(t.k==='jump'||t.k==='run')inp.tb[t.k]=false}if(t.st){inp.stick.on=false;inp.stick.x=inp.stick.y=0;$('knob').style.transform=''}};
+const tend=e=>{const t=tp[e.pointerId];if(!t)return;delete tp[e.pointerId];if(t.b){t.b.classList.remove('on');if(t.k==='fire')inp.fire=false;else if(t.k==='jump'||t.k==='run'||t.k==='tp')inp.tb[t.k]=false}if(t.st){inp.stick.on=false;inp.stick.x=inp.stick.y=0;$('knob').style.transform=''}};
 gameEl.addEventListener('pointerup',tend);gameEl.addEventListener('pointercancel',tend);
 /* ---------- menus ---------- */
-const KEYS=[['Tab','הגדרות: מהירות ואיכות תמונה'],['WASD','תנועה ונהיגה'],['עכבר','מבט וכיוון'],['F','כניסה ויציאה מרכב'],['Shift','ספרינט'],['X','הליכה / ריצה קלה'],['G','תפריט אנימציות (29 פעולות)'],['F ליד מטוס/מסוק/סירה','כניסה · במטוס: Shift/Ctrl מצערת, W/S, A/D, Q/E, V מדפים · במסוק: Shift עלייה, Ctrl ירידה, W/S/A/D תנועה, Q/E סיבוב'],['Space','קפיצה · ליד קיר/גדר/רכב: טיפוס או קפיצה מעל · בלם יד ברכב'],['Shift+Space','צלילה וגלגול קדימה'],['לחיצה שמאלית (בלי נשק)','מכה; לחיצות חוזרות = שרשרת של 2-5 מכות, החזקה = מכה חזקה'],['V','בעיטה (עם W קדימה, A/D צד, S בסיבוב)'],['B','מרפק או ברך מקרוב'],['קליק ימני (בלי נשק)','הגנה; ממש לפני המכה = הדיפה'],['קליק ימני + Space','התחמקות: צד, התכופפות או צעד אחורה'],['קליק ימני + V','דחיפה'],['Z','תפיסה והטלה'],['Space + כיוון (קליק ימני)','גלגול קרבי'],['C','התכופפות / התגנבות'],['מים עמוקים','שחייה (Shift לשחייה מהירה)'],['לחיצה שמאלית','מכה או ירי'],['לחיצה ימנית','כיוון ושוד חנויות'],['Q','החלפת נשק'],['E','פעולה, דיבור ומעלית'],['הליכה לדלת','כניסה ויציאה מבניין'],['M','מפה'],['R','טעינת נשק, רדיו ברכב'],['T','משמרת מונית'],['H','צופר'],['P','הפסקה']];
+const KEYS=[['Tab','הגדרות: מהירות ואיכות תמונה'],['Y','שיגור לאן שמסתכלים, בלי הגבלה (להחזיק = עוד ועוד) · Shift+Y חזרה'],['WASD','תנועה ונהיגה'],['עכבר','מבט וכיוון'],['F','כניסה ויציאה מרכב'],['Shift','ספרינט'],['X','הליכה / ריצה קלה'],['G','תפריט אנימציות (29 פעולות)'],['F ליד מטוס/מסוק/סירה','כניסה · במטוס: Shift/Ctrl מצערת, W/S, A/D, Q/E, V מדפים · במסוק: Shift עלייה, Ctrl ירידה, W/S/A/D תנועה, Q/E סיבוב'],['Space','קפיצה · ליד קיר/גדר/רכב: טיפוס או קפיצה מעל · בלם יד ברכב'],['Shift+Space','צלילה וגלגול קדימה'],['לחיצה שמאלית (בלי נשק)','מכה; לחיצות חוזרות = שרשרת של 2-5 מכות, החזקה = מכה חזקה'],['V','בעיטה (עם W קדימה, A/D צד, S בסיבוב)'],['B','מרפק או ברך מקרוב'],['קליק ימני (בלי נשק)','הגנה; ממש לפני המכה = הדיפה'],['קליק ימני + Space','התחמקות: צד, התכופפות או צעד אחורה'],['קליק ימני + V','דחיפה'],['Z','תפיסה והטלה'],['Space + כיוון (קליק ימני)','גלגול קרבי'],['C','התכופפות / התגנבות'],['מים עמוקים','שחייה (Shift לשחייה מהירה)'],['לחיצה שמאלית','מכה או ירי'],['לחיצה ימנית','כיוון ושוד חנויות'],['Q','החלפת נשק'],['E','פעולה, דיבור ומעלית'],['הליכה לדלת','כניסה ויציאה מבניין'],['M','מפה'],['R','טעינת נשק, רדיו ברכב'],['T','משמרת מונית'],['H','צופר'],['P','הפסקה']];
 for(const id of['keys1','keys2']){const e=$(id);if(touchMode){e.textContent='הג׳ויסטיק משמאל מזיז ונוהג, גרירה על המסך מסובבת את המבט.';e.style.display='block';continue}KEYS.forEach(([k,t])=>{const b=document.createElement('div'),s=document.createElement('div'),kb=document.createElement('kbd');kb.textContent=k;b.appendChild(kb);s.textContent=t;e.append(b,s)})}
 function clearInput(){inp.k={};inp.fire=inp.aim=false;inp.tb={};inp.stick.on=false;inp.stick.x=inp.stick.y=0;inp.mx=inp.my=0}
 function setPause(v){if(v){if(game.mode!=='play')return;game.mode='pause';clearInput();$('bquit').disabled=!mission&&!taxi;show('pause',true);unlock()}else{if(game.mode!=='pause')return;game.mode='play';show('pause',false);canvas.focus();lock()}}
@@ -17739,6 +17777,7 @@ function startGame(s){
   for(const p of picks){p.wait=0;p.m.visible=true}
   game.hour=s&&typeof s.hour==='number'?s.hour:9;game.mode='play';camYaw=window.__SHOWYAW!=null?__SHOWYAW:0;window.__SHOWYAW=null;camPitch=-.15;syncFocus();updateParked();game.warm=true;
   for(let k=0;k<24;k++){spawnTraffic();spawnPed()}
+  if(!window.__test||/curtain/.test(location.search)){/* v164: a short curtain while the shaders of the first view are compiled, so the game does not start with a stutter */const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c2028;color:#fff;font:700 20px system-ui,sans-serif;direction:rtl;transition:opacity .35s';o.textContent='✨ עוד רגע מתחילים…';document.body.appendChild(o);const t0=performance.now();let n=0,q=0;SHC.rush=1e9;const go=()=>{n++;q=SHC.wait||SHC.skip?0:q+1;if(performance.now()-t0<9000&&!(n>12&&q>4)){setTimeout(go,60);return}SHC.rush=0;o.style.opacity=0;setTimeout(()=>o.remove(),380)};setTimeout(go,60)}
   show('menu',false);show('hud',true);clearInput();canvas.focus();lock();toast('עיר לבנה',s?'ברוכים השבים':'לכו אל הסימון הכתום כדי לפגוש את תיקווה',4);
 }
 window.__EYSPAWN=()=>{try{if(location.hash==='#test'&&!/[?&]ey\b/.test(location.search))return null;const b=window.__EYC&&__EYC.BL[1115];if(!b||!b.door||!b.dn)return null;const x=b.door[0]+b.dn[0]*12+b.dn[1]*3,z=b.door[1]+b.dn[1]*12-b.dn[0]*3;window.__SHOWYAW=Math.atan2(-b.dn[0],-b.dn[1]);try{localStorage.setItem('wc-show45','1')}catch(e){}setTimeout(()=>{try{toast('אבן יהודה','מרכז קרסו · כיכר המייסדים',5)}catch(e){}},900);return{x,z}}catch(e){return null}};$('bstart').onclick=()=>startGame(null);$('bcont').onclick=()=>startGame(load());show('bcont',!!load());
@@ -17766,10 +17805,10 @@ function beaconsFrame(){
   bcI=0;if(game.mode!=='menu'){for(const g of SPOT.garage)if(player.car)beacon(g.x,g.z,3,0x3cc4c6,1.6);for(const S of SHOPS)if(player.room===S&&!S.rob&&S.cl&&!S.cl.dead&&S.t<=0)beacon(S.ctr[0],S.ctr[1],.45,0xc9a93a,.28);const o=offer();if(o)beacon(o.pos.x,o.pos.z,1.5,0xffb25c,3.4);const t=target();if(t&&!t.car)beacon(t.x,t.z,t.r,0xff6a52,t.r>3?6:3.4);else if(t&&t.car&&!player.car)beacon(t.x,t.z,2.6,0xff6a52,3)}
   for(let k=bcI;k<beacons.length;k++)beacons[k].visible=false;
 }
-function frame(dt){
+function frame(dt){SHC.frame();
   if(game.mode==='map'&&M3D.on){try{M3D.render();return}catch(e){console.warn('M3D',e)}}
   if(game.mode==='design'){DSG.frame(dt);audioFrame(dt);return}
-  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();
+  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();TP.frame(dt);
   if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}
   if(game.mode==='menu'){const a=performance.now()*.00005+2.2;camera.position.set(Math.cos(a)*118,40,Math.sin(a)*118);camera.lookAt(0,13,0);if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}}
   else if(live)updateCamera(dt);
@@ -17781,23 +17820,15 @@ function frame(dt){
   for(const c of cars)syncCar(c,live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
   if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
 }
-let last=0,slow=0,fast=0;
-// v154: a PC remembers how much its graphics card could take (3 days), so the next start does not choke the computer again before the governor reacts
-const PCQ=!window.__MOB&&!window.__test&&!window.__NOGOV?{pr,t:0,n:0,s:0}:null;
-function pcSave(){if(PCQ&&game.mode==='play')try{localStorage.setItem('wc-pcq',JSON.stringify({pr,ao:!AO||AO.on?1:0,sm:sun.shadow.mapSize.x,q:window.__WCQ||'',t:Date.now()}))}catch(e){}}
-if(PCQ)try{const q=JSON.parse(localStorage.getItem('wc-pcq')||'null');if(q&&q.q===(window.__WCQ||'')&&Date.now()-q.t<3*864e5){if(q.pr<pr){pr=Math.max(.75,q.pr);resize()}if(!q.ao&&AO)AO.on=false;if(q.sm<sun.shadow.mapSize.x&&q.sm>=1024)sun.shadow.mapSize.set(q.sm,q.sm)}}catch(e){}
+let last=0;
 if(window.__SWGL)setTimeout(()=>{const d=document.createElement('div');d.id='wcsw';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(560px,92vw);background:#14202e;color:#fff;border-radius:14px;padding:14px 18px;font:600 15px/1.5 system-ui,sans-serif;direction:rtl;box-shadow:0 8px 30px rgba(0,0,0,.5)';
   d.innerHTML='⚠️ הדפדפן לא משתמש בכרטיס המסך, ולכן המחשב כולו נתקע.<div style="font-weight:400;font-size:14px;margin-top:4px">בהגדרות הדפדפן ← מערכת, הפעילו "שימוש בהאצת חומרה" והפעילו את הדפדפן מחדש. בינתיים המשחק רץ בגרפיקה קלה.</div>';const b=document.createElement('button');b.textContent='הבנתי';b.style.cssText='margin-top:8px;padding:6px 16px;border:0;border-radius:9px;background:#2a6fdb;color:#fff;font:600 14px system-ui';b.onclick=()=>d.remove();d.appendChild(b);document.body.appendChild(d)},1500);
 function tick(t){
   requestAnimationFrame(tick);
   // v154: at most 60-100 pictures a second (144/240 Hz screens drew 2-3 times as many for nothing), 10 while another window is in front, so the computer stays free
-  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;if(bg||tick.bg){slow=0;tick.ft=tick.fn=tick.fs=0;if(PCQ)PCQ.t=PCQ.n=PCQ.s=0}tick.nb=bg||tick.bg;tick.bg=bg}
+  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;tick.nb=bg||tick.bg;tick.bg=bg}
   const real=(t-last)/1000;last=t;if(real<=0)return;const dt=Math.min(.06,real);if((tick.vc=(tick.vc||0)+1)%20===0){const[vw,vh]=vpSize();if(vw!==VPW||vh!==VPH)resize()}
-  if((real<.5||!isTouch()&&real<3)&&!window.__NOGOV&&!Q_.man&&!tick.nb){if(real>.03)slow+=isTouch()?real:Math.min(real,.12)/* one long hitch (a model arriving) says nothing about the graphics card, fourteen slow frames do */;else slow=Math.max(0,slow-real*.5);if(slow>(isTouch()?1.4:1.6)){slow=0;tick.cap=Math.max(.6,pr-.2);tick.ft=tick.fn=tick.fs=0;if(AO&&AO.on){AO.on=false}else if(sun.shadow.mapSize.x>1536){sun.shadow.mapSize.set(1536,1536);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else if(pr>1){pr=Math.max(1,pr*.8);resize()}else if(POST&&POST.on&&(isTouch()||window.__MAC)){POST.on=false;if(window.__wcNoPost)window.__wcNoPost()}else if(pr>(window.__WCQ==='max'?1.2:isTouch()?.6:.75)){pr=Math.max(window.__WCQ==='max'?1.2:isTouch()?.6:.75,pr*.8);resize()}else if(sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}PEDS=34;TRAFFIC=18}else if(renderer.shadowMap.enabled&&sun.castShadow){sun.castShadow=false}pcSave()}}
-  if(PCQ&&!Q_.man&&!window.__MAC&&!tick.nb&&real<.5&&game.mode==='play'&&pr<PCQ.pr-.01){/* v154: a PC climbs back too, slowly, once it has time to spare */const q=PCQ;q.t+=real;q.n++;if(real>.022)q.s++;if(q.t>12){if(q.t/q.n<.0178&&q.s/q.n<.03&&pr<(tick.cap||9)-.01){pr=Math.min(q.pr,tick.cap||9,pr+.1);resize();pcSave()}q.t=q.n=q.s=0}}
-  if((isTouch()||window.__MAC)&&!Q_.man&&real<.5&&game.mode==='play'){tick.ft=(tick.ft||0)+real;tick.fn=(tick.fn||0)+1;if(real>.028)tick.fs=(tick.fs||0)+1;
-    if(tick.ft>5){const mx=Math.min(tick.cap||9,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2));if(tick.ft/tick.fn<.0185&&tick.fs/tick.fn<.02&&pr<mx-.01){pr=Math.min(mx,Math.round((pr+.2)*100)/100);resize()}tick.ft=tick.fn=tick.fs=0}}
-  frame(dt);
+  const w0=performance.now();frame(dt);PERF.GOV.tick(real,performance.now()-w0,tick.nb);
 }
 /* ---------- enterable buildings: every house, apartment block, office, the old stone houses and the LLBG terminal have an interior.
    Walk up to a door and press E. Interiors are built on demand far away (GTA style) and removed when you leave. ---------- */
@@ -19362,7 +19393,9 @@ zen:{n:'יפני / זן',sofa:['#a39878','#7a8468','#cfc4a8'],acc:['#7a2a2a','#3
 farm:{n:'כפרי',sofa:['#8d7a63','#6f7f68','#7f98a8'],acc:['#8a3a2a','#3a5a7a','#b5923a'],wood:['#8a5a32','#9c6e42'],cloth:['#f1ead9','#c9d2c0'],sf:['g_sofap','sofa3','sofal'],ct:['g_ct6','g_chest','g_ct4'],dn:['g_din1','g_din4','dinrun'],ch:['g_ch2','chw'],ar:['g_rock','g_arm1'],kt:['kitg','kitw'],st:['g_cab7','g_cab8','g_cab1','g_cab2'],lp:['lampt','lampf'],pd:['g_chan3','pend1','g_chan1'],rg:[6,3,0],bd:['bedm','bedw','g_bed2'],ns:['g_nst2','nst'],wr:['wardh'],pl:['g_pl1','g_pl2','fic'],wa:['g_pic1','plates','letb','pic12','succ'],dc:['g_jug','g_pot2','flow','g_cndst','g_bask','g_oil','fruit'],x:['firec','g_barrel','g_chest','ladder'],wl:[['planks','#f1ece0'],['paint','#f3ead8'],['wbrick','#ffffff']],aw:[['planks','#9fb0a0'],['stone','#d8c7a4'],['plaid','#d9c9a8'],['planks','#8fa3b0']],f:['walnut','cotto','slate'],f2:['oak','walnut'],cu:['drape','roman'],rm:['workshop','library']}};
 const SK=Object.keys(ST);
 const mix=(a,b,t)=>'#'+C(a).lerp(C(b),t).getHexString();
-function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
+// v164: room by room (genG), so a home can be planned over several frames
+function gen(H,U,o){const g=genG(H,U,o);let q;do q=g.next();while(!q.done);return q.value}
+function* genG(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
   const P={sofa:pk(R,S.sofa),acc:pk(R,S.acc),wood:pk(R,S.wood),cloth:pk(R,S.cloth)};P.acc2=pk(R,S.acc);P.dark=mix(P.wood,'#1a1410',.55);const wall=pk(R,S.wl);
   const pick={};const one=k=>pick[k]||(pick[k]=pk(R,S[k]));const wn=pk(R,['#f4f3ef','#f4f3ef',P.wood]);
   const M={v:1,st,sd,wn,P,R:{},I:[]};let uid=0;const occ=[],wocc=[];
@@ -19374,8 +19407,10 @@ function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271
   const zones=[];for(const d of H.doorsIn)zones.push({k:d.k,x:d.u,z:d.v,hx:.5,hz:.95,r:Math.atan2(d.nu,d.nv)});for(const q of H.OPN)if(q.door)zones.push({k:q.k,x:q.u+q.nu*.75,z:q.v+q.nv*.75,hx:.65,hz:.85,r:Math.atan2(q.nu,q.nv)});
   if(H.ST){const s=H.ST;for(let k=0;k<H.NF;k++){zones.push({k,x:(s.x0+s.x1)/2,z:(s.z0+s.z1)/2,hx:(s.x1-s.x0)/2+(k?.05:.02),hz:(s.z1-s.z0)/2+.04,r:0});const lo=s.dir>0?s.x0:s.x1,hi=s.dir>0?s.x1:s.x0;if(k<H.NF-1)zones.push({k,x:lo-s.dir*.5,z:(s.z0+s.z1)/2,hx:.5,hz:.5,r:0});if(k>0)zones.push({k,x:hi+s.dir*.5,z:(s.z0+s.z1)/2,hx:.5,hz:.5,r:0})}}
   for(const z of(H.zones||[]))zones.push(z);
-  const free=(r,x,z,w,d,ry,pad)=>{const b={k:r.k,x,z,hx:w/2+(pad||0),hz:d/2+(pad||0),r:ry};for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0],[0,0]]){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!H.ins(u,v,H.WT-.01)||!inRoom(r,u,v,-.055))return null}
-    for(const q of zones)if(q.k===r.k&&hit(b,q))return null;for(const q of occ)if(q.k===r.k&&hit(b,q))return null;return b};
+  const C9=[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0],[0,0]];
+  const free=(r,x,z,w,d,ry,pad)=>{const b={k:r.k,x,z,hx:w/2+(pad||0),hz:d/2+(pad||0),r:ry};for(const[a,c]of C9){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!inRoom(r,u,v,-.055))return null}
+    for(const q of zones)if(q.k===r.k&&hit(b,q))return null;for(const q of occ)if(q.k===r.k&&hit(b,q))return null;
+    for(const[a,c]of C9){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!H.ins(u,v,H.WT-.01))return null}return b};/* v164: the dear test (the real footprint) last */
   const add=(r,id,x,z,ry,e)=>{const f=CAT[id];if(!f)return null;if(f.rug&&r.x0!==undefined){let w=(e&&e.w)||f.w,ok=0;const ra=f.d/f.w;for(let g=0;g<14&&!ok;g++){ok=1;const A=ax(ry),hw=w/2,hd=w*ra/2,ex=Math.abs(A[0][0])*hw+Math.abs(A[1][0])*hd,ez=Math.abs(A[0][1])*hw+Math.abs(A[1][1])*hd,m=.24;if(r.x1-r.x0<2*(ex+m)||r.z1-r.z0<2*(ez+m)){w*=.9;ok=0;continue}x=Math.max(r.x0+m+ex,Math.min(r.x1-m-ex,x));z=Math.max(r.z0+m+ez,Math.min(r.z1-m-ez,z));for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const[u,v]=loc(x,z,ry,a*hw,b*hd);if(!H.ins(u,v,H.WT)||H.ST&&(u>H.ST.x0-.02&&u<H.ST.x1+.02&&v>H.ST.z0-.02&&v<H.ST.z1+.02)){ok=0;w*=.9;break}}}if(!ok||w<.8)return null;e=Object.assign({},e,{w:+w.toFixed(2)})}const it=Object.assign({id,u:++uid,k:r.k,q:r.id,x:+x.toFixed(3),z:+z.toFixed(3),r:+ry.toFixed(3)},e||{});const c=cOf(f,it.c);if(c&&!f.g||it.c)it.c=c;if(it.c===undefined)delete it.c;M.I.push(it);return it};
   const block=(r,x,z,w,d,ry)=>occ.push({k:r.k,x,z,hx:w/2,hz:d/2,r:ry});
   const sz=(id,e)=>{const f=CAT[id],s=(e&&e.s)||1;return[((e&&e.w)||f.w)*s,f.d*s,f.h*s]};
@@ -19468,10 +19503,10 @@ function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271
     else if(t==='zen'){it=mid(r,'g_ct7',{},{m:.6});if(it)for(const s of[-1,1]){const[x,z]=near(it,0,s*.7);put(r,'pouf',x,z,0,{s:.9,c:P.cloth})}small(it,1,['tray']);corner(r,'g_scr');corner(r,'snake');corner(r,'g_lant');hang(r,'pic2',{});hang(r,'pic3',{})}
     else{it=desk('deskm','chairo');const s=onWall(r,pk(R,['shelfm','g_cab2','shelfo',...S.st]),{},{});onWall(r,A>9?'sofa2':'armch',{p:bigP()},{center:1});const m=M.I.find(i=>i.q===r.id&&i.id==='deskm');if(m)add(r,'rug'+pk(R,S.rg),...near(m,0,1),m.r,{w:2.2})}
     accent(r,it);plant(r);hang(r,'pic'+(R()*16|0),{});lightC(r,pk(R,t==='gaming'||t==='gym'?['track','pendl']:['pend1','plaf',one('pd')]));ac(r)};
-  for(const r of U.rooms){const A=r.A||(r.A=area(r));let t=r.t;if((t==='office'||t==='guest')&&!r.fx){t=t==='guest'&&R()<.4?'guest':pk(R,['office',...S.rm])}M.R[r.id]&&0;
+  for(const r of U.rooms){yield;const A=r.A||(r.A=area(r));let t=r.t;if((t==='office'||t==='guest')&&!r.fx){t=t==='guest'&&R()<.4?'guest':pk(R,['office',...S.rm])}M.R[r.id]&&0;
     if(A<1.2)continue;try{if(t==='living')living(r,A);else if(t==='kitchen')kitchen(r,A);else if(t==='bath')bath(r,A);else if(t==='corr'){const q=wallsOf(r,wall);q.f=pk(R,S.f2);const l=(r.x1-r.x0)>(r.z1-r.z0);if(R()<.4){q.wn='planks';q.wnc=mix(P.cloth,'#ffffff',.6);q.wh=1}for(let i=0;i<4;i++)hang(r,i===1?'sconce':'pic'+(R()*16|0),i===1?{}:{w:.45+R()*.3});onWall(r,'console',{w:.8,s:.8},{center:1});corner(r,pk(R,['snake','vasebig']));for(const k of[-.28,.28])ceil(r,'plaf',(r.x0+r.x1)/2+(l?k*(r.x1-r.x0):0),(r.z0+r.z1)/2+(l?0:k*(r.z1-r.z0)),0,{s:.8})}else if(t==='master'||t==='kids'||t==='bed2'||t==='guest')bedroom(r,A,t==='bed2'?'guest':t);else work(r,A,t);}catch(e){console.error('DGEN '+t,e)}if(M.R[r.id]){M.R[r.id].t=t;delete M.R[r.id]._a}}
   for(const i of M.I){delete i._q;delete i._t;for(const k in i)if(i[k]===undefined)delete i[k]}return M}
-return{ST,SK,gen}})();
+return{genG,ST,SK,gen}})();
 // v144: ROOMS — turns a home (DGEN data) into meshes inside the real house: wall cladding, wallpaper, panelling, floors, ceilings, curtains, skirting, contact shadows,
 // all the furniture, its collision, and the family. Built per floor, only when you get to that floor. H = the built house of inplace.js.
 const ROOMS=(()=>{const cw=DEC.col;let STORE={};try{STORE=JSON.parse(localStorage.getItem('wc-homes')||'{}')||{}}catch(e){STORE={}}
@@ -19531,12 +19566,16 @@ function people(H,k){for(const u of H.units){if(u.ppl||!u.rooms.some(r=>r.k===k)
 // a changed home: the people find their places again
 function repeople(H,u){if(window.__NOPPL)return;const gone=new Set(H.NP.filter(n=>n._u===u));for(const n of gone){const i=humans.indexOf(n);if(i>=0)humans.splice(i,1)}H.NP=H.NP.filter(n=>!gone.has(n));for(let i=H.acts.length-1;i>=0;i--)if(gone.has(H.acts[i].n))H.acts.splice(i,1);u.ppl=0;people(H,u.rooms[0].k)}
 // ---- one floor: build / rebuild / show
-function ensure(H,k){const D=H.dec;if(k<0||k>=H.NF)return;if(!D[k]){const g=D[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s);surfaces(H,k,g.s);H.fg[k].add(g.i);g.ob=items(H,k,g.i);if(!window.__NOPPL)people(H,k)}return D[k]}
+function ensure(H,k){finish(H);const D=H.dec;if(k<0||k>=H.NF)return;if(!D[k]){const g=D[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s);surfaces(H,k,g.s);H.fg[k].add(g.i);g.ob=items(H,k,g.i);if(!window.__NOPPL)people(H,k)}return D[k]}
 const rebuild=(H,k,w)=>{const D=H.dec[k];if(!D){ensure(H,k);return}for(const q of w||'si'){if(D[q]){const g=D[q];H.fg[k].remove(g);wipe({grp:{remove(){}}},g)}const g=D[q]=new THREE.Group();if(q==='s')surfaces(H,k,g);else{H.remO(D.ob);D.ob=items(H,k,g)}H.fg[k].add(g)}};
-function setup(H){H.spans=spans(H);H.units=units(H);H.dec=[];ensure(H,0)}
+// v164: a home is furnished in steps, one a frame (planning each flat, walls and floors, furniture, people), instead of one long freeze at the front door
+function setup(H,now){H.spans=null;H.units=null;H.dec=[];const Q=H.todo=[()=>{H.spans=spans(H)},()=>{H.units=units(H);const us=H.units.filter(u=>u.rooms.some(r=>r.k===0)).map(u=>()=>{if(u.S||u.M)return;const g=DGEN.genG(H,u),st=()=>{let q;try{q=g.next()}catch(e){model(H,u);return}if(q.done)u.M=q.value;else Q.unshift(st)};st()});Q.unshift(...us)},...ensureQ(H,0)];if(now||window.__INPNOW)finish(H)}
+function ensureQ(H,k){let g;return[()=>{g=H.dec[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s,g.i);surfaces(H,k,g.s)},()=>{g.ob=items(H,k,g.i)},()=>{if(!window.__NOPPL)people(H,k)}]}
+function run1(H){const Q=H.todo;if(!Q||!Q.length)return false;const f=Q.shift();try{f()}catch(e){console.error('ROOMS',e)}return true}
+function finish(H){while(run1(H));}
 function free(H){for(const D of H.dec||[])if(D){H.remO(D.ob);for(const g of[D.s,D.i])wipe({grp:{remove(){}}},g)}DEC.evict()}
-function level(H,lv){for(let k=0;k<H.NF;k++)H.fg[k].visible=Math.abs(k-lv)<=1;ensure(H,lv);const n=H.ST||H.CO?[lv+1,lv-1].find(k=>k>=0&&k<H.NF&&!H.dec[k]):undefined;if(n!==undefined&&DEC.pend<3)H._nx=n}
-api={STORE,save,setup,free,level,ensure,rebuild,model,own,units,repeople,skip:null};return api})();window.__ROOMS=ROOMS;
+function level(H,lv){if(H.todo&&H.todo.length){run1(H);return}for(let k=0;k<H.NF;k++)H.fg[k].visible=Math.abs(k-lv)<=1;ensure(H,lv);const n=H.ST||H.CO?[lv+1,lv-1].find(k=>k>=0&&k<H.NF&&!H.dec[k]):undefined;if(n!==undefined&&DEC.pend<3)H._nx=n}
+api={STORE,save,setup,finish,ensureQ,free,level,ensure,rebuild,model,own,units,repeople,skip:null};return api})();window.__ROOMS=ROOMS;
 /* ---------- v153: the shops of Even Yehuda from the inside (SHOPX, window.__SHOPX; inside the INT scope, after decor.js).
    build(o) furnishes one shop in its own frame: x across (0 = middle), z from the shop front (0) to the back wall (D), y up.
    o = {sh:{cat,name,bg,fg,sub,v}, W,D,H, seed, dx door position, ok(x,z,hw,hd,tall) free floor?, mode:'tele'|'walk'|'glass'}
@@ -19997,7 +20036,8 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
     if(Math.abs(du)/((u1-u0)/2)>Math.abs(dv)/((v1-v0)/2)){ang+=PI/2;const t=[u0,u1,v0,v1];u0=t[2];u1=t[3];v0=-t[1];v1=-t[0]}}
   const ca=Math.cos(ang),sa=Math.sin(ang),cu=(u0+u1)/2,cv=(v0+v1)/2,Ox=b.cx+cu*ca-cv*sa,Oz=b.cz+cu*sa+cv*ca,RW=(u1-u0)/2,RD=(v1-v0)/2;
   const toL=(x,z)=>{const dx=x-Ox,dz=z-Oz;return[dx*ca+dz*sa,-dx*sa+dz*ca]},toW=(u,v)=>[Ox+u*ca-v*sa,Oz+u*sa+v*ca],wAng=(tu,tv)=>Math.atan2(tu*sa+tv*ca,tu*ca-tv*sa);
-  const L=P.map(q=>toL(q[0],q[1]));const ins=(u,v,m)=>{if(!pipL(L,u,v))return false;if(!m)return true;for(let i=0;i<L.length;i++)if(segD(u,v,L[i],L[(i+1)%L.length])<m)return false;return true};
+  const L=P.map(q=>toL(q[0],q[1]));const LE=L.map((a,i)=>{const b=L[(i+1)%L.length],ex=b[0]-a[0],ez=b[1]-a[1];return[a[0],a[1],ex,ez,1/(ex*ex+ez*ez||1)]});
+  const ins=(u,v,m)=>{if(!pipL(L,u,v))return false;if(!m)return true;const mm=m*m;for(let i=0;i<LE.length;i++){const e=LE[i],x=u-e[0],z=v-e[1];let t=(x*e[2]+z*e[3])*e[4];t=t<0?0:t>1?1:t;const p=x-e[2]*t,q=z-e[3]*t;if(p*p+q*q<mm)return false}return true};
   let NF,SH;if(MODE==='apt'){NF=Math.max(2,Math.min(14,Math.round(b.h/3.0)));SH=b.h/NF;while(SH<2.75&&NF>2){NF--;SH=b.h/NF}}
   else if(MODE==='shop'){NF=1;SH=b.h<5.2?b.h:b.h/Math.max(1,Math.round(b.h/3.6));SH=Math.max(2.8,Math.min(SH,b.h))}
   else{NF=Math.max(1,Math.min(3,Math.round(b.h/3.05)));SH=b.h/NF;if(SH<2.6&&NF>1){NF--;SH=b.h/NF}}
@@ -20289,14 +20329,14 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   window.__INPIN=cin?1:0;if(cin&&TAGQ.length)tagStep(1);
   if(cin)setCut(H.Ox,H.Oz,H.ang,H.RW+.45,H.RD+.45,H.fy(0)+.01,H.top-.04);else setCut(dr.x,dr.z,dr.ang,dr.hw,.42,H.fy(0)+.005,H.fy(0)+dr.hh);
   // lights in the rooms of the floor you are on
-  if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;ROOMS.ensure(H,H._nx);H._nx=undefined}}
+  if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;if(H._nx>=0&&H._nx<H.NF&&!H.dec[H._nx])H.todo.push(...ROOMS.ensureQ(H,H._nx));H._nx=undefined}}
   lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const rs=H.rooms.filter(r=>r.k===lv).map(r=>({r,d:Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)})).sort((a,b)=>a.d-b.d);
     const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const[wx,wz]=H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,H.floors[lv].ct-.35,wz);l.intensity=.55+nt*.7;l.distance=8;l.decay=2}else l.intensity=0})}}
 function prompt(){if(!cur||player.car||player.veh)return null;const h=player.hum;
   for(const a of cur.acts){if(Math.hypot(h.x-a.n.x,h.z-a.n.z)<1.7&&Math.abs(h.y-a.n.y)<1.2)return{k:'E',t:a.t,f:a.f}}
   return WINS.prompt(cur,h)}
 // design mode: build the same house again (another room plan)
-function rebuild(bi){const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE(),D=L_.find(d=>d.bi===bi&&d.inp),b=__EYC.BL[bi];if(!D||!b)return null;drop();cur=build(D,b);tagAll(cur);for(const o of cur.own)o.off=1;inside=true;return cur}
+function rebuild(bi){const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE(),D=L_.find(d=>d.bi===bi&&d.inp),b=__EYC.BL[bi];if(!D||!b)return null;drop();cur=build(D,b);if(cur.dec)ROOMS.finish(cur);tagAll(cur);for(const o of cur.own)o.off=1;inside=true;return cur}
 return{update,prompt,rebuild,get cur(){return cur},get inside(){return inside},drop,tagAll,CUTA}})();window.__INP=INP;
 // v144: DSG — the design mode. Your house from above like a doll house (or from inside): tap anything to move, turn, recolour, resize, swap or delete it, add ~300 things from the
 // catalogue, change every wall, floor, ceiling and curtain, pick one of 12 styles, redo a room, get another room plan, name the house and the family. The game waits meanwhile
@@ -20769,7 +20809,7 @@ function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!c
   let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{w:1,t:'🚪 כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
 function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}try{SHOPG.update(dt)}catch(e){console.error('SHOPG',e)}walk(dt);if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
-return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
+return{init,prompt,update,enter,exit,leave(){clear()},get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;
 
@@ -21239,7 +21279,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 163 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 164 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -21276,7 +21316,7 @@ const OCEAN=(()=>{
   function depthStep(cx,cz){
     if(!dBuild){if(Math.hypot(cx-uDC.value.x,cz-uDC.value.y)<120)return;dBuild={x:Math.round(cx/8)*8,z:Math.round(cz/8)*8,row:0,t:DT[1-dCur]}}
     const B=dBuild,A=B.t.image.data,first=uDC.value.x>1e5,rows=first?DN:(window.__LITE?8:16);
-    for(let r=0;r<rows&&B.row<DN;r++,B.row++){const z=B.z+((B.row+.5)/DN-.5)*DS;for(let i=0;i<DN;i++){const x=B.x+((i+.5)/DN-.5)*DS,d=SEA-groundY(x,z);A[B.row*DN+i]=d<=0?0:Math.min(255,Math.round(d/8*255))}}
+    const t0=performance.now();for(let r=0;r<rows&&B.row<DN&&(first||performance.now()-t0<2);r++,B.row++){const z=B.z+((B.row+.5)/DN-.5)*DS;for(let i=B.col|0;i<DN;i++){if(!first&&!(i&7)&&performance.now()-t0>2){B.col=i;return}const x=B.x+((i+.5)/DN-.5)*DS,d=SEA-groundY(x,z);A[B.row*DN+i]=d<=0?0:Math.min(255,Math.round(d/8*255))}B.col=0}
     if(B.row>=DN){B.t.needsUpdate=true;uDT.value=B.t;uDC.value.set(B.x,B.z);dCur=1-dCur;dBuild=null}}
   function h(x,z){const t=T.value,a=ampAt(x,z);let y=0;for(const[dx,dz,L,A]of WV){const k=2*PI/L,c=Math.sqrt(9.8/k);y+=A*a*Math.sin(k*(dx*x+dz*z)-c*k*t)}return y}
   function hs(x,z){const e=1.2;return[h(x,z),(h(x+e,z)-h(x-e,z))/(2*e),(h(x,z+e)-h(x,z-e))/(2*e)]}
@@ -21595,7 +21635,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 163';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 164';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -22151,11 +22191,45 @@ const PERF=(()=>{
   let mode='auto',v=Object.assign({},TOP),el=null,open_=false,prev='play';
   const mats=()=>scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.needsUpdate!==undefined)m.needsUpdate=true});
   function post(on){if(!POST||POST.on===on||!B0.post)return;POST.on=on;if(on){window.__wcNP=0;renderer.toneMapping=B0.tm;renderer.toneMappingExposure=B0.te;const g=document.getElementById('wcvig');if(g)g.remove()}else if(window.__wcNoPost)__wcNoPost();mats()}
-  function shadows(s){const on=s>0&&B0.sh,z=s===1?Math.min(1024,B0.sm):s===2?Math.min(1536,B0.sm):B0.sm;if(on&&sun.shadow.mapSize.x!==z){sun.shadow.mapSize.set(z,z);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(sun.castShadow!==on)sun.castShadow=on}
-  function apply(){const Q=Q_,a=mode==='auto';Q.man=a?0:1;const q=a?TOP:v;
+  function shadows(s){const on=s>0&&B0.sh,z=s===1?Math.min(1024,B0.sm):s===2?Math.min(1536,B0.sm):B0.sm;if(on&&sun.shadow.mapSize.x!==z){sun.shadow.mapSize.set(z,z);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(!on&&sun.castShadow&&sun.shadow.map){CSM.mute(true);return}if(on)CSM.mute(false);if(sun.castShadow!==on)sun.castShadow=on}
+
+  // ---------------------------------------------------------------- v164: the game watches its own speed (mode "auto")
+  // Every second: the MIDDLE frame time (one long frame says nothing about the device) and how much of it was the game's own work. Too slow = one to three small
+  // steps down on the ladder of whatever is the bottleneck: G = graphics card (sharpness first, then shading in corners, shadow size, reflections...),
+  // C = processor (view distance, detail, traffic). Smooth for a while = one step up; a step up that had to be taken back waits twice as long next time.
+  // A device that only shows 30 pictures a second by itself (battery saver) is recognised and gets everything back. Remembered on the device (wc-gov).
+  const Gs=[{},{res:.92},{res:.85,ao:0},{res:.78,sh:2},{res:.72,beam:0,refl:0},{res:.66,grass:0},{res:.6,sh:1},{res:.52}],
+    Cs=[{},{vd:.85,tree:.9,det:.92,peds:.85,traf:.9},{vd:.7,tree:.75,det:.8,peds:.7,traf:.75,rain:.7,refl:0},{vd:.55,tree:.6,det:.68,peds:.55,traf:.6,rain:.5},{vd:.42,tree:.45,det:.55,peds:.4,traf:.5,rain:.35},{vd:.35,tree:.35,det:.5,peds:.3,traf:.4,rain:.3,sh:0}];
+  for(const L of[Gs,Cs])for(let i=1;i<L.length;i++)L[i]=Object.assign({},L[i-1],L[i]);
+  const GOV=(()=>{const P0=pr,MX=(TCH||window.__MAC)?Math.max(P0,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2)):P0,FL=Math.min(P0,window.__MOB?.6:.7),NB=Math.ceil((MX-P0)/.2-.01);
+    const G={g:0,c:0,cap:0,med:0,work:0,on:true,log:[]};let a=[],w=[],T=0,cool=0,good=0,late=0,lastUp=-99,lastDn=-99,upK='',clk=0,top0=null,capT=0;const wait=5,nocap=false;
+    const cfg=()=>{const q=Object.assign({},TOP,Gs[Math.max(0,G.g)],{});const c=Cs[G.c];for(const k in c)q[k]=Math.min(q[k],c[k]);return q};
+    G.apply=()=>{const Q=Q_,q=cfg();Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;
+      const p=G.g<0?Math.min(MX,P0-G.g*.2):Math.max(FL,P0*q.res),r=Math.round(p*100)/100;if(Math.abs(r-pr)>.005){pr=r;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);LODI.tiles&&LODI.frame(true)};
+    const save=()=>LS('wc-gov',JSON.stringify({g:G.g,c:G.c,k:G.cap,q:window.__WCQ||'',m:window.__MTIER||0,t:Date.now()}));
+    const set=(g,c,why)=>{g=Math.max(-NB,Math.min(Gs.length-1,g));c=Math.max(0,Math.min(Cs.length-1,c));if(g===G.g&&c===G.c)return false;G.g=g;G.c=c;G.log.push([Math.round(clk),g,c,why]);if(G.log.length>60)G.log.shift();G.apply();save();a=[];w=[];T=0;cool=.5;good=0;return true};
+    G.set=set;
+    const BAN={},ban=(k,l)=>{const q=BAN[k+l]||(BAN[k+l]={w:12,t:0});q.w=Math.min(400,q.w*2);q.t=clk+q.w},free=(k,l)=>!(BAN[k+l]&&BAN[k+l].t>clk);
+    G.tick=(real,work,skip)=>{if(!G.on||mode!=='auto'||game.mode!=='play'){a=[];w=[];T=0;return}if(skip||real>.6){a=[];w=[];T=0;cool=Math.max(cool,.5);return}clk+=real;if(cool>0){cool-=real;return}
+      a.push(real*1000);w.push(work);T+=real;if(T<.8||a.length<8)return;
+      const s=a.slice().sort((x,y)=>x-y),n=s.length,m=s[n>>1],p9=s[Math.floor(n*.92)],p1=s[Math.floor(n*.1)],W=w.slice().sort((x,y)=>x-y)[n>>1];G.med=m;G.work=W;a=[];w=[];T=0;
+      const tg=Math.max(v.fps?1000/v.fps:16.7,G.cap),lim=tg*1.24+.6;if(G.cap&&m<G.cap-4){G.cap=0;return}
+      if(m>lim){good=0;const end=G.g===Gs.length-1&&G.c===Cs.length-1;
+        if(end){// nothing left to take away and still a steady 30: the screen's own limit (battery saver), or a device that shows 30 either way. Everything back, once
+          if(!nocap&&p9-p1<5&&[33.3,50].some(q=>Math.abs(m-q)<1.5)){G.cap=m;capT=clk;for(const k in BAN)delete BAN[k];set(top0[0],top0[1],'cap')}return}
+        if(!top0||clk-lastDn>60)top0=[G.g,G.c];lastDn=clk;
+        const st=m>lim*1.3?2:1,cpu=W>tg*.72;let g=G.g,c=G.c;if(cpu)c+=st;else g+=st;if(g>Gs.length-1)c+=g-Gs.length+1;if(c>Cs.length-1)g+=c-Cs.length+1;
+        if(clk-lastUp<40){ban(upK,upK==='g'?G.g:G.c);if(upK==='g'){g=G.g+1;c=G.c}else{g=G.g;c=G.c+1}}
+        set(g,c,cpu?'cpu':'gpu');return}
+      // smooth in the middle but every tenth picture late, three seconds running: one small step
+      const lt=s.filter(x=>x>lim&&x<tg*4).length/n;late=lt>.07?late+1:0;if(late>=3&&!(W>tg*.72&&G.c===Cs.length-1)&&!(G.g===Gs.length-1&&G.c===Cs.length-1)){late=0;const cpu=W>tg*.72&&G.c<Cs.length-1||G.g===Gs.length-1;if(clk-lastUp<40)ban(upK,upK==='g'?G.g:G.c);else ban(cpu?'c':'g',cpu?G.c:G.g);set(G.g+(cpu?0:1),G.c+(cpu?1:0),'late');return}
+      if(m<tg*1.08+.4&&p9<tg*1.35&&W<tg*.72){good+=n*m/1000;if(good<wait)return;
+        const gk=G.g>-NB&&free('g',G.g-1),ck_=G.c>0&&free('c',G.c-1);if(!gk&&!ck_)return;const k=ck_&&(!gk||G.g<=0||G.c>=G.g||W<tg*.4)?'c':'g';upK=k;lastUp=clk;if(k==='g')set(G.g-1,G.c,'up');else set(G.g,G.c-1,'up')}else good=Math.max(0,good-.8)};
+    try{const s=JSON.parse(LS('wc-gov')||'null');if(!window.__NOGOV&&!window.__test&&s&&s.q===(window.__WCQ||'')&&s.m===(window.__MTIER||0)&&Date.now()-s.t<3*864e5){G.g=Math.max(-NB,Math.min(Gs.length-1,s.g|0));G.c=Math.max(0,Math.min(Cs.length-1,s.c|0));G.cap=+s.k||0}}catch(e){}
+    if(window.__NOGOV)G.on=false;return window.__GOV=G})();
+  function apply(){const Q=Q_,a=mode==='auto';Q.man=a?0:1;Q.fps=v.fps;if(a){GOV.apply();return}const q=v;
     Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;
-    if(!a){const p=Math.max(.35,Math.round(B0.pr*q.res*100)/100);if(Math.abs(p-pr)>.005){pr=p;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post)}
-    else if(apply.was){pr=Math.min(B0.pr,1.2);resize();shadows(3);if(AO&&B0.ao)AO.on=true;post(true)}apply.was=!a;
+    const p=Math.max(.35,Math.round(B0.pr*q.res*100)/100);if(Math.abs(p-pr)>.005){pr=p;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);
     LODI.tiles&&LODI.frame(true)}
   const save_=()=>LS('wc-perf',JSON.stringify({mode,v}));
   // how far you see: the camera's end and the sky dome come nearer together with the mist (wet.js); in the air you always see far
@@ -22172,7 +22246,7 @@ const PERF=(()=>{
     const M=mk('main',el),R=[];const G=mk('div',M,{className:'g'}),PB={};
     for(const[k,t,s]of[['auto','🤖 אוטומטי','המשחק מחליט לבד'],['min','🚀 הכי מהיר','למחשב חלש מאוד'],['smooth','⚡ חלק','פחות עומס, עדיין יפה'],['mid','⚖️ מאוזן','רוב הפרטים'],['top','✨ הכי יפה','הכול פתוח']]){const b=PB[k]=mk('button',G);b.append(t);mk('small',b,{textContent:s});b.onclick=()=>preset(k)}
     PB.fps=mk('button',G,{onclick:()=>{const o=[0,30,60];v.fps=o[(o.indexOf(v.fps)+1)%3];done()}});
-    const ch=(k,x)=>{if(mode==='auto')Object.assign(v,TOP,{fps:v.fps,res:Math.min(1,Math.round(pr/B0.pr*100)/100),sh:sun.castShadow?3:0,ao:AO&&AO.on?1:0});mode='custom';v[k]=x;done()};
+    const ch=(k,x)=>{if(mode==='auto')Object.assign(v,TOP,{fps:v.fps,res:Math.min(1,Math.round(pr/B0.pr*100)/100),sh:sun.castShadow&&sun.shadow.autoUpdate?3:0,ao:AO&&AO.on?1:0});mode='custom';v[k]=x;done()};
     const range=(k,t,a,b,st)=>{const l=mk('label',M);mk('span',l,{textContent:t});const i=mk('input',l,{type:'range',min:a,max:b,step:st}),u=mk('u',l);i.oninput=()=>{u.textContent=Math.round(i.value*100)+'%'};i.onchange=()=>ch(k,+i.value);R.push(()=>{i.value=v[k];u.textContent=Math.round(v[k]*100)+'%'})};
     const box=(k,t,ok)=>{if(ok===false)return;const l=mk('label',M);l.append(t);const i=mk('input',l,{type:'checkbox'});i.onchange=()=>ch(k,i.checked?1:0);R.push(()=>{i.checked=!!v[k]})};
     mk('h4',M,{textContent:'הכי משפיע על המהירות'});range('res','חדות התמונה',.35,1,.05);range('vd','מרחק ראייה',.35,1,.05);
@@ -22190,8 +22264,48 @@ const PERF=(()=>{
   function toggle(on){if(on===open_)return;if(on){if(!/^(play|pause|menu)$/.test(game.mode))return;if(!el)build();prev=game.mode;if(prev==='pause')show('pause',false);if(prev!=='menu'){game.mode='world';clearInput();unlock()}build.ref();el.style.display='flex';open_=true;el.tabIndex=-1;el.focus({preventScroll:true})}
     else{open_=false;el.style.display='none';if(game.mode==='world')game.mode='play';if(game.mode==='play'){canvas.focus();lock()}else el.blur()}}
   addEventListener('keydown',e=>{if(e.code!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;if(open_){e.preventDefault();if(!e.repeat)toggle(false)}else if(!e.repeat&&/^(play|pause|menu)$/.test(game.mode)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')){e.preventDefault();toggle(true)}});
-  try{const s=JSON.parse(LS('wc-perf')||'null');if(s&&s.v&&(s.mode==='custom'||s.mode==='auto'||PRE[s.mode])){mode=s.mode;for(const k in TOP)if(typeof s.v[k]==='number'&&isFinite(s.v[k]))v[k]=s.v[k];if(mode!=='auto'||v.fps)apply()}}catch(e){}
-  return window.__PERF={apply,preset,frame,open:toggle,set(k,x){mode='custom';v[k]=x;done()},get v(){return v},get mode(){return mode},get fps(){return fps}}})();
+  try{const s=JSON.parse(LS('wc-perf')||'null');if(s&&s.v&&(s.mode==='custom'||s.mode==='auto'||PRE[s.mode])){mode=s.mode;for(const k in TOP)if(typeof s.v[k]==='number'&&isFinite(s.v[k]))v[k]=s.v[k];if(mode!=='auto'||v.fps)apply()}}catch(e){}if(mode==='auto'&&(GOV.g||GOV.c))apply();
+  return window.__PERF={GOV,apply,preset,frame,open:toggle,set(k,x){mode='custom';v[k]=x;done()},get v(){return v},get mode(){return mode},get fps(){return fps}}})();
+
+/* ---------- v164: teleport without limits ----------
+   The big map: any point, as often as you like (outside the world = its edge, the sea = you swim, with a car = the nearest solid ground; in the air the aircraft goes there with you).
+   Y (phones: ⚡) = jump to the point you look at; hold it to go on jumping. A wall in front of your nose is no obstacle: you come out behind it. Shift+Y = back to where you were.
+   Debug: window.__TP {go(x,z), look(), back(), n}. */
+const TP=(()=>{
+  const X0=-2700,X1=5600,Z0=-9800,Z1=1300,S={n:0},BK=[];let last=0;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),inEY=(x,z)=>x>150&&x<3650&&z>-8750&&z<-2350;
+  // a free spot at or near x,z: not in a wall, a tree or a car; with a car on asphalt inside the town
+  function spot(wx,wz,car){const R=car?2.4:.6,PV=window.__PAVE,near=(window.__TRS||[]).filter(t=>Math.abs(t.x-wx)<100&&Math.abs(t.z-wz)<100);
+    const free=(x,z,any)=>{if(x<X0||x>X1||z<Z0||z>Z1)return false;if(!any&&car&&PV&&inEY(x,z)&&!(PV(x,z)&1))return false;const y=groundY(x,z);if(!(y>-1))return false;pushOut(x,z,R,y+.2);if(PO.hit)return false;for(const t of near){const dx=t.x-x,dz=t.z-z;if(dx*dx+dz*dz<(R+1.2)**2)return false}return true};
+    if(free(wx,wz))return[wx,wz,1];const sea=!(groundY(wx,wz)>-1);if(sea&&!car)return[wx,wz,0];
+    for(let r=1.5;r<=90;r+=1.5){const n=Math.max(8,Math.round(r*4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=wx+Math.cos(a)*r,z=wz+Math.sin(a)*r;if(free(x,z))return[x,z,1]}}
+    for(let r=100;r<=9000;r*=1.06){const n=36;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=wx+Math.cos(a)*r,z=wz+Math.sin(a)*r;if(free(x,z,true))return[x,z,1]}}
+    return[wx,wz,0]}
+  const here=()=>{const o=player.veh?player.veh.p:player.car||player.hum;return[o.x,o.z]};
+  function go(wx,wz,o){o=o||{};if(!isFinite(wx)||!isFinite(wz)||!player.hum)return false;if(game.mode==='map')try{closeMap()}catch(e){}if(game.mode!=='play')return false;
+    wx=cl(wx,X0+6,X1-6);wz=cl(wz,Z0+6,Z1-6);
+    try{if(window.__INT&&__INT.on)__INT.leave()}catch(e){console.error('TP',e)}
+    try{if(player.seq)cancelSeq()}catch(e){player.seq=null}
+    if(!o.back){BK.push(here());if(BK.length>30)BK.shift()}
+    const V=player.veh;
+    if(V&&V.type!=='boat'&&!V.onG){const h=Math.max(V.p.y,groundY(wx,wz)+120);V.p.x=wx;V.p.z=wz;V.p.y=h}// flying: the aircraft comes along
+    else{if(V)try{window.__veh.exit(V,true)}catch(e){}
+      const c=player.car,[x,z,dry]=spot(wx,wz,!!c),y=groundY(x,z);
+      if(c){c.x=x;c.z=z;c.y=y+.4;c.vx=c.vz=c.vy=0;c.vf=0;c.air=0;c.onG=true}
+      else{const h=player.hum;h.x=x;h.z=z;h.y=dry?y+.05:-.35;h.vx=h.vz=h.vy=0;h.onG=!!dry;h.down=0;h.hide=false;h.sit=null;if('swim'in h)h.swim=false}}
+    S.n++;syncFocus();try{sfx('pick')}catch(e){}if(!o.quiet)try{toast('📍 שוגרתם','',1.2)}catch(e){}return true}
+  // where the middle of the screen points at
+  const d=new THREE.Vector3();
+  function aim(){const f=here(),c=camera.position;camera.getWorldDirection(d);const l=Math.hypot(d.x,d.z)||1e-6,fx=d.x/l,fz=d.z/l,t0=Math.hypot(c.x-f[0],c.z-f[1])+1.5;let t=t0,hit=0;
+    if(d.y<.12)for(let st=.7;t<1500;t+=st,st*=1.02){const y=c.y+d.y*t;if(y<Math.max(-.9,groundY(c.x+d.x*t,c.z+d.z*t))){hit=1;break}}
+    if(hit){const b=rayBoxes(c.x+d.x*t0,c.y+d.y*t0,c.z+d.z*t0,d.x,d.y,d.z,t-t0,true),w=b;if(w<t-t0-.5)t=t0+Math.max(0,w-1.2)}else t=t0+220;
+    let x=c.x+d.x*t,z=c.z+d.z*t;if(Math.hypot(x-f[0],z-f[1])<9){x=f[0]+fx*32;z=f[1]+fz*32}// something right in front: out behind it
+    return[x,z]}
+  function look(){const n=performance.now();if(n-last<160||game.mode!=='play')return;last=n;if(player.veh&&player.veh.type!=='boat'&&!player.veh.onG){const f=here();camera.getWorldDirection(d);const l=Math.hypot(d.x,d.z)||1;go(f[0]+d.x/l*900,f[1]+d.z/l*900,{quiet:true});return}
+    const[x,z]=aim();if(!go(x,z,{quiet:true}))return;if(!S.told){S.told=1;try{toast('⚡ שיגור','בלי הגבלה. '+(isTouch()?'אפשר להחזיק את הכפתור':'אפשר להחזיק Y, ו־Shift+Y חוזר אחורה'),3)}catch(e){}}}
+  function back(){const p=BK.pop();if(p)go(p[0],p[1],{back:1,quiet:true});else toast('','אין לאן לחזור',1.2)}
+  let hold=0;function frame(dt){if((inp.k.KeyY&&!inp.k.ShiftLeft&&!inp.k.ShiftRight||inp.tb.tp)&&game.mode==='play'){hold+=dt;if(hold>.45){hold=.13;look()}}else hold=0}
+  Object.assign(S,{go,look,back,frame,aim});window.__wcTP=go;return window.__TP=S})();
 
 /* ---------- v148: street cats ----------
    One modelled cat (tools/models/cat.py -> ext/catgeo.js, 21 bones) drawn for every cat at once: the bone matrices of all cats sit in one small float
@@ -22444,4 +22558,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 163 · עצים אמיתיים, הגשם נעצר בגגות, Tab פותח הגדרות מהירות, ונכנסים לכל מקום פשוט בהליכה דרך הדלת</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 164 · המשחק לא נתקע: הכול נטען ברקע והוא מתאים את עצמו למהירות המכשיר, ושיגור בלי הגבלה: Y או ⚡ לאן שמסתכלים, Shift+Y חזרה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

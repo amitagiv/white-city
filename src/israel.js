@@ -237,7 +237,7 @@ let spT=0;
 const CLN=[];for(const P of CLANES){const[e,f]=lanes(P,()=>2.6);CLN.push(e,f)}
 function spawnRoad(){const mine=cars.filter(c=>c.ai&&c.ai.mode==='road').length;if(mine>=13)return;
   for(let tr=0;tr<12;tr++){const L=pick((cityName(focus.x,focus.z)&&CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400).length?CLN.filter(L=>Math.abs(L[0].x-focus.x)+Math.abs(L[0].z-focus.z)<1400):null)||(window.__LIFE&&__LIFE.lanes(focus))||LANES),i=Math.floor(Math.random()*(L.length-6)),p=L[i],d=Math.hypot(p.x-focus.x,p.z-focus.z);if(d<55||d>200||(d<120&&onScreen(p.x,p.z)))continue;
-    if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';
+    if(cars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<14))continue;let id=trafficPick();if(id==='police'||id==='police2')id='sedan';if(!CT[id].geo&&game.warm){carGeos(id);return}/* v164: a type nobody has seen yet is built in a frame of its own */
     const c=newCar(id,p.x,p.z,p.hd,id==='van'?{col:'#f2c230'}:id==='truck'?{col:pick(TRUCKCOL)}:{});if(id==='bus')dressBus(c,0);if(id==='truck')dressTruck(c);
     c.sleep=false;const v=spd(p.x,p.z)*.7;c.vx=Math.sin(p.hd)*v;c.vz=Math.cos(p.hd)*v;c.traffic=true;c.stuck=0;c.ai={mode:'road',L,k:i,v:rnd(12.5,15.5),panic:0,rude:0};return}}
 function near(){return!!(window.__LIFE&&__LIFE.lanes(focus))||Math.abs(focus.z)>1500||focus.x>236||(focus.z>250&&focus.x>200)}

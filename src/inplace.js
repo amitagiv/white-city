@@ -84,7 +84,8 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
     if(Math.abs(du)/((u1-u0)/2)>Math.abs(dv)/((v1-v0)/2)){ang+=PI/2;const t=[u0,u1,v0,v1];u0=t[2];u1=t[3];v0=-t[1];v1=-t[0]}}
   const ca=Math.cos(ang),sa=Math.sin(ang),cu=(u0+u1)/2,cv=(v0+v1)/2,Ox=b.cx+cu*ca-cv*sa,Oz=b.cz+cu*sa+cv*ca,RW=(u1-u0)/2,RD=(v1-v0)/2;
   const toL=(x,z)=>{const dx=x-Ox,dz=z-Oz;return[dx*ca+dz*sa,-dx*sa+dz*ca]},toW=(u,v)=>[Ox+u*ca-v*sa,Oz+u*sa+v*ca],wAng=(tu,tv)=>Math.atan2(tu*sa+tv*ca,tu*ca-tv*sa);
-  const L=P.map(q=>toL(q[0],q[1]));const ins=(u,v,m)=>{if(!pipL(L,u,v))return false;if(!m)return true;for(let i=0;i<L.length;i++)if(segD(u,v,L[i],L[(i+1)%L.length])<m)return false;return true};
+  const L=P.map(q=>toL(q[0],q[1]));const LE=L.map((a,i)=>{const b=L[(i+1)%L.length],ex=b[0]-a[0],ez=b[1]-a[1];return[a[0],a[1],ex,ez,1/(ex*ex+ez*ez||1)]});
+  const ins=(u,v,m)=>{if(!pipL(L,u,v))return false;if(!m)return true;const mm=m*m;for(let i=0;i<LE.length;i++){const e=LE[i],x=u-e[0],z=v-e[1];let t=(x*e[2]+z*e[3])*e[4];t=t<0?0:t>1?1:t;const p=x-e[2]*t,q=z-e[3]*t;if(p*p+q*q<mm)return false}return true};
   let NF,SH;if(MODE==='apt'){NF=Math.max(2,Math.min(14,Math.round(b.h/3.0)));SH=b.h/NF;while(SH<2.75&&NF>2){NF--;SH=b.h/NF}}
   else if(MODE==='shop'){NF=1;SH=b.h<5.2?b.h:b.h/Math.max(1,Math.round(b.h/3.6));SH=Math.max(2.8,Math.min(SH,b.h))}
   else{NF=Math.max(1,Math.min(3,Math.round(b.h/3.05)));SH=b.h/NF;if(SH<2.6&&NF>1){NF--;SH=b.h/NF}}
@@ -376,13 +377,13 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   window.__INPIN=cin?1:0;if(cin&&TAGQ.length)tagStep(1);
   if(cin)setCut(H.Ox,H.Oz,H.ang,H.RW+.45,H.RD+.45,H.fy(0)+.01,H.top-.04);else setCut(dr.x,dr.z,dr.ang,dr.hw,.42,H.fy(0)+.005,H.fy(0)+dr.hh);
   // lights in the rooms of the floor you are on
-  if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;ROOMS.ensure(H,H._nx);H._nx=undefined}}
+  if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;if(H._nx>=0&&H._nx<H.NF&&!H.dec[H._nx])H.todo.push(...ROOMS.ensureQ(H,H._nx));H._nx=undefined}}
   lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const rs=H.rooms.filter(r=>r.k===lv).map(r=>({r,d:Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)})).sort((a,b)=>a.d-b.d);
     const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const[wx,wz]=H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,H.floors[lv].ct-.35,wz);l.intensity=.55+nt*.7;l.distance=8;l.decay=2}else l.intensity=0})}}
 function prompt(){if(!cur||player.car||player.veh)return null;const h=player.hum;
   for(const a of cur.acts){if(Math.hypot(h.x-a.n.x,h.z-a.n.z)<1.7&&Math.abs(h.y-a.n.y)<1.2)return{k:'E',t:a.t,f:a.f}}
   return WINS.prompt(cur,h)}
 // design mode: build the same house again (another room plan)
-function rebuild(bi){const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE(),D=L_.find(d=>d.bi===bi&&d.inp),b=__EYC.BL[bi];if(!D||!b)return null;drop();cur=build(D,b);tagAll(cur);for(const o of cur.own)o.off=1;inside=true;return cur}
+function rebuild(bi){const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE(),D=L_.find(d=>d.bi===bi&&d.inp),b=__EYC.BL[bi];if(!D||!b)return null;drop();cur=build(D,b);if(cur.dec)ROOMS.finish(cur);tagAll(cur);for(const o of cur.own)o.off=1;inside=true;return cur}
 return{update,prompt,rebuild,get cur(){return cur},get inside(){return inside},drop,tagAll,CUTA}})();window.__INP=INP;
 /*@include src/designer.js*/

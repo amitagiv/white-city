@@ -19,7 +19,11 @@ const srr=(a,b)=>a+sr()*(b-a), spick=a=>a[Math.floor(sr()*a.length)];
     if(!k||k[0]!==p.x||k[1]!==p.y||k[2]!==p.z||k[3]!==q._x||k[4]!==q._y||k[5]!==q._z||k[6]!==q._w||k[7]!==s.x||k[8]!==s.y||k[9]!==s.z){if(!k)k=this._mk=new Float64Array(10);k[0]=p.x;k[1]=p.y;k[2]=p.z;k[3]=q._x;k[4]=q._y;k[5]=q._z;k[6]=q._w;k[7]=s.x;k[8]=s.y;k[9]=s.z;this.updateMatrix()}}
     if(this._mp!==this.parent){this._mp=this.parent;this.matrixWorldNeedsUpdate=true}}else this.matrixWorldNeedsUpdate=true;// its owner writes .matrix directly
   if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
-  const c=this.children;for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
+  const c=this.children;
+  // v164: hidden things need no place in the world (they look after themselves on the first frame they are shown again); things standing still far away are checked every 4th frame
+  if(this.isScene&&!force){const f=this._fr=(this._fr|0)+1,w=this._cp;for(let i=0,n=c.length;i<n;i++){const o=c[i];if(o._st&&o.position.x===0&&o.position.z===0)continue;if(!o.visible)continue;
+      if(o.isGroup&&w&&o._mk){const p=o.position,k=o._mk,dx=p.x-w.x,dz=p.z-w.z;if((f+i&3)&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[4]===o.quaternion._y&&dx*dx+dz*dz>14400&&!o.matrixWorldNeedsUpdate&&o._vs){continue}}o._vs=true;o.updateMatrixWorld(false)}}
+  else for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
   if(this._st===undefined){const u=this.userData,p=this.position;this._st=!!(this.isMesh&&(u.ey||u.ey3||u.fk)&&this.parent&&this.parent.isScene&&p.x===0&&p.y===0&&p.z===0&&this.quaternion._w===1)}}}
 // v150: meshes that stand at the origin (the whole town) need no transform before the view test
 {const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)}return o0.call(this,o)}}

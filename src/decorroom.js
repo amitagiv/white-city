@@ -57,9 +57,13 @@ function people(H,k){for(const u of H.units){if(u.ppl||!u.rooms.some(r=>r.k===k)
 // a changed home: the people find their places again
 function repeople(H,u){if(window.__NOPPL)return;const gone=new Set(H.NP.filter(n=>n._u===u));for(const n of gone){const i=humans.indexOf(n);if(i>=0)humans.splice(i,1)}H.NP=H.NP.filter(n=>!gone.has(n));for(let i=H.acts.length-1;i>=0;i--)if(gone.has(H.acts[i].n))H.acts.splice(i,1);u.ppl=0;people(H,u.rooms[0].k)}
 // ---- one floor: build / rebuild / show
-function ensure(H,k){const D=H.dec;if(k<0||k>=H.NF)return;if(!D[k]){const g=D[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s);surfaces(H,k,g.s);H.fg[k].add(g.i);g.ob=items(H,k,g.i);if(!window.__NOPPL)people(H,k)}return D[k]}
+function ensure(H,k){finish(H);const D=H.dec;if(k<0||k>=H.NF)return;if(!D[k]){const g=D[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s);surfaces(H,k,g.s);H.fg[k].add(g.i);g.ob=items(H,k,g.i);if(!window.__NOPPL)people(H,k)}return D[k]}
 const rebuild=(H,k,w)=>{const D=H.dec[k];if(!D){ensure(H,k);return}for(const q of w||'si'){if(D[q]){const g=D[q];H.fg[k].remove(g);wipe({grp:{remove(){}}},g)}const g=D[q]=new THREE.Group();if(q==='s')surfaces(H,k,g);else{H.remO(D.ob);D.ob=items(H,k,g)}H.fg[k].add(g)}};
-function setup(H){H.spans=spans(H);H.units=units(H);H.dec=[];ensure(H,0)}
+// v164: a home is furnished in steps, one a frame (planning each flat, walls and floors, furniture, people), instead of one long freeze at the front door
+function setup(H,now){H.spans=null;H.units=null;H.dec=[];const Q=H.todo=[()=>{H.spans=spans(H)},()=>{H.units=units(H);const us=H.units.filter(u=>u.rooms.some(r=>r.k===0)).map(u=>()=>{if(u.S||u.M)return;const g=DGEN.genG(H,u),st=()=>{let q;try{q=g.next()}catch(e){model(H,u);return}if(q.done)u.M=q.value;else Q.unshift(st)};st()});Q.unshift(...us)},...ensureQ(H,0)];if(now||window.__INPNOW)finish(H)}
+function ensureQ(H,k){let g;return[()=>{g=H.dec[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s,g.i);surfaces(H,k,g.s)},()=>{g.ob=items(H,k,g.i)},()=>{if(!window.__NOPPL)people(H,k)}]}
+function run1(H){const Q=H.todo;if(!Q||!Q.length)return false;const f=Q.shift();try{f()}catch(e){console.error('ROOMS',e)}return true}
+function finish(H){while(run1(H));}
 function free(H){for(const D of H.dec||[])if(D){H.remO(D.ob);for(const g of[D.s,D.i])wipe({grp:{remove(){}}},g)}DEC.evict()}
-function level(H,lv){for(let k=0;k<H.NF;k++)H.fg[k].visible=Math.abs(k-lv)<=1;ensure(H,lv);const n=H.ST||H.CO?[lv+1,lv-1].find(k=>k>=0&&k<H.NF&&!H.dec[k]):undefined;if(n!==undefined&&DEC.pend<3)H._nx=n}
-api={STORE,save,setup,free,level,ensure,rebuild,model,own,units,repeople,skip:null};return api})();window.__ROOMS=ROOMS;
+function level(H,lv){if(H.todo&&H.todo.length){run1(H);return}for(let k=0;k<H.NF;k++)H.fg[k].visible=Math.abs(k-lv)<=1;ensure(H,lv);const n=H.ST||H.CO?[lv+1,lv-1].find(k=>k>=0&&k<H.NF&&!H.dec[k]):undefined;if(n!==undefined&&DEC.pend<3)H._nx=n}
+api={STORE,save,setup,finish,ensureQ,free,level,ensure,rebuild,model,own,units,repeople,skip:null};return api})();window.__ROOMS=ROOMS;

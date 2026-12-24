@@ -51,7 +51,7 @@ const AO=(()=>{
       const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
       const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
       const cf0=camera.far;camera.far=Math.min(cf0,156);camera.updateProjectionMatrix();LODI.hide(true,2);/* v150: the effect fades out at 150 m, so nothing further is drawn here */
-      renderer.setRenderTarget(drt);renderer.clear();renderer.render(scene,camera);LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask;
+      renderer.setRenderTarget(drt);renderer.clear();try{renderer.render(scene,camera)}finally{LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask}
       const e=camera.projectionMatrix.elements;
       for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;/* 156 here */m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
       camera.far=cf0;camera.updateProjectionMatrix();

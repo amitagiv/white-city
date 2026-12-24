@@ -92,6 +92,7 @@ button:disabled{opacity:.4;cursor:default}
  .touch .tb{width:54px!important;height:54px!important;font-size:12px}
  .touch .tb[data-k="fire"]{right:max(20px,env(safe-area-inset-right))!important;bottom:88px!important;width:66px!important;height:66px!important}
  .touch .tb.wcf{font-size:23px}.touch .tb[data-k="kick"]{right:max(24px,env(safe-area-inset-right))!important;bottom:162px!important}.touch .tb[data-k="guard"]{right:calc(max(20px,env(safe-area-inset-right)) + 66px)!important;bottom:170px!important}.touch .tb[data-k="grab"]{right:calc(max(20px,env(safe-area-inset-right)) + 128px)!important;bottom:156px!important}
+ .touch .tb[data-k="tp"]{right:calc(max(20px,env(safe-area-inset-right)) + 204px)!important;bottom:104px!important;width:46px!important;height:46px!important;font-size:21px!important}
  .touch .tb[data-k="jump"]{right:max(26px,env(safe-area-inset-right))!important;bottom:20px!important}
  .touch .tb[data-k="enter"]{right:calc(max(20px,env(safe-area-inset-right)) + 78px)!important;bottom:104px!important}
  .touch .tb[data-k="run"]{right:calc(max(20px,env(safe-area-inset-right)) + 76px)!important;bottom:34px!important}

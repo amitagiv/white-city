@@ -90,7 +90,7 @@ const M3D=(function(){
     T.x=Math.max(X0,Math.min(X1,T.x));T.z=Math.max(Z0,Math.min(Z1,T.z))}
   const rc_=new THREE.Raycaster(),v2_=new THREE.Vector2(),hit=new THREE.Vector3(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0);
   function tp(cx,cy){const C_=real?camera:cam;if(!C_)return;if(real)gp.constant=-(groundY(T.x,T.z)||0);else gp.constant=0;const r=renderer.domElement.getBoundingClientRect();v2_.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);rc_.setFromCamera(v2_,C_);
-    if(rc_.ray.intersectPlane(gp,hit)){if(hit.x>=X0&&hit.x<=X1&&hit.z>=Z0&&hit.z<=Z1)setPin(hit.x,hit.z);else try{toast('המקום הזה מחוץ לעולם','',1.5)}catch(e){}}}
+    if(rc_.ray.intersectPlane(gp,hit))setPin(Math.max(X0,Math.min(X1,hit.x)),Math.max(Z0,Math.min(Z1,hit.z)))}
   // v136: a tap drops a pin with a launch button (a stray tap while panning no longer throws you across town)
   let pinW=null,pop=null;
   function setPin(x,z){pinW={x,z};if(!pop){pop=document.createElement('div');pop.style.cssText='position:absolute;z-index:4;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none';

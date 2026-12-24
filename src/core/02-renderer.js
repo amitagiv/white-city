@@ -54,6 +54,8 @@ renderer.outputEncoding=THREE.sRGBEncoding;
 if(window.__LITE&&!/[?&]pp\b/.test(location.search))window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);
+scene._cp=camera.position;
+/*@include src/shasync.js*/
 camera.layers.enable(1);   // v139: layer 1 = coloured instanced things (3D fences, shutters, animals); it was only switched on by the AO pass, so phones and medium quality never drew them
 scene.fog=new THREE.Fog(0xbfd8e0,120,620);
 window.__MAC=/Mac/.test(navigator.platform||'')&&!(navigator.maxTouchPoints>1);let pr=window.__WCQ==='med'?Math.min(window.devicePixelRatio||1,1.15):window.__WCQ==='max'?Math.min((window.devicePixelRatio||1)*1.5,2.6):Math.min(window.devicePixelRatio||1,window.__MIN?.85:window.__LITE?1:window.__MAC?1.2:1.6);

@@ -17,10 +17,10 @@ function beaconsFrame(){
   bcI=0;if(game.mode!=='menu'){for(const g of SPOT.garage)if(player.car)beacon(g.x,g.z,3,0x3cc4c6,1.6);for(const S of SHOPS)if(player.room===S&&!S.rob&&S.cl&&!S.cl.dead&&S.t<=0)beacon(S.ctr[0],S.ctr[1],.45,0xc9a93a,.28);const o=offer();if(o)beacon(o.pos.x,o.pos.z,1.5,0xffb25c,3.4);const t=target();if(t&&!t.car)beacon(t.x,t.z,t.r,0xff6a52,t.r>3?6:3.4);else if(t&&t.car&&!player.car)beacon(t.x,t.z,2.6,0xff6a52,3)}
   for(let k=bcI;k<beacons.length;k++)beacons[k].visible=false;
 }
-function frame(dt){
+function frame(dt){SHC.frame();
   if(game.mode==='map'&&M3D.on){try{M3D.render();return}catch(e){console.warn('M3D',e)}}
   if(game.mode==='design'){DSG.frame(dt);audioFrame(dt);return}
-  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();
+  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();TP.frame(dt);
   if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}
   if(game.mode==='menu'){const a=performance.now()*.00005+2.2;camera.position.set(Math.cos(a)*118,40,Math.sin(a)*118);camera.lookAt(0,13,0);if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}}
   else if(live)updateCamera(dt);
@@ -32,23 +32,15 @@ function frame(dt){
   for(const c of cars)syncCar(c,live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
   if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
 }
-let last=0,slow=0,fast=0;
-// v154: a PC remembers how much its graphics card could take (3 days), so the next start does not choke the computer again before the governor reacts
-const PCQ=!window.__MOB&&!window.__test&&!window.__NOGOV?{pr,t:0,n:0,s:0}:null;
-function pcSave(){if(PCQ&&game.mode==='play')try{localStorage.setItem('wc-pcq',JSON.stringify({pr,ao:!AO||AO.on?1:0,sm:sun.shadow.mapSize.x,q:window.__WCQ||'',t:Date.now()}))}catch(e){}}
-if(PCQ)try{const q=JSON.parse(localStorage.getItem('wc-pcq')||'null');if(q&&q.q===(window.__WCQ||'')&&Date.now()-q.t<3*864e5){if(q.pr<pr){pr=Math.max(.75,q.pr);resize()}if(!q.ao&&AO)AO.on=false;if(q.sm<sun.shadow.mapSize.x&&q.sm>=1024)sun.shadow.mapSize.set(q.sm,q.sm)}}catch(e){}
+let last=0;
 if(window.__SWGL)setTimeout(()=>{const d=document.createElement('div');d.id='wcsw';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(560px,92vw);background:#14202e;color:#fff;border-radius:14px;padding:14px 18px;font:600 15px/1.5 system-ui,sans-serif;direction:rtl;box-shadow:0 8px 30px rgba(0,0,0,.5)';
   d.innerHTML='⚠️ הדפדפן לא משתמש בכרטיס המסך, ולכן המחשב כולו נתקע.<div style="font-weight:400;font-size:14px;margin-top:4px">בהגדרות הדפדפן ← מערכת, הפעילו "שימוש בהאצת חומרה" והפעילו את הדפדפן מחדש. בינתיים המשחק רץ בגרפיקה קלה.</div>';const b=document.createElement('button');b.textContent='הבנתי';b.style.cssText='margin-top:8px;padding:6px 16px;border:0;border-radius:9px;background:#2a6fdb;color:#fff;font:600 14px system-ui';b.onclick=()=>d.remove();d.appendChild(b);document.body.appendChild(d)},1500);
 function tick(t){
   requestAnimationFrame(tick);
   // v154: at most 60-100 pictures a second (144/240 Hz screens drew 2-3 times as many for nothing), 10 while another window is in front, so the computer stays free
-  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;if(bg||tick.bg){slow=0;tick.ft=tick.fn=tick.fs=0;if(PCQ)PCQ.t=PCQ.n=PCQ.s=0}tick.nb=bg||tick.bg;tick.bg=bg}
+  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;tick.nb=bg||tick.bg;tick.bg=bg}
   const real=(t-last)/1000;last=t;if(real<=0)return;const dt=Math.min(.06,real);if((tick.vc=(tick.vc||0)+1)%20===0){const[vw,vh]=vpSize();if(vw!==VPW||vh!==VPH)resize()}
-  if((real<.5||!isTouch()&&real<3)&&!window.__NOGOV&&!Q_.man&&!tick.nb){if(real>.03)slow+=isTouch()?real:Math.min(real,.12)/* one long hitch (a model arriving) says nothing about the graphics card, fourteen slow frames do */;else slow=Math.max(0,slow-real*.5);if(slow>(isTouch()?1.4:1.6)){slow=0;tick.cap=Math.max(.6,pr-.2);tick.ft=tick.fn=tick.fs=0;if(AO&&AO.on){AO.on=false}else if(sun.shadow.mapSize.x>1536){sun.shadow.mapSize.set(1536,1536);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else if(pr>1){pr=Math.max(1,pr*.8);resize()}else if(POST&&POST.on&&(isTouch()||window.__MAC)){POST.on=false;if(window.__wcNoPost)window.__wcNoPost()}else if(pr>(window.__WCQ==='max'?1.2:isTouch()?.6:.75)){pr=Math.max(window.__WCQ==='max'?1.2:isTouch()?.6:.75,pr*.8);resize()}else if(sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}PEDS=34;TRAFFIC=18}else if(renderer.shadowMap.enabled&&sun.castShadow){sun.castShadow=false}pcSave()}}
-  if(PCQ&&!Q_.man&&!window.__MAC&&!tick.nb&&real<.5&&game.mode==='play'&&pr<PCQ.pr-.01){/* v154: a PC climbs back too, slowly, once it has time to spare */const q=PCQ;q.t+=real;q.n++;if(real>.022)q.s++;if(q.t>12){if(q.t/q.n<.0178&&q.s/q.n<.03&&pr<(tick.cap||9)-.01){pr=Math.min(q.pr,tick.cap||9,pr+.1);resize();pcSave()}q.t=q.n=q.s=0}}
-  if((isTouch()||window.__MAC)&&!Q_.man&&real<.5&&game.mode==='play'){tick.ft=(tick.ft||0)+real;tick.fn=(tick.fn||0)+1;if(real>.028)tick.fs=(tick.fs||0)+1;
-    if(tick.ft>5){const mx=Math.min(tick.cap||9,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2));if(tick.ft/tick.fn<.0185&&tick.fs/tick.fn<.02&&pr<mx-.01){pr=Math.min(mx,Math.round((pr+.2)*100)/100);resize()}tick.ft=tick.fn=tick.fs=0}}
-  frame(dt);
+  const w0=performance.now();frame(dt);PERF.GOV.tick(real,performance.now()-w0,tick.nb);
 }
 /*@include src/interiors.js*/
 /*@include src/followers.js*/
@@ -65,6 +57,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/season.js*/
 /*@include src/admin.js*/
 /*@include src/perfmenu.js*/
+/*@include src/teleport.js*/
 /*@include src/cats.js*//*@include src/tex118.js*/
 
 try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;

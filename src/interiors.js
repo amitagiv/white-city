@@ -299,6 +299,6 @@ function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!c
   let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
   return best?{w:1,t:'🚪 כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
 function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}try{SHOPG.update(dt)}catch(e){console.error('SHOPG',e)}walk(dt);if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
-return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
+return{init,prompt,update,enter,exit,leave(){clear()},get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;

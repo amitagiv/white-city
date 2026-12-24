@@ -24,7 +24,7 @@ const OCEAN=(()=>{
   function depthStep(cx,cz){
     if(!dBuild){if(Math.hypot(cx-uDC.value.x,cz-uDC.value.y)<120)return;dBuild={x:Math.round(cx/8)*8,z:Math.round(cz/8)*8,row:0,t:DT[1-dCur]}}
     const B=dBuild,A=B.t.image.data,first=uDC.value.x>1e5,rows=first?DN:(window.__LITE?8:16);
-    for(let r=0;r<rows&&B.row<DN;r++,B.row++){const z=B.z+((B.row+.5)/DN-.5)*DS;for(let i=0;i<DN;i++){const x=B.x+((i+.5)/DN-.5)*DS,d=SEA-groundY(x,z);A[B.row*DN+i]=d<=0?0:Math.min(255,Math.round(d/8*255))}}
+    const t0=performance.now();for(let r=0;r<rows&&B.row<DN&&(first||performance.now()-t0<2);r++,B.row++){const z=B.z+((B.row+.5)/DN-.5)*DS;for(let i=B.col|0;i<DN;i++){if(!first&&!(i&7)&&performance.now()-t0>2){B.col=i;return}const x=B.x+((i+.5)/DN-.5)*DS,d=SEA-groundY(x,z);A[B.row*DN+i]=d<=0?0:Math.min(255,Math.round(d/8*255))}B.col=0}
     if(B.row>=DN){B.t.needsUpdate=true;uDT.value=B.t;uDC.value.set(B.x,B.z);dCur=1-dCur;dBuild=null}}
   function h(x,z){const t=T.value,a=ampAt(x,z);let y=0;for(const[dx,dz,L,A]of WV){const k=2*PI/L,c=Math.sqrt(9.8/k);y+=A*a*Math.sin(k*(dx*x+dz*z)-c*k*t)}return y}
   function hs(x,z){const e=1.2;return[h(x,z),(h(x+e,z)-h(x-e,z))/(2*e),(h(x,z+e)-h(x,z-e))/(2*e)]}

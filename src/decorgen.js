@@ -18,7 +18,9 @@ zen:{n:'יפני / זן',sofa:['#a39878','#7a8468','#cfc4a8'],acc:['#7a2a2a','#3
 farm:{n:'כפרי',sofa:['#8d7a63','#6f7f68','#7f98a8'],acc:['#8a3a2a','#3a5a7a','#b5923a'],wood:['#8a5a32','#9c6e42'],cloth:['#f1ead9','#c9d2c0'],sf:['g_sofap','sofa3','sofal'],ct:['g_ct6','g_chest','g_ct4'],dn:['g_din1','g_din4','dinrun'],ch:['g_ch2','chw'],ar:['g_rock','g_arm1'],kt:['kitg','kitw'],st:['g_cab7','g_cab8','g_cab1','g_cab2'],lp:['lampt','lampf'],pd:['g_chan3','pend1','g_chan1'],rg:[6,3,0],bd:['bedm','bedw','g_bed2'],ns:['g_nst2','nst'],wr:['wardh'],pl:['g_pl1','g_pl2','fic'],wa:['g_pic1','plates','letb','pic12','succ'],dc:['g_jug','g_pot2','flow','g_cndst','g_bask','g_oil','fruit'],x:['firec','g_barrel','g_chest','ladder'],wl:[['planks','#f1ece0'],['paint','#f3ead8'],['wbrick','#ffffff']],aw:[['planks','#9fb0a0'],['stone','#d8c7a4'],['plaid','#d9c9a8'],['planks','#8fa3b0']],f:['walnut','cotto','slate'],f2:['oak','walnut'],cu:['drape','roman'],rm:['workshop','library']}};
 const SK=Object.keys(ST);
 const mix=(a,b,t)=>'#'+C(a).lerp(C(b),t).getHexString();
-function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
+// v164: room by room (genG), so a home can be planned over several frames
+function gen(H,U,o){const g=genG(H,U,o);let q;do q=g.next();while(!q.done);return q.value}
+function* genG(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
   const P={sofa:pk(R,S.sofa),acc:pk(R,S.acc),wood:pk(R,S.wood),cloth:pk(R,S.cloth)};P.acc2=pk(R,S.acc);P.dark=mix(P.wood,'#1a1410',.55);const wall=pk(R,S.wl);
   const pick={};const one=k=>pick[k]||(pick[k]=pk(R,S[k]));const wn=pk(R,['#f4f3ef','#f4f3ef',P.wood]);
   const M={v:1,st,sd,wn,P,R:{},I:[]};let uid=0;const occ=[],wocc=[];
@@ -30,8 +32,10 @@ function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271
   const zones=[];for(const d of H.doorsIn)zones.push({k:d.k,x:d.u,z:d.v,hx:.5,hz:.95,r:Math.atan2(d.nu,d.nv)});for(const q of H.OPN)if(q.door)zones.push({k:q.k,x:q.u+q.nu*.75,z:q.v+q.nv*.75,hx:.65,hz:.85,r:Math.atan2(q.nu,q.nv)});
   if(H.ST){const s=H.ST;for(let k=0;k<H.NF;k++){zones.push({k,x:(s.x0+s.x1)/2,z:(s.z0+s.z1)/2,hx:(s.x1-s.x0)/2+(k?.05:.02),hz:(s.z1-s.z0)/2+.04,r:0});const lo=s.dir>0?s.x0:s.x1,hi=s.dir>0?s.x1:s.x0;if(k<H.NF-1)zones.push({k,x:lo-s.dir*.5,z:(s.z0+s.z1)/2,hx:.5,hz:.5,r:0});if(k>0)zones.push({k,x:hi+s.dir*.5,z:(s.z0+s.z1)/2,hx:.5,hz:.5,r:0})}}
   for(const z of(H.zones||[]))zones.push(z);
-  const free=(r,x,z,w,d,ry,pad)=>{const b={k:r.k,x,z,hx:w/2+(pad||0),hz:d/2+(pad||0),r:ry};for(const[a,c]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0],[0,0]]){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!H.ins(u,v,H.WT-.01)||!inRoom(r,u,v,-.055))return null}
-    for(const q of zones)if(q.k===r.k&&hit(b,q))return null;for(const q of occ)if(q.k===r.k&&hit(b,q))return null;return b};
+  const C9=[[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[0,-1],[1,0],[-1,0],[0,0]];
+  const free=(r,x,z,w,d,ry,pad)=>{const b={k:r.k,x,z,hx:w/2+(pad||0),hz:d/2+(pad||0),r:ry};for(const[a,c]of C9){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!inRoom(r,u,v,-.055))return null}
+    for(const q of zones)if(q.k===r.k&&hit(b,q))return null;for(const q of occ)if(q.k===r.k&&hit(b,q))return null;
+    for(const[a,c]of C9){const[u,v]=loc(x,z,ry,a*w/2,c*d/2);if(!H.ins(u,v,H.WT-.01))return null}return b};/* v164: the dear test (the real footprint) last */
   const add=(r,id,x,z,ry,e)=>{const f=CAT[id];if(!f)return null;if(f.rug&&r.x0!==undefined){let w=(e&&e.w)||f.w,ok=0;const ra=f.d/f.w;for(let g=0;g<14&&!ok;g++){ok=1;const A=ax(ry),hw=w/2,hd=w*ra/2,ex=Math.abs(A[0][0])*hw+Math.abs(A[1][0])*hd,ez=Math.abs(A[0][1])*hw+Math.abs(A[1][1])*hd,m=.24;if(r.x1-r.x0<2*(ex+m)||r.z1-r.z0<2*(ez+m)){w*=.9;ok=0;continue}x=Math.max(r.x0+m+ex,Math.min(r.x1-m-ex,x));z=Math.max(r.z0+m+ez,Math.min(r.z1-m-ez,z));for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const[u,v]=loc(x,z,ry,a*hw,b*hd);if(!H.ins(u,v,H.WT)||H.ST&&(u>H.ST.x0-.02&&u<H.ST.x1+.02&&v>H.ST.z0-.02&&v<H.ST.z1+.02)){ok=0;w*=.9;break}}}if(!ok||w<.8)return null;e=Object.assign({},e,{w:+w.toFixed(2)})}const it=Object.assign({id,u:++uid,k:r.k,q:r.id,x:+x.toFixed(3),z:+z.toFixed(3),r:+ry.toFixed(3)},e||{});const c=cOf(f,it.c);if(c&&!f.g||it.c)it.c=c;if(it.c===undefined)delete it.c;M.I.push(it);return it};
   const block=(r,x,z,w,d,ry)=>occ.push({k:r.k,x,z,hx:w/2,hz:d/2,r:ry});
   const sz=(id,e)=>{const f=CAT[id],s=(e&&e.s)||1;return[((e&&e.w)||f.w)*s,f.d*s,f.h*s]};
@@ -124,7 +128,7 @@ function gen(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271
     else if(t==='zen'){it=mid(r,'g_ct7',{},{m:.6});if(it)for(const s of[-1,1]){const[x,z]=near(it,0,s*.7);put(r,'pouf',x,z,0,{s:.9,c:P.cloth})}small(it,1,['tray']);corner(r,'g_scr');corner(r,'snake');corner(r,'g_lant');hang(r,'pic2',{});hang(r,'pic3',{})}
     else{it=desk('deskm','chairo');const s=onWall(r,pk(R,['shelfm','g_cab2','shelfo',...S.st]),{},{});onWall(r,A>9?'sofa2':'armch',{p:bigP()},{center:1});const m=M.I.find(i=>i.q===r.id&&i.id==='deskm');if(m)add(r,'rug'+pk(R,S.rg),...near(m,0,1),m.r,{w:2.2})}
     accent(r,it);plant(r);hang(r,'pic'+(R()*16|0),{});lightC(r,pk(R,t==='gaming'||t==='gym'?['track','pendl']:['pend1','plaf',one('pd')]));ac(r)};
-  for(const r of U.rooms){const A=r.A||(r.A=area(r));let t=r.t;if((t==='office'||t==='guest')&&!r.fx){t=t==='guest'&&R()<.4?'guest':pk(R,['office',...S.rm])}M.R[r.id]&&0;
+  for(const r of U.rooms){yield;const A=r.A||(r.A=area(r));let t=r.t;if((t==='office'||t==='guest')&&!r.fx){t=t==='guest'&&R()<.4?'guest':pk(R,['office',...S.rm])}M.R[r.id]&&0;
     if(A<1.2)continue;try{if(t==='living')living(r,A);else if(t==='kitchen')kitchen(r,A);else if(t==='bath')bath(r,A);else if(t==='corr'){const q=wallsOf(r,wall);q.f=pk(R,S.f2);const l=(r.x1-r.x0)>(r.z1-r.z0);if(R()<.4){q.wn='planks';q.wnc=mix(P.cloth,'#ffffff',.6);q.wh=1}for(let i=0;i<4;i++)hang(r,i===1?'sconce':'pic'+(R()*16|0),i===1?{}:{w:.45+R()*.3});onWall(r,'console',{w:.8,s:.8},{center:1});corner(r,pk(R,['snake','vasebig']));for(const k of[-.28,.28])ceil(r,'plaf',(r.x0+r.x1)/2+(l?k*(r.x1-r.x0):0),(r.z0+r.z1)/2+(l?0:k*(r.z1-r.z0)),0,{s:.8})}else if(t==='master'||t==='kids'||t==='bed2'||t==='guest')bedroom(r,A,t==='bed2'?'guest':t);else work(r,A,t);}catch(e){console.error('DGEN '+t,e)}if(M.R[r.id]){M.R[r.id].t=t;delete M.R[r.id]._a}}
   for(const i of M.I){delete i._q;delete i._t;for(const k in i)if(i[k]===undefined)delete i[k]}return M}
-return{ST,SK,gen}})();
+return{genG,ST,SK,gen}})();

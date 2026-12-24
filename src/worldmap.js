@@ -59,19 +59,7 @@ const WM=(function(){
   let raf=0;const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(game.mode==='map')draw()})};
   function zoomAt(f,px,py){const wx=V.cx+(px-450)/V.s,wz=V.cz+(py-450)/V.s;V.s*=f;clampV();V.cx=wx-(px-450)/V.s;V.cz=wz-(py-450)/V.s;clampV();redraw()}
   // v97: tap (or click without dragging) anywhere on the big map = instant teleport there, on foot or with your car
-  function teleport(wx,wz){if(!(wx>=-2700&&wx<=5600&&wz>=-9800&&wz<=1300))return;
-    try{const I=window.__INT;if(I&&I.on)I.exit()}catch(e){}
-    try{if(player.veh&&window.__veh&&__veh.exit)__veh.exit(player.veh,true)}catch(e){}
-    // v136: land on a free spot: not inside a building, wall or tree trunk; with a car on the nearest asphalt (spiral search up to 90 m)
-    {const car=!!player.car,R=car?2.4:.6,TR=window.__TRS||[],PV=window.__PAVE;
-      const near=TR.filter(t=>Math.abs(t.x-wx)<100&&Math.abs(t.z-wz)<100);
-      const free=(x,z)=>{if(car&&PV&&(x>150&&x<3650&&z>-8750&&z<-2350)&&!(PV(x,z)&1))return false;const y=groundY(x,z);if(!(y>-1))return false;pushOut(x,z,R,y+.2);if(PO.hit)return false;for(const t of near){const dx=t.x-x,dz=t.z-z;if(dx*dx+dz*dz<(R+1.2)**2)return false}return true};
-      let ok=free(wx,wz);if(!ok)for(let r=1.5;r<=90&&!ok;r+=1.5){const n=Math.max(8,Math.round(r*4));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=wx+Math.cos(a)*r,z=wz+Math.sin(a)*r;if(free(x,z)){wx=x;wz=z;ok=true;break}}}}
-    const y=groundY(wx,wz),c=player.car;
-    if(c){c.x=wx;c.z=wz;c.y=y+.4;c.vx=c.vz=c.vy=0;c.vf=0;c.air=0;c.onG=true}
-    else{const h=player.hum;h.x=wx;h.z=wz;h.y=y+.05;h.vx=h.vz=h.vy=0;h.onG=true;h.down=0;h.hide=false;if('swim'in h)h.swim=false}
-    syncFocus();try{closeMap()}catch(e){}try{sfx('pick')}catch(e){}try{toast('📍 שוגרתם','',1.6)}catch(e){}}
-  window.__wcTP=teleport;
+  const teleport=(x,z)=>TP.go(x,z);// v164: src/teleport.js
   function bind(){const c=$('bigmap');c.style.touchAction='none';c.style.cursor='grab';const pts=new Map();let pinch=0,tap=null;
     const loc=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*900/r.height]};
     c.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);zoomAt(Math.exp(-e.deltaY*.0015),p[0],p[1])},{passive:false});

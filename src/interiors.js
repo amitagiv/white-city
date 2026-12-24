@@ -281,12 +281,24 @@ function clear(){if(!cur)return;if(cur.K.free)cur.K.free();scene.remove(cur.G);c
   for(const l of LT)l.intensity=0;HEMI.intensity=0;cur=null;INTON=false}
 function enter(D,V){if(player.car||player.veh)return;fade(()=>{V=V||{};if(D.k==='eshop'&&!V.hall)V._sv=streetPic(D,V);clear();cur=build(D,V);cur.V=V||{};INTON=true;const h=player.hum,s=cur.K.spawn;h.x=IX+s[0];h.z=IZ+s[1];h.y=IY;h.vx=h.vz=h.vy=0;h.onG=true;h.h=s[2]||0;h.sit=null;camYaw=h.h;camPitch=-.12;camDist=2.4;syncFocus();sfx('door');toast('',cur.K.name,2)})}
 function exit(){if(!cur)return;const D=cur.D;fade(()=>{clear();const h=player.hum;h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);h.vx=h.vz=h.vy=0;h.onG=true;h.h=Math.atan2(D.nx,D.nz);camYaw=h.h;camPitch=-.12;syncFocus();sfx('door')})}
+// v163: doors work by walking through them, in and out, no key. A door goes when you keep walking into it for a moment; lifts and people still take E.
+let wT=0,wL=0,wN=0,wA=[];
+function walk(dt){const h=player.hum;if((wL-=dt)>0)return;if(player.car||player.veh||player.seq||game.mode!=='play'||h.down>0||h.sit||h._rs||h.hide||h.fm){wT=0;return}
+  const[ax,ay]=axis();if(!ax&&!ay){wT=0;return}const f=fwd(camYaw);let mx=f[0]*ay-f[1]*ax,mz=f[1]*ay+f[0]*ax;const l=hyp(mx,mz)||1;mx/=l;mz/=l;
+  // door in the plane at x,z; nx,nz = the way through it
+  const thr=(x,z,nx,nz,r,w)=>{const dx=x-h.x,dz=z-h.z,a=dx*nx+dz*nz;return a>-.4&&a<r&&Math.abs(dx*nz-dz*nx)<w&&mx*nx+mz*nz>.7};
+  const to=(x,z,r)=>{const dx=x-h.x,dz=z-h.z,d=hyp(dx,dz);return d<r&&(mx*dx+mz*dz)>.7*d};let go=null;
+  if(cur){const K=cur.K,e=K.exit;if(thr(IX+e[0],IZ+e[1]+.1,0,-1,.75,.75))go=K.back||exit;
+    else for(const a of K.acts||[]){if(a.w?thr(IX+a.w[0],IZ+a.w[1],a.w[2],a.w[3],.75,a.w[4]||.65):a.go&&to(IX+a.x,IZ+a.z,.9)){go=a.f;break}}
+    if(!go)for(const q of K.links||[])if(to(IX+q.x,IZ+q.z,1.3)){const D=LIVE.find(c=>c.k==='cabin'&&c.gate===q.g);if(D){go=()=>enter(D);break}}}
+  else{if((wN-=dt)<0){wN=.3;wA=LIVE.filter(D=>!D.inp&&Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz)<7)}for(const D of wA)if(!D.inp&&Math.abs(h.y-D.y)<1.5&&thr(D.fx,D.fz,-D.nx,-D.nz,.8,.7)){go=()=>enter(D);break}}
+  if(!go){wT=0;return}if((wT+=dt)>.09){wT=0;wL=1.3;(window.__wcDoor||(q=>q()))(go)}}
 function prompt(){if(player.car||player.veh)return null;const h=player.hum;if(!cur){const q=INP.prompt();if(q)return q}
-  if(cur){const e=cur.K.exit;{const ed=hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6));let ba=null,bd=9;for(const a of cur.K.acts||[]){const ax=a.n?a.n.x:IX+a.x,az=a.n?a.n.z:IZ+a.z,d=hyp(h.x-ax,h.z-az);if(d<(a.r||1.4)&&d<bd&&(d<ed||ed>1.6)){bd=d;ba=a}}if(ba)return{k:'E',t:ba.t,f:ba.f}}if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return cur.K.back?{k:'E',t:cur.K.backT,f:cur.K.back}:{k:'E',t:cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה',f:exit};
-    for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{k:'E',t:'עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
+  if(cur){const e=cur.K.exit;{const ed=hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6));let ba=null,bd=9;for(const a of cur.K.acts||[]){const ax=a.n?a.n.x:IX+a.x,az=a.n?a.n.z:IZ+a.z,d=hyp(h.x-ax,h.z-az);if(d<(a.r||1.4)&&d<bd&&(d<ed||ed>1.6)){bd=d;ba=a}}if(ba)return ba.w||ba.go?{w:1,t:'🚪 '+ba.t,f:ba.f}:{k:'E',t:ba.t,f:ba.f}}if(hyp(h.x-(IX+e[0]),h.z-(IZ+e[1]+.6))<1.6)return cur.K.back?{w:1,t:'🚪 '+cur.K.backT,f:cur.K.back}:{w:1,t:'🚪 '+(cur.D.k==='cabin'?'חזרה לשרוול':'יציאה החוצה'),f:exit};
+    for(const l of cur.K.links||[]){if(hyp(h.x-(IX+l.x),h.z-(IZ+l.z))<2.2){const D=LIVE.find(q=>q.k==='cabin'&&q.gate===l.g);if(D)return{w:1,t:'🚪 עלייה למטוס · שער B'+l.g,f:()=>enter(D)}}}return null}
   let best=null,bd=1.7;for(const D of LIVE){if(D.inp)continue;const d=Math.abs(h.x-D.tx)+Math.abs(h.z-D.tz);if(d<bd&&Math.abs(h.y-D.y)<1.5){bd=d;best=D}}
-  return best?{k:'E',t:'כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
-function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}try{SHOPG.update(dt)}catch(e){console.error('SHOPG',e)}if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
+  return best?{w:1,t:'🚪 כניסה: '+(best.name||NAMES[best.k]),f:()=>enter(best)}:null}
+function update(dt){try{INP.update(dt)}catch(e){console.error('INP',e)}try{SHOPG.update(dt)}catch(e){console.error('SHOPG',e)}walk(dt);if(!cur)return;for(const f of cur.K.anim)f(dt);const h=player.hum;if(h.x<2900||h.y<IY-6){if(h.y<IY-6&&h.x>2900){const D=cur.D;clear();h.x=D.tx;h.z=D.tz;h.y=D.up?D.y:groundY(D.tx,D.tz);syncFocus()}else clear()}}
 return{init,prompt,update,enter,exit,get on(){return!!cur},get name(){return cur?cur.K.name:''},get cur(){return cur},LIVE:()=>LIVE};
 })();
 window.__INT=INT;

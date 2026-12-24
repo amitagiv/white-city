@@ -42,11 +42,11 @@ if(window.__SWGL)setTimeout(()=>{const d=document.createElement('div');d.id='wcs
 function tick(t){
   requestAnimationFrame(tick);
   // v154: at most 60-100 pictures a second (144/240 Hz screens drew 2-3 times as many for nothing), 10 while another window is in front, so the computer stays free
-  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:9.5))return;if(bg||tick.bg){slow=0;tick.ft=tick.fn=tick.fs=0;if(PCQ)PCQ.t=PCQ.n=PCQ.s=0}tick.nb=bg||tick.bg;tick.bg=bg}
+  if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;if(bg||tick.bg){slow=0;tick.ft=tick.fn=tick.fs=0;if(PCQ)PCQ.t=PCQ.n=PCQ.s=0}tick.nb=bg||tick.bg;tick.bg=bg}
   const real=(t-last)/1000;last=t;if(real<=0)return;const dt=Math.min(.06,real);if((tick.vc=(tick.vc||0)+1)%20===0){const[vw,vh]=vpSize();if(vw!==VPW||vh!==VPH)resize()}
-  if((real<.5||!isTouch()&&real<3)&&!window.__NOGOV&&!tick.nb){if(real>.03)slow+=isTouch()?real:Math.min(real,.12)/* one long hitch (a model arriving) says nothing about the graphics card, fourteen slow frames do */;else slow=Math.max(0,slow-real*.5);if(slow>(isTouch()?1.4:1.6)){slow=0;tick.cap=Math.max(.6,pr-.2);tick.ft=tick.fn=tick.fs=0;if(AO&&AO.on){AO.on=false}else if(sun.shadow.mapSize.x>1536){sun.shadow.mapSize.set(1536,1536);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else if(pr>1){pr=Math.max(1,pr*.8);resize()}else if(POST&&POST.on&&(isTouch()||window.__MAC)){POST.on=false;if(window.__wcNoPost)window.__wcNoPost()}else if(pr>(window.__WCQ==='max'?1.2:isTouch()?.6:.75)){pr=Math.max(window.__WCQ==='max'?1.2:isTouch()?.6:.75,pr*.8);resize()}else if(sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}PEDS=34;TRAFFIC=18}else if(renderer.shadowMap.enabled&&sun.castShadow){sun.castShadow=false}pcSave()}}
-  if(PCQ&&!window.__MAC&&!tick.nb&&real<.5&&game.mode==='play'&&pr<PCQ.pr-.01){/* v154: a PC climbs back too, slowly, once it has time to spare */const q=PCQ;q.t+=real;q.n++;if(real>.022)q.s++;if(q.t>12){if(q.t/q.n<.0178&&q.s/q.n<.03&&pr<(tick.cap||9)-.01){pr=Math.min(q.pr,tick.cap||9,pr+.1);resize();pcSave()}q.t=q.n=q.s=0}}
-  if((isTouch()||window.__MAC)&&real<.5&&game.mode==='play'){tick.ft=(tick.ft||0)+real;tick.fn=(tick.fn||0)+1;if(real>.028)tick.fs=(tick.fs||0)+1;
+  if((real<.5||!isTouch()&&real<3)&&!window.__NOGOV&&!Q_.man&&!tick.nb){if(real>.03)slow+=isTouch()?real:Math.min(real,.12)/* one long hitch (a model arriving) says nothing about the graphics card, fourteen slow frames do */;else slow=Math.max(0,slow-real*.5);if(slow>(isTouch()?1.4:1.6)){slow=0;tick.cap=Math.max(.6,pr-.2);tick.ft=tick.fn=tick.fs=0;if(AO&&AO.on){AO.on=false}else if(sun.shadow.mapSize.x>1536){sun.shadow.mapSize.set(1536,1536);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else if(pr>1){pr=Math.max(1,pr*.8);resize()}else if(POST&&POST.on&&(isTouch()||window.__MAC)){POST.on=false;if(window.__wcNoPost)window.__wcNoPost()}else if(pr>(window.__WCQ==='max'?1.2:isTouch()?.6:.75)){pr=Math.max(window.__WCQ==='max'?1.2:isTouch()?.6:.75,pr*.8);resize()}else if(sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}PEDS=34;TRAFFIC=18}else if(renderer.shadowMap.enabled&&sun.castShadow){sun.castShadow=false}pcSave()}}
+  if(PCQ&&!Q_.man&&!window.__MAC&&!tick.nb&&real<.5&&game.mode==='play'&&pr<PCQ.pr-.01){/* v154: a PC climbs back too, slowly, once it has time to spare */const q=PCQ;q.t+=real;q.n++;if(real>.022)q.s++;if(q.t>12){if(q.t/q.n<.0178&&q.s/q.n<.03&&pr<(tick.cap||9)-.01){pr=Math.min(q.pr,tick.cap||9,pr+.1);resize();pcSave()}q.t=q.n=q.s=0}}
+  if((isTouch()||window.__MAC)&&!Q_.man&&real<.5&&game.mode==='play'){tick.ft=(tick.ft||0)+real;tick.fn=(tick.fn||0)+1;if(real>.028)tick.fs=(tick.fs||0)+1;
     if(tick.ft>5){const mx=Math.min(tick.cap||9,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2));if(tick.ft/tick.fn<.0185&&tick.fs/tick.fn<.02&&pr<mx-.01){pr=Math.min(mx,Math.round((pr+.2)*100)/100);resize()}tick.ft=tick.fn=tick.fs=0}}
   frame(dt);
 }
@@ -64,6 +64,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/rain.js*/
 /*@include src/season.js*/
 /*@include src/admin.js*/
+/*@include src/perfmenu.js*/
 /*@include src/cats.js*//*@include src/tex118.js*/
 
 try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;

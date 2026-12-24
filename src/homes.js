@@ -226,17 +226,17 @@ function lobby(K,D){const R=rng(aptSeed(D,0,77)),floors=Math.max(2,D.floors|0);
   lamp(K,0,3.18,2.5);lamp(K,0,3.18,5.5);mezuzah(K,.72,.1,0);
   const doors=[[-4.2,5.6,1,0],[1.0,7.5,0,-1]];K.acts=K.acts||[];
   doors.forEach(([x,z,nx,nz],a)=>{const F=family(D,0,a),num=aptNum(D,0,a);doorOnWall(K,x+nx*.0,z+nz*.0,nx,nz,famTitle(F)+'\n'+num,F.type==='kids'||F.type==='religious'?'kids':pk(R,['shoes','plant','']),R);
-    K.acts.push({x:x+nx*.8,z:z+nz*.8,r:1.2,t:'דפיקה בדלת · '+famTitle(F)+' · דירה '+num,f:()=>INT.enter(D,{f:0,a})})});
-  K.acts.push({x:-1.6,z:6.5,r:1.2,t:'מעלית ↑ לקומה 1',f:()=>INT.enter(D,{f:1,a:-1,by:'lift'})},{x:2.0,z:4.6,r:1.1,t:'מדרגות ↑ לקומה 1',f:()=>INT.enter(D,{f:1,a:-1,by:'stairs'})});
+    K.acts.push({x:x+nx*.8,z:z+nz*.8,w:[x,z,-nx,-nz],r:1.2,t:'כניסה · '+famTitle(F)+' · דירה '+num,f:()=>INT.enter(D,{f:0,a})})});
+  K.acts.push({x:-1.6,z:6.5,r:1.2,t:'מעלית ↑ לקומה 1',f:()=>INT.enter(D,{f:1,a:-1,by:'lift'})},{x:2.0,z:4.6,r:1.1,go:1,t:'מדרגות ↑ לקומה 1',f:()=>INT.enter(D,{f:1,a:-1,by:'stairs'})});
   K.env=.35;K.doorsAt=doors;K.lights=[[0,2.8,2.5],[0,2.8,5.6]];K.exit=[0,0];K.spawn=[0,1.5,0];K.name='בניין מגורים · '+floors+' קומות · '+(2+Array.from({length:floors-1},(_,i)=>aptsOn(D,i+1)).reduce((s,v)=>s+v,0))+' דירות'}
 function landing(K,D,f){const R=rng(aptSeed(D,f,55)),floors=Math.max(2,D.floors|0),n=aptsOn(D,f);
   shell(K,-5,5,0,5.2,2.9,{floor:pk(R,[TX2.terrazzo,TX.terr]),rep:1.6,wc:pk(R,['#eae5da','#e6e8e6','#efe8dc','#e9e4e9'])});K.noDoor=true;
   lift(K,0,0,f);stairs(K,3.35,4.9,1.0,4.95);
   const pos=[[-2.6,5.2,0,-1],[1.2,5.2,0,-1],[-5,2.6,1,0],[-3.2,0,0,1]].slice(0,n);K.acts=[];
   pos.forEach(([x,z,nx,nz],a)=>{const F=family(D,f,a),num=aptNum(D,f,a);doorOnWall(K,x,z,nx,nz,famTitle(F)+'\n'+num,F.type==='kids'||F.type==='religious'?'kids':pk(R,['shoes','plant','']),R);
-    K.acts.push({x:x+nx*.8,z:z+nz*.8,r:1.2,t:'דפיקה בדלת · '+famTitle(F)+' · דירה '+num,f:()=>INT.enter(D,{f,a})})});
+    K.acts.push({x:x+nx*.8,z:z+nz*.8,w:[x,z,-nx,-nz],r:1.2,t:'כניסה · '+famTitle(F)+' · דירה '+num,f:()=>INT.enter(D,{f,a})})});
   K.acts.push({x:0,z:.9,r:1.0,t:f+1<floors?'מעלית ↑ לקומה '+(f+1):'מעלית ↓ לקומת הכניסה',f:()=>INT.enter(D,f+1<floors?{f:f+1,a:-1,by:'lift'}:{by:'lift'})});
-  K.acts.push({x:2.9,z:1.2,r:1.0,t:f-1>0?'מדרגות ↓ לקומה '+(f-1):'מדרגות ↓ לקומת הכניסה',f:()=>INT.enter(D,f-1>0?{f:f-1,a:-1,by:'stairs'}:{by:'stairs'})});
+  K.acts.push({x:2.9,z:1.2,r:1.0,go:1,t:f-1>0?'מדרגות ↓ לקומה '+(f-1):'מדרגות ↓ לקומת הכניסה',f:()=>INT.enter(D,f-1>0?{f:f-1,a:-1,by:'stairs'}:{by:'stairs'})});
   plant(K,4.4,.5,.7);lamp(K,-2,2.88,2.6);lamp(K,2,2.88,2.6);B(K,.3,.12,.06,-4.9+.1,2.2,1.2,'#e9e4d8');
   K.env=.35;K.doorsAt=pos;K.lights=[[-2,2.5,2.6],[2,2.5,2.6]];K.exit=[999,999];K.spawn=[0,1.2,0];K.name='קומה '+f+' · '+n+' דירות'}
 // ================================================================== entry point (called from INT.build)

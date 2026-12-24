@@ -57,7 +57,7 @@ function pick(){const c=camera.position,R=LO?6.5:15;camera.getWorldDirection(dir
 // made at the start: a glass shader must not change its texture format while the game runs
 function mkRT(){const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:POST?THREE.HalfFloatType:THREE.UnsignedByteType,stencilBuffer:false};rt=new THREE.WebGLRenderTarget(LO?384:960,LO?216:540,o);if(SRGB)rt.texture.encoding=renderer.outputEncoding;U.gM.value=rt.texture;vc=new THREE.PerspectiveCamera()}
 if(!OFF)mkRT();
-function mirror(){if(OFF||game.mode!=='play'||!pool.length){U.gPk.value=0;return}
+function mirror(){if(OFF||!Q_.refl||game.mode!=='play'||!pool.length){U.gPk.value=0;return}
   if(LO&&(++frame&1)&&cur)return;const p=cur=pick();if(!p){U.gPk.value=0;return}
   const c=camera.position,L=[],R2=LO?36:200,on=(x,z)=>(x-p.x)*p.nx+(z-p.z)*p.nz;let n=0;const me=player.hum;
   let head=null;for(const o of pool){const m=o.m;if(!m.visible)continue;const x=m.position.x,z=m.position.z,mine=o._h===me;if(on(x,z)<.08||(x-p.x)**2+(z-p.z)**2>R2*1.6&&!mine)continue;if(LO&&!mine&&n>=2)continue;if(mine&&o.b[3].scale.x<.5){head=o;o.b[3].scale.setScalar(1)}L.push(m);n++}

@@ -44,47 +44,20 @@ function windShader(m,mode,amt,leaf){
 windy=function(m,amt){return windShader(m,1,amt,true)};
 
 /* ---------- textures ---------- */
-const barkC=dtex(NTX.bark,true,true),barkN=dtex(NTX.barkn,false,true),LEAFT={oak:dtex(NTX.oak,true),ash:dtex(NTX.ash,true)};
+const barkC=dtex(NTX.bark,true,true),barkN=dtex(NTX.barkn,false,true),LEAFT={},LEAFN={};for(const k of['fic','olv','jac','cit','euc','pin'])if(k!=='euc'&&k!=='pin'||!(window.__LITE||window.__MOB||window.__ULTRA)){LEAFT[k]=dtex(NTX[k],true);if(!(window.__LITE||window.__MOB||window.__ULTRA))LEAFN[k]=dtex(NTX[k+'n'])};
 function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;return t}
 const oneLeaf=ctex(64,64,g=>{g.clearRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,3);g.bezierCurveTo(54,14,56,40,32,60);g.bezierCurveTo(8,40,10,14,32,3);g.fill();g.strokeStyle='rgba(120,110,90,.55)';g.lineWidth=2;g.beginPath();g.moveTo(32,6);g.lineTo(32,60);g.stroke();g.lineWidth=1;for(let k=0;k<5;k++){const y=16+k*8;g.beginPath();g.moveTo(32,y+4);g.lineTo(20+k,y-3);g.moveTo(32,y+4);g.lineTo(44-k,y-3);g.stroke()}});
 
 /* ---------- trees (ez-tree, MIT — procedural, 3 LODs, instanced) ---------- */
 // v152: the trees of the Sharon: [preset, seed, leaf, width, {k crown start, h height, w leaf size, n leaf count, t leaf tint, b bark tint}]
 //  0 ficus / carob, 1 olive, 2 jacaranda / poinciana, 3 citrus and garden fruit; PC also 4 eucalyptus, 5 stone pine
-const VAR=[['Oak Medium',35729,'oak',2.9,{k:.38,h:1,w:1.22,n:1.9,t:[.80,.90,.74]}],['Oak Medium',1207,'oak',2.8,{k:.30,h:.86,w:1.0,n:1.7,t:[1.22,1.22,1.34]}],
- ['Ash Medium',36330,'ash',2.8,{k:.42,h:1.02,w:1.12,n:1.7,t:[.98,1.04,.84]}],['Ash Small',26867,'oak',2.5,{k:.24,h:.86,w:1.12,n:2.0,t:[.84,1.04,.62]}],
- ['Ash Medium',7741,'ash',2.5,{k:.46,h:1.42,w:1.18,n:1.35,t:[1.06,1.08,1.08]}],['Oak Medium',52011,'ash',3.0,{k:.62,h:1.18,w:.92,n:2.0,t:[.74,.92,.80]}]].slice(0,window.__LITE||window.__MOB||window.__ULTRA?4:6);
+// v163: every kind has its own sprig picture made of scanned leaves (tools/tex/sprigs.py)
+const VAR=[['Oak Medium',35729,'fic',2.9,{k:.38,h:1,w:1.05,n:2.5,t:[.80,.90,.74]}],['Oak Medium',1207,'olv',2.8,{k:.30,h:.86,w:.95,n:2.3,t:[1.22,1.22,1.34],g:1}],
+ ['Ash Medium',36330,'jac',2.8,{k:.42,h:1.02,w:1.0,n:1.9,t:[.98,1.04,.84]}],['Ash Small',26867,'cit',2.5,{k:.24,h:.86,w:.98,n:2.6,t:[.84,1.04,.62]}],
+ ['Ash Medium',7741,'euc',2.5,{k:.46,h:1.42,w:1.15,n:1.7,t:[1.06,1.08,1.08],dr:.9}],['Oak Medium',52011,'pin',3.0,{k:.62,h:1.18,w:.9,n:2.6,t:[.74,.92,.80]}]].slice(0,window.__LITE||window.__MOB||window.__ULTRA?4:6);
 const SPT=VAR.map(V=>new THREE.Vector3(...V[4].t));
-const LODD=[{},{sectionStride:3,segmentFactor:.75,leafStride:2,leafScale:1.3},{sectionStride:6,segmentFactor:.4,leafStride:3,leafScale:1.6,billboard:'single'}];
-function prepLeaves(g,ctr,rad){
-  const p=g.attributes.position,n=g.attributes.normal,cnt=p.count,col=new Float32Array(cnt*3);
-  const v=new THREE.Vector3(),o=new THREE.Vector3();let h=1;
-  for(let k=0;k<cnt;k++){
-    if(k%4===0)h=.82+.3*rr();
-    v.set((p.getX(k)-ctr.x)/rad.x,(p.getY(k)-ctr.y)/rad.y,(p.getZ(k)-ctr.z)/rad.z);const L=v.length();
-    o.copy(v).normalize();o.y+=.25;o.normalize();
-    const nx=n.getX(k)*.25+o.x*.75,ny=n.getY(k)*.25+o.y*.75,nz=n.getZ(k)*.25+o.z*.75,nl=1/Math.hypot(nx,ny,nz);n.setXYZ(k,nx*nl,ny*nl,nz*nl);
-    const ao=(.6+.4*smooth(.15,1,L))*(.8+.2*clamp(v.y*.5+.5,0,1));
-    col[k*3]=ao*h*.96;col[k*3+1]=ao*h;col[k*3+2]=ao*h*.9;
-  }
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));
-}
-function buildVariant(V){
-  const t=new EZT.Tree();t.loadFromJson(EZT.loadPreset(V[0]));t.options.seed=V[1];
-  // v82: fuller crowns like the real street trees (ficus, oak, ash): ~1.8x the leaf clusters, a bit smaller each
-  if(window.__MT0!=='1'){t.options.leaves.count=Math.round(t.options.leaves.count*V[4].n);t.options.leaves.size*=V[4].w;t.generate()}
-  const geos=LODD.map(d=>t.createGeometry(d));
-  const hb=new THREE.Box3().setFromBufferAttribute(geos[0].branches.attributes.position).union(new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position));
-  const H=hb.max.y-hb.min.y,W=Math.max(hb.max.x-hb.min.x,hb.max.z-hb.min.z)/2;
-  // v151: town trees are pruned to a clear trunk: the crown starts at 42 % of the height, not at a quarter
-  {const lp=geos[0].leaves.attributes.position,ys=[];for(let i=0;i<lp.count;i+=7)ys.push(lp.getY(i)-hb.min.y);ys.sort((a,b)=>a-b);const y0=ys[ys.length*.03|0],KS=V[4].k,k0=KS*H/y0;
-    if(Math.abs(k0-1)>.02&&y0>0)for(const G of geos)for(const g of[G.branches,G.leaves]){const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)-hb.min.y;p.setY(i,hb.min.y+(y<y0?(g===G.leaves?KS*H-(y0-y)*.3:y*k0):KS*H+(y-y0)*(1-KS)*H/(H-y0)))}p.needsUpdate=true}}
-  const s=Math.min(7.2/H,V[3]/W);
-  const lb=new THREE.Box3().setFromBufferAttribute(geos[0].leaves.attributes.position);
-  const ctr=lb.getCenter(new THREE.Vector3()).sub(new THREE.Vector3(0,hb.min.y,0)).multiplyScalar(s),rad=lb.getSize(new THREE.Vector3()).multiplyScalar(s*.5);
-  return geos.map(G=>{for(const g of[G.branches,G.leaves]){g.translate(0,-hb.min.y,0);g.scale(s,s,s);if(!g.attributes.normal)g.computeVertexNormals()}
-    prepLeaves(G.leaves,ctr,rad);G.branches.computeBoundingSphere();G.leaves.computeBoundingSphere();return G});
-}
+/*@include src/treegrow.js*/
+const buildVariant=grow;
 const barkMat=windShader(new THREE.MeshStandardMaterial({map:barkC,normalMap:barkN,normalScale:new THREE.Vector2(1.2,1.2),color:C('#a89c8f'),roughness:.93,envMapIntensity:.25}),0,0,false);
 barkC.repeat.set(1,1/8);barkN.repeat.set(1,1/8);
 const VCOL=['#a9ac90','#bdb994','#a8ab8e','#a3a894','#aeb097','#a5a890'];   // v145: tints of the photographed leaves (was a calibration that made them blue)
@@ -93,7 +66,7 @@ const LEAFTR=`#if NUM_DIR_LIGHTS > 0
 {vec3 tl=directionalLights[0].direction;float bk=max(dot(-geometry.normal,tl)*.6+.25,0.),vw=pow(max(dot(-geometry.viewDir,tl),0.),4.);reflectedLight.directDiffuse+=directionalLights[0].color*wcLS*(bk*.26+vw*.4)*diffuseColor.rgb*vec3(1.3,1.2,.45);}
 #endif
 `,LEAFA=`#include <map_fragment>
-{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb)*spT;
+{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;{vec3 eN=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.1,.34,abs(dot(eN,normalize(vViewPosition))));}/* v163: a sprig seen from its edge is a sharp line: let it go */diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb)*spT;
 #ifdef WCBL
 ${SEAS.FR}
 #endif
@@ -102,7 +75,8 @@ ${SEAS.FR}
   LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(.88,1.12,.7),.74)*1.08;}/* v146: measured on 11 street photos: real crowns are far less saturated (blue 55, the game had 7) */\n';
 function leafMatFor(type,depth,vi,bush){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
-    :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
+    :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:'#e2e6d0')});
+  if(!depth&&LEAFN[type]){m.normalMap=LEAFN[type];m.normalScale=new THREE.Vector2(.9,.9)}
   if(bush)windShader(m,2,.03,true);else windShader(m,0,0,true);
   if(!depth)m.defines=Object.assign(m.defines||{},{WCLEAF:1});// csm.js: a crown must not count itself as its own roof
   const BB=!depth&&!bush&&(vi===2||vi===3);if(BB){m.defines=Object.assign(m.defines||{},{WCBL:''})}
@@ -112,7 +86,7 @@ const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
 const barkDepth=windShader(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),0,0,false);
 function initTrees(list){
-  const mats={oak:[leafMatFor('oak'),leafMatFor('oak',1)],ash:[leafMatFor('ash'),leafMatFor('ash',1)]},vm=VAR.map((V,vi)=>leafMatFor(V[2],0,vi));
+  const mats={};for(const V of VAR)mats[V[2]]=mats[V[2]]||[null,leafMatFor(V[2],1)];const vm=VAR.map((V,vi)=>leafMatFor(V[2],0,vi));
   VAR.forEach((V,vi)=>{let G;try{G=buildVariant(V)}catch(e){console.error('tree',e);return}TV[vi]=G;
     const n=Math.max(1,list.filter(o=>o.v===vi).length);
     treeIM[vi]=G.map((g,li)=>{const b=new THREE.InstancedMesh(g.branches,barkMat,n),l=new THREE.InstancedMesh(g.leaves,vm[vi],n);
@@ -144,7 +118,7 @@ function treesFrame(){
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}TOFF.length=0;
   TIMP.begin();const TI=TIMP.on;
   nearTrees.length=0;
-  const FARD=window.__LITE?TI?520:300:TI?900:560,FAR2=FARD*FARD;
+  const FARD=(window.__LITE?TI?520:300:TI?900:560)*Q_.vd,FAR2=FARD*FARD;
   // v150: only the 96 m cells within reach are looked at (it was all 34,000 trees every frame)
   if(TCN!==TR_.length){TCN=TR_.length;TCL.clear();for(const t of TR_){t.d=1e3;const k=Math.floor(t.x/96)*100003+Math.floor(t.z/96);let a=TCL.get(k);if(!a)TCL.set(k,a=[]);a.push(t)}}
   const TC0=TCA;TCA=[];for(let i=Math.floor((cx-FARD)/96),i1=Math.floor((cx+FARD)/96);i<=i1;i++)for(let j=Math.floor((cz-FARD)/96),j1=Math.floor((cz+FARD)/96);j<=j1;j++){const a=TCL.get(i*100003+j);if(a)TCA.push(a)}
@@ -152,7 +126,7 @@ function treesFrame(){
   for(const a of TCA)for(const t of a){const tx=t.x-cx,tz=t.z-cz,d2=tx*tx+tz*tz;if(d2>FAR2){t.d=1e3;t.seed=0;continue}const d=Math.sqrt(d2);t.d=d;if(d<55){nearTrees.push(t);if(!t.seed){t.seed=1;for(let k=0;k<7;k++){const a=rr()*6.28,r=.4+Math.sqrt(rr())*2.6*t.s,x=t.x+Math.cos(a)*r,z=t.z+Math.sin(a)*r;spawnLeaf(x,groundY(x,z)+.5,z,{leaf:1});const f=LF[(LI+LN-1)%LN];f.y=groundY(x,z)+.012;f.g=true;f.rx=-PI/2+rb(-.15,.15);f.l=rb(40,90)}}}else if(d>95)t.seed=0;
     SP.center.set(t.x,4*t.s+(t.y||0),t.z);SP.radius=5.5*t.s;
     if(d>(window.__LITE?44:62)&&!window.__cam&&!FR.intersectsSphere(SP)){TIMP.cast(t);continue}
-    const d3=Math.hypot(d,cy-(t.y||0)),li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
+    const d3=Math.hypot(d,cy-(t.y||0))/Q_.tree,li=window.__LITE?(d3<22?0:d3<70?1:2):(d3<40?0:d3<115?1:2),G=treeIM[t.v];if(!G)continue;const L=G[li];
     if(li===2){TIMP.cast(t);if(TI){TIMP.add(t);continue}}
     if(li===0)TIMP.cast(t);
     if(!window.__cam){SP.radius=8*t.s+2.5;if(!FR.intersectsSphere(SP)){TOFF.push(L,t.m);continue}}
@@ -441,7 +415,7 @@ let treeHitT=0;function treeContacts(dt){treeHitT-=dt;if(treeHitT>0)return;treeH
 
 let inited=false;
 return{
-  SPT,CRNV,UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('ash',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
+  SPT,CRNV,UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('cit',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
   trees(list){try{const t0=performance.now();addTrees(list);console.log('nature trees ms',Math.round(performance.now()-t0))}catch(e){console.error('nature trees',e)}},
   props(g,m){try{initProps(g,m)}catch(e){console.error('nature props',e)}},
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},

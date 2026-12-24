@@ -1,7 +1,7 @@
 // v150: the check to run after every update. Plays four scenes as one device and prints, per scene: CPU time per frame (median, 95 %, worst), draw calls and
 // triangles per frame by render pass, bytes sent to the GPU per frame, the biggest objects, and the slowest game functions.
 // The GPU work itself is skipped while measuring (the test box has no GPU), so CPU times are real; GPU load = calls + triangles + pixel passes.
-// usage: D=ipad|phone|pc node tests/perfprobe.js [page] [seconds per scene=6]      env: BLOCK=regex of files not to load (a PC run needs BLOCK='models/[^c]|models/c[^a]|models/car_[^i]' on an 8 GB box)  EVAL=file.js (extra report)  SC=karaso,drive  TOP=14  PROF=1 (function list)  OUT=file.json
+// usage: D=ipad|phone|pc node tests/perfprobe.js [page] [seconds per scene=6]      env: LEVELS=auto,min,smooth,mid,top (levels of the Tab panel, each one in every scene)  BLOCK=regex of files not to load (a PC run needs BLOCK='models/[^c]|models/c[^a]|models/car_[^i]' on an 8 GB box)  EVAL=file.js (extra report)  SC=karaso,drive  TOP=14  PROF=1 (function list)  OUT=file.json
 const {chromium,devices}=require('playwright');const fs=require('fs');
 (async()=>{const page=process.argv[2]||'index.html',secs=+(process.argv[3]||6),D=process.env.D||'ipad',TOP=+(process.env.TOP||14);
 const dev=D==='ipad'?devices['iPad Pro 11 landscape']:D==='phone'?devices['Pixel 7 landscape']:{viewport:{width:800,height:450}};
@@ -25,7 +25,7 @@ await p.evaluate(()=>{__go(9);const S=__PF,W=__wc,r=W.renderer,o=r.renderBufferD
       let e=S.by.get(k);if(!e)S.by.set(k,e={c:0,t:0,ps});S.cur=e;S.who=k+' '+(m.name||m.type)}const q=o.call(this,cam,sc,g,m,ob,gr);S.cur=null;return q}});
 await p.waitForTimeout(12000);
 const SC={karaso:{at:null,m:'walk'},drive:{st:'העצמאות',m:'drive'},mall:{at:[2822,-5706],m:'walk'},iris:{at:[1846,-5150],m:'walk'}},out={device:D,page,ready:+ready.toFixed(0),sc:{}};
-for(const n of(process.env.SC||'karaso,drive,mall,iris').split(',')){
+for(const lv of(process.env.LEVELS||'').split(','))for(const n0 of(process.env.SC||'karaso,drive,mall,iris').split(',')){const n=n0;if(lv){await p.evaluate(l=>__PERF.preset(l),lv);console.log('-- level '+lv)}
   await p.evaluate(([n,s])=>{const W=__wc,h=W.player.hum;W.inp.k={};W.game.hour=11;if(W.player.car)W.exitCar(true);let x,z,yaw=0;if(s.st){const R=__EYR.filter(r=>r.n===s.st).sort((a,b)=>b.P.length-a.P.length)[0],i=Math.max(0,(R.P.length>>1)-1),q=R.P[i],e=R.P[i+1];x=q[0];z=q[1];yaw=Math.atan2(e[0]-x,e[1]-z)}else if(s.at)[x,z]=s.at;else{const e=(window.__EYSPAWN&&__EYSPAWN())||[h.x,h.z];x=e.x??e[0];z=e.z??e[1]}
     h.x=x;h.z=z;h.y=W.groundY(x,z);h.vx=h.vz=h.vy=0;if(s.m==='drive'){const c=W.newCar('sedan',x,z,yaw,{keep:true});W.enterCar(c)}W.setCam(yaw,.15);window.__PFW=setInterval(()=>{W.inp.k.KeyW=true},100)},[n,SC[n]]);
   await p.waitForTimeout(7000);
@@ -33,7 +33,7 @@ for(const n of(process.env.SC||'karaso,drive,mall,iris').split(',')){
   await p.evaluate(()=>{const S=__PF;S.fr=[];S.by.clear();S.ps={};S.on=1});await p.waitForTimeout(secs*1000);
   const r=await p.evaluate(()=>{const S=__PF,h=__wc.player.hum;S.on=0;clearInterval(window.__PFW);return{lk:S.lk.splice(0),fr:S.fr,by:[...S.by],ps:S.ps,heap:performance.memory.usedJSHeapSize/1e6|0,geo:__wc.renderer.info.memory.geometries,tx:__wc.renderer.info.memory.textures,pr:__wc.renderer.getPixelRatio(),pos:[h.x|0,h.z|0],hum:__wc.humansList.length,cars:__wc.cars.length}});
   if(!r.fr.length){console.log("no frames in "+n);continue}const N=r.fr.length,ms=r.fr.map(f=>f[0]).sort((a,b)=>a-b),av=i=>r.fr.reduce((s,f)=>s+f[i],0)/N,q=k=>+ms[Math.min(N-1,Math.floor(N*k))].toFixed(1);
-  const o=out.sc[n]={frames:N,ms50:q(.5),ms95:q(.95),max:q(1),calls:av(1)|0,ktri:av(2)/1e3|0,upKB:av(3)/1024|0,tex:+av(4).toFixed(1),links:r.fr.reduce((s,f)=>s+f[5],0),heap:r.heap,pr:r.pr,pos:r.pos,humans:r.hum,cars:r.cars,pass:Object.fromEntries(Object.entries(r.ps).map(([k,v])=>[k,[v.c/N|0,(v.t/N/1e3|0)+'k']]))};
+  const o=out.sc[(lv?lv+' ':'')+n]={frames:N,ms50:q(.5),ms95:q(.95),max:q(1),calls:av(1)|0,ktri:av(2)/1e3|0,upKB:av(3)/1024|0,tex:+av(4).toFixed(1),links:r.fr.reduce((s,f)=>s+f[5],0),heap:r.heap,pr:r.pr,pos:r.pos,humans:r.hum,cars:r.cars,pass:Object.fromEntries(Object.entries(r.ps).map(([k,v])=>[k,[v.c/N|0,(v.t/N/1e3|0)+'k']]))};
   console.log('== '+n+' '+JSON.stringify(o));const L=(i)=>r.by.sort((a,b)=>b[1][i]-a[1][i]).slice(0,TOP).map(([k,v])=>'  '+String((v.c/N).toFixed(1)).padStart(7)+' calls '+String((v.t/N/1e3).toFixed(0)).padStart(6)+'k  '+k).join('\n');
   console.log(' most triangles\n'+L('t')+'\n most calls\n'+L('c'));
   if(r.lk.length)console.log(' shader waits [frame,ms,object]: '+r.lk.sort((a,b)=>b[1]-a[1]).slice(0,12).map(a=>a.join(' ')).join(' ; '));

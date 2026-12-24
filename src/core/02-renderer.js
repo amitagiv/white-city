@@ -47,10 +47,10 @@ function wcShrinkImg(im,M){const s=M/Math.max(im.width,im.height),c=document.cre
 if(window.__LITE){const L0=THREE.TextureLoader.prototype.load;THREE.TextureLoader.prototype.load=function(url,onLoad,onP,onE){return L0.call(this,url,t=>{const im=t.image;const hd=/\/hd\//.test(url),M=hd?1024:(window.__TEXMAX||512);if(im&&im.width&&Math.max(im.width,im.height)>M){t.image=wcShrinkImg(im,M);t.needsUpdate=true}if(hd&&t.image)t.image.__wcKeep=1;if(onLoad)onLoad(t)},onP,onE)}}
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.outputEncoding=THREE.sRGBEncoding;
-if(window.__LITE||window.__MOB){try{THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+{try{THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
   'vec3 CustomToneMapping( vec3 color ) { vec3 c=color*toneMappingExposure*.93; c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=c*1.12/(1.+.12*c*c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,c*vec3(1.02,1.,.97),smoothstep(.35,.95,l)); c=mix(c,c*vec3(.96,1.,1.05),1.-smoothstep(0.,.32,l)); c=c*1.07-.0315*smoothstep(vec3(0.),vec3(.16),c);/* v129: neutral, like the PC grade */ return clamp(c,0.,1.); }');
   window.__wcNoPost=function(){if(window.__wcNP)return;window.__wcNP=1;renderer.toneMapping=THREE.CustomToneMapping;renderer.toneMappingExposure=1.05;
-  const vg=document.createElement('div');vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};window.__NOGOV=/[?&]nogov\b/.test(location.search);// tests: the frame-rate governor stays out of it
+  const vg=document.createElement('div');vg.id='wcvig';vg.style.cssText='position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.22) 100%)';canvas.insertAdjacentElement('afterend',vg)};window.__NOGOV=/[?&]nogov\b/.test(location.search);// tests: the frame-rate governor stays out of it
 if(window.__LITE&&!/[?&]pp\b/.test(location.search))window.__wcNoPost()}catch(e){}}
 renderer.shadowMap.enabled=!window.__ULTRA;renderer.shadowMap.type=THREE.PCFShadowMap;// v112: PCF honours shadow.radius (PCFSoft ignores it in r128)
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(62,1,.25,1100);

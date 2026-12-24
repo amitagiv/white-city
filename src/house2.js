@@ -194,7 +194,7 @@ function hscene(K,R,D,V){const mine=isMine(D);const M=mine?HOME.M:gen(D,rngH(hsh
   // stairs: up / down between levels
   const st=lv.items.find(i=>i.id==='stairs');const up=lvls.includes(f+1),dn=lvls.includes(f-1);
   const lvlName=l=>l===0?'קומת הכניסה':l>0?'קומה '+l:(l===-1?'המרתף':'מרתף '+(-l));
-  if(st){if(up)K.acts.push({x:st.x,z:st.z-2.0,r:1.4,t:'עלייה ל'+lvlName(f+1),f:()=>INT.enter(D,{f:f+1,st:1})});if(dn)K.acts.push({x:st.x+(st.x>0?-1.3:1.3),z:st.z-1.6,r:1.2,t:'ירידה ל'+lvlName(f-1),f:()=>INT.enter(D,{f:f-1,st:1})})}
+  if(st){if(up)K.acts.push({x:st.x,z:st.z-2.0,r:1.4,go:1,t:'עלייה ל'+lvlName(f+1),f:()=>INT.enter(D,{f:f+1,st:1})});if(dn)K.acts.push({x:st.x+(st.x>0?-1.3:1.3),z:st.z-1.6,r:1.2,go:1,t:'ירידה ל'+lvlName(f-1),f:()=>INT.enter(D,{f:f-1,st:1})})}
   K.lights=[[-lv.W/4,2.5,lv.D/3],[lv.W/4,2.5,lv.D/3],[0,2.5,lv.D*.75]];K.li=.8;K.hemi=.34;K.env=.3;
   if(V.st&&st){const zc=f===0?st.z-2.6:Math.max(2.9,lv.D/2-1)+.65;K.spawn=[st.x+(st.x>0?-1.5:1.5),zc,st.x>0?-P2:P2]}else K.spawn=[0,1.5,0];
   if(f!==0){K.exit=[9999,9999]}else K.exit=[0,0];

@@ -9,14 +9,26 @@ const FARC=!LO_||/[?&]csmfar\b/.test(location.search);const EV1=LO_?4:3,EV2=60,E
 const HN=LO_?256:512;// one camera object per tile: three only re-sends camera uniforms when the camera object changes
 const cams=[0,1,2].map(k=>{const R=R0*Math.pow(RAT,k),c=new THREE.OrthographicCamera(-R,R,R,-R,1,FAR);return c});S.camera=cams[0];
 const top=new THREE.OrthographicCamera(-HR,HR,HR,-HR,0,HH);top.up.set(0,0,-1);
-const V4=THREE.Vector4,VP=[new V4(0,0,1,1),new V4(1,0,1,1),new V4(0,1,1,1),new V4(1,1,.5,.5)],EXT=new THREE.Vector2(2,2),sc_=new V4(),pm=new THREE.Matrix4(),tv=new THREE.Vector3();
+const V4=THREE.Vector4,VP=[new V4(0,0,1,1),new V4(1,0,1,1),new V4(0,1,1,1),new V4(1,1,.5,.5),new V4(1,1.5,.5,.5)],EXT=new THREE.Vector2(2,2),sc_=new V4(),pm=new THREE.Matrix4(),tv=new THREE.Vector3();
 S.getFrameExtents=()=>{fr++;list=[0];if(first||!S.map||fr%EV1===0||(C1&&Math.hypot(C[0]-C1[0],C[1]-C1[1])>8))list.push(1);
   if(fr%300===1)scan();
   if(FARC&&(first||!S.map||fr%EV2===0||(C2&&Math.hypot(C[0]-C2[0],C[1]-C2[1])>40)))list.push(2);
   if(first||!S.map||fr%EVH===30||(HC&&Math.hypot(HX-HC[0],HZ-HC[1])>25&&!hNew))list.push(3);
+  if(!S.map)RN.C=null;if(RN.only)list=[4];else if(rnDue())list.push(4);
   const T=S.mapSize.x;if(S.map){S.map.scissorTest=true;S.map.scissor.set(0,0,list[1]===1?2*T:T,T)}first=!S.map;return EXT};
 S.getViewportCount=()=>list.length;S.getViewport=i=>VP[list[i]];
 let HX=0,HZ=0,HY=0;
+// v163: tile 4 (the last free quarter) = the rain map: what stands over every spot within 20 m of the camera, 4-10 cm fine, redrawn as you move. Only while it
+// rains. It does not need the sun's shadows: when they are off (slow computers) it is drawn on its own. Cars and people are left out (they move; rain.js knows the cars as boxes).
+const RR=20,RN={on:false,only:false,C:null,t:0,u:new THREE.Vector4(),hid:[],lead:[0,0]},rcam=new THREE.OrthographicCamera(-RR,RR,RR,-RR,0,HH);rcam.up.set(0,0,-1);
+const rnDue=()=>{if(!RN.on)return false;const x=camera.position.x+RN.lead[0],z=camera.position.z+RN.lead[1],n=performance.now();return !RN.C||Math.hypot(x-RN.C[0],z-RN.C[1])>(RN.lead[2]?6:2.5)||n-RN.t>1500};
+const rnBack=()=>{for(const o of RN.hid)o.visible=true;RN.hid.length=0;if(RN.gl){delete RN.gl.enable;RN.gl=null;const s=renderer.state;s.disable(2884);s.enable(2884)}};
+// the shadow pass draws only the faces turned away from the light, which leaves out every roof that is a single sheet: in this tile both sides count
+const both=()=>{const g=renderer.getContext(),e=g.enable;renderer.state.enable(2884);g.disable(2884);g.enable=function(k){if(k!==2884)e.call(g,k)};RN.gl=g};
+{const sm=renderer.shadowMap,r0=sm.render;sm.render=function(a,b,c){r0.call(sm,a,b,c);
+  // asked for by rainMap(): three can only draw a depth map in the middle of a render call, so it is done here, in the next one of the scene
+  if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
+  if(RN.gl)rnBack()}}
 // instanced props are never frustum-culled by three: skip the ones outside the tile being drawn
 let SC=[];const im4=new THREE.Matrix4(),iv=new THREE.Vector3();
 function scan(){SC=SC.filter(q=>q.m.parent);const have=new Set(SC.map(q=>q.m));for(const m of scene.children){if(!m.isInstancedMesh||!m.castShadow||m.frustumCulled||have.has(m)||m.instanceMatrix.usage!==THREE.StaticDrawUsage||!m.count)continue;
@@ -25,8 +37,10 @@ function scan(){SC=SC.filter(q=>q.m.parent);const have=new Set(SC.map(q=>q.m));f
 S.updateMatrices=(light,vi)=>{const k=list[vi],T=S.mapSize.x;
   if(k>=2){const v=VP[k];sc_.set(v.x*T,v.y*T,v.z*T,v.w*T);const st=renderer.state;st.setScissorTest(true);st.scissor(sc_);if(S.map&&!first)renderer.clear()}
   for(const f of hooks)f(k);
-  const c=k===3?top:cams[k];S.camera=c;
-  if(k===3){top.position.set(HX,HY+HH-60,HZ);top.lookAt(HX,HY-60,HZ);top.updateMatrixWorld();top.updateProjectionMatrix();
+  const c=k===4?rcam:k===3?top:cams[k];S.camera=c;
+  if(k===4){both();const px=2*RR/(T*.5),x=Math.round((camera.position.x+RN.lead[0])/px)*px,z=Math.round((camera.position.z+RN.lead[1])/px)*px,y=camera.position.y-60;c.position.set(x,y+HH,z);c.lookAt(x,y,z);c.updateMatrixWorld();c.updateProjectionMatrix();RN.C=[x,z];RN.t=performance.now();RN.u.set(x,z,y,1);
+    const hd=o=>{if(o&&o.visible){o.visible=false;RN.hid.push(o)}};for(const q of cars)hd(q.g);for(const o of scene.children)if(o.isSkinnedMesh||o.userData&&o.userData.norain)hd(o)}
+  else if(k===3){top.position.set(HX,HY+HH-60,HZ);top.lookAt(HX,HY-60,HZ);top.updateMatrixWorld();top.updateProjectionMatrix();
     hNew=[HX,HZ,HY-60]}
   else{c.position.setFromMatrixPosition(light.matrixWorld);tv.setFromMatrixPosition(light.target.matrixWorld);c.lookAt(tv);c.updateMatrixWorld();
     if(k===0){S.matrix.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);S.matrix.multiply(c.projectionMatrix);S.matrix.multiply(c.matrixWorldInverse)}
@@ -98,7 +112,10 @@ irradiance*=wv;iblIrradiance*=wv;
 #endif
 `+CH.lights_fragment_end;
 for(const k of['standard','physical','phong','lambert','shadow','toon']){const l=THREE.ShaderLib[k];if(l)l.uniforms.wcSU={value:U}}}
-return{U,hooks,R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
+return window.__CSM={U,hooks,RN,RR,HH,
+  // the rain map on its own, for when the sun throws no shadows
+  rainMap(){const sm=renderer.shadowMap;if(RN.on&&!(sun.castShadow&&sm.enabled&&sm.autoUpdate)&&rnDue())RN.want=true},
+  R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   // called from updateSky with the shadow centre in light space
   set(u,w,d){C=[u,w,d]},
   frame(px,pz,on){HX=px;HZ=pz;HY=groundY(px,pz);blurSky();if(HC){U[4]=HC[0];U[5]=HC[1];U[6]=HC[2]}U[7]=HC&&on?1:0}}

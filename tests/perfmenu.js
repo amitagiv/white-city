@@ -1,0 +1,15 @@
+// v163: the Tab panel: opens with the real key, every level works live; prints triangles, calls and frame cost per level, saves pictures.
+// node tests/perfmenu.js [query] [w] [h]
+const {chromium}=require(process.env.PW||'playwright'),fs=require('fs');const Q=process.argv[2]||'lite&ey&noclouds',W=+process.argv[3]||960,H=+process.argv[4]||540;
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--js-flags=--max-old-space-size=6000']}),p=await b.newPage({viewport:{width:W,height:H}});const E=[];p.on('pageerror',e=>E.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|WebSocket|Failed to load/.test(m.text()))E.push(m.text().slice(0,400))});
+await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};const r=window.requestAnimationFrame;window.__hold=0;window.requestAnimationFrame=f=>window.__hold?(window.__q=f,0):r.call(window,f)});
+await p.route('**/*',r=>/models\/[^c]|models\/c[^a]|rb\/([MC]|F[01][3-9])/.test(r.request().url())?r.abort():r.continue());
+const t0=Date.now(),url=process.env.URL||'http://localhost:8081/index.html';await p.goto(url+'?'+Q+'&nogov#test',{waitUntil:'domcontentloaded',timeout:200000});await p.waitForFunction(()=>window.__go,null,{timeout:200000});await p.evaluate(()=>{localStorage.removeItem('wc-perf');__go(13);window.__hold=1});await p.waitForTimeout(1500);console.log('ready',Date.now()-t0);
+const st=()=>p.evaluate(()=>{const g=__wc.renderer.getContext(),x=new Uint8Array(4),i=__wc.renderer.info;let c=0,t=0;const R=__wc.renderer,r0=R.render;R.render=function(){const a=r0.apply(this,arguments);c+=i.render.calls;t+=i.render.triangles;return a};__wc.step(1/30);__wc.frame(1/30);const a=performance.now();c=t=0;__wc.frame(1/30);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,x);R.render=r0;return[c,Math.round(t/1000)+'k',Math.round(performance.now()-a)+'ms','pr '+R.getPixelRatio(),__PERF.mode]});
+const shot=n=>p.evaluate(()=>__wc.renderer.domElement&&0).then(()=>p.screenshot({path:'shots/'+n+'.png',timeout:60000}));
+const ST=()=>p.evaluate(()=>{const e=document.getElementById('wcperf'),a=document.activeElement;return[__wc.game.mode,e?getComputedStyle(e).display:'not built',a&&a.tagName+'#'+a.id]});
+// measured with the panel closed and the game running, like in play
+for(let k=0;k<2;k++)await st();for(const m of (process.env.ONLY||'auto,min,smooth,mid,top,auto').split(',')){await p.evaluate(m=>__PERF.preset(m),m);await st();console.log(m.padEnd(7),...(await st()))}
+console.log('before Tab',await ST());await p.keyboard.press('Tab');console.log('after Tab',await ST());
+await p.evaluate(()=>{const b=document.querySelectorAll('#wcperf .g button')[2];b&&b.click()});console.log('clicked smooth ->',await p.evaluate(()=>__PERF.mode));await shot('tab_panel').catch(e=>console.log('shot',e.message.slice(0,80)));
+await p.keyboard.press('Tab');console.log('after 2nd Tab',await ST(),await p.evaluate(()=>(localStorage.getItem('wc-perf')||'').slice(0,60)));console.log('errors',E.length,[...new Set(E)].slice(0,5));await b.close()})();

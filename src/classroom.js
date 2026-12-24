@@ -21,7 +21,7 @@ function CLASSR(K,R,D,V){K.acts=K.acts||[];const W=9.6,L=8.4,H=3.3,x0=-W/2,x1=W/
   standNPC(K,-.4,L-1.1,Math.PI);
   // student desks: 3 rows of 2-seat desks, 4 deep, chairs, bags; most seats taken
   const DC=['#d8c3a0','#d2bb94'],CC=['#2e6fb0','#c0392b','#2a9d8f','#e9a23b'];let seats=0;
-  for(let r=0;r<4;r++)for(const cx of[-3.1,0,3.1]){const z=L-3.1-r*1.45;SB(K,1.25,.72,.52,cx,.36,z,'#9a9ea2');B(K,1.3,.03,.56,cx,.74,z,DC[r%2]);
+  for(let r=0;r<4;r++)for(const cx of[-3.1,0,3.1]){if(r===3&&!cx)continue;/* the way in from the door */const z=L-3.1-r*1.45;SB(K,1.25,.72,.52,cx,.36,z,'#9a9ea2');B(K,1.3,.03,.56,cx,.74,z,DC[r%2]);
     for(const s of[-.32,.32]){const x=cx+s,cc=CC[(r+Math.round(cx)+(s>0?1:0))%4];B(K,.4,.04,.4,x,.45,z-.55,cc);B(K,.4,.38,.04,x,.68,z-.76,cc);for(const q of[-.17,.17])B(K,.03,.45,.03,x+q,.22,z-.55,'#555');
       if(R()<.82){seatNPC(K,x,z-.55,0);seats++}else B(K,.3,.38,.18,x+.25,.19,z-.42,CC[(r+2)%4]);
       if(R()<.6)B(K,.24,.02,.31,x,.765,z+.02,'#f4f1e8')}}

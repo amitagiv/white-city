@@ -2,6 +2,8 @@
 // v114: every InstancedMesh carries a white per-instance colour. three r128 does not rebuild a program when only "has instance colour" changes,
 // so the shared shadow-depth / AO override programs broke when coloured and plain instanced meshes were drawn in turn (null attribute errors).
 if(!THREE.InstancedMesh.__wc114){const IM0=THREE.InstancedMesh;THREE.InstancedMesh=class extends IM0{constructor(g,m,n){super(g,m,n);if(!this.instanceColor)this.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3)}};THREE.InstancedMesh.__wc114=1}
+// v163: what the player set in the Tab panel (perfmenu.js): vd view distance, det detail distance, tree, grass, refl, rain, fps (0 = no limit), man = the player chose, the governor keeps its hands off
+const Q_=window.__Q={vd:1,det:1,tree:1,grass:1,refl:1,rain:1,fps:0,man:0};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)], hyp=Math.hypot, PI=Math.PI;

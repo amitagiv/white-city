@@ -44,7 +44,7 @@
       const m=new THREE.InstancedMesh(g,mat(k,R),L.length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;if(!LITE)m.layers.set(1);m.name='ey_gnd3_'+k;m.visible=false;scene.add(m);return{m,L,R:k,buf:new Float32Array(L.length*16),y:new Float32Array(L.length),sig:-1}});const FG=new THREE.Frustum(),PG=new THREE.Matrix4(),SG=new THREE.Sphere();
     const M=new THREE.Matrix4(),RT=[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]];let lx=1e9,lz=1e9;window.__GND3=KS;if(window.__EYGRU)__EYGRU.uNB.value=RB;
     return()=>{const cx=camera.position.x,cz=camera.position.z;U.uT.value=performance.now()/1000;
-      if(!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
+      if(!Q_.grass||!inBox(cx,cz)||camera.position.y-meshY(cx,cz)>14||(typeof INTON!=='undefined'&&INTON)){for(const k of KS)k.m.visible=false;lx=1e9;return}
       const sx=Math.round(cx),sz=Math.round(cz);if(Math.abs(sx-lx)>=2||Math.abs(sz-lz)>=2){lx=sx;lz=sz;
       for(const k of KS){k.sig=-1;for(let i=0;i<k.L.length;i++){const x=sx+k.L[i][0],z=sz+k.L[i][1];if(mask(x,z)&3&&mask(x-.6,z-.6)&3&&mask(x+.6,z-.6)&3&&mask(x-.6,z+.6)&3&&mask(x+.6,z+.6)&3){k.y[i]=-1e9;continue}
           const a=meshY(x-.5,z),b=meshY(x+.5,z),c=meshY(x,z-.5),d=meshY(x,z+.5),q=RT[Math.floor(hs(x,z)*3.999)],gx=b-a,gz=d-c;k.y[i]=(a+b+c+d)/4;

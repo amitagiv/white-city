@@ -95,7 +95,7 @@ function MALL2(K,R,D,V){V=V||{};const SH0=(D.shops&&D.shops.length?D.shops:[{nam
     if(!sl.atr)B(K,.45,.012,UW,fx-s*.24,.009,zc,'#9c5038');
     MALLUNIT(K,R,sh,s,fx,bx,z0,zc,UW);
     const D2={k:'eshop',kind:'eshop',name:sh.name,sh,seed:Math.floor(R()*1e6)+i,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,x:D.x,z:D.z,ey:1};
-    acts.push({x:fx-s*.7,z:zc,r:1.8,t:'כניסה: '+sh.name+(sh.sub?' · '+sh.sub:''),f:()=>enter(D2,{mall:D,ui:i})});
+    acts.push({x:fx-s*.7,z:zc,w:[fx,zc,s,0,1],r:1.8,t:'כניסה: '+sh.name+(sh.sub?' · '+sh.sub:''),f:()=>enter(D2,{mall:D,ui:i})});
     if(V.at===i)sp=[fx-s*1.6,zc,ry]});
   // plain corridor walls where no unit stands
   slots.forEach((sl,i)=>{if(i<SH.length)return;const s=sl.s,fx=s*sl.f,top=sl.atr?G1:CH;wall(K,'z',fx,sl.z0,sl.z0+UW,top,[],'#ecdfb6');B(K,.45,.012,UW,fx-s*.24,.009,sl.z0+UW/2,'#9c5038')});
@@ -128,7 +128,7 @@ function MALL2(K,R,D,V){V=V||{};const SH0=(D.shops&&D.shops.length?D.shops:[{nam
       B(K,.05,.05,len,x+e,G1/2+1.0,(z0+z1)/2,'#6b6a66');K.L[K.L.length-1].m=TR(x+e,G1/2+1.0,(z0+z1)/2,ang,0,0);for(let j=0;j<nS;j+=3){const y=(j+1)*G1/nS,z=z0-j*run;B(K,.02,1.0,.02,x+e,y+.5,z,'#6b6a66')}}
     solid(K,x-.85,x+.85,z1,z0,G1);
     if(CIN){const D3={k:'eshop',kind:'eshop',name:CIN.name,sh:CIN,seed:Math.floor(R()*1e6)+77,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,x:D.x,z:D.z,ey:1};
-      acts.push({x,z:z0+.8,r:1.8,t:'עלייה במדרגות לקומה 1: '+CIN.name,f:()=>enter(D3,{mall:D,ui:'c'})});if(V.at==='c')sp=[x,z0+1.6,Math.PI]}}
+      acts.push({x,z:z0+.8,r:1.8,go:1,t:'עלייה במדרגות לקומה 1: '+CIN.name,f:()=>enter(D3,{mall:D,ui:'c'})});if(V.at==='c')sp=[x,z0+1.6,Math.PI]}}
   // ---- lift (cream tile surround, steel doors, red floor display) and the fire exit, in the corridor wall by the entrance
   {const x=CWd-.02,z=.62;B(K,.06,3.1,1.6,x-.03,1.55,z,'#e6dcc4');B(K,.05,2.2,1.05,x-.07,1.1,z,'#c9ccce');B(K,.06,2.2,.02,x-.09,1.1,z,'#8d9194');B(K,.05,.22,.5,x-.07,2.55,z,'#202020');B(K,.05,.12,.12,x-.1,2.55,z,'#ff3b2f',0,K.G);
     acts.push({x:x-.8,z,r:1.4,t:CIN?'מעלית לקומה 1: '+CIN.name:'מעלית',f:()=>{if(CIN)enter({k:'eshop',kind:'eshop',name:CIN.name,sh:CIN,seed:991,tx:D.tx,tz:D.tz,nx:D.nx,nz:D.nz,y:D.y,x:D.x,z:D.z,ey:1},{mall:D,ui:'c'})}})}

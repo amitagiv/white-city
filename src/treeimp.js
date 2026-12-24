@@ -3,7 +3,7 @@
    let far trees throw shadows into the far tile of csm.js. Included in nature.js (NAT scope). */
 const TIMP=(()=>{const N=8,LO=!!(window.__LITE||window.__MOB),F=window.__ULTRA?48:LO?96:128,NR=Math.ceil(VAR.length/2),AT=F*N*2,AH=F*N*NR,INF=[];let IM=null,aV=null,done=false,tint=null;
 const oct=(i,j)=>{const ex=i/(N-1)*2-1,ey=j/(N-1)*2-1,x=(ex+ey)/2,z=(ex-ey)/2;return new THREE.Vector3(x,Math.max(1-Math.abs(x)-Math.abs(z),0),z).normalize()};
-const ready=()=>[barkC,LEAFT.oak,LEAFT.ash].every(t=>t.image&&(t.image.complete===undefined||t.image.complete)&&t.image.width);
+const ready=()=>[barkC,...VAR.map(V=>LEAFT[V[2]])].every(t=>t.image&&(t.image.complete===undefined||t.image.complete)&&t.image.width);
 const TLSL='vec3 rgt(vec3 d){return abs(d.y)>.995?vec3(1.,0.,0.):normalize(vec3(d.z,0.,-d.x));}\n';
 function bake(){
   const o={minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,stencilBuffer:false},A=new THREE.WebGLRenderTarget(AT,AH,o),B=new THREE.WebGLRenderTarget(AT,AH,o);
@@ -47,7 +47,7 @@ let SHT=null,SH1=null;function shInit(){if(SHT||!TV.length||window.__ULTRA)retur
   SHT=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),LO?4000:9000);SHT.count=0;SHT.frustumCulled=false;SHT.castShadow=true;SHT.visible=false;SHT.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(SHT);
   SH1=new THREE.InstancedMesh(g,SHT.material,LO?500:1500);SH1.count=0;SH1.frustumCulled=false;SH1.castShadow=true;SH1.visible=false;SH1.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(SH1);
   // tile 1 (224 m): the trees that are not drawn as real trees this frame; tiles 2 and 3: every tree
-  CSM.hooks.push(k=>{SH1.visible=k===1&&SH1.count>0;for(const g of treeIM)if(g){g[0].b.castShadow=g[0].l.castShadow=k===0;g[1].b.castShadow=g[1].l.castShadow=k<2}if(k<2){SHT.visible=false;return}const R=(k===2?CSM.R:112)+10,mx=SHT.instanceMatrix.count,fx=focus.x,fz=focus.z;let c=0;for(const t of TR_){const dx=t.x-fx,dz=t.z-fz;if(dx>R||dx<-R||dz>R||dz<-R)continue;if(c<mx)SHT.setMatrixAt(c++,cmOf(t))}SHT.count=c;wcUp(SHT);SHT.visible=true})}
+  CSM.hooks.push(k=>{SH1.visible=k===1&&SH1.count>0;for(const g of treeIM)if(g){g[0].b.castShadow=g[0].l.castShadow=k===0||k===4;g[1].b.castShadow=g[1].l.castShadow=k<2||k===4}if(k<2||k===4){SHT.visible=false;return}const R=(k===2?CSM.R:112)+10,mx=SHT.instanceMatrix.count,fx=focus.x,fz=focus.z;let c=0;for(const t of TR_){const dx=t.x-fx,dz=t.z-fz;if(dx>R||dx<-R||dz>R||dz<-R)continue;if(c<mx)SHT.setMatrixAt(c++,cmOf(t))}SHT.count=c;wcUp(SHT);SHT.visible=true})}
 const cmOf=t=>t.cm||(t.cm=new THREE.Matrix4().multiplyMatrices(t.m,CRNV[t.v]));
 return{get on(){return done},begin(){if(SHT){SHT.visible=SH1.visible=false;SH1.count=0}else shInit();if(!done&&TV.length&&!window.__NOIMP&&ready())try{bake()}catch(e){console.error('timp',e);window.__NOIMP=1}if(IM)IM.count=0},
   add(t){if(!IM||IM.count>=IM.instanceMatrix.count)return;const i=IM.count++;IM.setMatrixAt(i,t.m);aV.array[i]=t.v;if(IM.instanceColor){const h=Math.abs(Math.sin(t.x*12.9898+t.z*4.1)*43758.5453)%1;tint.setRGB(.84+.3*h,.88+.2*h,.8+.25*((h*7)%1));IM.setColorAt(i,tint)}},

@@ -112,3 +112,6 @@ home/*.glb: furniture and decoration models from Poly Haven (https://polyhaven.c
 
 ## Trucks (v152)
 truck_box, truck_tip, truck_bin, truck_flat (and the `_l` phone versions): own work, made by tools/models/iltrucks.py. The company names on them are made up.
+
+Tree sprigs and bark (v163, src/ext/tex/sp_*.webp, bark3_*.jpg): put together with tools/tex/sprigs.py from leaves and bark of the Poly Haven
+(https://polyhaven.com) models searsia_lucida, island_tree_01 and jacaranda_tree, CC0.

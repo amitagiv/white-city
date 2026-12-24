@@ -90,7 +90,7 @@ const BUSH3=(()=>{
   function fill(S,cx,cz){const{list,MAT,GRID,L,cap}=S,i0=Math.floor((cx-RN)/CS),i1=Math.floor((cx+RN)/CS),j0=Math.floor((cz-RN)/CS),j1=Math.floor((cz+RN)/CS),cand=[];
     for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=GRID.get(key(i,j));if(!c)continue;
       for(const k of c){const q=list[k],d=Math.hypot(q[0]-cx,q[2]-cz);if(d<=RN)cand.push(d,k)}}
-    let n=0;if(cand.length/2>cap){const ix=[];for(let q=0;q<cand.length;q+=2)ix.push(q);ix.sort((a,b)=>cand[a]-cand[b]);for(const q of ix){if(n>=cap)break;L.setMatrixAt(n++,MAT[cand[q+1]])}}
+    let n=0;const cp_=Math.round(cap*Math.min(1,Q_.tree));if(cand.length/2>cp_){const ix=[];for(let q=0;q<cand.length;q+=2)ix.push(q);ix.sort((a,b)=>cand[a]-cand[b]);for(const q of ix){if(n>=cp_)break;L.setMatrixAt(n++,MAT[cand[q+1]])}}
     else for(let q=0;q<cand.length;q+=2)L.setMatrixAt(n++,MAT[cand[q+1]]);
     L.count=n;L.instanceMatrix.needsUpdate=true}
   function frame(){if(!SETS.length)return;const cx=camera.position.x,cz=camera.position.z,now=performance.now();

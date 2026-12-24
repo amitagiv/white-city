@@ -55,3 +55,10 @@ Written descriptions of the real shops, found by web search and used only to cho
 ## Weather and climate (v155, 2026-12-23)
 - Monthly table tools/weather/climate_ey.json: Weather Spark, Even Yehuda (https://weatherspark.com/y/98248/Average-Weather-in-Even-Yehuda-Israel-Year-Round), WeatherJourney, Netanya (https://weatherjourney.com/en/weather-netanya-294071), climate-data.org, Netanya (https://en.climate-data.org/asia/israel/center-district/netanya-6379/); an Israel Meteorological Service monthly summary as a cross-check (https://ims.gov.il/sites/default/files/2026-03/January%202026%20Summary_1.pdf). The Service's own long-term table could not be reached. Values that are our own estimates (fog and sharav days, some lows) are listed in the file.
 - Weather "right now" (only when the player picks it): Open-Meteo.com, CC BY 4.0 (https://open-meteo.com/en/licence). Fixed coordinates of the town; nothing about the player is sent.
+
+## Trees, parks and playgrounds (v158, 2026-12-24)
+- Places of every park, garden, playground, dog park and sports pitch: OpenStreetMap, ODbL (read from the Overture Maps release, which carries the same OSM objects). OSM has no equipment, benches or single trees for the town.
+- Outlines and colours of the shade sails, rubber floors, pond, amphitheatre, pump track, skate park and courts: traced on the cached GovMap 2026 orthophoto (Survey of Israel; no new requests, no imagery shipped). What stands UNDER the sails cannot be seen from above: the equipment is our own design.
+- Tree heights and a second opinion on missing trees: Meta / WRI global canopy height maps v2 (1 m), CC BY 4.0. https://registry.opendata.aws/dataforgood-fb-forestsv2/ , https://www.nature.com/articles/s41597-026-07882-0 . It measured 29-53 % of our crowns (small garden trees are often missing in it); the rest keep a height from the crown width.
+- Cross-check of trees and grass: ESA WorldCover 2021 v200 (10 m), CC BY 4.0, https://esa-worldcover.org . Used for checking only, nothing of it ships.
+- Not used: DeepForest (our own crown detection on the same photo already existed), Google imagery.

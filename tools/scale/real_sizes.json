@@ -522,6 +522,114 @@
 "ok": 0
 },
 {
+"k": "prop.swing_frame",
+"he": "מסגרת נדנדות",
+"ax": "y",
+"min": 2.1,
+"max": 2.7,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.play_tower0",
+"he": "מתקן משחקים קטן: גובה עם הגג",
+"ax": "y",
+"min": 2.8,
+"max": 3.8,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.play_big0",
+"he": "מתקן משחקים גדול: גובה עם הגג",
+"ax": "y",
+"min": 3.4,
+"max": 4.8,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.seesaw",
+"he": "עלה-ורד: אורך",
+"ax": "x",
+"min": 2.4,
+"max": 4.0,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.spring_rider0",
+"he": "קפיץ רכיבה",
+"ax": "y",
+"min": 0.7,
+"max": 1.05,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.carousel",
+"he": "קרוסלה: קוטר",
+"ax": "x",
+"min": 1.5,
+"max": 2.4,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.drink_fountain",
+"he": "ברזייה",
+"ax": "y",
+"min": 0.8,
+"max": 1.15,
+"src": "Typical public playground equipment (EN 1176 class products), not confirmed in one document",
+"ok": 0
+},
+{
+"k": "prop.goal_big",
+"he": "שער כדורגל: רוחב",
+"ax": "x",
+"min": 7.32,
+"max": 7.56,
+"src": "IFAB Laws of the Game, law 1: goal 7.32 x 2.44 m inside, posts up to 12 cm (from memory, page not opened)",
+"ok": 0
+},
+{
+"k": "prop.goal_big",
+"he": "שער כדורגל: גובה",
+"ax": "y",
+"min": 2.44,
+"max": 2.58,
+"src": "IFAB Laws of the Game, law 1: goal 7.32 x 2.44 m inside, posts up to 12 cm (from memory, page not opened)",
+"ok": 0
+},
+{
+"k": "prop.bball_hoop",
+"he": "סל: קצה הלוח",
+"ax": "y",
+"min": 3.93,
+"max": 4.0,
+"src": "FIBA rules: ring at 3.05 m, backboard 1.80 x 1.05 m with its lower edge at 2.90 m (from memory, page not opened)",
+"ok": 0
+},
+{
+"k": "prop.tennis_net",
+"he": "רשת טניס",
+"ax": "x",
+"min": 12.8,
+"max": 12.95,
+"src": "ITF rules: posts 12.80 m apart, net 1.07 m high at the posts (from memory, page not opened)",
+"ok": 0
+},
+{
+"k": "prop.tennis_net",
+"he": "רשת טניס",
+"ax": "y",
+"min": 1.07,
+"max": 1.4,
+"src": "ITF rules: posts 12.80 m apart, net 1.07 m high at the posts (from memory, page not opened)",
+"ok": 0
+},
+{
 "k": "bus.roof",
 "he": "תחנת אוטובוס: גובה הגג",
 "ax": "y",

@@ -1,7 +1,7 @@
 /* ---------- player update ---------- */
 function axis(){let x=0,y=0;const k=inp.k;if(k.KeyW||k.ArrowUp)y+=1;if(k.KeyS||k.ArrowDown)y-=1;if(k.KeyD||k.ArrowRight)x+=1;if(k.KeyA||k.ArrowLeft)x-=1;if(inp.stick.on){x+=inp.stick.x;y+=inp.stick.y}return[clamp(x,-1,1),clamp(y,-1,1)]}
 function updatePlayer(dt){
-  const h=player.hum,[ax,ay]=axis();player.inv=Math.max(0,player.inv-dt);updateReload(dt);if(window.SEAT&&SEAT.upd(dt,ax,ay)){syncFocus();return}if(player.veh){VEH.control(dt);syncFocus();return}if(h.emote&&!h.emote.stop&&(ax||ay||inp.fire||inp.k.Space||player.car||inp.aim))stopEmote(h);
+  const h=player.hum,[ax,ay]=axis();player.inv=Math.max(0,player.inv-dt);updateReload(dt);if(window.SEAT&&SEAT.upd(dt,ax,ay)){syncFocus();return}if(window.__EYPK&&__EYPK.upd(dt,ax,ay)){syncFocus();return}if(player.veh){VEH.control(dt);syncFocus();return}if(h.emote&&!h.emote.stop&&(ax||ay||inp.fire||inp.k.Space||player.car||inp.aim))stopEmote(h);
   if(player.seq){updateSeq(dt);if(!player.car&&player.seq===null&&h.hide===false){h.onG=h.y<=groundY(h.x,h.z)+.05}}
   else if(player.car){
     const c=player.car;c.inT=ay;c.inS=ax;c.inH=!!(inp.k.Space||inp.tb.jump);h.x=c.x;h.z=c.z;h.y=c.y;h.h=c.h;

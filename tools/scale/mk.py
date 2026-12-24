@@ -15,6 +15,10 @@ S={
 'table':['Dining tables 71-76 cm high (bassettfurniture.com standard dimensions)',1],
 'coffee':['Coffee tables 41-46 cm high (bassettfurniture.com; low modern ones from 35 cm)',1],
 'counter':['Counter height 34-36 in = 86-91 cm, with worktop up to 95 cm',1],
+'ifab':['IFAB Laws of the Game, law 1: goal 7.32 x 2.44 m inside, posts up to 12 cm (from memory, page not opened)',0],
+'fiba':['FIBA rules: ring at 3.05 m, backboard 1.80 x 1.05 m with its lower edge at 2.90 m (from memory, page not opened)',0],
+'itf':['ITF rules: posts 12.80 m apart, net 1.07 m high at the posts (from memory, page not opened)',0],
+'play':['Typical public playground equipment (EN 1176 class products), not confirmed in one document',0],
 'maker':['Typical published size of this class of car (manufacturers list length / width without mirrors / height)',0],
 'prod':['Typical size of this product, not confirmed in one document',0],
 'build':['Common Israeli building practice, not confirmed: the regulations page is not reachable from the build machine',0],
@@ -40,6 +44,10 @@ r('car.eye','גובה עיניים של נהג בסדאן','y',1.1,1.21,'user')
 for a,v in(('x',.57),('y',1.06),('z',.72)):r('prop.bin_240','פח ירוק 240 ליטר',a,v,v,'en840');r('prop.bin_walk','פח ירוק (מסלול ההליכה)',a,v,v,'en840')
 r('prop.trash_bag','שקית זבל','y',.45,.7,'prod');r('prop.recycling_point','פינת מיחזור','y',1.4,1.85,'prod')
 r('prop.bench_green','ספסל רחוב','x',1.5,2.0,'street');r('prop.bench_wood','ספסל עץ','x',1.5,2.0,'street');r('prop.bench_wood','ספסל עץ','y',.75,.95,'street')
+# v158 playgrounds and courts
+r('prop.swing_frame','מסגרת נדנדות','y',2.1,2.7,'play');r('prop.play_tower0','מתקן משחקים קטן: גובה עם הגג','y',2.8,3.8,'play');r('prop.play_big0','מתקן משחקים גדול: גובה עם הגג','y',3.4,4.8,'play');r('prop.seesaw','עלה-ורד: אורך','x',2.4,4.0,'play')
+r('prop.spring_rider0','קפיץ רכיבה','y',.7,1.05,'play');r('prop.carousel','קרוסלה: קוטר','x',1.5,2.4,'play');r('prop.drink_fountain','ברזייה','y',.8,1.15,'play')
+r('prop.goal_big','שער כדורגל: רוחב','x',7.32,7.56,'ifab');r('prop.goal_big','שער כדורגל: גובה','y',2.44,2.58,'ifab');r('prop.bball_hoop','סל: קצה הלוח','y',3.93,4.0,'fiba');r('prop.tennis_net','רשת טניס','x',12.8,12.95,'itf');r('prop.tennis_net','רשת טניס','y',1.07,1.4,'itf')
 r('bus.roof','תחנת אוטובוס: גובה הגג','y',2.4,2.8,'street');r('bus.len','תחנת אוטובוס: אורך הגג','x',3.8,4.6,'street');r('bus.pole','עמוד תחנה','y',2.7,3.2,'street');r('bus.seat','ספסל בתחנה','y',.43,.5,'street')
 r('prop.lamp_modern','פנס רחוב מודרני','y',6,8,'street');r('prop.lamp_green','פנס ירוק','y',4,6.2,'street');r('prop.lamp_walk','פנס לד','y',7,10,'street');r('prop.lamp_led','פנס לד (אירוס)','y',6,8.5,'street')
 r('prop.power_pole','עמוד חשמל','y',8,11,'street');r('prop.pylon_hv','עמוד מתח גבוה','y',30,45,'street');r('prop.elec_cabinet','ארון חשמל','y',1.2,1.6,'street');r('prop.hydrant','ברז כיבוי','y',.6,1.1,'street')

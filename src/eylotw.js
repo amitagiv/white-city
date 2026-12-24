@@ -7,9 +7,14 @@
     // The street-run loop below skips everything within 2.6 m of a plot front wall (LOTN).
     const LOTN=new Map(),lnk=(x,z)=>Math.floor(x/3)*100000+Math.floor(z/3);
     const lotNear=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=LOTN.get(lnk(x+a*3,z+c*3));if(L)for(let k=0;k<L.length;k+=2){const ex=L[k]-x,ez=L[k+1]-z;if(ex*ex+ez*ez<6.8)return true}}return false};
+    // v158: no garden wall crosses a playground floor, court, skate park, pump track or the amphitheatre
+    const PLAYP=[];for(const S of EYPRK.S){for(const q of S.s)PLAYP.push(q[1]);if(S.open)PLAYP.push(S.open)}for(const k of['beach','skate','tent','pump'])PLAYP.push(EYPRK.X[k]);PLAYP.push(EYPRK.X.pond.p);
+    for(const q of EYPRK.C){const c=Math.cos(q[5]),s=Math.sin(q[5]),w=q[3]/2-.4,d=q[4]/2-.4;PLAYP.push([[-w,-d],[w,-d],[w,d],[-w,d]].map(p=>[q[1]+p[0]*c-p[1]*s,q[2]+p[0]*s+p[1]*c]))}
+    const PLB=PLAYP.map(bbox),AM=EYPRK.X.amph,inPlay=(x,z)=>{const r=Math.hypot(x-AM.c[0],z-AM.c[1]);if(r<AM.sr+1)return true;if(r<AM.r[1]+1){const a=Math.atan2(z-AM.c[1],x-AM.c[0]);if(a>AM.a[0]-.08&&a<AM.a[1]+.08)return true}
+      for(let i=0;i<PLB.length;i++){const b=PLB[i];if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&pip(PLAYP[i],x,z))return true}return false};
     if(typeof EYLOT!=='undefined'&&!ULTRA&&!window.__MIN){
       const BI=new Map();for(const b of BL)BI.set(b.i,b);
-      const res=b=>b&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')&&!EYBIZB.has(b.i);
+      const res=b=>b&&!(HADO[b.i]&&HADO[b.i].skip)&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')&&!EYBIZB.has(b.i);
       // neighbour walls (sides / rears): plaster block walls most, then stone, hedges, stone + rail, slat fences
       const SGT=[{w:'P',h:1.6,cap:1},{w:'P',h:1.35,cap:1},{w:'S',h:1.45,cap:1},{hedge:2},{w:'S',h:.55,cap:1,rail:1.0},{w:'P',h:.45,slat:1.25,wood:1},{w:'P',h:1.8,cap:1}],SGW=[.3,.2,.14,.12,.1,.08,.06];
       // v126: rear boundaries on open land are fences (welded mesh x2, bar fence) more often than block walls
@@ -21,7 +26,7 @@
       // one wall piece from (ax,az) to (bx,bz); n = towards the garden of the owner (front) or either side; ys street level, yl garden level
       // v146: plot lines measured before the new houses (EYNEW) were known never run through them
       const NW=EYNEW.map(q=>[q[0],q[1],q[2]/2+.4,q[3]/2+.4,Math.cos(q[4]*Math.PI/180),Math.sin(q[4]*Math.PI/180)]),inNew=(x,z)=>x>1760&&x<2160&&z>-5090&&z<-4590&&NW.some(q=>{const a=x-q[0],b=z-q[1];return Math.abs(a*q[4]+b*q[5])<q[2]&&Math.abs(b*q[4]-a*q[5])<q[3]});
-      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15||inNew((ax+bx)/2,(az+bz)/2))return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(onAs(ax,az,bx,bz)||inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
+      const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15||inNew((ax+bx)/2,(az+bz)/2)||inPlay(ax,az)||inPlay(bx,bz)||inPlay((ax+bx)/2,(az+bz)/2))return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(onAs(ax,az,bx,bz)||inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
         let ys,yl;if(front){ys=meshY0(x-nx*.35,z-nz*.35)+.15;yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15}else{const y1=meshY(x+nx*.5,z+nz*.5),y2=meshY(x-nx*.5,z-nz*.5);ys=Math.min(y1,y2)+.12;yl=Math.max(y1,y2)+.12}
         const y=yl>ys+.1?yl:ys,bot=Math.min(ys,yl)-.3;
         {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
@@ -37,7 +42,7 @@
         if(T.hedge){if(HB)HQW.push([x+nx*.45,y+h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+h,z+nz*.4,len,.5,.5,ry,C('#ffffff'))}
         if(T.hoard)tb(x,z,'det').box(x-nx*.16,y-.3,z-nz*.16,.08,h+.35,.08,ry,C('#8d9193'))};
       // pillar on a corner / run end (masonry and fences; hedges need none)
-      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2||inPv(x,z)||onAs(x,z,x,z))return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;
+      const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2||inPv(x,z)||onAs(x,z,x,z)||inPlay(x,z))return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;
         const metal=(T.mesh||(!T.cap&&!T.slat&&T.rail))&&!T.slat;tb(x,z,metal?'det':T.w==='S'||T.slat?'gwS':'gwP').box(x,bot,z,metal?.08:.4,ph+y-bot,metal?.08:.4,ry,metal?cR:T.w==='S'?cS:(T.col?C(T.col):cW));if(!metal)tb(x,z,'gwS').box(x,y+ph,z,.48,.08,.48,ry,STC[1])};
       // the front gate of each plot: the point of its front lines nearest to the house door
       const GP=new Map();

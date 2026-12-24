@@ -121,7 +121,7 @@ function initTrees(list){
 }
 const CRNV=[];const TR_=[];   // {x,z,s,v,m:Matrix4,y}
 function addTrees(list){
-  for(const o of list){const v=o[3]!==undefined?(o[3]<VAR.length?o[3]:o[3]===4?2:0):(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],Math.min(o[2]*1.05,(2.9+2.9*o[2])/7.2)*(1+.08*Math.sin(o[0]))*VAR[v][4].h,o[2]));// v151: height follows the real crown width (5 m wide = 6 m tall, 12 m wide = 12 m); it was 1.85 x the width, up to 23 m
+  for(const o of list){const v=o[3]!==undefined?(o[3]<VAR.length?o[3]:o[3]===4?2:0):(Math.abs(Math.floor(o[0]*7.31+o[1]*3.17))%7)<3?(o[2]>1.15?0:1):(o[2]<.85?3:2),m=new THREE.Matrix4().compose(new THREE.Vector3(o[0],groundY(o[0],o[1])+.02,o[1]),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o[0]*3.1+o[1],0)),new THREE.Vector3(o[2],o[4]/* v158: height measured on the canopy height map (reads a little low), kept near what the crown width suggests */?clamp(1.15*o[4],.75*(2.9+2.9*o[2]),1.7*(2.9+2.9*o[2]))/7.2*(1+.03*Math.sin(o[0])):Math.min(o[2]*1.05,(2.9+2.9*o[2])/7.2)*(1+.08*Math.sin(o[0]))*VAR[v][4].h,o[2]));// v151: height follows the real crown width (5 m wide = 6 m tall, 12 m wide = 12 m); it was 1.85 x the width, up to 23 m
     TR_.push({x:o[0],z:o[1],s:o[2],v,m,d:0,y:groundY(o[0],o[1])})}
   initTrees(TR_);window.__TRS=TR_;window.__TV=TV;
   // v119: far trees (LOD 2) are solid leafy crowns instead of alpha cards: the cards' leaves thin out in the mipmaps, so from the air or a few

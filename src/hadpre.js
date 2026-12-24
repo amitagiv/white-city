@@ -16,6 +16,8 @@
     s([3289,3311,3287,3295,3293,3300,3317,3301],'school',3.3,1,'res',LB);
     s([3298,3286,3297],'school',3.7,1,'res','#8597ab');
     o[3296]={skip:1};o[3294]={skip:1};o[1103]={skip:1};o[1114]={skip:1};/* v108/v112: inside the bigger Karaso */return o})();
+  // v158: footprints that are really shade sails, the skate park, the amphitheatre stage, a tent court or empty court corners on the aerial photo
+  for(const i of[349,2853,3185,3184,2733,1551,1712,2852,2897,1484,2970,3378,1625,3277,2898,676,67])HADO[i]={skip:1};
   // v146: the houses added from the aerial just outside the land box stood over or under the hills there (up to 50 m): drop them
   for(const b of BL)if(b.cx>B[1]-13||b.cx<B[0]+5||b.cz<B[2]+5||b.cz>B[3]-5)HADO[b.i]={skip:1};
   {let w=0,mv=0;for(const p of RA){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of p[0]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}

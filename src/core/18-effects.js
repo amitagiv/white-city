@@ -115,6 +115,8 @@ function targetPose(h,o){
   }
   if(h.sit){o[HY]=h.sit==='car'?0:-.43;o[TL]=o[TR_]=-1.5;o[KL_]=o[KR]=1.45;o[TLZ]=.12;o[TRZ]=-.12;o[SX]=h.sit==='car'?-.12:.02;
     if(h.sit==='car'&&!h.pax){const w=(h.steer||0);o[LX]=-.95-w*.4;o[RX]=-.95+w*.4;o[LE]=o[RE]=-.62;o[LY]=-.16;o[RY]=.16;o[NY]=-w*.9;o[NX]=.06}
+    else if(h.sit==='swing'){const v=clamp((h.swv||0)*.45,-1,1);o[HY]=-.45;o[KL_]=o[KR]=1.15-v*.9;o[SX]=.05-v*.28;o[LX]=o[RX]=-1.25-v*.1;o[LE]=o[RE]=-1.15;o[LZ]=.28;o[RZ]=-.28;o[NX]=.05+v*.15}
+    else if(h.sit==='slide'){o[HY]=-.78;o[TL]=o[TR_]=-1.42;o[KL_]=o[KR]=.22;o[SX]=-.08;o[LX]=o[RX]=-.75;o[LE]=o[RE]=-.45;o[LZ]=.35;o[RZ]=-.35}
     else{o[LX]=-.5;o[RX]=-.5;o[LE]=o[RE]=-1;o[LY]=-.3;o[RY]=.3;const e=(t*.35)%1;if(e<.4){const q=Math.sin(e/.4*PI);o[RX]=lerp(o[RX],-.95,q);o[RE]=lerp(o[RE],-2.35,q);o[RY]=.5;o[NX]=.12*q}else if(e>.6){o[LX]-=Math.sin(t*3)*.2;o[NY]=Math.sin(t*.8)*.3}}
   }
   if(h.hands){const q=Math.sin(t*9)*.02;o[LX]=-2.75+q;o[RX]=-2.75-q;o[LZ]=.35;o[RZ]=-.35;o[LE]=o[RE]=-.55;o[NX]=.05}
@@ -151,7 +153,7 @@ function applyPose(b,p){
 const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_sph=new THREE.Sphere(new THREE.Vector3(),1.3);
 function updateActs(dt){for(const h of humans){if(h.act){h.act.t+=dt;if(h.act.t>=h.act.d){const f=h.act.done;h.act=null;if(f)f()}}h.flinch=Math.max(0,h.flinch-dt*2.6);h.recoil=Math.max(0,h.recoil-dt*8);if(h.land>0)h.land=Math.max(0,h.land-dt*3.4)}}
 function drawPeople(dt){
-  if(window.SEAT)SEAT.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
+  if(window.SEAT)SEAT.frame(dt);if(window.__EYPK)__EYPK.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
   for(const h of humans){if(h.hide)continue;const d=(h.x-cp.x)**2+(h.z-cp.z)**2+(h.y-cp.y)**2;if(d<130*130)list.push([d,h,null])}
   for(const c of cars){const p=c.driver===player;if(p&&(carZoom===3||FPON))continue;if(c.dead||!(p||c.remote||c.ai&&c.ai.crew!==0)||c.hideDrv)continue;const d=(c.x-cp.x)**2+(c.z-cp.z)**2;if(d<(p?1e9:48*48)){const v=c.drv||(c.drv={look:c.cop?COPLOOK():newLook(),sd:Math.random()*100,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0});list.push([d,v,c])}}
   if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;LIFEWX.begin();hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
@@ -159,8 +161,8 @@ function drawPeople(dt){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
     const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
-    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
-    else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
+    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0,'XYZ')}
+    else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);if(h.swg!==undefined)m.rotation.set(h.swg,h.h,0,'YXZ');else m.rotation.set(h.tilt,h.h,0,'XYZ')}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
     applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(!c&&WX.rain>.04&&h!==player.hum){if(h.umb===undefined)h.umb=((h.sd||0)*3.7)%1<.62;LIFEWX.pose(o,h,d)}if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
     if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);

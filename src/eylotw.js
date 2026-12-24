@@ -8,13 +8,13 @@
     const LOTN=new Map(),lnk=(x,z)=>Math.floor(x/3)*100000+Math.floor(z/3);
     const lotNear=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=LOTN.get(lnk(x+a*3,z+c*3));if(L)for(let k=0;k<L.length;k+=2){const ex=L[k]-x,ez=L[k+1]-z;if(ex*ex+ez*ez<6.8)return true}}return false};
     // v158: no garden wall crosses a playground floor, court, skate park, pump track or the amphitheatre
-    const PLAYP=[];for(const S of EYPRK.S){for(const q of S.s)PLAYP.push(q[1]);if(S.open)PLAYP.push(S.open)}for(const k of['beach','skate','tent','pump'])PLAYP.push(EYPRK.X[k]);PLAYP.push(EYPRK.X.pond.p);
+    const PLAYP=[];for(const S of EYPRK.S){for(const q of S.s)PLAYP.push(q[1]);if(S.open)PLAYP.push(S.open);if(S.v)PLAYP.push(S.v)}for(const k of['beach','skate','tent','pump'])PLAYP.push(EYPRK.X[k]);PLAYP.push(EYPRK.X.pond.p);
     for(const q of EYPRK.C){const c=Math.cos(q[5]),s=Math.sin(q[5]),w=q[3]/2-.4,d=q[4]/2-.4;PLAYP.push([[-w,-d],[w,-d],[w,d],[-w,d]].map(p=>[q[1]+p[0]*c-p[1]*s,q[2]+p[0]*s+p[1]*c]))}
     const PLB=PLAYP.map(bbox),AM=EYPRK.X.amph,inPlay=(x,z)=>{const r=Math.hypot(x-AM.c[0],z-AM.c[1]);if(r<AM.sr+1)return true;if(r<AM.r[1]+1){const a=Math.atan2(z-AM.c[1],x-AM.c[0]);if(a>AM.a[0]-.08&&a<AM.a[1]+.08)return true}
       for(let i=0;i<PLB.length;i++){const b=PLB[i];if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&pip(PLAYP[i],x,z))return true}return false};
     if(typeof EYLOT!=='undefined'&&!ULTRA&&!window.__MIN){
       const BI=new Map();for(const b of BL)BI.set(b.i,b);
-      const res=b=>b&&!(HADO[b.i]&&HADO[b.i].skip)&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')&&!EYBIZB.has(b.i);
+      const res=b=>b&&b.i!==2824/* a small hut in a public garden */&&!(HADO[b.i]&&HADO[b.i].skip)&&(b.k==='house'||b.k==='apartments'||b.k==='kindergarten')&&!EYBIZB.has(b.i);
       // neighbour walls (sides / rears): plaster block walls most, then stone, hedges, stone + rail, slat fences
       const SGT=[{w:'P',h:1.6,cap:1},{w:'P',h:1.35,cap:1},{w:'S',h:1.45,cap:1},{hedge:2},{w:'S',h:.55,cap:1,rail:1.0},{w:'P',h:.45,slat:1.25,wood:1},{w:'P',h:1.8,cap:1}],SGW=[.3,.2,.14,.12,.1,.08,.06];
       // v126: rear boundaries on open land are fences (welded mesh x2, bar fence) more often than block walls

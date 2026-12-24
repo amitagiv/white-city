@@ -8,7 +8,7 @@ exec(open('tools/evenyehuda/parks.py').read().split("if __name__")[0])
 Q_ = {q['i']: q for q in L}
 def cen(i): x0, z0, x1, z1 = Q_[i]['g'].bounds; return round((x0 + x1) / 2), round((z0 + z1) / 2)
 def disc(cx, cz, r, n=10, a0=.2): return [(round(cx + r * math.cos(a0 + k * 2 * math.pi / n), 1), round(cz + r * math.sin(a0 + k * 2 * math.pi / n), 1)) for k in range(n)]
-BLU, GRY, TEA, CRM, YEL, PAL = '#3f8fc4', '#8fa9bd', '#5f929c', '#ddd3bd', '#d9c164', '#a9c0d2'
+BLU, GRY, TEA, CRM, YEL, PAL = '#3f8fc4', '#7b9db8', '#5f929c', '#ddd3bd', '#d9c164', '#84aecd'
 # id: name, sails [colour, outline, peaks], fence, floor colours, own floor
 S = {
  6: ('גן הבנים', [(CRM, [(28,-13),(36,-13),(40,-7),(41,2),(41.5,11),(38,15),(32,17.5),(27,15),(23.5,10),(22.5,2),(22,-7),(27,-11)], [(32.5,-2.5),(34,7)]), (BLU, [(47,-14),(54,-18),(58,-15),(61,-3),(57,2),(51,1),(47,-6)], [(54,-8)])], 0, ('#3f79b8','#e0a23a')),
@@ -48,6 +48,7 @@ from shapely.ops import unary_union as _uu
 for k, w in {0: 5, 1: 4.5, 4: 2.6, 6: 5, 7: 4.5, 11: 3, 13: 4.5, 18: 6, 20: 5}.items():
     o = O[k]; u = _uu([_Pg(s[1]).buffer(1.1) for s in o['s']] + ([_Pg(o['open'])] if 'open' in o else []))
     u = u.buffer(w + 3).buffer(-3).simplify(.3); u = max(u.geoms, key=lambda q: q.area) if u.geom_type != 'Polygon' else u
+    o['vc'] = {0: '#dcb897', 1: '#d2bd9f', 4: '#dab993', 6: '#cfbda2', 7: '#cbbfaa', 11: '#d4b897', 13: '#cdb192', 18: '#d8b592', 20: '#d3bc9b'}[k]
     o['v'] = [[round(a, 1), round(b, 1)] for a, b in list(u.exterior.coords)[:-1]]
 X = {'pond': {'p': ab(7, [(-35,-40),(-28,-47),(-20,-48),(-12,-44),(-8,-30),(-5,-15),(-3,-2),(-4,8),(-10,16),(-20,16),(-30,8),(-34,-10),(-38,-28)]), 'w': ab(7, [(-10,-62),(-10,-50),(-7,-41),(0,-33),(5,-22),(7,-12),(8,5),(7,20),(6,32)]),
       'd': [[ab(7, [(-16,-48)])[0], ab(7, [(10,-53)])[0], 5.5], [ab(7, [(-8,-11)])[0], ab(7, [(15,-16)])[0], 6]]},

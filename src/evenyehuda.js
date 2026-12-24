@@ -380,14 +380,14 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     for(const R of ROADS){if(!CL.has(R.cls)||R.P.length<4)continue;const f=fit(R.P);if(!f||f.r<4.5||f.r>27||f.e>f.r*.08||f.ang<1)continue;
       let c=RB.find(c=>Math.hypot(c.cx-f.cx,c.cz-f.cz)<8);if(!c){c={cx:0,cz:0,rs:0,n:0,ang:0,w:0};RB.push(c)}c.cx=(c.cx*c.n+f.cx)/(c.n+1);c.cz=(c.cz*c.n+f.cz)/(c.n+1);c.rs+=f.r;c.n++;c.ang+=f.ang;c.w=Math.max(c.w,R.w)}
     for(const c of RB)if(c.ang>3.5&&inTown(c.cx,c.cz))RBZ.push([c.cx,c.cz,c.rs/c.n-c.w/2+1.2])}
-  const inRBZ=(x,z)=>{for(const c of RBZ){const dx=x-c[0],dz=z-c[1];if(dx*dx+dz*dz<c[2]*c[2])return true}return false};window.__RBZ=RBZ;
+  const inRBZ=(x,z)=>{for(const c of RBZ){const dx=x-c[0],dz=z-c[1];if(dx*dx+dz*dz<c[2]*c[2])return true}return false};window.__RBZ=RBZ;const PLZ_=EYPRK.S.filter(s=>s.v).map(s=>[s.v,bbox(s.v)]),inPLZ=(x,z)=>PLZ_.some(([P,b])=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&pip(P,x,z));
   {const FRW=.95,FRS=window.__MT0==='1'?8:5,pipP=(poly,x,z)=>{let c=false;for(const r of poly)if(r.length>2&&pip(r,x,z))c=!c;return c};let nF=0;
     const fringe=(polys,lift,col,bad)=>{for(const poly of polys)for(const r of poly){if(r.length<3)continue;
       let li=0,ll=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>ll){ll=l;li=i}}if(ll<.3)continue;
       const a0=r[li],b0=r[(li+1)%r.length],ex=(b0[1]-a0[1])/ll,ez=-(b0[0]-a0[0])/ll,sg=pipP(poly,(a0[0]+b0[0])/2+ex*.05,(a0[1]+b0[1])/2+ez*.05)?-1:1;
       let ua=0;for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=uz*sg,nz=-ux*sg,n=Math.max(1,Math.ceil(L/FRS));
         for(let k=0;k<n;k++){const x0=a[0]+ux*L*k/n,z0=a[1]+uz*L*k/n,x1=a[0]+ux*L*(k+1)/n,z1=a[1]+uz*L*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2,l=L/n;
-          const m1=mask(mx+nx*1.3,mz+nz*1.3),m2=mask(mx+nx*2.2,mz+nz*2.2);if(bad(m1,m2)||inRBZ(mx,mz)||(lift>.1?paveAt(mx+nx*.35,mz+nz*.35)&1||paveAt(mx+nx*.9,mz+nz*.9)&1:lift>.06&&(paveAt(mx+nx*.35,mz+nz*.35)&2||paveAt(mx+nx*.9,mz+nz*.9)&2))){ua+=l;continue}
+          const m1=mask(mx+nx*1.3,mz+nz*1.3),m2=mask(mx+nx*2.2,mz+nz*2.2);if(bad(m1,m2)||inRBZ(mx,mz)||inPLZ(mx,mz)||(lift>.1?paveAt(mx+nx*.35,mz+nz*.35)&1||paveAt(mx+nx*.9,mz+nz*.9)&1:lift>.06&&(paveAt(mx+nx*.35,mz+nz*.35)&2||paveAt(mx+nx*.9,mz+nz*.9)&2))){ua+=l;continue}
           if(lift>.06){const ck_=Math.floor(mx/8)*100003+Math.floor(mz/8);let A=EDG.get(ck_);if(!A)EDG.set(ck_,A=[]);A.push(x0,z0,x1,z1,nx,nz)}
           const e=.15,ox0=x0-ux*e,oz0=z0-uz*e,ox1=x1+ux*e,oz1=z1+uz*e,G=tb(mx,mz,'fringe'),U0=ua/4,U1=(ua+l)/4;
           G.quad([ox0-nx*.3,meshY0(x0,z0)+lift+.006,oz0-nz*.3],[ox1-nx*.3,meshY0(x1,z1)+lift+.006,oz1-nz*.3],[ox1+nx*FRW,meshY0(ox1+nx*FRW,oz1+nz*FRW)+.04,oz1+nz*FRW],[ox0+nx*FRW,meshY0(ox0+nx*FRW,oz0+nz*FRW)+.04,oz0+nz*FRW],0,1,0,col,[U0,0,U1,0,U1,1,U0,1]);ua+=l;nF++}}}};

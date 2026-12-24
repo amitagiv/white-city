@@ -15,7 +15,7 @@ window.__CHUNKS=[];{const CS=window.__LITE?200:120;
     o.geometry=new THREE.BufferGeometry();G.dispose()}}
 /* the instanced street props (palms, lamps, bins, umbrellas, solar heaters...) were one InstancedMesh each for the whole map. v150: lodinst.js packs only the
    ones in view, with simpler shapes further away (before: up to 4000 meshes of 160 m cells, always at full detail). */
-{for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&o.count>48&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
+{for(const o of scene.children.filter(o=>o.isInstancedMesh&&o.userData.wcInst&&(o.count>48||o.count&&LODI.rule(o.name))&&o.instanceMatrix.usage===THREE.StaticDrawUsage&&!Array.isArray(o.material))){
     const n=o.count;let col=null;if(o.instanceColor){const a=o.instanceColor.array;for(let i=0;i<n*3;i++)if(a[i]!==1){col=a.slice(0,n*3);break}}
     LODI.add({g:o.geometry,mat:o.material,M:o.instanceMatrix.array.subarray(0,n*16),C:col,cast:o.castShadow&&!window.__LITE,receive:o.receiveShadow,depth:o.customDepthMaterial,dist:o.customDistanceMaterial,order:o.renderOrder,mask:o.layers.mask,name:o.name});
     o.visible=false;o.count=0;o.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(16),16);if(o.instanceColor)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3).fill(1),3);scene.remove(o)}

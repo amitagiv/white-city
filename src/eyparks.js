@@ -188,7 +188,7 @@
         K.water_tower={g:merge(L)};const x=2207.95,z=-5745.7,y=Math.min(...[0,1,2,3].map(i=>meshY(x+Math.cos(i*PI/2)*4,z+Math.sin(i*PI/2)*4)));put('water_tower',x,y,z,-.9);for(let i=0;i<4;i++)obb(x,z,i*PI/8,3.95,1.65,y+h,y-1),obb(x,z,i*PI/8+PI/2,3.95,1.65,y+h,y-1)}
       const RCH={water_:900,spring:90,play_t:170,play_b:190,swing:150,sail_m:210,mast_f:45,reeds:90,seesaw:110,carous:110,rope_n:140,sandbo:100,drink_:70,park_b:70,bball_:150,goal_b:230,goal_m:140,tennis:120,volley:130,dog_ag:110};
       for(const k in LS){INAME=k;const tall=k==='sail_mast',sc=k==='reeds';inst(K[k].g,mt,LS[k],o=>tall?TR(o[0],o[1],o[2],0,o[3],0,1,o[4],1):sc?TR(o[0],o[1],o[2],0,o[3],0,o[4],o[4],o[4]):TR(o[0],o[1],o[2],0,o[3],0),!LO||tall||k.startsWith('play')||k==='water_tower')}
-      for(const S of LODI.SETS){const r=RCH[(S.o.name||'').slice(0,6)]||S.o.name&&S.o.name.startsWith('spring_')&&90;if(r&&LS[S.o.name])LODI.reach(S,LO?r*.7:r)}
+      LODI.RULE.push(n=>LS[n]&&(RCH[n.slice(0,6)]||RCH[n]||n.startsWith('spring_')&&90)||0);
       cnt.places=PL.length;cnt.swings=SW.length;cnt.slides=SL.length;cnt['trees removed']=nt;console.log('EY v158 parks',JSON.stringify(cnt),Math.round(performance.now()-T0),'ms')}}catch(e){console.error('EY parks',e)}
     // ---------------------------------------------------------------- swings and slides in use
     let SM=null,me=null;const G9=9.81,NK=LO?3:7;const KID=[];let act_=null,tk=0;

@@ -7,7 +7,7 @@
       [1115,'סטופמרקט','super','#d71920','#ffffff','סופרמרקט','stop',30.0,0.0],
       [1115,'סופר-פארם','pharm','#ffffff','#d1131f','פארם','sp',26.6,13.9],
       [1115,'מכבי שירותי בריאות','clinic','#00539b','#ffffff','מרפאה','maccabi',17.0,24.7],
-      [1115,'בוטיק המייסדות','fashion','#f3ede4','#4a3b2f','אופנה ואקססוריז','',3.6,29.8],
+      [1115,'בוטיק המייסדות','fashion','#f3ede4','#4a3b2f','אופנה ואקססוריז','',27.0,16.0],
       [1115,'בוטיק סנטרל','bakery','#1f1f1f','#e8d6a8','מאפייה וקונדיטוריה','',-10.6,28.1],
       [1115,'Bouquet בוקה','cafe','#f2e3c6','#7a3b1e','בית קפה · קומה עליונה','',-22.5,19.9],
       [1115,'סימאקי סושי','rest','#111111','#e63946','סושי בר','sushi',-29.1,7.2],
@@ -52,17 +52,17 @@
       const PR=['#d23c2c','#2f7d4a','#e0a526','#2d5c9e','#f2f2f2','#8a3f8f','#e86a1c','#4aa3a1','#f4d03f','#c2185b'];
       for(const sd of[-1,1]){const[x,z]=P_(2.75,sd*3.15);xb(.14,H,4.7,x,y,z,ry,'#ece8e0')}
       for(const t of[-1.5,1.5])for(const d of[1.5,3.6]){const[x,z]=P_(d,t);xb(1.25,.04,.55,x,y+H-.05,z,ry,'#fff7e6',GLW)}
-(window.__SHOPU=window.__SHOPU||[]).push({x:px,y,z:pz,nx,nz,W:6.1,D:4.45,H:H-.08,fy:.045,sh:{cat,name,bg,fg,sub,v}})};
+{const a=P_(4.62,-3.08),c=P_(4.62,3.08);if(window.__RMQ)window.__RMQ(name,a[0],a[1],c[0],c[1],y+.02,y+H-.02,nx,nz)}(window.__SHOPU=window.__SHOPU||[]).push({x:px,y,z:pz,nx,nz,W:6.1,D:4.45,H:H-.08,fy:.045,sh:{cat,name,bg,fg,sub,v}})};
 
     for(const bi of[1115,1267,...EYBIZB]){const b=BL[bi];if(!b||b.de===undefined||b.strip)continue;const kar=bi===1115&&b.cust;
      for(const UPp of kar&&b.kG1?[0,1]:[0]){const meshY=UPp?(()=>b.kY1):EYMY_;
-      const Q=kar?(UPp?b.kG1:chk(inset(chk(b.P,2),1.2),1)):b.P,c=cum(Q),Lp=c[c.length-1],y=UPp?b.kY1:b.base;
-      const list=SH.map((S,i)=>[S,i]).filter(q=>q[0][0]===bi&&(!kar||!b.kG1||UPS.has(q[0][1])===!!UPp));
+      const Q=kar?(UPp?b.kG1:b.kG0||chk(inset(chk(b.P,2),1.2),1)):b.P,c=cum(Q),Lp=c[c.length-1],y=UPp?b.kY1:b.base;
+      const list=SH.map((S,i)=>[S,i]).filter(q=>q[0][0]===bi&&!(kar&&window.__KAR3&&__KAR3.own.has(q[0][1]))&&(!kar||!b.kG1||UPS.has(q[0][1])===!!UPp));
       const ban=[proj(Q,c,b.door[0],b.door[1])];
       if(kar){let best=-1,bl=0;const P=b.P;for(let i=0;i<P.length;i++){if(i===b.de)continue;const a=P[i],q=P[(i+1)%P.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);if(L>bl){bl=L;best=i}}
         if(best>=0){const a=P[best],q=P[(best+1)%P.length];ban.push(proj(Q,c,(a[0]+q[0])/2,(a[1]+q[1])/2))}}
       // short building edges (< 3.5 m) carry no shop glass on the mall
-      const okS=s=>{if(kar)return true;const p=at(Q,c,s);let i=0;while(i<Q.length-1&&c[i+1]<((s%Lp)+Lp)%Lp)i++;return c[i+1]-c[i]>4.2};
+      const okS=s=>{if(kar)return !b.kOpen||[-4,0,4].every(o=>{const p=at(Q,c,s+o);return [0,2.6,5.4].every(d=>!b.kOpen(p[0]-p[2]*d,p[1]-p[3]*d))});const p=at(Q,c,s);let i=0;while(i<Q.length-1&&c[i+1]<((s%Lp)+Lp)%Lp)i++;return c[i+1]-c[i]>4.2};
       let S_=list.map(([S])=>proj(Q,c,b.cx+S[7],b.cz+S[8]));const gap=kar?6.4:6.0;
       {const ord=S_.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(q=>q[1]);let u=ord.map(i=>S_[i]);
         for(let it=0;it<300;it++){for(let k=0;k<u.length;k++){const nx_=k+1<u.length?u[k+1]:u[0]+Lp,d=nx_-u[k];if(d<gap&&u.length>1){const m=(gap-d)/2;u[k]-=m;if(k+1<u.length)u[k+1]+=m;else u[0]+=m}}

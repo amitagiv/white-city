@@ -15,12 +15,14 @@ function partLOD(list,l){const out=[],tS=l>1?.22:.07,t2=l>1?.03:.014,S=l>1?5:7,b
   return out}
 const LODI=(()=>{
 const up=(a,n)=>{a.updateRange.offset=0;a.updateRange.count=n*a.itemSize;a.needsUpdate=true};
-const LO=!!window.__LITE,CS=48,NEAR=70,SETS=[],CELLS=[],MAP=new Map(),F=new THREE.Frustum(),PM=new THREE.Matrix4(),SP=new THREE.Sphere(),v=new THREE.Vector3(),D=[50,120];let TILES=null,dirty=true,last=-1e9,hid=false;
+const LO=!!window.__LITE,CS=48,NEAR=70,SETS=[],CELLS=[],RULE=[],MAP=new Map(),F=new THREE.Frustum(),PM=new THREE.Matrix4(),SP=new THREE.Sphere(),v=new THREE.Vector3(),D=[50,120];let TILES=null,dirty=true,last=-1e9,hid=false;
 const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 function lodsOf(g){if(g.__lods)return[g,...g.__lods];const L=typeof MPARTS!=='undefined'&&MPARTS&&MPARTS.get(g);if(!L||tri(g)<100)return[g,g,g];
   const r=[g];for(const l of[1,2]){const q=partLOD(L,l);let m=q.length?merge(q):r[l-1];if(tri(m)>tri(r[l-1])*.92)m=r[l-1];r.push(m)}return r}
 // o: {g|geos, mat, M:Float32Array(16n), C:Float32Array(3n)?, tk:(i)=>tile key?, cast, receive, depth, dist, order, mask, name, max}
-function add(o){const n=o.M.length/16|0;if(!n)return null;const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
+/* v159: draw distance by name. Props are registered by chunks.js after everything is built, so the builders leave a rule here (setting reach() at build time found no sets) */
+const rule=n=>{if(n)for(const f of RULE){const r=f(n);if(r)return r}return 0};
+function add(o){const n=o.M.length/16|0;if(!n)return null;if(o.max===undefined){const r=rule(o.name);if(r)o.max=LO?r*.7:r}const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
   const S={o,n,geos,im:[null,null,null],cnt:[0,0,0],sig:'',tall,M:new Float32Array(16*n),C:o.C?new Float32Array(3*n):null},B=new Map(),e=o.M;
   for(let i=0;i<n;i++){const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14];if(y<-50)continue;let cx=Math.floor(x/CS),cz=Math.floor(z/CS);const t=o.tk?o.tk(i):-1,k=t<0?cx*100003+cz:'t'+t+'_'+cx+'_'+cz;let c=B.get(k);if(!c)B.set(k,c={t,L:[]});c.L.push(i)}
   let at=0;for(const[k,c]of B){let q=MAP.get(k);if(!q){MAP.set(k,q={t:c.t,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9,r:0,I:[],x:0,y:0,z:0,code:0});CELLS.push(q)}const s0=at;
@@ -49,4 +51,4 @@ function frame(force){if(!CELLS.length)return;const E=camera.matrixWorld.element
 CSM.hooks.push(k=>{for(const S of SETS)if(S.o.cast)for(let l=0;l<3;l++){const m=S.im[l];if(m)m.castShadow=k===0?l===0:k===2?S.tall&&l>0:k===3?l<2:l<2||S.tall}});
 // for passes that cannot show them (reflection cube; ambient occlusion ends at 150 m)
 function hide(on,from){hid=false;for(const S of SETS)for(let l=from||0;l<3;l++){const m=S.im[l];if(m)m.visible=!on&&m.count>0}}
-return{add,frame,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;
+return{add,frame,RULE,rule,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;

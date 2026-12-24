@@ -31,12 +31,20 @@ let PK=null;const mats=()=>{if(PK)return PK;const S=LO?64:128,c=cvs(S*8,S*8),g=c
 const wineC=['#2b3a24','#1c2a1c','#3a1418','#5a4a1e','#20304a','#e9e6d8','#6b1f2a'];
 // ------------------------------------------------------------------ what is known about the real places (look only; no logos)
 const LOOKS=[
+ // v159: the shops round the courtyard of מרכז קרסו, from Amit's walk video
+ ['מאמא ראשל',{k:'FAST',fl:'terrg',wl:['paint','#dfe8e0'],ce:'#f4f5f1',wood:'#b98a5e',ac:['#2f6e50','#e07a5c','#f4efe2'],salad:1,home:1,menu:['שניצל בחלה','קציצות ברוטב','קוסקוס וירקות','מפרום','סלטים במשקל','לימונדה']}],
+ ['המספרות',{k:'BARBER',fl:'porc',wl:['paint','#f7f5f0'],ce:'#fbfaf7',wood:'#c9ab8a',top:'#1f1f21',ac:['#1f1f21','#c9ab8a']}],
+ ['בר הקינוחים',{k:'CAFE',fl:'porc',wl:['paint','#8a5a9a'],ce:'#2a1a30',wood:'#e9dff0',top:'#f4eef7',ac:['#ff4fe0','#b06ad0','#f4d9ee'],neon:'#ff48ea',pastry:1,lamp:'pend3',lc:'#ff9ff0',menu:['וופל בלגי','פנקייק שוקולד','פרוזן יוגורט','קרפ נוטלה','מילקשייק','קפה קר']}],
+ ['תיקים ונעליים',{k:'FASHION',fl:'conc',wl:['paint','#e6e8e0'],ce:'#f4f4ef',wood:'#1c1d1f',top:'#1c1d1f',ac:['#a35a52','#6d8f88','#1f2022']}],
+ ['תיווך קרסו',{k:'OFFICE',fl:'oak',wl:['paint','#c9764a'],ce:'#f2ece2',wood:'#8b5a3c',ac:['#c9652f','#1f4f8f']}],
+ ['SOMA',{k:'BAR',fl:'walnut',wl:['slat','#33251e'],ce:'#17181b',wood:'#4a3226',top:'#1f1f22',ac:['#ffd400','#0d1a3a','#c9a27c'],wine:1,lamp:'pend3',menu:['טרטר טונה','סביצ׳ה','אנטריקוט 300','פסטה כמהין','קוקטייל הבית','קינוח השף']}],
+ ['סטודיו קרסו',{k:'PHOTO',fl:'conc',wl:['paint','#3a3634'],ce:'#1d1e20',wood:'#6b5138',ac:['#e9e2d2','#c9a457']}],
  ['גוטלה',{k:'CAFE',fl:'oakg',wl:['planks','#d9c9ae'],ce:'#e9dfcc',wood:'#8b6440',top:'#a97b4e',ac:['#7f9a86','#b5523b','#d9a441'],seat:'mix',pastry:1,lamp:'pendr',plants:5,menu:['קפה הפוך','כריך בוקר','שקשוקה','עוגת הבית','קרואסון חמאה','לימונענע'],say:'עוגות מהויטרינה? הכל נאפה פה אצלנו'}],
  ['שטמפפר',{k:'CAFE',fl:'oak',wl:['paint','#f3efe6'],ce:'#f6f4ee',wood:'#c9a274',top:'#e9e4da',ac:['#8fa58a','#e9e4da','#c9b089'],seat:'chw',lamp:'pend1',lc:'#8fa58a',plants:6,menu:['ארוחת בוקר זוגית','קפה הפוך','סלט שוק','טוסט גבינות','פסטה ברוטב עגבניות','עוגת גבינה']}],
  ['Bouquet',{k:'CAFE',fl:'walnut',wl:['wconc','#8d8a86'],ce:'#2a2b2d',wood:wal,top:'#3a2c24',ac:['#6b2434','#2d3a35','#b08a4a'],seat:'chv',lamp:'pend3',plants:3,wine:1,menu:['יין הבית כוס','פלטת גבינות','קרפצ׳יו','קפה הפוך','טארט פירות יער','אספרסו מרטיני']}],
  ['Haupt',{k:'BAKERY',fl:'tile',wl:['metro','#f4f4f0'],ce:'#f4f2ec',wood:'#5b4636',top:'#2b2b2b',ac:['#1f2a24','#c9a457'],deli:1,menu:['לחם כוסמין גרעינים','שיפון מחמצת','פוקאצ׳ה','פרעצל','בריוש','סלטים במשקל']}],
  ['בוטיק סנטרל',{k:'BAKERY',fl:'marb',wl:['paint','#f2ece4'],ce:'#fbf8f3',wood:'#e9e2d8',top:'#f3f0ec',ac:['#c9a457','#e8b9c0','#2a2a2c'],lux:1,lamp:'pend3',menu:['עוגות מוס','מקרונים','קרואסון שקדים','בריוש','כריך סלמון','קפה הבית']}],
- ['ליטל סיסטר',{k:'PIZZA',fl:'check',wl:['metro','#f6f3ec'],ac:['#c8322b','#2f6b45','#f1e4c8']}],['האחות הקטנה',{k:'PIZZA',fl:'check',wl:['metro','#f6f3ec'],ac:['#c8322b','#2f6b45','#f1e4c8']}],
+ ['ליטל סיסטר',{k:'PIZZA',nn:1,fl:'check',wl:['metro','#f6f3ec'],ac:['#c8322b','#2f6b45','#f1e4c8']}],['האחות הקטנה',{k:'PIZZA',fl:'check',wl:['metro','#f6f3ec'],ac:['#c8322b','#2f6b45','#f1e4c8']}],
  ['Starving',{k:'FAST',fl:'conc',wl:['pbrick','#3a3634'],ce:'#1d1e20',wood:'#6b4a30',top:'#2a2a2c',ac:['#e2a33e','#1d1d1f','#c8322b'],neon:'#ffb52e',booth:1,menu:['המבורגר קלאסי 220','סמאש כפול','ציזבורגר בייקון טלה','כנפיים חריפות','ציפס גדול','מילקשייק וניל']}],
  ['MATCH',{k:'FAST',fl:'conc',wl:['pbrick','#8a4a38'],ce:'#1d1e20',top:'#2a2a2c',ac:['#f28c28','#1d1d1f'],neon:'#ff8a2a',menu:['מאץ׳ בורגר','דאבל מאץ׳','נשניוגטס','ציפס','טבעות בצל','קולה 0.5']}],
  ['פלאפל בריבוע',{k:'FAST',fl:'check',wl:['metro','#f4f4ee'],ac:['#3f7a3a','#f2c230'],salad:1,menu:['פלאפל בפיתה','פלאפל בלאפה','חצי מנה','צלחת פלאפל','סביח','לימונדה ביתית']}],
@@ -177,7 +185,7 @@ function build(o){const L=look(o.sh),W=o.W,D=o.D,H=Math.min(o.H,4.6),R=rs((o.see
   const hang=(id,op)=>{op=op||{};const sx_=op.sx||2.2,sz_=op.sz||2.2,nx=Math.max(1,Math.round((W-1)/sx_)),nz=Math.max(1,Math.round((D-1)/sz_));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=-W2+(i+.5)*W/nx,z=(j+.5)*D/nz;obj(id,x,z,op.r||0,{y:op.y||H,c:op.c,s:op.s||1.15})}};
   const panels=(c)=>{const nx=Math.max(1,Math.round(W/2.4)),nz=Math.max(1,Math.round(D/2.4));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=-W2+(i+.5)*W/nx,z=(j+.5)*D/nz;if(o.ok&&!o.ok(x,z,.05,.05))continue;shop.b('P',1.24,.03,.34,x,H-.03,z,'#e2e2e0');shop.b('G',1.18,.012,.28,x,H-.036,z,c||'#fffaf0')}};
   const track=()=>hang('track',{sx:2.6,sz:2.4,c:blk});
-  const nmBack=(y,m)=>{if(m&&W<=7)return;const w=Math.min(3.2,W*.5);const q={M:TR(0,0,D-.05,0,PI,0),ry:PI};const p=painter(Q,q.M);p.M=q.M;NAME(p,w,0,y||Math.min(H-.8,2.35),.02)};
+  const nmBack=(y,m)=>{if(L.nn||m&&W<=7)return;const w=Math.min(3.2,W*.5);const q={M:TR(0,0,D-.05,0,PI,0),ry:PI};const p=painter(Q,q.M);p.M=q.M;NAME(p,w,0,y||Math.min(H-.8,2.35),.02)};
   const WALLP=(s,t)=>{const M=s==='B'?TR(t,0,D-.02,0,PI,0):s==='L'?TR(-W2+.02,0,t,0,P2,0):TR(W2-.02,0,t,0,-P2,0),p=painter(Q,M);p.M=M;p.ry=s==='B'?PI:s==='L'?P2:-P2;return p};
   const wok=(s,t,w)=>{const x=s==='B'?t:s==='L'?-W2+.1:W2-.1,z=s==='B'?D-.1:t;return ok(x,z,s==='B'?w/2:.06,s==='B'?.06:w/2,1)};
   const T={};

@@ -598,7 +598,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     // door
     if(!PX){const dx=b.door[0],dz=b.door[1];let best=null,bd=1e9;for(let i=0;i<n;i++){const q=segD(dx,dz,P[i],P[(i+1)%n]);if(q[0]<bd){bd=q[0];best=i}}
       if(best!==null){const a=P[best],c=P[(best+1)%n],[nx,nz]=outN(a,c);b.dn=[nx,nz];b.de=best;const kind=b.k;
-        if(kind!=='greenhouse'&&kind!=='shed'&&kind!=='industrial'){DOORL.push([dx+nx*.03,base,dz+nz*.03,Math.atan2(nx,nz),kind==='school'||kind==='public'||kind==='commercial'||kind==='sports'?1:0,doorCol(b)]);
+        if(!b.pit&&kind!=='greenhouse'&&kind!=='shed'&&kind!=='industrial'){DOORL.push([dx+nx*.03,base,dz+nz*.03,Math.atan2(nx,nz),kind==='school'||kind==='public'||kind==='commercial'||kind==='sports'?1:0,doorCol(b)]);
           const k=kind==='house'||kind==='kindergarten'?'house':kind==='apartments'?'home':'office';
           LIVE_ADD.push({x:b.cx,z:b.cz,w:b.rect?b.rect[2]:Math.sqrt(b.A),d:b.rect?b.rect[3]:Math.sqrt(b.A),y:GY(dx+nx*1.1,dz+nz*1.1),floors:Math.max(1,Math.round(b.h/3.05)),style:k==='office'?4:1,kind:k,k,
             nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,seed:Math.floor(hs(b.cx,b.cz)*1e6),ent:true,name:b.n||undefined,ey:1,bi:b.i,inp:window.__MIN||b.cust?0:b.k==='house'&&b.A>35&&b.A<650&&b.h<11.5?1:b.k==='apartments'&&b.A>60&&b.A<1800&&b.h<44?2:0})}}}

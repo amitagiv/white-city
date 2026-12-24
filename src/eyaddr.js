@@ -12,7 +12,7 @@
     const quad=(L,cx,cy,cz,nx,nz,w,h,u0,v0,u1,v1)=>{const[P,U,N,I]=L,rx=nz,rz=-nx,k=P.length/3;
       for(const[a,b,u,v]of[[-1,-1,u0,v0],[1,-1,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]){P.push(cx+rx*a*w/2,cy+b*h/2,cz+rz*a*w/2);N.push(nx,0,nz);U.push(u,v)}I.push(k,k+1,k+2,k,k+2,k+3)};
     const DG=Array.from({length:10},()=>[]);let n=0;const FR=C('#e9ecef');
-    for(const[bi,si,num]of EYBIZ.H){const b=BL[bi];if(!b||b.de===undefined||!b.dn)continue;const P=b.P,a=P[b.de],c=P[(b.de+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1.6)continue;
+    for(const[bi,si,num]of EYBIZ.H){const b=BL[bi];if(!b||b.de===undefined||!b.dn||b.pit)continue;const P=b.P,a=P[b.de],c=P[(b.de+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1.6)continue;
       const[nx,nz]=b.dn,dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,t0=((b.door[0]-a[0])*dx+(b.door[1]-a[1])*dz),side=t0+1.17<L-.3?1:-1,t=Math.max(.3,Math.min(L-.3,t0+side*1.17));
       const px=a[0]+dx*t+nx*.035,pz=a[1]+dz*t+nz*.035,y=b.base+(b.k==='apartments'?2.35:1.95),ry=Math.atan2(nx,nz);
       // plate body: white frame + blue face, number on top, street name below (text reads left-to-right from outside)

@@ -56,6 +56,7 @@ function updateHumans(dt){
     if(h.kind!=='ped'&&h.kind!=='clerk'||!h.room)h.punch=Math.max(0,h.punch-dt*3);
     h.tilt=lerp(h.tilt,h.tiltT,Math.min(1,dt*9));
     if(h.down>0){h.down-=dt;const f=h.onG?4:.3;h.vx*=Math.exp(-f*dt);h.vz*=Math.exp(-f*dt);h.sp=0;h.aim=0;moveHuman(h,dt);if(h.down<=0)h.tiltT=0;continue}
+    if((h.fgt||h.fm||h.kind==='thug')&&FIGHT.npc(h,dt,d))continue;
     if(h.kind==='clerk')updateClerk(h,dt);
     else if(h.kind==='ped')updatePed(h,dt);
     else if(h.kind==='cop')updateCop(h,dt,d);

@@ -16,15 +16,16 @@ function updatePlayer(dt){
     const tvx=mx*sp,tvz=mz*sp,g=h.onG?(h.mv&&h.mv.k==='qstop'&&!mx&&!mz?2.4:h.down>0?3:(Math.hypot(tvx,tvz)>Math.hypot(h.vx,h.vz)+.3?(sp>5?2.6:4.5):7.5)):1.6;h.vx=lerp(h.vx,tvx,Math.min(1,dt*g));h.vz=lerp(h.vz,tvz,Math.min(1,dt*g));
     if(aiming&&inp.aim)h.h=wrap(h.h+wrap(camYaw-h.h)*Math.min(1,dt*16));else if(mx||mz){const dh=wrap(Math.atan2(mx,mz)-h.h),sp_=h.asp||0;h.h=wrap(h.h+dh*Math.min(1,dt*(Math.abs(dh)>2.3&&sp_<4.5?14:sp_>5.5?5.5:8.5)))}
     const jp=can&&h.onG&&!h.swim&&(inp.k.Space||inp.tb.jump)&&!inp.jumpHeld;inp.jumpHeld=!!(inp.k.Space||inp.tb.jump);
-    if(h.mv&&h.mv.lock){moveCtl(h,dt,mx,mz,run,aiming);h.sp=h.mv&&h.mv.k==='diveroll'?2.5:0}
-    else{if(jp){if(!tryParkour(h,mx,mz,run)){if(inp.aim&&player.cur==='fist'){h.slipT=.42;h.slipS=ax?Math.sign(ax):(Math.random()<.5?-1:1)}else if((h.asp||0)>5.2&&!aiming){h.crouch=false;playMove(h,'diveroll',{lock:true,sp:1.3,sc:1.3})}
+    if(!(h.mv&&h.mv.lock)&&!h.swim&&(h.onG||h.fm)&&FIGHT.player(h,dt,ax,ay,mx,mz,can)){if(jp&&inp.aim)FIGHT.dodge(ax,ay);if(!h.fm&&!h.gd){h.vx=tvx;h.vz=tvz}if(!h.fm)moveHuman(h,dt)}
+    else if(h.mv&&h.mv.lock){moveCtl(h,dt,mx,mz,run,aiming);h.sp=h.mv&&h.mv.k==='diveroll'?2.5:0}
+    else{if(jp){if(!tryParkour(h,mx,mz,run)){if((h.asp||0)>5.2&&!aiming){h.crouch=false;playMove(h,'diveroll',{lock:true,sp:1.3,sc:1.3})}
         else if(aiming&&inp.aim&&(mx||mz)){h.h=Math.atan2(mx,mz);playMove(h,'diveroll',{lock:true,sp:1.5,sc:.9,H:h.h})}else{h.vy=2.97;/* 0.45 m, a real standing jump */h.onG=false;h.crouch=false}}}
       if(!h.mv&&h.onG&&!h.crouch&&!h.swim&&(h.asp||0)>5&&!mx&&!mz)playMove(h,'qstop',{sp:1.05});
       if(!(h.mv&&h.mv.lock)){moveHuman(h,dt);if(h.swim){h.dv=OCEAN.dive(h,dt);h.y=lerp(h.y,-.8-(h.dv||0)+(h.dv>.5?0:.05*Math.sin(game.time*1.3+h.x*.13)+OCEAN.h(h.x,h.z)),Math.min(1,dt*3));h.vy=0;h.onG=true}}h.sp=hyp(h.vx,h.vz);}h.ph+=h.sp*dt*lerp(2.6,1.75,smooth(2,6,h.sp));
     if(h.swim&&isleD(h.x,h.z)>1050){const l=hyp(h.x,h.z+200)||1;h.x-=h.x/l*dt*4;h.z-=(h.z+200)/l*dt*4;if(!h.farT||game.time-h.farT>6){h.farT=game.time;toast('','רחוק מדי — חזרו לחוף',1.6)}}
   }
   h.punch=Math.max(0,h.punch-dt*3.2);h.tilt=lerp(h.tilt,h.tiltT,Math.min(1,dt*9));
-  syncFocus();playerFire(dt);
+  syncFocus();playerFire(dt);FIGHT.ui(dt);
 }
 function moveHuman(h,dt){
   const ox=h.x,oz=h.z;h.x+=h.vx*dt;h.z+=h.vz*dt;const r=pushOut(h.x,h.z,.32,h.y+.1);if(r.hit){h.x=r.x;h.z=r.z;const vn=h.vx*r.nx+h.vz*r.nz;if(vn<0){h.vx-=r.nx*vn;h.vz-=r.nz*vn}}

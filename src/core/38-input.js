@@ -23,7 +23,8 @@ function act(code){if(window.HOUSE2&&game.mode==='play'){if(HOUSE2.key(code))ret
   else if(code==='KeyR'&&player.car){AU.st=(AU.st+1)%STATIONS.length;AU.step=0;toast('',STATIONS[AU.st],1.4)}
   else if(code==='KeyH'&&player.car){sfx('horn');CATS.horn();for(const h of humans)if(h.kind==='ped'&&pd(h)<11&&h.state==='walk'){h.state='flee';h.flee=1.5;h.ai.fx=focus.x;h.ai.fz=focus.z}for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&pd(c)<16)c.ai.rude=2}
   else if(code==='KeyX'){inp.walk=!inp.walk;toast('',inp.walk?'הליכה איטית':'הליכה רגילה',1.2)}
-  else if((code==='KeyV'||code==='KeyB')&&!player.car&&!player.veh&&player.cur==='fist'&&player.cd<=0){meleeStrike(code==='KeyV'?'kick':'knee')}
+  else if((code==='KeyV'||code==='KeyB')&&!player.car&&!player.veh&&player.cur==='fist'){FIGHT.press(code==='KeyB'?'close':inp.aim?'push':'kick')}
+  else if(code==='KeyZ'&&!player.car&&!player.veh&&player.cur==='fist')FIGHT.press('grab')
   else if(code==='KeyC'&&!player.car&&!player.veh){const h=player.hum;if(!h.swim){h.crouch=!h.crouch;toast('',h.crouch?'התכופפות / התגנבות':'עמידה',1)}}
   else if(code==='KeyC'&&player.veh){FPON=!FPON;toast('',FPON?'מבט מתא הטייס':'מבט מבחוץ',1.2)}
   else if(code==='KeyC'){carZoom=(carZoom+1)%4;if(player.car)toast('',['מצלמה קרובה','מצלמה רגילה','מצלמה רחוקה','מבט נהג'][carZoom],1.2)}
@@ -44,7 +45,7 @@ function enableTouch(){if(touchMode)return;touchMode=true;gameEl.classList.add('
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0){enableTouch();pr=Math.min(pr,1.2);resize()}
 gameEl.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;enableTouch();if(game.mode!=='play')return;const b=e.target.closest&&e.target.closest('.tb');
-  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
+  if(b){const k=b.dataset.k;b.classList.add('on');tp[e.pointerId]={b,k};if(k==='fire')inp.fire=true;else if(k==='jump'||k==='run')inp.tb[k]=true;else if(k==='enter')act('KeyF');else if(k==='friends'){MP.panel(true)}else if(k==='settings'){window.__EXTRA&&window.__EXTRA.settings(true)}else if(k==='use'){updatePrompt();if(prompt&&prompt.f)prompt.f();else act('KeyR')}else if(k==='kick')FIGHT.press(inp.aim?'push':'kick');else if(k==='grab')FIGHT.press('grab');else if(k==='guard'){inp.aim=!inp.aim;b.classList.toggle('lit',inp.aim)}else if(k==='gun')cycleWeapon(1);else if(k==='pause')setPause(true);e.preventDefault();return}
   const w=window.innerWidth,h=window.innerHeight;
   if(e.clientX<w*.46&&e.clientY>h*.42){tp[e.pointerId]={st:true};inp.stick.on=true;stick(e)}else tp[e.pointerId]={x:e.clientX,y:e.clientY};
 });

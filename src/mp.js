@@ -26,7 +26,7 @@ const MP=(()=>{
       const w=await Promise.resolve(S.lobby.join('wc-world-'+code));if(!w)return false;S.room=w;S.code=code;S.first=true;S.on=true;S.t=0;
       w.onPeers(ch=>apply(ch.peers),()=>{S.on=false;if(S.hud)S.hud.textContent=''});
       w.on('hit',m=>{const d=m.data||{};if(m.sameTab||d.to!==S.me||!player.hum||player.car)return;
-        const h=player.hum;hurtHuman(h,clamp(+d.d||0,0,45),'remote',clamp(+d.x||0,-4,4),clamp(+d.z||0,-4,4),!!d.l)},()=>{});
+        FIGHT.hitMe(clamp(+d.d||0,0,45),clamp(+d.x||0,-4,4),clamp(+d.z||0,-4,4),!!d.l)},()=>{});
       hud().textContent='🌐 עולם '+code+' · מתחבר…';if(S.panel)S.fill();return true}catch(e){console.warn('world',e);return false}}
   async function start(){
     try{let room=null;if(window.claude&&window.claude.use){try{room=await window.claude.use('room')}catch(e){room=null}}
@@ -54,7 +54,7 @@ const MP=(()=>{
   setTimeout(start,1500);
   // ---- send my state ~20x/s (absolute, rounded)
   function send(dt){if(!S.on)return;S.t-=dt;if(S.t>0)return;S.t=.05;const h=player.hum;if(!h)return;const c=player.car||(window.SEAT&&SEAT.ownCar());const vp=VEH.presence();if(vp){const V=player.veh;S.room.presence({v:1,x:r2(V.p.x),y:r2(V.p.y),z:r2(V.p.z),h:r2(vp.h),sp:r2(V.spd||Math.abs(V.u||0)),o:player.outfit|0,pu:0,k:0,e:null,w:'fist',d:0,c:vp,g:window.__wcG?window.__wcG():null}).catch(()=>{});return}
-    const o={v:1,x:r2(c?c.x:h.x),y:r2(c?c.y:h.y),z:r2(c?c.z:h.z),h:r2(c?c.h:h.h),sp:r2(c?hyp(c.vx,c.vz):h.sp||0),o:player.outfit|0,pu:r2(h.punch||0),k:h.kick?1:0,e:h.emote&&!h.emote.stop?h.emote.k:null,w:player.cur||'fist',d:(game.mode==='dead'||h.dead)?1:0,
+    const o={v:1,x:r2(c?c.x:h.x),y:r2(c?c.y:h.y),z:r2(c?c.z:h.z),h:r2(c?c.h:h.h),sp:r2(c?hyp(c.vx,c.vz):h.sp||0),o:player.outfit|0,pu:r2(h.punch||0),k:h.kick?1:0,e:h.emote&&!h.emote.stop?h.emote.k:null,w:player.cur||'fist',fm:FIGHT.pres(),d:(game.mode==='dead'||h.dead)?1:0,
       c:c?{t:c.id,col:typeof c.col==='string'?c.col:'#888',p:r2(c.pitch||0),r:r2(c.roll||0),s:r2(c.steer||0),ds:window.SEAT?SEAT.ds(c):0,bo:c.opi|0,sl:window.SEAT?SEAT.sl(c):null}:null};
     o.g=window.__wcG?window.__wcG():null;if(window.SEAT)SEAT.pres(o);S.room.presence(o).catch(()=>{});}
   // ---- drive a remote player's body
@@ -71,7 +71,7 @@ const MP=(()=>{
     h.hide=false;const far=hyp(h.x-P.x,h.z-P.z)>8;h.x=far?+P.x:lerp(h.x,+P.x,k);h.z=far?+P.z:lerp(h.z,+P.z,k);h.y=far?+P.y:lerp(h.y,+P.y,k);
     h.h=h.h+wrap(+P.h-h.h)*k;h.sp=+P.sp||0;h.vx=Math.sin(h.h)*h.sp;h.vz=Math.cos(h.h)*h.sp;h.onG=true;h.state='stand';
     const wantLook=(P.o|0)%5;if(h.lookO!==wantLook){h.lookO=wantLook;h.look=PLAYERLOOK(wantLook)}
-    {const cur=h.emote&&!h.emote.stop?h.emote.k:null,want=typeof P.e==='string'&&EM[P.e]?P.e:null;if(want!==cur){if(want)startEmote(h,want);else stopEmote(h)}}h.weapon=P.w==='fist'?null:P.w;h.punch=Math.max(0,(+P.pu||0));h.kick=!!P.k;if(P.d){h.tilt=1.5}else h.tilt=0;
+    {const cur=h.emote&&!h.emote.stop?h.emote.k:null,want=typeof P.e==='string'&&EM[P.e]?P.e:null;if(want!==cur){if(want)startEmote(h,want);else stopEmote(h)}}h.weapon=P.w==='fist'?null:P.w;h.punch=Math.max(0,(+P.pu||0));h.kick=!!P.k;FIGHT.remote(h,P.fm,dt);if(P.d){h.tilt=1.5}else h.tilt=0;
   }
   function stepCar(c,dt){} // remote cars are positioned by their owner (see step)
   // ---- name tags

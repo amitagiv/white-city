@@ -33,19 +33,20 @@ function respawn(){if(player.veh){const V=player.veh;player.veh=null;V.driver=fa
   for(const c of cars.slice())if(c.cop&&!c.keep)removeCar(c);for(let k=humans.length-1;k>=0;k--)if(humans[k].kind==='cop')humans.splice(k,1);
   game.hour=(game.hour+3)%24;game.mode='play';syncFocus();if(fee)toast(game.deadWhere==='police'?'שוחררתם':'בריאים שוב','שילמתם ₪'+fee);save();
 }
-function hurtHuman(h,d,by,ix,iz,launch){
+function hurtHuman(h,d,by,ix,iz,launch,fist){
   if(h===player.hum){if(player.car)return;hurtPlayer(launch?d*.55:d);if(launch&&player.hp>0&&d>14){h.down=1.3;h.vx=ix;h.vz=iz;h.vy=3;h.onG=false;h.tiltT=-PI/2}return}
   if(h.dead)return;
-  h.hp-=d;hitFx(h.x,h.y+1.1,h.z,4);h.sit=null;h.flinch=1;h.act=null;
+  h.hp-=d;if(!fist)hitFx(h.x,h.y+1.1,h.z,4);h.sit=null;h.flinch=1;h.act=null;
   if(launch){h.vx=ix;h.vz=iz;h.vy=Math.min(6,1.5+hyp(ix,iz)*.3);h.onG=false;h.down=Math.max(h.down,2.6);h.tiltT=-PI/2;h.y+=.05}
   else{h.vx+=ix||0;h.vz+=iz||0}
   if(h.kind==='cop'||h.kind==='thug')h.alert=true;
   if(h.hp<=0){h.dead=true;h.deadT=game.time;h.down=99;h.tiltT=ix*Math.sin(h.h)+iz*Math.cos(h.h)>0?PI/2:-PI/2;h.aim=0;
     if(by==='player'){crime(h.kind==='cop'?3:h.kind==='thug'?.5:1.3,h.x,h.z,h.kind==='cop');if(h.kind!=='thug'||true)dropPickup('cash',h.x,h.z,h.kind==='thug'?Math.floor(rnd(40,90)):Math.floor(rnd(8,45)));if(h.kind==='cop'||h.kind==='thug'){if(Math.random()<.5)dropPickup('pistol',h.x+.6,h.z+.4,10)}}
-  }else if(h.kind==='ped'){h.state='flee';h.flee=10;h.ai.fx=focus.x;h.ai.fz=focus.z;if(by==='player')crime(.45,h.x,h.z)}
+  }else if(fist&&by==='player'&&(h.fgt||FIGHT.rouse(h))){crime(h.kind==='cop'?1.4:h.kind==='thug'?0:.25,h.x,h.z,h.kind==='cop')}
+  else if(h.kind==='ped'){h.state='flee';h.flee=10;h.ai.fx=focus.x;h.ai.fz=focus.z;if(by==='player')crime(.45,h.x,h.z)}
   else if(h.kind==='cop'&&by==='player')crime(1.4,h.x,h.z,true);
   else if(h.kind==='clerk'){h.hands=false;h.state='cower';h.cow=20;if(by==='player')crime(.8,h.x,h.z,true)}
   if(by==='player')panic(h.x,h.z,16);
 }
-function panic(x,z,r){for(const h of humans)if(h.kind==='clerk'&&!h.dead&&!h.hands&&!(h.room&&h.room.rob)&&hyp(h.x-x,h.z-z)<Math.min(r,14)){h.state='cower';h.cow=8}else if(h.kind==='ped'&&!h.dead&&h!==player.hum&&hyp(h.x-x,h.z-z)<r){h.sit=null;h.state='flee';h.flee=rnd(5,9);h.ai.fx=x;h.ai.fz=z}for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.cop&&hyp(c.x-x,c.z-z)<r*.9)c.ai.panic=rnd(6,10)}
+function panic(x,z,r){for(const h of humans)if(h.kind==='clerk'&&!h.dead&&!h.hands&&!(h.room&&h.room.rob)&&hyp(h.x-x,h.z-z)<Math.min(r,14)){h.state='cower';h.cow=8}else if(h.kind==='ped'&&!h.dead&&!h.fgt&&h!==player.hum&&hyp(h.x-x,h.z-z)<r){h.sit=null;h.state='flee';h.flee=rnd(5,9);h.ai.fx=x;h.ai.fz=z}for(const c of cars)if(c.ai&&c.ai.mode==='traffic'&&!c.cop&&hyp(c.x-x,c.z-z)<r*.9)c.ai.panic=rnd(6,10)}
 

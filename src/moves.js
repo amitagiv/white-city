@@ -45,13 +45,14 @@ function tryParkour(h,mx,mz,run){
   return false}
 // ---- pose layer (after mocap + emote) ----
 function movePose(h,b,dt,car){
-  if(car){h.mv=null;h.fallS=null;h.cw=0;return}
+  if(car){h.mv=null;h.fallS=null;h.cw=0;h.fw=0;return}
   let hipY=null,hipW=0;const blend=(C,u,w,loop,from,to)=>{if(w<.01)return;for(let j=from||0;j<(to||16);j++){if(loop)clipQ(C,u,j,_vq);else actQ(C,u,j,_vq);b[j].quaternion.slerp(_vq,w)}};
   // knocked down / dead: real fall onto the face, lie still, then get back up
   const lying=(h.dead||h.down>0)&&!h.sit&&!h.remote;
-  if(lying&&!h.fallS&&h.tiltT){h.fallS={t:0,f:h.tiltT>0?'F':'B'};h.getS=null;h.mv=null;h.emote=null}
+  if(lying&&!h.fallS&&h.tiltT){h.fallS={t:0,f:h.tiltT>0?'F':'B',k:h.tiltT>0&&h.onG&&hyp(h.vx,h.vz)<5};h.getS=null;h.mv=null;h.emote=null}
   if(h.fallS){h.tilt=0;h.tiltT=0;h.mvT=1;const FB=h.fallS.f;
-    if(lying){const F=h.fallS;F.t+=dt;const C=MV['fall'+FB],u=Math.min(1,F.t/C.per*1.1),w=smooth(0,.12,F.t);blend(C,u,w,false);hipY=BP.hips[2]+actH(C,u)-MC.h0;hipW=w}
+    if(lying&&h.fallS.k&&h.fallS.t<.86){const F=h.fallS;F.t+=dt;hipY=FIGHT.fallF(b,F.t);hipW=1}
+    else if(lying){const F=h.fallS;F.t+=dt;if(F.k)F.t+=9;const C=MV['fall'+FB],u=Math.min(1,F.t/C.per*1.1),w=smooth(0,.12,F.t);blend(C,u,w,false);hipY=BP.hips[2]+actH(C,u)-MC.h0;hipW=w}
     else{if(!h.getS)h.getS={t:0};const G=h.getS;G.t+=dt;const C=MV['getup'+FB],u=Math.min(1,G.t/C.per*(FB==='F'?1.45:1.7)),w=1-smooth(.85,1,u);
       blend(C,u,w,false);hipY=BP.hips[2]+actH(C,u)-MC.h0;hipW=w;if(u>=1||((h.sp||0)>1.2&&u>.5)){h.fallS=null;h.getS=null;h.mvT=0}}}
   else h.mvT=0;
@@ -81,7 +82,7 @@ function movePose(h,b,dt,car){
     b[0].quaternion.premultiply(_vq.setFromAxisAngle(_vup,SWIMYAW*mvw*h.swW));
     hipY=lerp(BP.hips[2]-1.0,SWIMH,mvw);hipW=h.swW}
   if(hipY!==null&&hipW>0)b[0].position.y=lerp(b[0].position.y,hipY,hipW);
-  if(h.slipT>0){h.slipT=Math.max(0,h.slipT-dt);const s=Math.sin(PI*(1-h.slipT/.42));_ve.set(.32*s,0,-h.slipS*.34*s);b[1].quaternion.premultiply(_vq.setFromEuler(_ve));b[0].position.y-=.2*s;for(const k of[11,14]){_ve.set(-.5*s,0,0);b[k].quaternion.premultiply(_vq.setFromEuler(_ve))}}
+  FIGHT.pose(h,b,dt,car);
   // natural foot placement: each foot stays on its own line (no crossing, no wide stance) — measured on the posed skeleton
   footLines(h,b,dt);
 }
@@ -90,7 +91,7 @@ window.__mv={playMove,obstacle,topAt,MV,set swimyaw(v){SWIMYAW=v},set swimh(v){S
 
 const _fA=new THREE.Vector3(),_fB=new THREE.Vector3(),_fC=new THREE.Vector3(),_fO=new THREE.Vector3(),_fq=new THREE.Quaternion(),_fe=new THREE.Euler();
 let FOOTW=.09;
-function footLines(h,b,dt){const mvg=smooth(.25,1,h.asp||0);if(h.swim||h.fallS||h.sit||h.dead||(h.mv&&h.mv.w>.3)||h.emote){h.fl=null;return}
+function footLines(h,b,dt){const mvg=smooth(.25,1,h.asp||0);if(h.swim||h.fallS||h.sit||h.dead||h.fw>.5||(h.mv&&h.mv.w>.3)||h.emote){h.fl=null;return}
   const cp=camera.position;if(h!==player.hum&&((h.x-cp.x)**2+(h.z-cp.z)**2)>35*35)return;
   let r=b[0];while(r.parent&&!r.isSkinnedMesh&&r.parent.type!=='Scene')r=r.parent;r.updateMatrixWorld(true);
   b[0].getWorldPosition(_fA);const fl=h.fl||(h.fl=[0,0]);

@@ -62,3 +62,8 @@ Written descriptions of the real shops, found by web search and used only to cho
 - Tree heights and a second opinion on missing trees: Meta / WRI global canopy height maps v2 (1 m), CC BY 4.0. https://registry.opendata.aws/dataforgood-fb-forestsv2/ , https://www.nature.com/articles/s41597-026-07882-0 . It measured 29-53 % of our crowns (small garden trees are often missing in it); the rest keep a height from the crown width.
 - Cross-check of trees and grass: ESA WorldCover 2021 v200 (10 m), CC BY 4.0, https://esa-worldcover.org . Used for checking only, nothing of it ships.
 - Not used: DeepForest (our own crown detection on the same photo already existed), Google imagery.
+
+## Fighting moves (v160, 2026-12-24)
+- Strikes: CMU Graphics Lab Motion Capture Database, free for any use (http://mocap.cs.cmu.edu), BVH conversion from github.com/una-dinosauria/cmu-mocap: takes 13_17, 14_02, 15_13, 17_10 (boxing), 79_08, 143_23 (punches), 135_02, 135_04, 135_07, 135_11, 144_05, 144_09, 143_24 (martial arts, kicks), 86_06 (knee), 75_16 (jump kick).
+- Push, throw, slips, blocks, steps, all hit reactions, dazed and the forward fall: keyed by hand in tools/mocap/fight.py (own work).
+- Not used: Mixamo (use inside games is allowed, https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html, but Adobe staff say the raw animation files may not be handed out, https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400, and nothing found covers a public source repository); Quaternius' CC0 library (looked at, not needed).

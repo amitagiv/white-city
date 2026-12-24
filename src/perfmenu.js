@@ -51,8 +51,8 @@ const PERF=(()=>{
     build.ref=()=>{for(const f of R)f();for(const k in PB)PB[k].classList.toggle('on',k===mode);PB.fps.textContent='';PB.fps.append(v.fps?'🔒 עד '+v.fps+' תמונות':'🔓 בלי הגבלה');mk('small',PB.fps,{textContent:'הגבלה = מחשב קריר ושקט'})}}
   const done=()=>{apply();save_();if(build.ref)build.ref()};
   function preset(k){mode=k;const f=v.fps;v=Object.assign({},k==='auto'?TOP:PRE[k],{fps:f});done()}
-  function toggle(on){if(on===open_)return;if(on){if(game.mode!=='play'&&game.mode!=='pause')return;if(!el)build();prev=game.mode;if(prev==='pause')show('pause',false);game.mode='world';clearInput();unlock();build.ref();el.style.display='flex';open_=true;el.tabIndex=-1;el.focus({preventScroll:true})}
-    else{open_=false;el.style.display='none';if(game.mode==='world')game.mode='play';canvas.focus();lock()}}
-  addEventListener('keydown',e=>{if(e.code!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;if(open_){e.preventDefault();if(!e.repeat)toggle(false)}else if(!e.repeat&&(game.mode==='play'||game.mode==='pause')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')){e.preventDefault();toggle(true)}});
+  function toggle(on){if(on===open_)return;if(on){if(!/^(play|pause|menu)$/.test(game.mode))return;if(!el)build();prev=game.mode;if(prev==='pause')show('pause',false);if(prev!=='menu'){game.mode='world';clearInput();unlock()}build.ref();el.style.display='flex';open_=true;el.tabIndex=-1;el.focus({preventScroll:true})}
+    else{open_=false;el.style.display='none';if(game.mode==='world')game.mode='play';if(game.mode==='play'){canvas.focus();lock()}else el.blur()}}
+  addEventListener('keydown',e=>{if(e.code!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;if(open_){e.preventDefault();if(!e.repeat)toggle(false)}else if(!e.repeat&&/^(play|pause|menu)$/.test(game.mode)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')){e.preventDefault();toggle(true)}});
   try{const s=JSON.parse(LS('wc-perf')||'null');if(s&&s.v&&(s.mode==='custom'||s.mode==='auto'||PRE[s.mode])){mode=s.mode;for(const k in TOP)if(typeof s.v[k]==='number'&&isFinite(s.v[k]))v[k]=s.v[k];if(mode!=='auto'||v.fps)apply()}}catch(e){}
   return window.__PERF={apply,preset,frame,open:toggle,set(k,x){mode='custom';v[k]=x;done()},get v(){return v},get mode(){return mode},get fps(){return fps}}})();

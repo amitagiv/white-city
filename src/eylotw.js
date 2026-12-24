@@ -29,7 +29,7 @@
       const piece=(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,ext)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.15||inNew((ax+bx)/2,(az+bz)/2)||inPlay(ax,az)||inPlay(bx,bz)||inPlay((ax+bx)/2,(az+bz)/2))return;const dx=(bx-ax)/L,dz=(bz-az)/L,x=(ax+bx)/2,z=(az+bz)/2,ry=Math.atan2(nx,nz),len=L+ext;if(onAs(ax,az,bx,bz)||inPv(x,z)||inPv(ax+(bx-ax)*.25,az+(bz-az)*.25)||inPv(ax+(bx-ax)*.75,az+(bz-az)*.75)){nPv++;return}
         let ys,yl;if(front){ys=meshY0(x-nx*.35,z-nz*.35)+.15;yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15}else{const y1=meshY(x+nx*.5,z+nz*.5),y2=meshY(x-nx*.5,z-nz*.5);ys=Math.min(y1,y2)+.12;yl=Math.max(y1,y2)+.12}
         const y=yl>ys+.1?yl:ys,bot=Math.min(ys,yl)-.3;
-        {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1)}
+        {const top=T.hedge===2?y+1.3:y+(T.h||0)+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);bayTag(obb(x,z,Math.atan2(dz,dx),len/2,T.hedge===2?.42:.16,top,bot-1),y+(T.h||0)+(T.up||0),ys,T,T.w==='S'?cS:cW,cR)}
         if(T.hedge===2){if(yl>ys+.1)tb(x,z,'gwS').box(x-nx*.3,bot,z-nz*.3,len,yl-bot+.05,.3,ry,cS);
           if(HB){const n=Math.max(1,Math.round(L/1.5));for(let k=0;k<n;k++){const t=(k+.5)/n;HQW.push([ax+(bx-ax)*t,y+.5,az+(bz-az)*t,1.0+hs(x+k,z)*.35])}}else tb(x,z,'hedge').box(x,y-.3,z,len,1.75,.7,ry,C('#ffffff'));return}
         const W=T.w==='S'?tb(x,z,'gwS'):tb(x,z,'gwP'),wc=T.col?C(T.col):T.w==='S'?cS:cW,h=T.terr?yl-y+.45:T.h;
@@ -65,7 +65,7 @@
               const gs2=Math.max(.95,Math.min(L-.95,gs)),gx=a[0]+dx*gs2,gz=a[1]+dz*gs2,y=meshY(gx,gz)+.15,G=tb(gx,gz,'gwS');GATED.add(o);(window.__EYGATE=window.__EYGATE||[]).push(gx,gz);nLG++;
               const e1x=gx-dx*.93,e1z=gz-dz*.93,e2x=gx+dx*.93,e2z=gz+dz*.93;
               if(gs2-.93>bl*k+.05)piece(T,ax,az,e1x,e1z,nx,nz,front,cW,cS,cR,.12);if(gs2+.93<bl*(k+1)-.05)piece(T,e2x,e2z,bx,bz,nx,nz,front,cW,cS,cR,.12);
-              for(const s of[-1,1]){const px=gx+dx*s*.93,pz=gz+dz*s*.93;if(inPv(px,pz)||onAs(px,pz,px,pz))continue;G.box(px,y-.25,pz,.36,1.75,.36,ry,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,ry,STC[1]);obb(px,pz,Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}
+              for(const s of[-1,1]){const px=gx+dx*s*.93,pz=gz+dz*s*.93;if(inPv(px,pz)||onAs(px,pz,px,pz))continue;G.box(px,y-.25,pz,.36,1.75,.36,ry,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,ry,STC[1]);bayTag(obb(px,pz,Math.atan2(dz,dx),.18,.18,y+1.6,y-1),y+1.6,y,{w:'S'},STC[0])}
               {const ys2=meshY0(gx-nx*.35,gz-nz*.35)+.02,yl2=meshY(gx+nx*.6,gz+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(gx+nx*.6,gz+nz*.6)&3)){const ns=Math.min(6,Math.ceil(dh/.17)),rs=dh/ns;for(let q=0;q<ns;q++)G.box(gx-nx*(q*.3-.15),ys2-.2,gz-nz*(q*.3-.15),1.4,dh-q*rs+.2,.3,ry,STC[1])}}
               {const hx=gx-dx*.75,hz=gz-dz*.75,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*1.5,hz+oz*1.5,y+.04,1.35,cR,1.2)}
               {const tx=o.door[0],tz=o.door[1],Lp=Math.hypot(tx-gx,tz-gz);if(Lp>1&&Lp<28){const PP=tb(gx,gz,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6'])),kc=Lp*.42,dn=[o.door[2]||0,o.door[3]||0],dl=Math.hypot(dn[0],dn[1])||1,s1=(dn[0]*(gx-tx)+dn[1]*(gz-tz))<0?-1:1,s0=(nx*(tx-gx)+nz*(tz-gz))<0?-1:1;

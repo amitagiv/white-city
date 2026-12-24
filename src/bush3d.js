@@ -75,6 +75,7 @@ const BUSH3=(()=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setIndex(I);g.computeBoundingSphere();return g};
   const leaves=mkSprigs(IOS||window.__ULTRA?90:MOB||LITE?130:210),sprigMat=NAT.sprigMat();let leavesP=null;
   const leafMat=NAT.windShader(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:0,envMapIntensity:.22,side:THREE.DoubleSide,color:new THREE.Color(1,1,1)}),2,.03,true);
+  CRH.tag(bodyMat,sprigMat,leafMat);// v161: a car can break a gap into a hedge
   // ---- instancing: one set per list (bushes, flowering shrubs); near bushes get the leaves
   const SETS=[],RN=IOS?28:MOB||LITE?42:70,CS=16,last={x:1e9,z:1e9,t:0};
   const key=(i,j)=>(i+4096)*8192+(j+4096);

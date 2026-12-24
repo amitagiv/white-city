@@ -128,11 +128,11 @@
         const Gp=tb(x,z,'gwP'),Gd=tb(x,z,'det'),H=typ===0?.75:typ===2?1.35:1.65,ext=L+.1;
         if(gate){// gate leaf: grey horizontal slats on a frame, 1.5 m tall
           for(let q=0;q<11;q++)Gd.box(x,y0+.12+q*.125,z,ext-.3,.09,.035,ry,GTC_);Gd.box(x,y0+.05,z,ext-.3,.06,.05,ry,C('#5d6367'));
-          if(typeof obb==='function')obb(x,z,Math.atan2(dz,dx),L/2,.1,y0+1.5,bot)}
+          if(typeof obb==='function')bayTag(obb(x,z,Math.atan2(dz,dx),L/2,.1,y0+1.5,bot),y0,y0,{slat:1},STW,GTC_)}
         else{Gp.box(x,bot,z,ext,H+(y0-bot),.2,ry,STW);Gd.box(x,y0+H,z,ext+.04,.06,.26,ry,CAPC);
           if(typ===2){Gd.box(x+nx*.02,y0+H+.08,z+nz*.02,ext-.36,.82,.03,ry,C('#c3cacd'));Gd.box(x+nx*.02,y0+H+.9,z+nz*.02,ext-.3,.04,.06,ry,C('#9ea5a9'))}
           if(typ===0){for(let q=0;q<7;q++)Gd.box(x+nx*.02,y0+H+.1+q*.135,z+nz*.02,ext-.34,.1,.025,ry,SLC[(i+q)%SLC.length]);}
-          if(typeof obb==='function')obb(x,z,Math.atan2(dz,dx),L/2+.02,.12,y0+H+(typ===0?1.1:typ===2?.95:.08),bot)}
+          if(typeof obb==='function')bayTag(obb(x,z,Math.atan2(dz,dx),L/2+.02,.12,y0+H+(typ===0?1.1:typ===2?.95:.08),bot),y0+H,y0,typ===1?{}:{slat:1},STW,SLC[0])}
         nWB++;
         // pillars at the bay ends
         for(const P_ of(i===0?[A,Bq]:[Bq])){const py=sY(P_[0]-nx*.4,P_[1]-nz*.4)-.02,ph=typ===0?H+1.1:typ===2?H+1:H+.1;Gp.box(P_[0],bot,P_[1],.32,ph+(py-bot),.32,ry,STW);Gd.box(P_[0],py+ph,P_[1],.38,.06,.38,ry,CAPC)}}}

@@ -15,7 +15,7 @@ const FX114=(function(){
     const W=window.__WALK;if(W&&W.binIM&&W.BIN)W.BIN.forEach((o,i)=>addBody(W.binIM,i,o[0],o[2],o[1],o[3],.29,.5,.35,o.obb,1));
     const HB=window.__EYBINS;if(HB&&HB.im)HB.BN.forEach((o,i)=>addBody(HB.im,i,o[0],o[2],o[1],o[3],.29,.52,.35,o.obb,1));
     // traffic cones: a few road-work groups on the kerb near the Karaso start point and along the walk route
-    const sp=window.__EYSPAWN,M=window.__EYMASK,pts=[];
+    const S0=typeof window.__EYSPAWN==='function'?__EYSPAWN():window.__EYSPAWN,sp=S0&&(Array.isArray(S0)?S0:[S0.x,S0.z]),M=window.__EYMASK,pts=[];
     if(sp&&M){const cx=sp[0],cz=sp[1];for(let r=6;r<40&&pts.length<8;r+=.7){for(let a=0;a<6.28&&pts.length<8;a+=.35){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if((M(x,z)&1)&&!(M(x+1.2,z)&1&&M(x-1.2,z)&1&&M(x,z+1.2)&1&&M(x,z-1.2)&1)){if(pts.every(p=>Math.hypot(p[0]-x,p[1]-z)>1.4))pts.push([x,z])}}}}
     if(W&&W.RT&&M)for(let k=1;k<5;k++){const i0=Math.floor(W.RT.length*k/5),p=W.RT[i0],q=W.RT[Math.min(W.RT.length-1,i0+1)];let dx=q[0]-p[0],dz=q[1]-p[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
       // walk sideways (right of the route) to the last asphalt cell: the cones stand 0.45 m inside the kerb, in a line along it

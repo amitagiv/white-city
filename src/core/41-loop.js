@@ -60,7 +60,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/realcars.js*/Object.assign(RCAR.MAP,CAR3.MAP);if(window.__ILC)Object.assign(RCAR.MAP,__ILC.MAP);
 
 /*@include src/v46.js*/
-/*@include src/extras2.js*//*@include src/fx114.js*/
+/*@include src/extras2.js*//*@include src/fx114.js*//*@include src/crashw.js*/
 /*@include src/rain.js*/
 /*@include src/season.js*/
 /*@include src/admin.js*/

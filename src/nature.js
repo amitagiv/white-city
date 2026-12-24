@@ -184,11 +184,11 @@ leafIM.instanceColor.needsUpdate=true;
 let LI=0,spawnAcc=0;const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 function spawnLeaf(x,y,z,o){const f=LF[LI];LI=(LI+1)%LN;Object.assign(f,{a:1,x,y,z,vx:(o&&o.vx)||0,vy:(o&&o.vy)||0,vz:(o&&o.vz)||0,rx:rr()*6,ry:rr()*6,rz:rr()*6,wx:rb(-6,6),wy:rb(-4,4),wz:rb(-6,6),ph:rr()*6,g:false,l:rb(18,32),s:(o&&o.s)||rb(1,1.4)});
   if(o&&o.col){leafIM.setColorAt((LI+LN-1)%LN,o.col);leafIM.instanceColor.needsUpdate=true}else if(o&&o.leaf){leafIM.setColorAt((LI+LN-1)%LN,LCOL[Math.floor(rr()*LCOL.length)]);leafIM.instanceColor.needsUpdate=true}}
-function burstTree(t,n,vx,vz){for(let k=0;k<n;k++){const a=rr()*6.28,r=Math.sqrt(rr())*2.3*t.s;spawnLeaf(t.x+Math.cos(a)*r,(3+rr()*3.5)*t.s,t.z+Math.sin(a)*r,{vx:vx*.2+rb(-1,1),vy:rb(-.5,1),vz:vz*.2+rb(-1,1),leaf:1})}}
+function burstTree(t,n,vx,vz){for(let k=0;k<n;k++){const a=rr()*6.28,r=Math.sqrt(rr())*2.3*t.s;spawnLeaf(t.x+Math.cos(a)*r,(t.y||0)+(3+rr()*3.5)*t.s,t.z+Math.sin(a)*r,{vx:vx*.2+rb(-1,1),vy:rb(-.5,1),vz:vz*.2+rb(-1,1),leaf:1})}}
 function leavesStep(dt){
   // spawn from nearby crowns, more in gusts
   if(nearTrees.length){spawnAcc+=dt*(5+24*WIND.s*WIND.s)*Math.min(1,nearTrees.length/4);
-    while(spawnAcc>1){spawnAcc-=1;const t=nearTrees[Math.floor(rr()*nearTrees.length)],a=rr()*6.28,r=Math.sqrt(rr())*2.2*t.s;spawnLeaf(t.x+Math.cos(a)*r,(3.2+rr()*3.2)*t.s,t.z+Math.sin(a)*r,{leaf:1})}}
+    while(spawnAcc>1){spawnAcc-=1;const t=nearTrees[Math.floor(rr()*nearTrees.length)],a=rr()*6.28,r=Math.sqrt(rr())*2.2*t.s;spawnLeaf(t.x+Math.cos(a)*r,(t.y||0)+(3.2+rr()*3.2)*t.s,t.z+Math.sin(a)*r,{leaf:1})}}
   const wx=WIND.x*WIND.v,wz=WIND.z*WIND.v,T=game.time;
   for(let k=0;k<LN;k++){const f=LF[k];if(!f.a)continue;
     if(!f.g){
@@ -447,7 +447,7 @@ return{
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},
   update(dt){NT=game.time;updateWind(game.time);leavesStep(dt);propsStep(dt);treeContacts(dt)},
   frame(dt){updateWind(game.time);treesFrame();leavesFrame();clothCull();if(dt>0)clothStep(dt)},
-  hit,blast,spawnLeaf,settleAll,get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
+  hit,blast,spawnLeaf,settleAll,get near(){return nearTrees},get leaves(){return LF.filter(f=>f.a).length},get counts(){return{trees:TR_.length,cloth:CLOTH.length,bodies:BODIES.length,lines:laundryBal.length,roofs:roofs.length}},BODIES,CLOTH,TR_
 };
 })();
 window.__NAT=NAT;

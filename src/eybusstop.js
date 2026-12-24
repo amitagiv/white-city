@@ -122,11 +122,11 @@
     // frit glass: mostly clear with a band of dark dots at eye height (bird/visibility marking) and an etched top band
     const GA=document.createElement('canvas');GA.width=128;GA.height=256;{const q=GA.getContext('2d');q.fillStyle='rgba(225,235,238,.16)';q.fillRect(0,0,128,256);q.fillStyle='rgba(40,46,50,.75)';for(let y=0;y<3;y++)for(let x=0;x<16;x++){q.beginPath();q.arc(4+x*8+(y%2)*4,96+y*8,2.4,0,7);q.fill()}q.fillStyle='rgba(240,244,245,.55)';q.fillRect(0,8,128,14)}
     const GT_=new THREE.CanvasTexture(GA);GT_.encoding=THREE.sRGBEncoding;
-    const glassM=new THREE.MeshStandardMaterial({map:GT_,transparent:true,roughness:.06,metalness:.1,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:1});
+    const glassM=new THREE.MeshStandardMaterial({map:GT_,transparent:true,roughness:.06,metalness:.1,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:1});GLASS.patch(glassM,{tint:.12});
     const fn=o=>TR(o[0],o[1],o[2],0,o[3],0);
     (INAME='bus_stop',im(bodyG,vcm({roughness:.45,metalness:.35}),BUS,fn,true));const gIM=im(glassG,glassM,BUS,fn,false);if(gIM)gIM.renderOrder=2;
     // collision: back wall, side wing, ad box, pole, bin (OBBs in world space)
     for(const q of BUS){const ca=Math.cos(q[3]),sa=Math.sin(q[3]),W=(lx,lz)=>[q[0]+lx*ca+lz*sa,q[2]-lx*sa+lz*ca],a=-q[3];
       const o=(lx,lz,hw,hd,h)=>{const p=W(lx,lz);obb(p[0],p[1],a,hw,hd,q[1]+h,q[1]-.5)};
-      o(0,ZB,XP+.05,.08,2.5);o(-XP,ZB+.52,.06,.55,2.3);o(AX,AZ,.12,AW/2+.05,2.2);o(PX,PZ,.08,.08,3.1);o(PX+.55,PZ-.25,.22,.22,.85)}
+      o(0,ZB,XP+.05,.08,2.5);for(let i=0;i<3;i++){const p=W(-XP+(i+.5)*2*XP/3,ZB+.02);GLASS.pane(p[0],q[1]+1.21,p[1],sa,ca,2*XP/3-.05,2.02)}{const p=W(-XP,ZB+.53);GLASS.pane(p[0],q[1]+1.21,p[1],ca,-sa,1,2.02)}o(-XP,ZB+.52,.06,.55,2.3);o(AX,AZ,.12,AW/2+.05,2.2);o(PX,PZ,.08,.08,3.1);o(PX+.55,PZ-.25,.22,.22,.85)}
     console.log('EY bus stops v127:',BUS.length);return{BUS,litM}})();

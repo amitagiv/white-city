@@ -51,4 +51,6 @@ function frame(force){if(!CELLS.length)return;const E=camera.matrixWorld.element
 CSM.hooks.push(k=>{for(const S of SETS)if(S.o.cast)for(let l=0;l<3;l++){const m=S.im[l];if(m)m.castShadow=k===0?l===0:k===2?S.tall&&l>0:k===3?l<2:l<2||S.tall}});
 // for passes that cannot show them (reflection cube; ambient occlusion ends at 150 m)
 function hide(on,from){hid=false;for(const S of SETS)for(let l=from||0;l<3;l++){const m=S.im[l];if(m)m.visible=!on&&m.count>0}}
-return{add,frame,RULE,rule,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;
+// v161: move one copy (index i of the sorted list S.M); the set is packed again on the next frame
+function put(S,i,m){const M=S.M,a=m.elements;for(let j=0;j<16;j++)M[i*16+j]=a[j];S.sig='';dirty=true}
+return{add,put,frame,RULE,rule,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;

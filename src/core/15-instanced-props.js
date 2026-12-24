@@ -4,6 +4,7 @@ function inst(g,m,list,fn,cast){const im=new THREE.InstancedMesh(g,m,Math.max(1,
 function foliage(n,R,cy,sz,sq){const b=new Batch();for(let k=0;k<n;k++){const y=1-2*(k+.5)/n,a=k*2.39996,q=Math.sqrt(1-y*y),rr=R*(.55+.45*sr()),px=Math.cos(a)*q*rr,py=cy+y*rr*sq,pz=Math.sin(a)*q*rr,s=sz*(.75+sr()*.5),u=sr()*PI,nx=Math.cos(a)*q,nz=Math.sin(a)*q,l=1/(hyp(nx,y,nz)||1);
   let ax=srr(-1,1),ay=srr(-1,1),az=srr(-1,1);const d=ax*nx+ay*y+az*nz;ax-=d*nx;ay-=d*y;az-=d*nz;const al=1/(hyp(ax,ay,az)||1);ax*=al;ay*=al;az*=al;let bx_=y*az-nz*ay,by=nz*ax-nx*az,bz=nx*ay-y*ax;const bl=1/(hyp(bx_,by,bz)||1);bx_*=bl;by*=bl;bz*=bl;
   const tilt=srr(-.5,.5);const v=lerp(.62,1.08,(y+1)/2)*(.9+sr()*.2),col=new THREE.Color(v,v,v*.95);b.quad2([px,py,pz],[ax*s,ay*s,az*s],[bx_*s+nx*tilt*s,by*s+y*tilt*s,bz*s+nz*tilt*s],[nx*l*.8,y*l*.8+.35,nz*l*.8],[0,0,1,1],col)}return b.geo()}
+/*@include src/crashhole.js*/
 /*@include src/wild.js*//*@include src/life.js*//*@include src/evenyehuda.js*/N3TILE,NEARM,FARM,SCHX,dropCPU,mapImg,MIMG:()=>MIMG,groundC,update,park,lanes,name,mapDraw,ray,inBox,inEY,meshY,BL,ROADS,SIGNS,LIVE_ADD,OBB,NTILES,DET,routes:()=>ELN,nearRoad}
 })();
 window.__EYC=EYC;window.__wcPh&&__wcPh('eydone');
@@ -15,7 +16,8 @@ const leafMat=windy(vc({map:leafTex,alphaTest:.45,roughness:.95,envMapIntensity:
   const trunk=merge([{g:new THREE.CylinderGeometry(.13,.24,2.6,8),m:T_(0,1.3,0),c:C('#6d5138')},{g:new THREE.CylinderGeometry(.06,.11,1.7,6),m:TR(.45,3,.1,0,0,-.6),c:C('#6d5138')},{g:new THREE.CylinderGeometry(.06,.11,1.7,6),m:TR(-.42,3,-.2,.25,0,.6),c:C('#64492f')},{g:new THREE.CylinderGeometry(.05,.1,1.6,6),m:TR(0,3.2,.3,.4,0,0),c:C('#6d5138')}]);
   const f=o=>TR(o[0],.15,o[1],0,o[0]*3.1+o[1],0,o[2],o[2]*(1+.12*Math.sin(o[0])),o[2]);
   NAT.trees(trees);
-  trees.forEach(o=>solidCirc(o[0],o[1],.28*o[2],3));
+  // v161: the trunk's top is 3 m over its own ground (it was 3 m above the sea: in the town cars drove through every tree). Never on asphalt or sidewalk
+  for(const t of window.__TRS||[]){if(window.__PAVE&&__PAVE(t.x,t.z))continue;const ey=t.x>150&&t.x<3650&&t.z>-8750&&t.z<-2350;solidCirc(t.x,t.z,ey?.07+.13*t.s:.28*t.s,(t.y||0)+3)}
   {/*@include src/bush3d.js*/
 BUSH3.init(bushes);if(window.__EYFLOW)BUSH3.add(window.__EYFLOW,{pink:1})}if(!window.__LITE)NAT.laundry();
 /*@include src/palm.js*/

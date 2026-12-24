@@ -497,7 +497,9 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     return b.A<75?(h<.5?'old':'res'):h<.42?'mod':h<.6?'tus':h<.7?'stone':h<.8?'res2':h<.9?'mod':'res'};
   const facOf=b=>{const h=hs(b.cx,b.cz);if(b.sch)return b.sch.ais?'ais':'sch2';switch(b.k){case'house':return houseStyle(b);case'apartments':return h<.65?'aptS':'apt';case'school':return'sch';case'kindergarten':return'kg';case'public':return'pub';case'commercial':return b.h<=4.6?'shop':'com';case'_c':return'off';case'industrial':case'sports':return'ind';case'greenhouse':return'gh';default:return'plain'}};
   const LIVE_ADD=[],SOL=[],ACS=[],TANKS=[],DOORL=[],OBB=[];
-  function obb(cx,cz,ang,hw,hd,h,y0){const ca=Math.cos(ang),sa=Math.sin(ang),ex=Math.abs(ca)*hw+Math.abs(sa)*hd,ez=Math.abs(sa)*hw+Math.abs(ca)*hd;OBB.push({cx,cz,ca,sa,hw,hd,h,y0,x0:cx-ex,x1:cx+ex,z0:cz-ez,z1:cz+ez})}
+  function obb(cx,cz,ang,hw,hd,h,y0){const ca=Math.cos(ang),sa=Math.sin(ang),ex=Math.abs(ca)*hw+Math.abs(sa)*hd,ez=Math.abs(sa)*hw+Math.abs(ca)*hd;const q={cx,cz,ca,sa,hw,hd,h,y0,x0:cx-ex,x1:cx+ex,z0:cz-ez,z1:cz+ez};OBB.push(q);return q}
+  // v161: a garden wall bay that can break: lo = top of the masonry, g = street level, f = what stands on it, c = wall colour, r = fence colour
+  const bayTag=(q,lo,g,T,c,r)=>{q.k=T.hedge===2?{k:'hedge',lo:g,g}:{k:'bay',lo,g,f:T.rail?'rail':T.slat?'slat':T.mesh?'mesh':'',c,r,s:T.w==='S'}};
   // collision for any footprint: the min-area rectangle frame, rasterised at 1.2 m, rows merged into rectangles
   function collide(b,top,gnd){const P=b.P;let best=null;
     for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],ang=Math.atan2(c[1]-a[1],c[0]-a[0]),ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
@@ -677,7 +679,7 @@ PACK();/*@include src/eylotw.js*/
             // v108: sidewalk level ys and garden level yl; where the garden terrace is higher the wall retains it (its foot on the sidewalk, the fence on the garden level)
             const ys=meshY0(x-nx*.35,z-nz*.35)+.15,yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15,up_=yl>ys+.1,y=up_?yl:ys,bot=Math.min(ys,yl)-.3;
             const T=GT[typ],ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
-            {const top=T.hedge===2?y+1.3:y+T.h+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,bot-1)}
+            {const top=T.hedge===2?y+1.3:y+T.h+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);bayTag(obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,bot-1),y+T.h+(T.up||0),ys,T,T.w==='S'?cS:cW,cR)}
             if(T.hedge===2&&up_){tb(x,z,'gwS').box(x-nx*.3,bot,z-nz*.3,STEP+.05,yl-bot+.05,.3,ry,cS)}
             if(T.terr){const nt=Math.max(2,Math.min(5,Math.round((yl-ys+.9)/.48))),th=(yl-ys+.45)/nt,TG_=tb(x,z,'gwS');
               for(let k=0;k<nt;k++){const o=k*.34,yt=ys-.15+(k+1)*th;TG_.box(x+nx*(o+.2),bot,z+nz*(o+.2),STEP+.04,yt-bot,.42,ry,k%2?C('#a29d93'):cW);
@@ -956,7 +958,7 @@ PACK();/*@include src/eywalk.js*/PACK();/*@include src/eyirus.js*/
     if(q.c==='bus_stop'&&r){let nx=q.x-r.x,nz=q.z-r.z;const l=Math.hypot(nx,nz)||1;if(l<.5){nx=-r.dz;nz=r.dx}const L_=Math.hypot(nx,nz);nx/=L_;nz/=L_;let o_=r.R.w/2+2.6;for(let k_=0;k_<16&&window.__KPIT&&(__KPIT(r.x+nx*(o_+1.8),r.z+nz*(o_+1.8))||__KPIT(r.x+nx*o_,r.z+nz*o_));k_++)o_-=.3;const x=r.x+nx*o_,z=r.z+nz*o_;BUS.push([x,meshY0(x,z)+.17,z,Math.atan2(-nx,-nz),q.n,r.x,r.z,nx,nz,r.R.w])}
     else if(q.c==='traffic_signals'&&r){for(const s of[-1,1]){const l=Math.hypot(r.dx,r.dz)||1,nx=-r.dz/l*s,nz=r.dx/l*s,x=r.x+nx*(r.R.w/2+.8),z=r.z+nz*(r.R.w/2+.8);SIG.push([x,meshY0(x,z)+.17,z,Math.atan2(r.dx/l*s,r.dz/l*s)])}}
     else if(q.c==='power_pole')POLE.push([q.x,meshY(q.x,q.z),q.z]);else if(q.c==='power_tower')TOWR.push([q.x,meshY(q.x,q.z),q.z])}
-PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*//*@include src/eyparks.js*/SLD.flush();
+PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyrails.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*//*@include src/eyparks.js*/SLD.flush();
   if(!BSTOP){const bsG=merge([{g:new THREE.BoxGeometry(4.2,.1,1.7),m:T_(0,2.6,0),c:C('#e6e6e2')},{g:new THREE.BoxGeometry(4.3,.16,.08),m:T_(0,2.6,.86),c:C('#d9572c')},{g:new THREE.BoxGeometry(4.3,.06,1.75),m:T_(0,2.68,0),c:C('#d9572c')},{g:new THREE.BoxGeometry(.12,1.9,1.4),m:T_(-2.05,1.25,-.05),c:C('#f3f1ea')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(-1.9,1.3,-.7),c:C('#4f5559')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(1.9,1.3,-.7),c:C('#4f5559')},
     {g:new THREE.BoxGeometry(4,1.8,.04),m:T_(0,1.5,-.75),c:C('#9fb4bf')},{g:new THREE.BoxGeometry(3,.08,.45),m:T_(0,.46,-.45),c:C('#3b6fa0')},{g:new THREE.BoxGeometry(.06,2.8,.06),m:T_(2.4,1.4,.4),c:C('#9aa0a3')},{g:new THREE.BoxGeometry(.7,.5,.04),m:T_(2.4,2.75,.4),c:C('#1f5aa0')}]);
   im(bsG,vcm({roughness:.4,metalness:.2}),BUS,o=>TR(o[0],o[1],o[2],0,o[3],0),true);for(const q of BUS)solidBox(q[0],q[2],1.2,1.2,q[1]+2.6,q[1]+.6);}

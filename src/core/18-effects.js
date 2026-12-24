@@ -208,7 +208,7 @@ const CLIMB=.5;
 function carFloor(x,z,y){let g=groundY(x,z);const c=cells.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)));if(!c)return g;const m=y+CLIMB;
   if(c.o)for(const q of c.o){if(q.off||q.h>m||q.h<=g)continue;const rx=x-q.cx,rz=z-q.cz;if(Math.abs(rx*q.ca+rz*q.sa)<q.hw+.15&&Math.abs(-rx*q.sa+rz*q.ca)<q.hd+.15)g=q.h}
   for(const q of c.b)if(q.h<=m&&q.h>g&&x>q.x0-.15&&x<q.x1+.15&&z>q.z0-.15&&z<q.z1+.15)g=q.h;
-  for(const q of c.c){if(q.h>m||q.h<=g)continue;const dx=x-q.x,dz=z-q.z,R=q.r+.15;if(dx*dx+dz*dz<R*R)g=q.h}
+  for(const q of c.c){if(q.h>m||q.h<=g||q.off)continue;const dx=x-q.x,dz=z-q.z,R=q.r+.15;if(dx*dx+dz*dz<R*R)g=q.h}
   return g}
 function stepCar(c,dt){
   const t=c.t;
@@ -243,7 +243,9 @@ function stepCar(c,dt){
   const k=1.2,gf=carFloor(c.x+f[0]*k,c.z+f[1]*k,c.y),gb=carFloor(c.x-f[0]*k,c.z-f[1]*k,c.y);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
   // walls
   for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y+CLIMB);
-    if(r.hit){const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){GLASS.bump(c.x+fx-r.nx*t.W/2,c.y,c.z+fz-r.nz*t.W/2,-vn);hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
+    if(r.hit){const v0=-(c.vx*r.nx+c.vz*r.nz),k0=v0>2.2?CRW.hit(c,c.x+fx,c.z+fz,r,v0):-1;if(k0>=0){// v161: it gave way: the car drives on, slower and dented
+        dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,Math.max(0,v0-3)*.035*Math.min(1,k0*4));hurtCar(c,Math.max(0,v0-4)*1.2*Math.min(1,k0*3));c.vx*=1-k0;c.vz*=1-k0;if(c.driver===player)shake=Math.max(shake,Math.min(.45,.08+k0*v0*.03));continue}
+      CRW.rub(c,c.x+fx,c.z+fz,r);const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){GLASS.bump(c.x+fx-r.nx*t.W/2,c.y,c.z+fz-r.nz*t.W/2,-vn);hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
   // lamps
   if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;hurtCar(c,3);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}
   c.vf=c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);c.slip=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));

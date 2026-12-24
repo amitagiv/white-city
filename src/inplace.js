@@ -72,13 +72,15 @@ function remO(list){const S=new Set(list);for(const o of list)for(let i=Math.flo
 const SUR=['כהן','לוי','מזרחי','פרץ','ביטון','אברהם','פרידמן','שפירא','גולן','אוחיון','בן דוד','רוזן','אזולאי','קפלן','שרעבי','דהן','נחום','ברק'];
 const LINES=['ברוכים הבאים! תרגישו בבית 😊','רוצים קפה? המים כבר רותחים','הילדים למעלה, תגידו להם לרדת לארוחה','שמעתם? פותחים עוד חנות בקרסו','תורידו נעליים בבקשה, רק שטפנו','מה שלומך? מזמן לא ראינו אותך','הגינה פורחת השנה, ראיתם?'];
 /*@include src/inpwin.js*/
+/*@include src/h78.js*/
 // ---- 6. build one house
 let cur=null,tagged=false,chkT=0,fpAuto=false,lightT=0,inside=false;
-function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*16807%2147483647)/2147483647)((D.seed||b.i*7919)%2147483646+1);
+function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:null,XF=X&&X.O.frame(b),P=X?b.o0.P:b.P;const R=(s=>()=>(s=s*16807%2147483647)/2147483647)((D.seed||b.i*7919)%2147483646+1);
   // min-area rectangle, long side = u
   let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];if(Math.hypot(c[0]-a[0],c[1]-a[1])<.5)continue;const ang=Math.atan2(c[1]-a[1],c[0]-a[0]),ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
     for(const q of P){const u=(q[0]-b.cx)*ca+(q[1]-b.cz)*sa,v=-(q[0]-b.cx)*sa+(q[1]-b.cz)*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const A=(u1-u0)*(v1-v0);if(!best||A<best.A)best={A,ang,u0,u1,v0,v1}}
   let{ang,u0,u1,v0,v1}=best;if(u1-u0<v1-v0){ang+=PI/2;const t=[u0,u1,v0,v1];u0=t[2];u1=t[3];v0=-t[1];v1=-t[0]}
+  if(X){ang=XF.ang;const c_=Math.cos(ang),s_=Math.sin(ang);u0=v0=1e9;u1=v1=-1e9;for(const q of P){const u=(q[0]-b.cx)*c_+(q[1]-b.cz)*s_,v=-(q[0]-b.cx)*s_+(q[1]-b.cz)*c_;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}}
   const MODE=D.inp===2?'apt':D.inp===3?'shop':'house';
   if(MODE==='apt'){const c_=Math.cos(ang),s_=Math.sin(ang),dx=D.fx-b.cx,dz=D.fz-b.cz,du=dx*c_+dz*s_-(u0+u1)/2,dv=-dx*s_+dz*c_-(v0+v1)/2;
     if(Math.abs(du)/((u1-u0)/2)>Math.abs(dv)/((v1-v0)/2)){ang+=PI/2;const t=[u0,u1,v0,v1];u0=t[2];u1=t[3];v0=-t[1];v1=-t[0]}}
@@ -108,7 +110,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
         for(const[u,t]of[[uA+.05,.05],[uB-.05,.05],[uA+.05,s0t],[uB-.05,s0t],[uA+.05,s0t+1.6],[uB-.05,s0t+1.6],[uc,.05],[uc,depth-.3]])if(!ins(u,vt(t),.05)){ok=false;break}
         if(ok){CO={sv,BW,LND,tr,nR,nH,r,RUN,s0t,vFar,uA,uB,uc,vt,depth,uL:uA+2.3};break}}if(CO)break}
     if(!CO)throw new Error('nocore')}
-  let ST=null;if(NF>1&&MODE==='house'){const nR=Math.max(14,Math.round(SH/.178)),rise=SH/nR;let tr=.27;if(2*RW<nR*tr+2.2)tr=.23;const SL=nR*tr;
+  let ST=X?X.ST(SH):null;if(!X&&NF>1&&MODE==='house'){const nR=Math.max(14,Math.round(SH/.178)),rise=SH/nR;let tr=.27;if(2*RW<nR*tr+2.2)tr=.23;const SL=nR*tr;
     let bestS=null;for(const s of[-1,1])for(const e of[-1,1])for(const off of[1.05,1.05+(2*RW-SL-2)*.5,2*RW-SL-.95]){if(off<1.0||off+SL>2*RW-.9)continue;const z0=s>0?RD-WT-1.05:-RD+WT+.05,z1=z0+1.0,x0=e>0?-RW+off:RW-off-SL,x1=x0+SL;
       let ok=true;for(const[x,z]of[[x0,z0],[x1,z0],[x0,z1],[x1,z1],[(x0+x1)/2,z0],[(x0+x1)/2,z1]])if(!ins(x,z,.12)){ok=false;break}if(!ok)continue;
       const sc=Math.hypot((x0+x1)/2-DP[0],(z0+z1)/2-DP[1])+R()*.5;if(!bestS||sc>bestS.sc)bestS={sc,x0,x1,z0,z1,dir:e,nR,rise,tr,SL}}ST=bestS;if(!ST){NF=1;SH=b.h}}
@@ -118,7 +120,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
   const wObb=(u0_,v0_,u1_,v1_,t,y0,h)=>{const mu=(u0_+u1_)/2,mv=(v0_+v1_)/2,l=Math.hypot(u1_-u0_,v1_-v0_);if(l<.05)return;const[wx,wz]=toW(mu,mv);addO(OB,wx,wz,wAng((u1_-u0_)/l,(v1_-v0_)/l),l/2,t/2,y0,h)};
   const wallC=['#f3f0ea','#efece4','#f4f1ea','#e9e4da','#eef0ec'][Math.floor(R()*5)];
   // ---- floors, ceilings, stairs
-  const slab=(y,up,hole,mat,list)=>{const cont=L.map(q=>new THREE.Vector2(q[0],q[1]));let holes=[];if(hole)holes=[[new THREE.Vector2(hole[0],hole[2]),new THREE.Vector2(hole[1],hole[2]),new THREE.Vector2(hole[1],hole[3]),new THREE.Vector2(hole[0],hole[3])]];
+  const LM=X?L.map(q=>[Math.max(X.O.UD,q[0]),q[1]]):L;const slab=(y,up,hole,mat,list)=>{const cont=(up&&y<b.base+1?L:LM).map(q=>new THREE.Vector2(q[0],q[1]));let holes=[];if(hole)holes=[[new THREE.Vector2(hole[0],hole[2]),new THREE.Vector2(hole[1],hole[2]),new THREE.Vector2(hole[1],hole[3]),new THREE.Vector2(hole[0],hole[3])]];
     let tri;try{tri=THREE.ShapeUtils.triangulateShape(cont,holes)}catch(e){return}const pts=cont.concat(...holes),p=[],n=[],uv=[],ix=[];for(const q of pts){p.push(q.x,y,q.y);n.push(0,up?1:-1,0);uv.push(q.x/2.4,q.y/2.4)}
     for(const t of tri)up?ix.push(t[0],t[2],t[1]):ix.push(t[0],t[1],t[2]);
     // make the winding face the right way whatever the polygon orientation
@@ -127,7 +129,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
   const extra=[];
   for(let k=0;k<NF;k++){const hole=k>0&&HO?HO:null;slab(fy(k)+.002,true,hole,k===0||MODE==='shop'?MS.porc:MS.parq,extra);
     const ctop=k===NF-1?(MODE==='shop'?TOP-.12:Math.min(TOP-.12,fy(k)+2.76)):fy(k+1)-TH;slab(ctop,false,k<NF-1&&HO?HO:null,MS.ceil,extra);floors.push({y:fy(k),ct:ctop})}
-  if(ST){for(let k=0;k<NF-1;k++){const y0=fy(k);for(let j=0;j<ST.nR;j++){const a=ST.dir>0?ST.x0+j*ST.tr:ST.x1-(j+1)*ST.tr,top=y0+(j+1)*ST.rise;bx(W,ST.tr,top-y0-.03,1.0,a+ST.tr/2,y0,(ST.z0+ST.z1)/2,'#e6e1d6');bx(F,ST.tr+.02,.03,1.02,a+ST.tr/2,top-.03,(ST.z0+ST.z1)/2,'#cfc6b6')}
+  if(ST&&!X){for(let k=0;k<NF-1;k++){const y0=fy(k);for(let j=0;j<ST.nR;j++){const a=ST.dir>0?ST.x0+j*ST.tr:ST.x1-(j+1)*ST.tr,top=y0+(j+1)*ST.rise;bx(W,ST.tr,top-y0-.03,1.0,a+ST.tr/2,y0,(ST.z0+ST.z1)/2,'#e6e1d6');bx(F,ST.tr+.02,.03,1.02,a+ST.tr/2,top-.03,(ST.z0+ST.z1)/2,'#cfc6b6')}
       // banister on the open side, slab edges around the hole
       const zo=ST.z0<0?ST.z1+.02:ST.z0-.02,ub=ST.dir>0?ST.x0:ST.x1,ut=ST.dir>0?ST.x1:ST.x0,sl=Math.atan2(SH,ST.SL);
       for(let j=0;j<=ST.nR;j+=3){const x=ub+(ut-ub)*j/ST.nR;bx(S,.03,.92,.03,x,y0+j*ST.rise,zo,'#3a3d40')}
@@ -161,14 +163,15 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
       const gaps=[];if(k===0){if(MODE==='shop'){for(const o of SDO)if(o.e===i){op.push({s:o.s,w:1.9,lo:0,hi:2.6,door:1,slide:1});gaps.push([o.s,1.0])}}else if(i===de){op.push({s:sD,w:1.0,lo:0,hi:2.15,door:1});gaps.push([sD,.5])}}
       const shopE=MODE==='shop'&&gaps.length;
       // v153: the windows of the room are the windows you see from the street (same place, same size)
-      if(b.wo){const WO=b.wo;for(let q=0;q<WO.length;q+=6){if(WO[q]!==i)continue;const s=WO[q+1],ww=WO[q+3],yc=b.base+WO[q+2]-y0,lo=yc-WO[q+4]/2,hi=yc+WO[q+4]/2;if(yc<0||yc>h||op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.04))continue;const pu=e.a[0]+e.tu*s+e.nu*.4,pv=e.a[1]+e.tv*s+e.nv*.4;if(!ins(pu,pv,0))continue;
+      if(X){for(const[u,v,f,kn]of X.O.OPS){if(f!==k||segD(u,v,e.a,e.c)>.35)continue;const K=X.O.K[kn];op.push({s:(u-e.a[0])*e.tu+(v-e.a[1])*e.tv,w:K.w,lo:Math.max(.03,K.y-K.h/2),hi:K.y+K.h/2,kd:K.door?1:0})}}
+      else if(b.wo){const WO=b.wo;for(let q=0;q<WO.length;q+=6){if(WO[q]!==i)continue;const s=WO[q+1],ww=WO[q+3],yc=b.base+WO[q+2]-y0,lo=yc-WO[q+4]/2,hi=yc+WO[q+4]/2;if(yc<0||yc>h||op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.04))continue;const pu=e.a[0]+e.tu*s+e.nu*.4,pv=e.a[1]+e.tv*s+e.nv*.4;if(!ins(pu,pv,0))continue;
           op.push({s,w:ww,lo:Math.max(.03,lo),hi:Math.min(hi,h-.1),kd:WO[q+5],shut:inSt(pu,pv,.02)?1:0})}}
       else if(e.len>=2.0){const n=Math.max(1,Math.floor((e.len-.8)/(shopE?2.9:3.1))),ww=shopE?2.3:e.len<3?.9:1.3;for(let j=0;j<n;j++){const s=e.len*(j+.5)/n;if(op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.35))continue;
           const pu=e.a[0]+e.tu*s+e.nu*.4,pv=e.a[1]+e.tv*s+e.nv*.4;if(inSt(pu,pv,.1))continue;if(s<ww/2+.35||s>e.len-ww/2-.35)continue;op.push(shopE?{s,w:ww,lo:.32,hi:Math.min(2.65,h-.3)}:{s,w:ww,lo:.92,hi:Math.min(2.3,h-.35)})}}
       op.sort((p,q)=>p.s-q.s);
-      const piece=(s0,s1,ya,yb)=>{if(s1-s0<.02||yb-ya<.02)return;const ms=(s0+s1)/2,off=SK+WI/2,u=e.a[0]+e.tu*ms+e.nu*off,v=e.a[1]+e.tv*ms+e.nv*off,ry=Math.atan2(-e.tv,e.tu);
+      const S0=X&&k?(X.O.UD-e.a[0])*e.tu:0,piece=(s0,s1,ya,yb)=>{if(X&&k){if(Math.abs(e.tu)<.5){if(e.a[0]<X.O.UD)return}else if(e.tu>0)s0=Math.max(s0,S0);else s1=Math.min(s1,S0)}if(s1-s0<.02||yb-ya<.02)return;const ms=(s0+s1)/2,off=SK+WI/2,u=e.a[0]+e.tu*ms+e.nu*off,v=e.a[1]+e.tv*ms+e.nv*off,ry=Math.atan2(-e.tv,e.tu);
         W.push({g:BG,m:TR(u,y0+(ya+yb)/2,v,0,ry,0,s1-s0,yb-ya,WI),c:col(wallC)})};
-      const wfc=/^mod|com|shop|off|pub/.test(b.fk||'')?'#33373b':'#f4f4f2';let s=-.12;for(const o of op){const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;if(o.shut){bx(F,o.w-.1,o.hi-o.lo-.1,.012,cu+e.nu*(SK-.03),y0+o.lo+.05,cv_+e.nv*(SK-.03),'#23282c',ry);continue}piece(s,o.s-o.w/2,0,h);piece(o.s-o.w/2,o.s+o.w/2,o.hi,h);if(o.lo>0)piece(o.s-o.w/2,o.s+o.w/2,0,o.lo);s=o.s+o.w/2;
+      const wfc=X?'#4a3024':/^mod|com|shop|off|pub/.test(b.fk||'')?'#33373b':'#f4f4f2';let s=-.12;for(const o of op){const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;if(o.shut){bx(F,o.w-.1,o.hi-o.lo-.1,.012,cu+e.nu*(SK-.03),y0+o.lo+.05,cv_+e.nv*(SK-.03),'#23282c',ry);continue}piece(s,o.s-o.w/2,0,h);piece(o.s-o.w/2,o.s+o.w/2,o.hi,h);if(o.lo>0)piece(o.s-o.w/2,o.s+o.w/2,0,o.lo);s=o.s+o.w/2;
         OPN.push({k,e:i,s:o.s,u:cu+e.nu*off,v:cv_+e.nv*off,hw:o.w/2,door:o.door,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,lo:o.lo,hi:o.hi});
         if(!o.door){// frame, glass, inner sill, curtains
           const fr=(w,hh,dx,dy)=>bx(F,w,hh,.07,cu+e.nu*(off-.03)+e.tu*dx,y0+dy,cv_+e.nv*(off-.03)+e.tv*dx,wfc,ry);
@@ -188,7 +191,7 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
       else wObb(e.a[0]+ou,e.a[1]+ov,e.c[0]+ou,e.c[1]+ov,WT,k===0?y0-.6:y0,y0+h)}}
   // ---- partitions and rooms
   const doorsIn=[],occ0=[];const part=(k,ua,va,ub_,vb,doorAt)=>{const y0=fy(k),h=floors[k].ct-y0,l=Math.hypot(ub_-ua,vb-va),tu=(ub_-ua)/l,tv=(vb-va)/l,ry=Math.atan2(-tv,tu);const runs=[];let st=-1;
-    for(let s=0;s<=l+1e-6;s+=.15){const u=ua+tu*s,v=va+tv*s,ok=s<l&&ins(u,v,WT+.02)&&(CO||!inSt(u,v,.75));if(ok&&st<0)st=s;if(!ok&&st>=0){runs.push([st,s]);st=-1}}if(st>=0)runs.push([st,l]);for(const r of runs){if(r[0]>0)r[0]=Math.max(0,r[0]-.14);if(r[1]<l)r[1]=Math.min(l,r[1]+.14)}
+    for(let s=0;s<=l+1e-6;s+=.15){const u=ua+tu*s,v=va+tv*s,ok=s<l&&ins(u,v,WT+.02)&&(X||CO||!inSt(u,v,.75));if(ok&&st<0)st=s;if(!ok&&st>=0){runs.push([st,s]);st=-1}}if(st>=0)runs.push([st,l]);for(const r of runs){if(r[0]>0)r[0]=Math.max(0,r[0]-.14);if(r[1]<l)r[1]=Math.min(l,r[1]+.14)}
     for(const[r0,r1]of runs){if(r1-r0<.4)continue;const pq={k,ua,va,tu,tv,r0,r1};PARTS.push(pq);let ds=doorAt===undefined?(r0+r1)/2:Math.max(r0+.6,Math.min(r1-.6,doorAt));const hasD=doorAt!==-1&&r1-r0>1.05;ds=Math.max(r0+.52,Math.min(r1-.52,ds));pq.hasD=hasD;pq.ds=ds;
       const seg=(s0,s1,ya,yb)=>{if(s1-s0<.02)return;const ms=(s0+s1)/2;W.push({g:BG,m:TR(ua+tu*ms,y0+(ya+yb)/2,va+tv*ms,0,ry,0,s1-s0,yb-ya,.12),c:col(wallC)});};
       if(hasD){seg(r0,ds-.45,0,h);seg(ds+.45,r1,0,h);seg(ds-.45,ds+.45,2.1,h);const du=ua+tu*ds,dv=va+tv*ds;doorsIn.push({k,u:du,v:dv,nu:-tv,nv:tu});
@@ -203,7 +206,8 @@ function build(D,b){const T0=performance.now();const P=b.P;const R=(s=>()=>(s=s*
   // v144: houses. Ground floor: a living half with the front door, and a strip of service rooms, each with its own door to it. Upstairs: a corridor beside the
   // stairs with the bedrooms along it (when the house is deep enough), else three rooms. The plan seed can be changed in the design mode.
   const SVH=MODE==='house'&&ROOMS.STORE['h'+b.i],PSD=SVH&&SVH.ps||0,RP=PSD?DEC.rs(PSD*7717+3):R;
-  if(MODE==='house'){const xp=-sd*RW*(.1+RP()*.16),sx0=sd>0?-RW:xp,sx1=sd>0?xp:RW,sw=sx1-sx0-WT;
+  if(X)X.plan(part,rooms,RW,RD);
+  if(MODE==='house'&&!X){const xp=-sd*RW*(.1+RP()*.16),sx0=sd>0?-RW:xp,sx1=sd>0?xp:RW,sw=sx1-sx0-WT;
     // the part of the strip that is really inside the walls (L-shaped houses)
     const inF=z=>{let n=0;for(let i=0;i<9;i++)if(ins(sx0+(sx1-sx0)*(i+.5)/9,z,.1))n++;return n/9};let zA=-RD,zB=RD;while(zA<0&&inF(zA+.25)<.6)zA+=.1;while(zB>0&&inF(zB-.25)<.6)zB-=.1;if(zA<-RD+.35)zA=-RD;if(zB>RD-.35)zB=RD;if(zB-zA<3){zA=-RD;zB=RD}
     const D2=zB-zA-2*WT;const ss=ST&&(sd>0?ST.x0<xp+.4:ST.x1>xp-.4)?(ST.z0>0?1:-1):0;
@@ -312,7 +316,7 @@ trimRooms(rooms)}
   if(MODE!=='shop'){const e=ED,dcu=DP[0],dcv=DP[1],ryD=Math.atan2(-e.tv,e.tu);
     piv=new THREE.Group();const hu=dcu-e.tu*.48+e.nu*.08,hv=dcv-e.tv*.48+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
     {const DL=[],dc=(R(),window.__EYDOOR?window.__EYDOOR(b):'#3b3f44');bx(DL,.95,2.1,.06,.475,0,0,dc);for(let j=0;j<4;j++)bx(DL,.012,1.7,.065,.2+j*.18,.2,0,'#1e1f21');bx(DL,.03,.7,.05,.83,.75,.07,'#cfcfcf');bx(DL,.03,.7,.05,.83,.75,-.07,'#cfcfcf');bx(DL,.1,.1,.02,.83,1.45,.04,'#d6c27a');
-      const dm=new THREE.Mesh(mergeUV(DL,1),MS.shiny);dm.castShadow=dm.receiveShadow=true;dm.userData.inp=1;piv.add(dm)}
+      const dm=new THREE.Mesh(mergeUV(DL,1),MS.shiny);dm.castShadow=dm.receiveShadow=true;dm.userData.inp=1;piv.add(dm);if(X)X.door(piv)}
     bx(F,1.22,.06,WT+.3,dcu+e.nu*.1,y0-.04,dcv+e.nv*.1,'#bdb7aa',ryD);
     for(const sdn of[-1,1])bx(F,.08,2.2,.34,dcu+e.tu*sdn*.53+e.nu*.08,y0,dcv+e.tv*sdn*.53+e.nv*.08,'#e9e9e6',ryD);bx(F,1.14,.1,.34,dcu+e.nu*.08,y0+2.12,dcv+e.nv*.08,'#e9e9e6',ryD);
     stoop(e,dcu,dcv,1.6);doors.push(dRec(e,dcu,dcv,{hw:.52,hh:2.16,piv}));grp.add(piv)}
@@ -331,10 +335,10 @@ trimRooms(rooms)}
   const HOME_=MODE!=='shop',fg=[];for(let k=0;k<(HOME_?NF:1);k++){const g=new THREE.Group();g.userData.inp=1;grp.add(g);fg.push(g)}
   const addM=(all,mat,shadow,uvs)=>{for(let k=0;k<fg.length;k++){const list=fg.length>1?all.filter(e=>Math.max(0,Math.min(NF-1,Math.floor((e.m.elements[13]-b.base+.06)/SH)))===k):all;if(!list.length)continue;const m=new THREE.Mesh(uvs?mergeUV(list,uvs):merge(list),mat);m.castShadow=!!shadow;m.receiveShadow=true;m.userData.inp=1;fg[k].add(m)}};
   addM(W,MS.wall,true,1.6);addM(F,MS.furn,true);addM(S,MS.shiny,true);addM(G,MS.glow,false);addM(GL,MS.glass,false);addM(MI,MS.mirror,false);extra.forEach((m,i)=>{m.userData.inp=1;if(i%2)m.userData.ceil=1;fg[Math.min(fg.length-1,i>>1)].add(m)});scene.add(grp);
-  const H={SG,D,b,MODE,grp,fg,piv,OB,NP,acts,L,toL,toW,ang,Ox,Oz,RW,RD,NF,SH,fy,ST,CO,HO,WT,E,OPN,PARTS,doorsIn,wAng,addO,remO,ch:k=>floors[k].ct-fy(k),ins,rooms,floors,doors,door:doors[0],stoops,top:TOP,dispose,famN,zones:CO?rooms.filter(r=>r.t==='living').map(r=>{const sd_=r.x1<=CO.uA?-1:1,pu=sd_<0?CO.uA-.06:CO.uB+.06;return{k:r.k,x:pu+sd_*.55,z:CO.vt(CO.s0t+1.2),hx:.55,hz:.75,r:0}}):[]};
-  WINS.mk(H,SASH);if(HOME_)ROOMS.setup(H);
+  const H={X78:X&&X.model,SG,D,b,MODE,grp,fg,piv,OB,NP,acts,L,toL,toW,ang,Ox,Oz,RW,RD,NF,SH,fy,ST,CO,HO,WT,E,OPN,PARTS,doorsIn,wAng,addO,remO,ch:k=>floors[k].ct-fy(k),ins,rooms,floors,doors,door:doors[0],stoops,top:TOP,dispose,famN,zones:CO?rooms.filter(r=>r.t==='living').map(r=>{const sd_=r.x1<=CO.uA?-1:1,pu=sd_<0?CO.uA-.06:CO.uB+.06;return{k:r.k,x:pu+sd_*.55,z:CO.vt(CO.s0t+1.2),hx:.55,hz:.75,r:0}}):[]};
+  if(X)X.arch(H,fg[0],wObb);WINS.mk(H,SASH);if(HOME_)ROOMS.setup(H);
   return Object.assign(H,{
-    own:(window.__EYC&&__EYC.OBB||[]).filter(o=>{if(o.bi===b.i)return true;if(MODE!=='shop')return false;
+    own:(window.__EYC&&__EYC.OBB||[]).filter(o=>{if(o.bi===b.i||X&&o.bi===X.O.wing)return true;if(MODE!=='shop')return false;
       // keep shop doorways walkable: anything solid right in front of a shop door (a hedge bay, a planter) steps aside while the shop is open
       for(const d of doors){const rx=o.cx-d.x,rz=o.cz-d.z;if(Math.abs(rx)>5||Math.abs(rz)>5)continue;const out=rx*d.ox+rz*d.oz,lat=Math.abs(rx*d.oz-rz*d.ox);if(out>-.3&&out<3.2&&lat<1.4+Math.max(o.hw,o.hd))return true}return false}),ms:Math.round(performance.now()-T0)})}
 function drop(){if(!cur)return;scene.remove(cur.grp);for(const d of cur.dispose||[]){try{d.dispose()}catch(e){}if(d.isMaterial)MINE.delete(d)}if(cur.dec)ROOMS.free(cur);for(const S of cur.SG||[])S.dispose();GLASS.open(null);GLASS.dyn(null);for(const o of cur.wm||[])o.dispose();cur.grp.traverse(o=>{if(o.geometry&&!DEC.keepG.has(o.geometry)&&o.geometry!==BG&&o.geometry!==CG&&o.geometry!==SG)o.geometry.dispose()});remO(cur.OB);for(const o of cur.own)o.off=0;
@@ -379,7 +383,7 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   // lights in the rooms of the floor you are on
   if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;if(H._nx>=0&&H._nx<H.NF&&!H.dec[H._nx])H.todo.push(...ROOMS.ensureQ(H,H._nx));H._nx=undefined}}
   lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const rs=H.rooms.filter(r=>r.k===lv).map(r=>({r,d:Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)})).sort((a,b)=>a.d-b.d);
-    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const[wx,wz]=H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,H.floors[lv].ct-.35,wz);l.intensity=.55+nt*.7;l.distance=8;l.decay=2}else l.intensity=0})}}
+    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const t=q.r.lt,[wx,wz]=t?H.toW(t[0],t[1]):H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,t?H.fy(lv)+t[2]:H.floors[lv].ct-.35,wz);l.intensity=(.55+nt*.7)*(t?t[3]:1);l.distance=8;l.decay=2}else l.intensity=0})}}
 function prompt(){if(!cur||player.car||player.veh)return null;const h=player.hum;
   for(const a of cur.acts){if(Math.hypot(h.x-a.n.x,h.z-a.n.z)<1.7&&Math.abs(h.y-a.n.y)<1.2)return{k:'E',t:a.t,f:a.f}}
   return WINS.prompt(cur,h)}

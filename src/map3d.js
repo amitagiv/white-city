@@ -34,7 +34,7 @@ const M3D=(function(){
         for(let k=0;k<n;k++){const a=F[k],b=F[(k+1)%n];const ux=b[0]-a[0],uy=0,uz=b[1]-a[1],vx=cx-a[0],vy=peak,vz=cz-a[1];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
           const nl=Math.hypot(nx,ny,nz)||1;if(ny<0){nx=-nx;ny=-ny;nz=-nz}const i0=push(a[0],h,a[1],nx/nl,ny/nl,nz/nl,roof),i1=push(b[0],h,b[1],nx/nl,ny/nl,nz/nl,roof),i2=push(cx,h+peak,cz,nx/nl,ny/nl,nz/nl,roof);I.push(i0,i2,i1)}}
       else{const ct=F.map(q=>new THREE.Vector2(q[0],q[1]));let tr;try{tr=THREE.ShapeUtils.triangulateShape(ct,[])}catch(e){tr=[]}const b0=nv;for(const q of F)push(q[0],h,q[1],0,1,0,roof);for(const t of tr)I.push(b0+t[0],b0+t[2],b0+t[1])}}
-    function hip(r,h,c){const lu=r.w>=r.d,W=(lu?r.w:r.d)/2+.4,D=(lu?r.d:r.w)/2+.4,rh=Math.min(4.6,D*.56),k=Math.min(D,rh/.56),a=r.a+(lu?0:Math.PI/2),ca=Math.cos(a),sa=Math.sin(a),x0=r.e&1?-W:-W+k,x1=r.e&2?W:W-k,s=.489,q=.873;
+    function hip(r,h,c){const lu=r.w>=r.d||r.e>3,W=(lu?r.w:r.d)/2+.4,D=(lu?r.d:r.w)/2+.4,rh=Math.min(4.6,D*.56),k=Math.min(D,rh/.56),a=r.a+(lu?0:Math.PI/2),ca=Math.cos(a),sa=Math.sin(a),x0=r.e&1?-W:-W+k,x1=r.e&2?W:W-k,s=.489,q=.873;
       const V=(u,y,v,n)=>push(r.x+u*ca-v*sa,h+y,r.z+u*sa+v*ca,n[0]*ca-n[2]*sa,n[1],n[0]*sa+n[2]*ca,c);const F4=(A,n)=>{const i=A.map(p=>V(p[0],p[1],p[2],n));I.push(i[0],i[2],i[1]);if(i[3]!==undefined)I.push(i[0],i[3],i[2])},m=D-k;
       F4([[-W,0,-D],[W,0,-D],[x1,rh,-m],[x0,rh,-m]].reverse(),[0,q,-s]);F4([[W,0,D],[-W,0,D],[x0,rh,m],[x1,rh,m]].reverse(),[0,q,s]);F4([[-W,0,D],[-W,0,-D],[x0,rh,-m],[x0,rh,m]].reverse(),[-s,q,0]);F4([[W,0,-D],[W,0,D],[x1,rh,m],[x1,rh,-m]].reverse(),[s,q,0]);
       if(m>.05)F4([[x0,rh,-m],[x1,rh,-m],[x1,rh,m],[x0,rh,m]].reverse(),[0,1,0])}

@@ -78,6 +78,8 @@
     kit('oldG',{w:1.0,h:1.35,fc:'#f0efe9',mull:2,D:.05,rev:'#efe9db',sill:'#e0dacb',side:'#4c6650',sideD:'#3c5340'});
     kit('tusW',{w:1.05,h:1.55,fc:'#f3efe6',mull:2,D:.05,rev:'#e8dcc2',sill:'#d9cdb4',arch:1,trim:1});
     for(const k of['house','houseS','stoneW','tus','old','oldW','oldB','oldG','tusW','apt','aptS'])kit(k+'B',Object.assign({},KIT[kitId[k]].o,{bars:1,barc:k==='old'||k==='tus'?'#e9e8e3':'#3a3d40'}));
+    // v165: ההדרים 78, windows and garden doors where the rooms of the video need them, in dark brown frames
+    for(const k in H78O.K){const q=H78O.K[k];kit('h78'+k,{trim:0,w:q.w,h:q.h,fc:'#4a3024',mull:2,rev:'#ece6d8',door:q.door?1:0,sill:q.door?undefined:'#d8d0bf'})}
 /*@include src/eyhouse.js*/
     const KD={house:1,houseD:1,modG:1,balD:1};
     // --- layout
@@ -95,11 +97,12 @@
         const ops=[],W_={i,a,c,L,nx,nz,ry,dx,dz,ops,fkE};WL.push(W_);
         const P_=t=>[a[0]+dx*t,a[1]+dz*t];
         let td=-99;if(b.de===i){const q=segD(b.door[0],b.door[1],a,c);td=Math.hypot(q[1]-a[0],q[2]-a[1])}
-        const FW=b.fact&&b.fact.w,put=(kn,t,y,f)=>{if(FW&&/^(house|stoneW|tus|old|apt|aptS|modW)$/.test(kn)&&kitId[FW]!==undefined){const h0=KIT[kitId[kn]].o.h;kn=FW;y=y-h0/2+KIT[kitId[FW]].o.h/2}{const K0=KIT[kitId[kn]].o,av=L<2.6?L:L/Math.max(1,Math.floor(L/(fk==='mod'?3.7:3.3)));if(K0.w+.2>av){const lo=y-K0.h/2;kn=/^mod/.test(kn)?'modS':'houseS';const K1=KIT[kitId[kn]].o;if(K1.w+.3>L)return;y=K0.door?lo-.02+(kn==='modS'?1.7:1.95):y+(K0.h-K1.h)/2}}if(f===0&&kitId[kn+'B']!==undefined&&hs(b.cx*1.37+i*.1,b.cz*.71)<(b.k==='apartments'?.7:.55))kn=kn+'B';const id=kitId[kn],K=KIT[id].o,p=P_(t),x=p[0],z=p[1];if(y+K.h/2>top-.12)return;{const t0=t-K.w/2,t1=t+K.w/2,y0=y-K.h/2,y1=y+K.h/2;if(t0<.05||t1>L-.05||ops.some(o=>o[0]<t1+.02&&o[1]>t0-.02&&o[2]<y1&&o[3]>y0))return;ops.push([t0,t1,y0,y1]);WO.push(i,t,y-base,K.w,K.h,K.door?1:0);HXN.open++;push(REVL,tk,[x,y,z,ry,K.w,K.h,wc.r,wc.g,wc.b])}
+        const FW=b.fact&&b.fact.w,put=(kn,t,y,f)=>{if(FW&&/^(house|stoneW|tus|old|apt|aptS|modW)$/.test(kn)&&kitId[FW]!==undefined){const h0=KIT[kitId[kn]].o.h;kn=FW;y=y-h0/2+KIT[kitId[FW]].o.h/2}{const K0=KIT[kitId[kn]].o,av=L<2.6?L:L/Math.max(1,Math.floor(L/(fk==='mod'?3.7:3.3)));if(K0.w+.2>av&&kn[0]!=='h'||K0.w+.2>av&&kn[1]!=='7'){const lo=y-K0.h/2;kn=/^mod/.test(kn)?'modS':'houseS';const K1=KIT[kitId[kn]].o;if(K1.w+.3>L)return;y=K0.door?lo-.02+(kn==='modS'?1.7:1.95):y+(K0.h-K1.h)/2}}if(f===0&&kitId[kn+'B']!==undefined&&hs(b.cx*1.37+i*.1,b.cz*.71)<(b.k==='apartments'?.7:.55))kn=kn+'B';const id=kitId[kn],K=KIT[id].o,p=P_(t),x=p[0],z=p[1];if(y+K.h/2>top-.12)return;{const t0=t-K.w/2,t1=t+K.w/2,y0=y-K.h/2,y1=y+K.h/2;if(t0<.05||t1>L-.05||ops.some(o=>o[0]<t1+.02&&o[1]>t0-.02&&o[2]<y1&&o[3]>y0))return;ops.push([t0,t1,y0,y1]);WO.push(i,t,y-base,K.w,K.h,K.door?1:0);HXN.open++;push(REVL,tk,[x,y,z,ry,K.w,K.h,wc.r,wc.g,wc.b])}
           push(KL,tk*64+id,[x,y,z,ry]);const sb=K.sb?.22:0,gw=K.w-.1,gh=K.h-.1-sb,gy=y-sb/2;const s=hs(x*1.7,y*3.1+z);
           push(GL,tk*2+(s<.38?1:0),[x-nx*.1,gy,z-nz*.1,ry,gw,gh]);
           if(K.sb){const sv=s<.45?0:s<.8?.25+(s-.45)*1.8:1;if(sv>0)push(SHL,tk,[x-nx*.05,y+K.h/2-sb-sv*(K.h-sb-.05)/2,z-nz*.05,ry,K.w-.08,sv*(K.h-sb-.05),hs(z,x)])}nWin++};
         const ub=(M,t,y,w,h,d,col,off)=>{const p=P_(t);push(M,tk,[p[0]+nx*(off||d/2),y,p[1]+nz*(off||d/2),ry,w,h,d,col.r,col.g,col.b])};
+        if(b.i===H78O.id||b.i===H78O.wing){const F=H78O.frame(b.i===H78O.id?b:BL[H78O.id]);for(const[u,v,k,kn]of H78O.OPS){const p=F.toW(u,v),q=segD(p[0],p[1],a,c);if(q[0]<.3)put('h78'+kn,Math.hypot(q[1]-a[0],q[2]-a[1]),base+k*fh+H78O.K[kn].y,k)}continue}
         // ground-floor shop fronts
         let f0=0;if(shopB&&L>3.5&&b.A<9000){f0=1;nShop++;const nb=Math.max(1,Math.round((L-.4)/3.4)),bw=L/nb,AL=C('#3a3e42');
           for(let k=0;k<=nb;k++)ub(UBM,k*bw,base,.12,3.05,.16,AL);ub(UBM,L/2,base+3.0,L,.14,.16,AL);ub(UBM,L/2,base+3.1,L,.5,.07,C('#2c2f33'));

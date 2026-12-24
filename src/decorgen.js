@@ -20,7 +20,7 @@ const SK=Object.keys(ST);
 const mix=(a,b,t)=>'#'+C(a).lerp(C(b),t).getHexString();
 // v164: room by room (genG), so a home can be planned over several frames
 function gen(H,U,o){const g=genG(H,U,o);let q;do q=g.next();while(!q.done);return q.value}
-function* genG(H,U,o){o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
+function* genG(H,U,o){if(!o&&H.X78)return H.X78(H,U);o=o||{};const sd=(o.sd||U.seed)|0,R=DEC.rs(Math.abs(sd*48271+11)%2147483646+1);for(let i=0;i<4;i++)R();const st=o.st&&ST[o.st]?o.st:SK[(Math.abs(sd)*7+(U.key.length*5))%SK.length],S=ST[st];
   const P={sofa:pk(R,S.sofa),acc:pk(R,S.acc),wood:pk(R,S.wood),cloth:pk(R,S.cloth)};P.acc2=pk(R,S.acc);P.dark=mix(P.wood,'#1a1410',.55);const wall=pk(R,S.wl);
   const pick={};const one=k=>pick[k]||(pick[k]=pk(R,S[k]));const wn=pk(R,['#f4f3ef','#f4f3ef',P.wood]);
   const M={v:1,st,sd,wn,P,R:{},I:[]};let uid=0;const occ=[],wocc=[];

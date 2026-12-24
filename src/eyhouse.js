@@ -57,7 +57,7 @@
       const wing=(cx,cz,a,W,D,rh,k,g0,g1,y)=>{const ca=Math.cos(a),sa=Math.sin(a),T=(u,h,v)=>[cx+u*ca-v*sa,y+h+.02,cz+u*sa+v*ca],r0=g0?-W:-W+k,r1=g1?W:W-k,m=Math.max(0,D-k);
         if(m<.05)ridge(tk,T(r0,rh,0),T(r1,rh,0),.115,col);for(const v of[-1,1]){if(!g0)ridge(tk,T(-W,0,v*D),T(r0,rh,v*m),.095,col);if(!g1)ridge(tk,T(W,0,v*D),T(r1,rh,v*m),.095,col)}
         for(const v of[-1,1]){const q=T(0,0,v*(D+.05));box(UBM,q[0],y-.1,q[2],W*2,.11,.12,-a,gc)}if(!g0){const q=T(-W-.05,0,0);box(UBM,q[0],y-.1,q[2],.12,.11,D*2,-a,gc)}if(!g1){const q=T(W+.05,0,0);box(UBM,q[0],y-.1,q[2],.12,.11,D*2,-a,gc)}};
-      if(b.roof===5){const R=SHPR(b.i);if(!R)return;for(const r of R.T){const lu=r.w>=r.d,W=(lu?r.w:r.d)/2+.45,D=(lu?r.d:r.w)/2+.45,rh=Math.min(4.6,D*PITCH);wing(r.x,r.z,r.a+(lu?0:PI/2),W,D,rh,rh/PITCH,r.e&1,r.e&2,b.top)}}
+      if(b.roof===5){const R=SHPR(b.i);if(!R)return;for(const r of R.T){const lu=r.w>=r.d||r.e>3,pt=r.p||PITCH,W=(lu?r.w:r.d)/2+.45,D=(lu?r.d:r.w)/2+.45,rh=Math.min(4.6,D*pt);wing(r.x,r.z,r.a+(lu?0:PI/2),W,D,rh,rh/pt,r.e&1,r.e&2,b.top)}}
       else if(b.roof===1&&b.rect){const[cx,cz,w,d,ang]=b.rect,o=b.fk==='tus'?.75:.5,lu=w>=d,W=(lu?w:d)/2+o,D=(lu?d:w)/2+o;wing(cx,cz,ang+(lu?0:PI/2),W,D,Math.min(w,d)*.36,Math.min(W,D),0,0,b.top)}}
     const R4=(HE,r)=>{const a=HE[0]/1000;return{x:B[0]+r[0]/10,z:B[2]+r[1]/10,w:r[2]/10,d:r[3]/10,a,ca:Math.cos(a),sa:Math.sin(a),on:r[4]}},cor=(r,m)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const p=u*(r.w/2+(m||0)),q=v*(r.d/2+(m||0));return[r.x+p*r.ca-q*r.sa,r.z+p*r.sa+q*r.ca]});
     function onRoof(b,tk,HE,flat,box,wc){const SR=b.roof===5?SHPR(b.i):null,okR=r=>!(b.roof===1||b.roof===4)&&cor(r,.1).every(p=>pip(b.P,p[0],p[1]))&&!(SR&&SR.T.some(t=>cor(r).some(p=>inR(t,p[0],p[1],.5)))),used=[];

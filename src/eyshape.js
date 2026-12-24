@@ -1,12 +1,12 @@
   // v138: real house shapes (EYSHP from tools/evenyehuda/gm_shape.py): tiled wings with their own ridges, flat pits, lower volumes. window.__EYSHP
-  const SHPS=typeof EYSHP!=='undefined'?EYSHP.S:{},SHPR=i=>{const s=SHPS[i];if(!s)return null;if(!s.R){const a=s[0]/1000,f=r=>({x:B[0]+r[0]/10,z:B[2]+r[1]/10,w:r[2]/10,d:r[3]/10,a,e:r[4]||0,ca:Math.cos(a),sa:Math.sin(a)});s.R={T:s[1].map(f),F:s[2].map(f),grey:s[3]}}return s.R};
-  const PITCH=.56,inR=(r,x,z,m)=>{const dx=x-r.x,dz=z-r.z,u=dx*r.ca+dz*r.sa,v=-dx*r.sa+dz*r.ca;return Math.abs(u)<r.w/2+m&&Math.abs(v)<r.d/2+m};
+  const SHPS=typeof EYSHP!=='undefined'?EYSHP.S:{},SHPR=i=>{const s=SHPS[i];if(!s)return null;if(!s.R){const a=s[0]/1000,f=r=>({x:B[0]+r[0]/10,z:B[2]+r[1]/10,w:r[2]/10,d:r[3]/10,a,e:r[4]||0,p:r[5]||PITCH,ca:Math.cos(a),sa:Math.sin(a)});s.R={T:s[1].map(f),F:s[2].map(f),grey:s[3]}}return s.R};
+  const PITCH=.56 /* r[4]&4: the ridge runs along w, r[5]: own pitch (v165) */,inR=(r,x,z,m)=>{const dx=x-r.x,dz=z-r.z,u=dx*r.ca+dz*r.sa,v=-dx*r.sa+dz*r.ca;return Math.abs(u)<r.w/2+m&&Math.abs(v)<r.d/2+m};
   // height of a wing's roof over its eaves at x,z (0 outside)
-  const wingH=(r,x,z)=>{const dx=x-r.x,dz=z-r.z,u=Math.abs(dx*r.ca+dz*r.sa),v=Math.abs(-dx*r.sa+dz*r.ca),lu=r.w>=r.d,L=(lu?r.w:r.d)/2-(lu?u:v),W=(lu?r.d:r.w)/2-(lu?v:u),q=r.e===3?W:Math.min(L,W);return Math.max(0,Math.min(4.6,(q+.45)*PITCH))};
+  const wingH=(r,x,z)=>{const dx=x-r.x,dz=z-r.z,u=Math.abs(dx*r.ca+dz*r.sa),v=Math.abs(-dx*r.sa+dz*r.ca),lu=r.w>=r.d||r.e>3,L=(lu?r.w:r.d)/2-(lu?u:v),W=(lu?r.d:r.w)/2-(lu?v:u),q=(r.e&3)===3?W:Math.min(L,W);return Math.max(0,Math.min(4.6,(q+.45)*r.p))};
   // a convex roof face minus the flat pits (rectangles in plan): up to 4 convex pieces per pit
   function cutPits(Q,F){let L=[Q];for(const f of F){const out=[];for(let q of L){for(const[ux,uz,m]of[[f.ca,f.sa,f.w/2],[-f.ca,-f.sa,f.w/2],[-f.sa,f.ca,f.d/2],[f.sa,-f.ca,f.d/2]]){const D=q.map(p=>(p[0]-f.x)*ux+(p[2]-f.z)*uz-m),A=[],I=[];
         for(let i=0;i<q.length;i++){const j=(i+1)%q.length;(D[i]>0?A:I).push(q[i]);if((D[i]>0)!==(D[j]>0)){const t=D[i]/(D[i]-D[j]),p=[0,1,2].map(k=>q[i][k]+(q[j][k]-q[i][k])*t);A.push(p);I.push(p)}}if(A.length>2)out.push(A);q=I;if(q.length<3)break}}L=out}return L}
-  function wingRoof(b,r,y,col,wc,pits){const G=tb(b.cx,b.cz,'roofT'),o=.45,lu=r.w>=r.d,W=(lu?r.w:r.d)/2+o,D=(lu?r.d:r.w)/2+o,rh=Math.min(4.6,D*PITCH),k=rh/PITCH,a=r.a+(lu?0:PI/2),ca=Math.cos(a),sa=Math.sin(a),g0=r.e&1,g1=r.e&2;
+  function wingRoof(b,r,y,col,wc,pits){const G=tb(b.cx,b.cz,'roofT'),o=.45,PITCH=r.p,lu=r.w>=r.d||r.e>3,W=(lu?r.w:r.d)/2+o,D=(lu?r.d:r.w)/2+o,rh=Math.min(4.6,D*PITCH),k=rh/PITCH,a=r.a+(lu?0:PI/2),ca=Math.cos(a),sa=Math.sin(a),g0=r.e&1,g1=r.e&2;
     const T=(u,h,v)=>[r.x+u*ca-v*sa,y+h,r.z+u*sa+v*ca],fl=D-k>.05,r0=g0?-W:-W+k,r1=g1?W:W-k;   // very deep wings end in a small flat top
     const face=(Q,n)=>{if(pits&&pits.length){const L=cutPits(Q,pits);for(const q of L)face1(q,n)}else face1(Q,n)},face1=(Q,n)=>{const N=[n[0]*ca-n[2]*sa,n[1],n[0]*sa+n[2]*ca],q0=G.p.length/3,ex=-N[2],ez=N[0],el=Math.hypot(ex,ez)||1;for(const q of Q)G.v(q[0],q[1],q[2],N[0],N[1],N[2],col,(q[0]*ex+q[2]*ez)/el/2.5,(q[1]-y)*.8);
       for(let i=1;i<Q.length-1;i++){const A=Q[0],U=Q[i],V=Q[i+1],cy=(U[2]-A[2])*(V[0]-A[0])-(U[0]-A[0])*(V[2]-A[2]);if(cy>0)G.i.push(q0,q0+i,q0+i+1);else G.i.push(q0,q0+i+1,q0+i)}};

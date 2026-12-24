@@ -20,7 +20,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const EYR=dec(D.EY[0][0]);
   function pip(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
   const inEY=(x,z)=>x>3e3-1100&&pip(EYR,x,z);
-  /*@include src/ext/eyadd.js*//*@include src/ext/eymarks.js*//*@include src/ext/eylots.js*//*@include src/ext/eyshape.js*//*@include src/ext/eyfacts.js*/
+  /*@include src/ext/eyadd.js*//*@include src/ext/eymarks.js*//*@include src/ext/eylots.js*//*@include src/ext/eyshape.js*//*@include src/ext/eyfacts.js*//*@include src/h78o.js*/
   const DOORP=['#5a4030','#6b4a33','#3a3f43','#e9e7e1','#2f3a34','#7b7f82','#4a3226','#d9d3c6'],doorCol=b=>b.fact&&b.fact.d||DOORP[Math.floor(hs(b.cx*1.3,b.cz*.9)*DOORP.length)];window.__EYDOOR=doorCol;
   if(typeof EYADD!=='undefined'&&!D.N0){D.N0=D.B.length;for(const r of EYADD)D.B.push(r);if(typeof EYRF!=='undefined'&&EYRF.length===D.N0)for(const r of EYADDRF)EYRF.push(r)
     // v138: outlines corrected on the photo + the lower / side volumes of the houses as buildings of their own (parent index in r[10])

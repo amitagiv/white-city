@@ -56,7 +56,7 @@ function cockpitCam(dt,moved){
   const c=player.car,g=c.t.geo;
   if(c._fh===undefined)c._fh=c.h;let rel=wrap(camYaw-c._fh);if(moved>1.1){rel*=Math.exp(-dt*5);camPitch=lerp(camPitch,-.07,Math.min(1,dt*4))}rel=clamp(rel,-2.1,2.1);camYaw=wrap(c.h+rel);c._fh=c.h;camPitch=clamp(camPitch,-.7,.35);
   syncCar(c,0);c.g.updateMatrixWorld(true);
-  if(c._realOn&&c._real&&c._real.eye)_va.copy(c._real.eye).setY(Math.min(c._real.eye.y,c.t.roof[1]*.795));/* real driver eye: 1.15 m in a sedan */else _va.set(c.t.W*.21,c.id==='bus'?2.2:c.t.roof[1]-.24,(c.t.seat||-.05)-.07);c.b.localToWorld(_va);
+  if(c._realOn&&c._real&&c._real.eye)_va.copy(c._real.eye).setY(c._real.own?c._real.eye.y:Math.min(c._real.eye.y,c.t.roof[1]*.795));/* real driver eye: 1.15 m in a sedan */else _va.set(c.t.W*.21,c.id==='bus'?2.2:c.t.roof[1]-.24,(c.t.seat||-.05)-.07);c.b.localToWorld(_va);
   const want=59;fov=lerp(fov,want+clamp(Math.abs(c.vf)*.06,0,3),Math.min(1,dt*5));if(Math.abs(camera.fov-fov)>.05||camera.near!==.06){camera.fov=fov;camera.near=.06;camera.updateProjectionMatrix()}
   shake=Math.max(0,shake-dt*1.8);const k=shake*shake*.3+(c.onG?Math.min(.004,Math.abs(c.vf)*.00008):0);
   const d=camDir();camX=_va.x;camY=_va.y;camZ=_va.z;camera.position.set(camX+rnd(-k,k),camY+rnd(-k,k),camZ+rnd(-k,k));
@@ -64,6 +64,6 @@ function cockpitCam(dt,moved){
 }
 function cockpitFrame(dt){
   const c=player.car;
-  if(c&&(carZoom===3||FPON)&&!c.dead){if(c.custom&&!(c._tk&&c._realOn)){/* v152: a modelled truck has its own cab */if(!c.fpIn)c.fpIn=busCk(c);c.fpIn.visible=true;if(lastCk&&lastCk!==c.fpIn)lastCk.visible=false;lastCk=c.fpIn}const g=c.t.geo;if(CLU.mesh.parent!==c.b){c.b.add(CLU.mesh);CLU.mesh.position.set(c.t.W*.21,g.belt+.035,g.dashZ-.075);CLU.mesh.scale.setScalar(.85)}CLU.mesh.visible=true;CLU.t-=dt;if(CLU.t<=0){CLU.t=1/15;drawCluster(c)}}
+  if(c&&(carZoom===3||FPON)&&!c.dead){if(c.custom&&!(c._tk&&c._realOn)){/* v152: a modelled truck has its own cab */if(!c.fpIn)c.fpIn=busCk(c);c.fpIn.visible=true;if(lastCk&&lastCk!==c.fpIn)lastCk.visible=false;lastCk=c.fpIn}const g=c.t.geo,rl=c._realOn&&c._real&&c._real.own?c._real:null,cl=rl&&rl.clu,to=cl?rl.R:c.b;if(CLU.mesh.parent!==to||CLU.o!==cl){to.add(CLU.mesh);CLU.o=cl;if(cl){CLU.mesh.position.copy(cl.p);CLU.mesh.rotation.set(-.18,PI,0);CLU.mesh.position.z-=.0012;CLU.mesh.scale.set(cl.w/.34,cl.h/.13,1)}else{CLU.mesh.position.set(c.t.W*.21,g.belt+.035,g.dashZ-.075);CLU.mesh.rotation.set(-.15,PI,0);CLU.mesh.scale.setScalar(.85)}}CLU.mesh.visible=!rl||!!cl;/* v168: scanned dashboards have their own dials */CLU.t-=dt;if(CLU.t<=0){CLU.t=1/15;drawCluster(c)}}
   else{if(CLU.mesh.parent)CLU.mesh.parent.remove(CLU.mesh);if(lastCk){lastCk.visible=false;lastCk=null}}
 }

@@ -56,6 +56,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/rain.js*/
 /*@include src/season.js*/
 /*@include src/admin.js*/
+/*@include src/farview.js*/
 /*@include src/perfmenu.js*/
 /*@include src/teleport.js*/
 /*@include src/cats.js*//*@include src/tex118.js*/
@@ -64,7 +65,7 @@ try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__R
   // v135: the real car models load first, right at start (every device): the street cars (Israeli set), then the classic real cars, then the rest
   // (PC only), so a car never swaps from the simple body to the real one while you drive it. Aircraft after them, PC only.
   let K=0;const LO=!!window.__LITE,ul=new Set(),CQ=[],add=k=>{if(k&&!ul.has(k)){ul.add(k);CQ.push(k)}};
-  if(C&&!window.__ULTRA){try{if(window.__ILC)for(const v of Object.values(__ILC.MAP))v.forEach(add)}catch(e){}for(const id of['sedan','hatch','mini','sport','super','muscle'])(C.MAP[id]||[]).forEach(add);K=CQ.length}/* v154: the other cars, the aircraft and the cockpits load when one comes near (REAL.loadD, RCAR nearD); loading all of them at the start took 150 MB of download and gigabytes of memory on a PC */
+  if(C&&!window.__ULTRA){try{if(window.__ILC)__ILC.CORE.forEach(add)}catch(e){}for(const id of['sedan','hatch','mini','sport','super','muscle'])(C.MAP[id]||[]).forEach(add);K=CQ.length}/* v154: the other cars, the aircraft and the cockpits load when one comes near (REAL.loadD, RCAR nearD); loading all of them at the start took 150 MB of download and gigabytes of memory on a PC */
   const Q=[];
   let i=0,j=0,t0=Date.now();window.__WCCARS=0;
   (function nx(){if(C&&j<CQ.length){const k=CQ[j];C.load(k);if(C.TPL[k]||Date.now()-t0>20000){j++;t0=Date.now();window.__WCCARS=Math.min(1,j/Math.max(1,K))}else return setTimeout(nx,60);return setTimeout(nx,10)}window.__WCCARS=1;

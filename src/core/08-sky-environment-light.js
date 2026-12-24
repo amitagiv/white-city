@@ -66,7 +66,7 @@ function updateSky(hour,px,pz){
   const SD=WX.sun(hour),e=SD[1];nightF=smooth(.12,-.1,e);
   skyU.top.value.copy(pal3('top',e));skyU.hor.value.copy(pal3('hor',e));skyU.sc.value.copy(pal3('sun',e)).multiplyScalar(e<-.1?.12:1);skyU.cl.value.copy(pal3('cl',e));skyU.nt.value=nightF;
   const ek=e<-.04?'n':e<.22?'d':'y';if(ek!==envNow&&ENV[ek]){envNow=ek;scene.environment=ENV[ek]}
-  scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;scene.fog.near=lerp(FM?LT.fogNM:LT.fogN,90,nightF);scene.fog.far=lerp(FM?LT.fogFM:LT.fogF,600,nightF)}
+  scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;scene.fog.near=lerp(FM?LT.fogNM:LT.fogN,90,nightF);scene.fog.far=lerp(FM?LT.fogFM:LT.fogF,600,nightF);const V=window.__FARV;if(V&&V.k>0){const q=V.k,e=V.far;scene.fog.near=lerp(scene.fog.near,e*.55,q);scene.fog.far=lerp(scene.fog.far,e*1.05,q)}}
   let dx=SD[0],dy=e,dz=SD[2];if(e<-.02){dx=.35;dy=.8;dz=-.4}const l=hyp(dx,dy,dz);dx/=l;dy=Math.max(dy/l,.12);dz/=l;
   skyU.sd.value.set(dx,e<-.02?-1:dy,dz);
   sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.9,2.4,smooth(0,.4,e))*lerp(1,LT.sun,smooth(0,.3,e)));

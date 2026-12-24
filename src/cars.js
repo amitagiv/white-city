@@ -347,13 +347,14 @@ function carLightsFrame(dt){const lF=WX.dim();
 const CLU={cv:null,g:null,tex:null,mesh:null,t:0};
 (function(){const cv=document.createElement('canvas');cv.width=512;cv.height=192;CLU.cv=cv;CLU.g=cv.getContext('2d');CLU.tex=new THREE.CanvasTexture(cv);CLU.tex.encoding=THREE.sRGBEncoding;
   CLU.mesh=new THREE.Mesh(new THREE.PlaneGeometry(.34,.13),new THREE.MeshBasicMaterial({map:CLU.tex,color:C('#ffffff').multiplyScalar(1.1)}));CLU.mesh.rotation.set(-.15,PI,0)})();
-function drawCluster(c){const g=CLU.g,W=512,H=192;g.fillStyle='#05070a';g.fillRect(0,0,W,H);
+function drawCluster(c){const g=CLU.g,W=512,H=192,cl=CLU.o&&CLU.o.c,ac=cl?cl[0]:'#ff5a1f';g.fillStyle='#05070a';g.fillRect(0,0,W,H);
   const kmh=Math.abs(c.vf)*3.6,rpm=Math.min(7.5,.8+(Math.abs(c.vf)%12)/12*5.6*(c.inT!==0?1:.6)+Math.abs(c.inT)*.6);
-  const dial=(cx,cy,r,v,max,lab,step,red)=>{g.lineWidth=3;g.strokeStyle='#2a3440';g.beginPath();g.arc(cx,cy,r,PI*.75,PI*2.25);g.stroke();
+  const dial=(cx,cy,r,v,max,lab,step,red)=>{g.lineWidth=cl?6:3;g.strokeStyle=cl?ac:'#2a3440';g.beginPath();g.arc(cx,cy,r,PI*.75,PI*2.25);g.stroke();
     for(let k=0;k<=max;k+=step){const a=PI*.75+k/max*PI*1.5;g.strokeStyle=red&&k>=red?'#ff3b30':'#cfd8e3';g.lineWidth=k%(step*2)?1.5:3;g.beginPath();g.moveTo(cx+Math.cos(a)*(r-4),cy+Math.sin(a)*(r-4));g.lineTo(cx+Math.cos(a)*(r-14),cy+Math.sin(a)*(r-14));g.stroke()}
-    const a=PI*.75+Math.min(v,max)/max*PI*1.5;g.strokeStyle='#ff5a1f';g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));g.stroke();g.fillStyle='#111';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
+    const a=PI*.75+Math.min(v,max)/max*PI*1.5;g.strokeStyle=ac;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(r-10),cy+Math.sin(a)*(r-10));g.stroke();g.fillStyle='#111';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
     g.fillStyle='#8fa1b3';g.font='13px Arial';g.textAlign='center';g.fillText(lab,cx,cy+r*.55)};
-  dial(100,100,80,rpm,8,'x1000 rpm',1,6.5);dial(412,100,80,kmh,240,'km/h',20);
+  if(cl&&cl[1]===2){g.fillStyle='#223';g.fillRect(60,150,120,10);g.fillStyle=ac;g.fillRect(60,150,120*Math.min(1,Math.abs(c.inT||0)*.5+Math.abs(c.vf)/60),10);g.strokeStyle=ac;g.lineWidth=3;g.strokeRect(396,66,58,28);g.fillRect(454,74,6,12);g.fillRect(400,70,42,20);g.font='bold 20px Arial';g.textAlign='center';g.fillText('78%',425,122);g.fillText(['קדימה','אחורה'][c.vf<-.5?1:0],120,100)}
+  else{dial(100,100,80,rpm,8,'x1000 rpm',1,6.5);dial(412,100,80,kmh,240,'km/h',20)}
   g.fillStyle='#e8f1ff';g.font='bold 44px Arial';g.textAlign='center';g.fillText(Math.round(kmh),256,92);g.font='15px Arial';g.fillStyle='#8fa1b3';g.fillText('km/h',256,114);
   g.fillStyle=c.vf<-.5?'#ffcc00':'#7bd88f';g.font='bold 22px Arial';g.fillText(c.vf<-.5?'R':c.inH?'P':'D',256,150);
   if(c.hp<35){g.fillStyle='#ff3b30';g.font='bold 14px Arial';g.fillText('CHECK ENGINE',256,176)}
@@ -361,7 +362,7 @@ function drawCluster(c){const g=CLU.g,W=512,H=192;g.fillStyle='#05070a';g.fillRe
 
 const cars=[];
 function newCar(id,x,z,h,o){
-  const t=CT[id],g=carGeos(id),col=t.col||(o&&o.col)||pick(carCols);
+  const t=CT[id],g=carGeos(id),col=t.col||(o&&o.col)||pick(t.cols||carCols);
   const c=Object.assign({id,t,x,z,y:groundY(x,z),h,vx:0,vz:0,vy:0,yaw:0,spin:0,steer:0,throttle:0,hb:false,inT:0,inS:0,inH:false,hp:t.hp,dead:false,burn:0,wr:0,onG:true,air:0,pitch:0,roll:0,vf:0,slip:0,col,ai:null,driver:null,sleep:true,cop:id==='police'||id==='swat'||!!t.cop,siren:false,keep:false,stuck:0,rev:0,skT:0,door:0,doorT:0,drv:null,hideDrv:false},o||{});c.col=col;
   const G=c.g=new THREE.Group(),B=c.b=new THREE.Group();G.add(B);
   const pt=plateTex();let pm=CM.plateMats.get(pt);if(!pm){pm=new THREE.MeshStandardMaterial({map:pt,roughness:.45,metalness:.1});CM.plateMats.set(pt,pm)}
@@ -372,6 +373,7 @@ function newCar(id,x,z,h,o){
   c.wF=[1,-1].map(s=>{const p=new THREE.Group();p.position.set(s*g.wx,t.wr,g.wz);const m=new THREE.Group();m.add(new THREE.Mesh(g.frontT,CM.tire),new THREE.Mesh(s>0?g.frontRimL:g.frontRimR,CM.rim));p.add(m,new THREE.Mesh(s>0?g.calL:g.calR,CM.trim));G.add(p);p.m=m;return p});G.add(c.wR);
   c.beam=new THREE.Mesh(beamG,beamMat);G.add(c.beam);c.beam.visible=false;c.blob=new THREE.Mesh(blobG,blobMat);c.blob.scale.set(t.W*1.5,1,t.L*1.22);c.blob.position.y=.04;G.add(c.blob);
   if(c.cop){const zz=t.roof[0]+(id==='swat'?1:0);c.l1=new THREE.Mesh(barG,barOff);c.l2=new THREE.Mesh(barG,barOffB);c.l1.position.set(.29,t.roof[1]+.15,zz);c.l2.position.set(-.29,t.roof[1]+.15,zz);B.add(c.l1,c.l2)}
+  if(id==='c_amb'||id==='c_fire')c._bl=Math.random()<.4;   // v168: some are on a call, lights flashing
   scene.add(G);cars.push(c);syncCar(c,0);return c;
 }
 function burnCar(c){for(const m of[c.mB,c.mT,c.mC,c.mI])m.material=burnt;c.mL.visible=c.mR.visible=c.mG.visible=c.mLs.visible=c.mD.visible=c.mP.visible=false;for(const w of[c.wR,...c.wF.map(p=>p.m)])w.children[1].material=burnt}

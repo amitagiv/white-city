@@ -5,7 +5,7 @@ function parkCars(){
     if(z)o={x:roadC(i)+s*6.75,z:roadC(j)+u,h:s>0?PI:0};else o={x:roadC(j)+u,z:roadC(i)+s*6.75,h:s>0?PI/2:-PI/2};
     if(parked.some(q=>hyp(q.x-o.x,q.z-o.z)<7))continue;const e=sr();o.id=parkPick(e);o.col=o.id==='van'?'#e9ebe8':spick(carCols);parked.push(o)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(blockType(i,j)==='L'||blockType(i,j)==='G'){const c=blockC(i,j);for(let q=0;q<(blockType(i,j)==='L'?5:2);q++)parked.push({x:c.x-16.5+Math.floor(sr()*11)*3,z:c.z+17.5*(blockType(i,j)==='G'?1:sr()<.5?1:-1),h:sr()<.5?0:PI,id:spick(CIVIL),col:spick(carCols)})}
-  parked.push({x:SPOT.police.x-8,z:SPOT.police.z+2,h:PI/2,id:'police'},{x:SPOT.hospital.x+9,z:SPOT.hospital.z+2,h:PI/2,id:'taxi'},{x:-281,z:-176,h:0,id:'sport',col:'#e6783a'});
+  parked.push({x:SPOT.police.x-8,z:SPOT.police.z+2,h:PI/2,id:'police'},{x:SPOT.hospital.x+9,z:SPOT.hospital.z+2,h:PI/2,id:CT.c_amb?'c_amb':'taxi'},{x:-281,z:-176,h:0,id:'sport',col:'#e6783a'});
 }
 function updateParked(){for(const p of parked){const d=hyp(p.x-focus.x,p.z-focus.z);if(p.c&&(p.c.gone||p.c.dead&&game.time-(p.c.deadT||0)>30))p.c=null;if(!p.c&&d<165&&(d>70||!game.warm)){if(!cars.some(c=>hyp(c.x-p.x,c.z-p.z)<4.4)){p.c=newCar(p.id,p.x,p.z,p.h,p.col?{col:p.col}:{});p.c.sleep=true;if(p.dress)p.dress(p.c)}}else if(p.c&&!p.c.mine&&!p.c.keep&&d>185){removeCar(p.c);p.c=null}}}
 function updateCars(dt){

@@ -57,7 +57,7 @@ const PERF=(()=>{
     LODI.tiles&&LODI.frame(true)}
   const save_=()=>LS('wc-perf',JSON.stringify({mode,v}));
   // how far you see: the camera's end and the sky dome come nearer together with the mist (wet.js); in the air you always see far
-  function frame(){const d=player.veh?Math.max(.85,Q_.vd):Q_.vd,f=Math.max(420,B0.far*d);if(!window.__M3DREAL&&camera.far!==f&&game.mode!=='map'){camera.far=f;camera.updateProjectionMatrix();sky.scale.setScalar(Math.min(1,f/B0.far))}
+  function frame(){FARV.frame(1/60,Q_.vd);const f=FARV.ON?FARV.far:Math.max(420,B0.far*(player.veh?Math.max(.85,Q_.vd):Q_.vd));if(!window.__M3DREAL&&camera.far!==f&&game.mode!=='map'){camera.far=f;camera.updateProjectionMatrix();sky.scale.setScalar(Math.min(1,f/B0.far))}
     const n=performance.now();fc++;if(n-ft>500){fps=fc*1000/(n-ft);ft=n;fc=0;if(open_&&fe){fe.textContent=Math.round(fps);fe.style.color=fps>50?'#7dff9a':fps>28?'#ffd76a':'#ff8f7d'}}}
   let fc=0,ft=performance.now(),fps=0,fe=null;
   const CSS=`#wcperf{position:fixed;top:0;right:0;bottom:0;z-index:88;width:min(380px,92vw);background:rgba(14,22,32,.93);color:#eef3f7;direction:rtl;font:500 14px system-ui,sans-serif;display:none;flex-direction:column;box-shadow:-8px 0 30px #0007}

@@ -67,3 +67,7 @@ Written descriptions of the real shops, found by web search and used only to cho
 - Strikes: CMU Graphics Lab Motion Capture Database, free for any use (http://mocap.cs.cmu.edu), BVH conversion from github.com/una-dinosauria/cmu-mocap: takes 13_17, 14_02, 15_13, 17_10 (boxing), 79_08, 143_23 (punches), 135_02, 135_04, 135_07, 135_11, 144_05, 144_09, 143_24 (martial arts, kicks), 86_06 (knee), 75_16 (jump kick).
 - Push, throw, slips, blocks, steps, all hit reactions, dazed and the forward fall: keyed by hand in tools/mocap/fight.py (own work).
 - Not used: Mixamo (use inside games is allowed, https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html, but Adobe staff say the raw animation files may not be handed out, https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400, and nothing found covers a public source repository); Quaternius' CC0 library (looked at, not needed).
+
+## Cars (v168, 2026-12-24)
+- 17 real car shapes from the CARLA simulator content repository (https://bitbucket.org/carla-simulator/carla-content, CC BY 4.0), read with tools/models/carla; raw files in data/raw/carla (not committed). Credited in the menu and www/models/CREDITS.txt. Names in the game are neutral, maker's badges are covered or removed.
+- Cabins of the 7 il_* street cars and of the 7 simpler CARLA cars: own work (tools/models/cabin.py, cabins.py).

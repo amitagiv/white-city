@@ -9,12 +9,16 @@ const RCAR=(()=>{
   const nearD=ULTRA?0:LITE?90:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
   function load(k){if(TPL[k]||LD[k]||!THREE.GLTFLoader)return;LD[k]=1;loader=loader||new THREE.GLTFLoader();
-    loader.load((window.__MODEL_BASE||'models/')+k+(LITE&&/^(car_il|truck_)/.test(k)?'_l':'')+'.glb',g=>{try{TPL[k]=prep(g,k)}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
-  function prep(g,k0){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
+    loader.load((window.__MODEL_BASE||'models/')+k+(LITE&&/^(car_il|car_c_|truck_)/.test(k)?'_l':'')+'.glb',g=>{try{TPL[k]=prep(g,k);TPL[k].t=performance.now()}catch(e){console.warn('car',k,e)}},undefined,e=>console.warn('car',k,e&&e.message))}
+  function prep(g,k0){const S=g.scene,E=(g.parser&&g.parser.json&&g.parser.json.extras)||{};const cabM=new Map(),parts={body:[],paint:[],glass:[],int:[],steer:[],brake:[],wheel:[]};
     S.updateMatrixWorld(true);
-    S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0],m=o.material;o.userData.p=p;
-      if(/\|paint/.test(m.name))parts.paint.push(o);else(parts[p]||parts.body).push(o);
-      if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18);if(/^(car_il|truck_)/.test(k0)){m.opacity=.66;m.color.setRGB(.05,.06,.07)}}
+    S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0];let m=o.material;o.userData.p=p;if(p==='wheel'&&k0==='car_c_sprinter'){let q=cabM.get('w');if(!q){cabM.set('w',q=m.clone());q.color.multiplyScalar(.5)}m=o.material=q}
+      if(p==='int'||p==='steer'){let q=cabM.get(m);if(!q)cabM.set(m,q=m.clone());else{o.material=q;(parts[p]).push(o);o.castShadow=p==='int'&&!LITE;o.receiveShadow=true;return}m=o.material=q}
+      if(/\|paint/.test(m.name)){parts.paint.push(o);if(E.pk)m.userData.pk=E.pk}else(parts[p]||parts.body).push(o);
+      if(m.name==='lens'||m.name==='lensR'){m.transparent=true;m.opacity=m.name==='lens'?.3:.78;m.depthWrite=false;m.metalness=.1;m.envMapIntensity=1.5}   // v168: lamp covers keep their own colour
+      else if(m.name==='sirR'||m.name==='sirB'||m.name==='siren'){m.envMapIntensity=1}
+      else if(p==='glass'){m.transparent=true;m.opacity=.52;m.depthWrite=false;m.roughness=.04;m.metalness=.2;m.envMapIntensity=1.6;m.color.setRGB(.13,.16,.18);if(/^(car_il|car_c_|truck_)/.test(k0)){m.opacity=.5;m.color.setRGB(.05,.06,.07)}}
+      else if(m.name.indexOf('tx')===0||m.name==='scr'||m.name==='cap'){m.envMapIntensity=.9;if(p==='int'||p==='steer'){const cab=m.name==='txcab';m.envMapIntensity=cab?.7:1;if(m.name!=='scr'){m.color.multiplyScalar(cab?1.25:1.7);if(!cab&&m.map){m.emissive.setRGB(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=.07}}}}   // v168: scanned/drawn materials bring their own roughness and metal maps
       else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
@@ -29,7 +33,10 @@ const RCAR=(()=>{
       if(P.length>5){const y0=Math.min(...P.map(q=>q[0])),y1=Math.max(...P.map(q=>q[0])),A=P.filter(q=>q[0]<y0+(y1-y0)*.12),B=P.filter(q=>q[0]>y1-(y1-y0)*.15),z0=Math.max(...A.map(q=>q[1])),z1=Math.max(...B.map(q=>q[1]));if(y1-y0>.2&&y1-y0<1.4&&z0>z1)ws=[y0,z0,y1,z1]}}
     {const drop=function(){this.array=null};S.traverse(o=>{if(!o.isMesh||!o.geometry)return;const G=o.geometry;G.computeBoundingBox();G.computeBoundingSphere();
       for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
-    return{S,E,parts,ws,shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
+    let clu=null;{const o=parts.int.find(o=>o.material.name==='scr'),a=o&&CLUS[k0]&&o.geometry.attributes.position;if(a&&a.array&&a.count>=4){const v=[0,1,2].map(i=>new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld));clu={p:v[1].clone().add(v[2]).multiplyScalar(.5),w:v[0].distanceTo(v[1]),h:v[0].distanceTo(v[2]),c:CLUS[k0]}}}
+    return{S,E,parts,ws,clu,own:/^car_(il|c)_/.test(k0),shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.tyre?1:E.rimR&&E.tireR?E.rimR/E.tireR:.66,tyre:!!E.tyre}}
+  // v168: the instruments of the modelled cabins are live: accent colour and kind (1 dials, 2 number and bar) per car (tools/models/cabins.py)
+  const CLUS={car_il_city:['#ff9a3c',1],car_il_hatch:['#ff5148',1],car_il_sedan:['#8fd0ff',1],car_il_suv:['#ffb648',1],car_il_van:['#7fd6a0',1],car_il_pickup:['#ffc266',1],car_il_ev:['#39c0a0',2],car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1]};
   // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
   const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});SHM.shadowSide=THREE.FrontSide;/* faces are wound inwards: only the side away from the sun is drawn, so the body never shades itself in patches */
   function shProxy(P){const b=new THREE.Box3(),q=new THREE.Box3();for(const o of[...P.body,...P.paint]){q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(q)}if(b.isEmpty())return null;
@@ -42,12 +49,16 @@ const RCAR=(()=>{
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
     const c=new THREE.Color(col).convertSRGBToLinear();
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
+    const mul=/\|mul/.test(src.name),pk=src.userData.pk||.5;
+    if(mul){m=new THREE.MeshPhysicalMaterial({map:src.map,normalMap:src.normalMap||null,roughness:.36,metalness:.05,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});   // two-tone bodies: the picture tints the car's colour
+      m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;').replace('#include <map_fragment>','vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));diffuseColor.rgb*=uPaint*min(texelColor.rgb/'+pk.toFixed(3)+',vec3(1.7));')};
+      m.customProgramCacheKey=()=>'wcpaintm'+pk.toFixed(3);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
     if(!src.map){m=new THREE.MeshPhysicalMaterial({color:c.clone(),roughness:.32,metalness:lum<.05?.06:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.9});   // v104: whole-paint body (Blender cars), no mask texture
       try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
-    m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:true,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});
+    m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:!!src.vertexColors,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});
     m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;')
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
-    m.customProgramCacheKey=()=>'wcpaint';try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
+    m.customProgramCacheKey=()=>'wcpaint'+(src.vertexColors?1:0);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
   // brake lights: VDrift's brake layer is a copy of the body with an emissive texture (black except the lamps) -> drawn additively, only while braking
   const BRK=new Map();
   function brakeMat(src){const mp=src.map||src.emissiveMap;const k=mp?mp.uuid:'none';let m=BRK.get(k);if(m)return m;
@@ -67,6 +78,8 @@ const RCAR=(()=>{
     const inner=new THREE.Group();sp.userData.qi=sp.quaternion.clone().invert();inner.quaternion.copy(sp.userData.qi);sp.add(inner);
     for(const o of T.parts.steer){const n=o.clone();if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*o.scale.x,-ct.y*o.scale.y,-ct.z*o.scale.z);inner.add(n)}
     sp.userData.inner=inner;return sp}
+  let TXS=null;function taxiSign(){if(!TXS){const v=document.createElement('canvas');v.width=256;v.height=64;const g=v.getContext('2d');g.fillStyle='#f7c51e';g.fillRect(0,0,256,64);g.fillStyle='#111';g.font='bold 50px Arial';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText('מונית',128,35);
+    const t=new THREE.CanvasTexture(v);t.encoding=THREE.sRGBEncoding;const a=new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.35,roughness:.4}),b=new THREE.MeshStandardMaterial({color:0xe0ac10,roughness:.4});TXS=[new THREE.BoxGeometry(.62,.15,.14),[b,b,b,b,a,a]]}return new THREE.Mesh(TXS[0],TXS[1])}
   function attach(c,k){const T=TPL[k],g=c.t.geo,R=new THREE.Group();
     // non-uniform fit: model track/wheelbase -> the procedural car's wheel positions (so the tyres sit in the arches)
     const sx=(g.wx||.8)/T.track,sz=(2*(g.wz||1.3))/T.wb,sy=(sx+sz)/2*.98;R.scale.set(sx,sy,sz);
@@ -80,17 +93,29 @@ const RCAR=(()=>{
       const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
       for(const w of c.wF){const side=w.position.x>0?1:-1,G=mkRim(side);w.m.add(G);rims.push(G)}
       for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(g.wx||.8);c.wR.add(G);rims.push(G)}}
+    if(c.id==='taxi'){const m=taxiSign();m.position.set(0,(T.E.hgt||1.45)+.075,(T.E.eye?T.E.eye[2]:0)-.1);R.add(m)}
     if(T.shp)R.add(T.shp.clone());
     c.b.add(R);
     // hide the procedural body, rims and steering wheel (layer 31: not drawn, no shadow)
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm,...(c._tkO||[])])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
-    if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
-    const e=T.E.eye;c._real={R,rims,sp,hid,k,ws:T.ws?[(T.ws[0])*sy,T.ws[1]*sz,T.ws[2]*sy,T.ws[3]*sz]:null,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
+    if(T.parts.wheel.length){for(const w of c.wF){hide(w.m.children[1]);if(T.tyre)hide(w.m.children[0])}hide(c.wR.children[1]);if(T.tyre)hide(c.wR.children[0])}
+    if(c.l1){hide(c.l1);hide(c.l2)}
+    const e=T.E.eye;c._real={R,rims,sp,hid,k,own:T.own,clu:T.clu,sir:R.children.filter(o=>o.material&&/^sir/.test(o.material.name)).map(o=>[o,o.material]),ws:T.ws?[(T.ws[0])*sy,T.ws[1]*sz,T.ws[2]*sy,T.ws[3]*sz]:null,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
   function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
     for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
+  // first person: you look out through clear glass, not through the tint seen from the street
+  let fpT=null;function fpGlass(T){if(fpT===T)return;const set=(t,k)=>{for(const o of t.parts.glass)if(!/^lens/.test(o.material.name)){const m=o.material;if(m.userData.op===undefined)m.userData.op=m.opacity;m.opacity=k?Math.min(m.userData.op,.12):m.userData.op}};if(fpT)set(fpT,0);fpT=T;if(T)set(T,1)}
   const cp=new THREE.Vector3(),ZA=new THREE.Vector3(0,0,1);
-  function update(){cp.copy(camera.position);
+  // v168: a model nobody has used for a minute is thrown out again (its pictures and shapes leave the graphics card), so many kinds of cars cost no more memory than a few
+  const KEEP=LITE?11:24;let evT=0;
+  function evict(){const now=performance.now(),used=new Set();for(const c of cars){if(c._real)used.add(c._real.k);else if(c._rk&&Math.hypot(c.x-cp.x,c.z-cp.z)<nearD*2.2)used.add(c._rk)}
+    const L=Object.keys(TPL);for(const k of L)if(used.has(k))TPL[k].t=now;let n=L.length-KEEP;if(n<=0)return;
+    for(const k of L.filter(k=>!used.has(k)&&now-TPL[k].t>60000).sort((a,b)=>TPL[a].t-TPL[b].t).slice(0,n)){const T=TPL[k],ms=new Set();delete TPL[k];delete LD[k];
+      T.S.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();ms.add(o.material);for(const[key,m]of PAINT)if(key.indexOf(o.material.uuid)===0){ms.add(m);PAINT.delete(key)}const mp=o.material.map||o.material.emissiveMap;if(mp&&BRK.has(mp.uuid)){ms.add(BRK.get(mp.uuid));BRK.delete(mp.uuid)}});
+      for(const m of ms){for(const q of['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(m[q])m[q].dispose();const i=XENV.indexOf(m);if(i>=0)XENV.splice(i,1);m.dispose()}}}
+  function update(){cp.copy(camera.position);if(++evT>300){evT=0;evict()}
+    {const c=player.car;fpGlass(c&&c._realOn&&c._real&&c._real.own&&(carZoom===3||FPON)?TPL[c._real.k]||null:null)}
     for(const c of cars){if(c.gone||!c.g||!c.t)continue;let k=c._rk;if(k===undefined)k=c._rk=pick(c);if(!k)continue;
       const d=Math.hypot(c.x-cp.x,c.z-cp.z),own=player.car===c;
       if(d<nearD*2.2||own)load(k);if(!TPL[k])continue;
@@ -98,6 +123,7 @@ const RCAR=(()=>{
       show(c,own||(c._realOn?d<farD:d<nearD));if(!c._realOn)continue;
       const r=c._real;if(r.sp){const inn=r.sp.userData.inner;inn.quaternion.setFromAxisAngle(ZA,-c.steer*4).multiply(r.sp.userData.qi)}
       if(c._rbrake){const used=!!(c.driver||c.ai)&&!c.dead,brake=used&&(c.inH||c.inT*c.vf<-.4||c.inT===0&&Math.abs(c.vf)<.6&&!!c.ai);for(const b of c._rbrake)b.visible=brake}
+      if(r.sir.length){const on=(c.siren||c._bl)&&!c.dead,f=Math.floor(game.time*7+c.x)%2;if(on||r.son){r.son=on;for(const[o,m]of r.sir)o.material=on&&(m.name==='sirR'?f:!f)?(m.name==='sirB'?barB:barR):m}}
       if(c.dg&&c.dg.layers.mask!==1<<HIDE){c.dg.layers.set(HIDE);if(c.dh)c.dh.layers.set(HIDE)}}}
-  return{update,MAP,TPL,load}})();
+  return{update,MAP,TPL,load,evict}})();
 window.__RCAR=RCAR;

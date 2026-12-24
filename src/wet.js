@@ -76,6 +76,6 @@ const WET=(()=>{const LO=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(locat
     if(S>.01)sun.color.lerp(c1.set('#ffcf8c'),S*.6);
     hemi.intensity*=(1-.2*D)*(1+.12*F)+W.flash*2.2*(1-n*.3);if(D>.01)hemi.color.lerp(GD,D*.7);if(F>.01)hemi.color.lerp(FG,F*.85);if(S>.01){hemi.color.lerp(DS,S*.5)}U[1]=lerp(1,lerp(1,.42,D)*(1-.2*S)*(1-.1*F),1-n*.3)+W.flash*1.2;
     if(W.flash>.01){c1.set('#b9c8e8');T.lerp(c1,W.flash*.5);H.lerp(c1,W.flash*.6)}
-    scene.fog.color.copy(H);const f=scene.fog,R=W.rain;f.near=lerp(lerp(lerp(f.near,18,Math.min(1,R*1.2)),6,S),1,F);f.far*=Math.min(1,Q_.vd*1.02);f.near*=Math.min(1,Q_.vd);f.far=lerp(lerp(lerp(f.far,Math.min(520,f.far),Math.min(1,R)),340,S*.95),145,F);
+    scene.fog.color.copy(H);const f=scene.fog,R=W.rain;const q=window.__FARV?__FARV.k:0,vd=lerp(Math.min(1,Q_.vd*1.02),1,q);f.near=lerp(lerp(lerp(f.near,lerp(18,350,q),Math.min(1,R*1.2)),lerp(6,150,q),S),1,F);f.far*=vd;f.near*=vd;f.far=lerp(lerp(lerp(f.far,Math.min(lerp(520,4200,q),f.far),Math.min(1,R)),lerp(340,2200,q),S*.95),145,F);
     skyU.uSt.value=Math.max(0,1-Math.max(W.cov*1.25-.25,R*4,F*2));skyU.uFg.value=Math.max(F*.97,S*.72,Math.min(.55,R*.5));if(!CLD.on)skyU.cvU.value=lerp(.86,.3,W.cov)};const _n=new THREE.Color();
   return window.__WETU=A})();

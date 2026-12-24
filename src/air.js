@@ -774,7 +774,7 @@ function frame(dt){drawMapOnce();skyEnvSync();const t=game.time,night=typeof nig
   try{const W=NAT.WIND,a=Math.atan2(-W.z,W.x);RW.sock.rotation.set(0,a,-(1-cl(W.s,0,1))*.9+Math.sin(t*3)*.04*W.s)}catch(e){}
   RW.lm.emissiveIntensity=night*2.2;
   // high altitude: see further
-  if(player.veh&&player.veh.type!=='boat'){const alt=Math.max(0,player.veh.p.y);scene.fog.near+=alt*1.5;scene.fog.far+=alt*4;const far=Math.min(4000,1100+alt*5);if(Math.abs(camera.far-far)>20){camera.far=far;camera.updateProjectionMatrix()}}
+  if(player.veh&&player.veh.type!=='boat'){const alt=Math.max(0,player.veh.p.y);scene.fog.near+=alt*1.5;scene.fog.far+=alt*4;const far=Math.min(4000,1100+alt*5);if(!FARV.ON&&Math.abs(camera.far-far)>20){camera.far=far;camera.updateProjectionMatrix()}}
   else if(camera.far!==1100){camera.far=1100;camera.updateProjectionMatrix()}
   hudFrame();
   // walk-up hint

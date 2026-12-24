@@ -13,7 +13,7 @@ const M3D=(function(){
     const g=gCv.getContext('2d'),s=W/(X1-X0);g.setTransform(1,0,0,1,0,0);g.fillStyle=GMC_.sea;g.fillRect(0,0,W,H);g.setTransform(s,0,0,s,-X0*s,-Z0*s);g.imageSmoothingEnabled=true;
     try{WM.mini(g)}catch(e){}try{g.drawImage(mapBase,-MR,-MR,MR*2,MR*2)}catch(e){}g.setTransform(1,0,0,1,0,0);return gCv}
   function plane(x0,z0,x1,z1,y,mat){const G=new THREE.PlaneGeometry(x1-x0,z1-z0);G.rotateX(-Math.PI/2);G.translate((x0+x1)/2,y,(z0+z1)/2);const m=new THREE.Mesh(G,mat);m.matrixAutoUpdate=false;m.updateMatrix();return m}
-  function build(){S=new THREE.Scene();S.background=lin(GMC_.sea);S.fog=new THREE.Fog(S.background.getHex(),6000,16000);
+  function build(){S=new THREE.Scene();S.background=lin(GMC_.sea);
     cam=new THREE.PerspectiveCamera(45,1,2,40000);
     S.add(new THREE.HemisphereLight(0xffffff,0xb8b0a2,.72));const L=new THREE.DirectionalLight(0xfff6ea,.62);L.position.set(-.45,1,.35);S.add(L);
     S.add(plane(-30000,-40000,30000,30000,-1.2,new THREE.MeshBasicMaterial({toneMapped:false,color:S.background})));
@@ -116,7 +116,7 @@ const M3D=(function(){
   function renderReal(){if(!real){real=true;window.__M3DREAL=1;sav={fov:camera.fov,far:camera.far,near:camera.near}}
     const gy=groundY(T.x,T.z);const g=gy>-50?gy:0,cp=Math.cos(T.pit);
     camera.position.set(T.x+Math.sin(T.yaw)*cp*T.d,g+Math.sin(T.pit)*T.d,T.z+Math.cos(T.yaw)*cp*T.d);camera.up.set(0,1,0);camera.lookAt(T.x,g,T.z);
-    camera.fov=45;camera.near=Math.max(.5,T.d*.01);camera.far=Math.max(sav.far,T.d*5+600);camera.aspect=renderer.domElement.width/renderer.domElement.height;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    camera.fov=45;camera.near=Math.max(.5,T.d*.01);camera.far=Math.max(Math.min(sav.far,1100),T.d*5+600);camera.aspect=renderer.domElement.width/renderer.domElement.height;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     sky.position.copy(camera.position);try{updateSky(game.hour,T.x,T.z)}catch(e){}
     try{FAC3.update(0)}catch(e){}try{WCCULL()}catch(e){}try{EYC.update(.5);LODI.frame()}catch(e){}try{NAT.frame(0)}catch(e){}try{if(window.__BUSH3)__BUSH3.frame()}catch(e){}
     renderFrame();if(!badge){badge=document.createElement('div');badge.textContent='👁️ תצוגה אמיתית של העולם';badge.style.cssText='position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:3;font:700 14px system-ui,sans-serif;padding:7px 12px;border-radius:10px;background:rgba(26,115,232,.92);color:#fff;pointer-events:none';$('mapwrap').appendChild(badge)}
@@ -124,7 +124,7 @@ const M3D=(function(){
   let lastG=-1;
   function render(){if(T.d<=RD){renderReal();return}realOff();if(!S)build();const pr_=renderer.getPixelRatio(),cw=renderer.domElement.width,ch=renderer.domElement.height;cam.aspect=cw/ch;cam.fov=45;
     const cp=Math.cos(T.pit);cam.position.set(T.x+Math.sin(T.yaw)*cp*T.d,Math.sin(T.pit)*T.d,T.z+Math.cos(T.yaw)*cp*T.d);cam.up.set(0,1,0);cam.lookAt(T.x,0,T.z);
-    cam.near=Math.max(1,T.d*.02);cam.far=T.d*6+9000;cam.updateProjectionMatrix();S.fog.near=T.d*2.2+2000;S.fog.far=T.d*6+9000;
+    cam.near=Math.max(1,T.d*.02);cam.far=T.d*6+9000;cam.updateProjectionMatrix();
     // the 2D map keeps drawing (phones draw it only while open): refresh the ground texture while it is not finished
     const rd=WM.ready?1:0;if(lastG<1&&(rd||performance.now()-(render.gt||0)>1500)){render.gt=performance.now();groundCanvas();gTex.needsUpdate=true;lastG=rd}
     const f=player.car||player.hum||focus,h=player.car?player.car.h:player.hum?player.hum.h:0,sc=Math.max(2.2,T.d*.016);me.position.set(f.x,.3,f.z);me.scale.setScalar(sc);me.userData.a.rotation.y=h;

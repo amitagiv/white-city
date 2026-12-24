@@ -13,7 +13,7 @@ from skimage.measure import marching_cubes
 from skimage.draw import polygon2mask
 import fast_simplification
 LITE = '--lite' in sys.argv; Q = 2.2 if LITE else 1.
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'www', 'models')
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'www', 'models')
 
 # ------------------------------------------------------------------ small maths
 def smax(a, b, k):
@@ -269,9 +269,23 @@ def build(c):
     bb = [-W2, float(V[:, 1].min()), tz, W2, float(V[:, 1].max()), nz]
     ex = dict(wheels={'fl': [trk, tR, zF], 'fr': [-trk, tR, zF], 'rl': [trk, tR, zR], 'rr': [-trk, tR, zR]}, tireR=tR, rimR=c['rR'], tireW=tw, eye=e['eye'], steer=e['steer'], steerAxis=e['axis'],
               len=float(nz - tz), span=c['W'], hgt=bb[4], bb=bb, src='White City (tools/models/ilcars2.py), CC0')
-    path = os.path.join(OUT, 'car_' + c['name'] + ('_l' if LITE else '') + '.glb'); parts = merge(parts); kb = glb(path, parts, ex)
+    path = os.path.join(OUT, 'car_' + c['name'] + ('_l' if LITE else '') + '.glb'); kb, parts = finish(path, c, merge([p for p in parts if p[0] not in ('int_cabin', 'steer_wheel')]), ex)
     print(c['name'], 'tris', sum(len(p[4]) for p in parts), 'kB', kb, {p[0]: len(p[4]) for p in parts}, flush=True)
 
+def finish(path, c, parts, ex):
+    """own modelled cabin for every type (cabin.py), triangle budget, textures"""
+    import sys; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'carla')]
+    import cabin, glbx; from cabins import CAB
+    def cat(pre): L = [p for p in parts if p[0].startswith(pre)]; o = np.cumsum([0] + [len(p[2]) for p in L]); return np.vstack([p[2] for p in L]), np.vstack([np.asarray(p[4]) + k for p, k in zip(L, o)])
+    S = CAB[c['name']]; C = cabin.build(*cat('body'), *cat('glass'), ex, S); im, orm, jp = cabin.atlas(S); M = {k: dict(name='paint|paint' if k == 'paint' else k, col=v[0], r=v[1], m=v[2], em=v[3]) for k, v in MAT.items()}; I = C['int']; L = next(p for p in parts if p[0] == 'int_lining'); n = len(I[0])
+    I = (np.vstack([I[0], L[2]]), np.vstack([I[1], L[3]]), np.vstack([I[2], cabin.lining_uv(L[2], C['E'])]), np.vstack([I[3], np.asarray(L[4]) + n])); im.save('/tmp/cv/at_' + c['name'] + '.png') if os.path.isdir('/tmp/cv') else 0
+    d = jp(im.resize((512, 512), 1) if LITE else im, 85); M['txcab'] = dict(d=d, o=jp(orm.resize((256, 256) if LITE else (512, 512)), 82)); M['scr'] = dict(d=d, r=.2, emt=.55); ex.update(eye=(C['eye'] + [0, .12, 0]).tolist(), steer=C['c'].tolist(), steerAxis=C['ax'].tolist())
+    P = [(p[0], p[1], p[2], p[3], p[6] if len(p) > 6 else None, np.asarray(p[4]), p[5] if len(p) > 5 else None) for p in parts if p[0] != 'int_lining'] + [('int_cab', 'txcab', *I), ('int_scr', 'scr', *C['scr']), ('steer_cab', 'txcab', *C['steer'])]
+    if not LITE:
+        J = [i for i, p in enumerate(P) if p[0] in ('int_cab', 'body_arch', 'steer_cab') and len(p) < 7]; q = glbx.simp([(*P[i][2:4], P[i][4] if P[i][4] is not None else np.zeros((len(P[i][2]), 2)), P[i][5], dict(int_cab=min(1, 17000 / len(P[i][5])), body_arch=.45, steer_cab=.9)[P[i][0]], .006) for i in J])
+        for i, a in zip(J, q): P[i] = P[i][:2] + a
+    if LITE: q = glbx.simp([(*x[2:6], k, .02) for x, k in ((P[-3], min(1, 8200 / len(P[-3][5]))), (P[-1], .55))]); P[-3] = P[-3][:2] + q[0]; P[-1] = P[-1][:2] + q[1]
+    return glbx.write(path, P, M, ex, 'ilcars2.py', 'White City, CC0'), [(p[0], p[1], p[2], p[3], p[5]) for p in P]
 def merge(parts):
     """one mesh per material (fewer draw calls); phones: every small opaque material becomes one vertex-coloured mesh"""
     G = {}

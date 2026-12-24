@@ -40,7 +40,7 @@ const WX=(()=>{const CLIM=/*@include tools/weather/climate_ey.json*/;
       const T=K[W.look],p=T[2]?clamp(W.power,.3,1.6):1,j=W.jump,k=j?1:Math.min(1,dt*.05),q=(a,b,m)=>a+(b-a)*(m&&!j?Math.min(1,k*m):k);W.jump=0;
       // a mist lies over the night lamps on some evenings (light beams only)
       W.mist=T[2]||T[4]?0:((W.doy*7+idx*13)%10)/10<.45?.6:0;
-      W.cov=q(W.cov,T[0]);W.haze=q(W.haze,T[1]+W.mist*nightF*.8);W.rain=q(W.rain,Math.min(1.25,T[2]*p),2.2);W.fog=q(W.fog,T[3]);W.dust=q(W.dust,T[4]);W.dark=q(W.dark,T[6]);if(W.rain<.004&&!T[2])W.rain=0;
+      W.cov=q(W.cov,T[0]);W.haze=q(W.haze,T[1]+W.mist*nightF*.8);W.rain=q(W.rain,Math.min(1.25,T[2]*p),2.2);W.fog=q(W.fog,W.sel==='fog'?T[3]:0);/* v168: Amit wants to see everything: fog only when it is picked by hand */W.dust=q(W.dust,T[4]);W.dark=q(W.dark,T[6]);if(W.rain<.004&&!T[2])W.rain=0;
       const wd=W.windSet!=null?W.windSet:L&&W.sel==='live'?L.wind:T[5]*(.85+.15*Math.sin(game.time*.13));W.wind=q(W.wind,wd);{const a=T[4]?2.6:.18+Math.sin(game.time*.011)*.3;W.wx=Math.cos(a);W.wz=Math.sin(a)*.8}
       const hi=W.clim('hi'),lo=W.clim('lo'),c=.5-.5*Math.cos((h-3.2)/ (h<14.5&&h>3.2?11.3:12.7)*PI),P=W.plan(idx),t=L&&W.sel==='live'?L.temp:lo+(hi-lo)*(h>3.2&&h<14.5?c:.5+.5*Math.cos(((h+24-14.5)%24)/12.7*PI))+(K[W.sel]?(T[4]?9:0):P.dT)-(T[2]?2.5:T[3]?1.5:0);W.temp+=(t-W.temp)*(j?1:Math.min(1,dt*.05));
       // the ground: wet within half a minute of rain, dry again after 2-4 game hours (sun and warmth help)

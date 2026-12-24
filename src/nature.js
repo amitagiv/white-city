@@ -118,7 +118,7 @@ function treesFrame(){
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}TOFF.length=0;
   TIMP.begin();const TI=TIMP.on;
   nearTrees.length=0;
-  const FARD=(window.__LITE?TI?520:300:TI?900:560)*Q_.vd,FAR2=FARD*FARD;
+  const FARD=(window.__LITE?TI?520:300:TI?900:560)*Q_.vd,FAR2=FARD*FARD;if(window.__FARV)__FARV.treeR=FARD*.94;
   // v150: only the 96 m cells within reach are looked at (it was all 34,000 trees every frame)
   if(TCN!==TR_.length){TCN=TR_.length;TCL.clear();for(const t of TR_){t.d=1e3;const k=Math.floor(t.x/96)*100003+Math.floor(t.z/96);let a=TCL.get(k);if(!a)TCL.set(k,a=[]);a.push(t)}}
   const TC0=TCA;TCA=[];for(let i=Math.floor((cx-FARD)/96),i1=Math.floor((cx+FARD)/96);i<=i1;i++)for(let j=Math.floor((cz-FARD)/96),j1=Math.floor((cz+FARD)/96);j<=j1;j++){const a=TCL.get(i*100003+j);if(a)TCA.push(a)}

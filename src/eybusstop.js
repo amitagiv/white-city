@@ -9,11 +9,13 @@
     // place each shelter on its real sidewalk: exact point-in-polygon on the road (RA) and sidewalk (SWp) polygons, probed outward from the
     //  road axis: the roof's front edge 0.45 m behind the kerb, the back wall inside the sidewalk's outer edge when it is wide enough
     {const at=paveAt;
-      for(const q of BUS){if(q.length<10)continue;const rx=q[5],rz=q[6],nx=q[7],nz=q[8];let kb=-1,ou=-1;
+      for(const q of BUS){if(q.length<10)continue;const nx=q[7],nz=q[8];/* v162: at a bend or a junction the pole or the side wing stood on the asphalt: slide the stop along the kerb until every part is on the sidewalk */let q0=null;for(const[sl,xo]of[[0,0],[1,0],[-1,0],[2,0],[-2,0],[3,0],[-3,0],[0,.3],[2,.3],[-2,.3],[4,.3],[-4,.3],[6,.3],[-6,.3],[8,.3],[-8,.3]]){const rx=q[5]-nz*sl,rz=q[6]+nx*sl;let kb=-1,ou=-1;
         let ss=-1;for(let d=Math.max(1,q[9]/2-2.5);d<q[9]/2+10;d+=.1){const m=at(rx+nx*d,rz+nz*d);if(kb<0){if(!(m&1))kb=d}else if(ss<0){if(m&2)ss=d;else if(d>kb+1.6)break}else if(!(m&2)||(mask(rx+nx*d,rz+nz*d)&4)){ou=d;break}}
-        if(kb<0)continue;if(ss<0)ou=kb;else if(ou<0)ou=kb+3;const sw=ou-kb;let o=sw>0?kb+Math.max(1.05,Math.min(sw-.95,2.1)):kb+1.55;
+        if(kb<0)continue;if(sl&&ss<0)continue;if(ss<0)ou=kb;else if(ou<0)ou=kb+3;const sw=ou-kb;let o=sw>0?kb+Math.max(1.05,Math.min(sw-.95,2.1)):kb+1.55;o+=xo;
         for(let k=0;k<16&&window.__KPIT&&(__KPIT(rx+nx*(o+1.8),rz+nz*(o+1.8))||__KPIT(rx+nx*o,rz+nz*o));k++)o-=.3;
-        q[0]=rx+nx*o;q[2]=rz+nz*o;q[1]=meshY0(q[0],q[2])+.17;q[10]=o-kb;q[11]=sw}}
+        q[0]=rx+nx*o;q[2]=rz+nz*o;q[1]=meshY0(q[0],q[2])+.17;q[10]=o-kb;q[11]=sw;
+        const ca=Math.cos(q[3]),sa=Math.sin(q[3]),bad=[[-2.9,1.15],[-2.35,.9],[-2.15,.6],[2.35,.65],[2.35,-.7],[0,1]].some(([lx,lz])=>at(q[0]+lx*ca+lz*sa,q[2]-lx*sa+lz*ca)&1);const s_=[q[0],q[1],q[2],q[10],q[11]];if(!q0)q0=s_;if(!bad){q0=null;break}}
+        if(q0){q[0]=q0[0];q[1]=q0[1];q[2]=q0[2];q[10]=q0[3];q[11]=q0[4]}}}
     const LOW=!!(window.__LITE||window.__MT0),PW=LOW?1024:2048;
     // uv-carrying merge: [{g,m,c,uv:[u0,v0,u1,v1]}]
     const mg=list=>{const P=[],N=[],Cc=[],U=[],I=[];const v=new THREE.Vector3(),nm=new THREE.Matrix3();

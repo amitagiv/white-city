@@ -29,6 +29,8 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i:b[9]!==undefined?b[9]:i,anx:b[10],o0:b[11]?(()=>{const Q=dec(b[11]);let A=0,cx=0,cz=0;for(let k=0,j=Q.length-1;k<Q.length;j=k++){const f=Q[j][0]*Q[k][1]-Q[k][0]*Q[j][1];A+=f;cx+=(Q[j][0]+Q[k][0])*f;cz+=(Q[j][1]+Q[k][1])*f}A/=2;return{P:A<0?Q.reverse():Q,A:Math.abs(A),cx:cx/6/A,cz:cz/6/A}})():null,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
+  // v162: two carports on רחוב השרון stood on the sidewalk up to the asphalt; on the GovMap photo they are 4.5 m further back [building, dx, dz]
+  for(const[i,dx,dz]of[[1328,3.9,-4.4],[1330,3.1,-4.5]]){const b=BL[i];if(!b)continue;const f=q=>[q[0]+dx,q[1]+dz];b.P=b.P.map(f);b.cx+=dx;b.cz+=dz;b.door=f(b.door);if(b.rect){b.rect[0]+=dx;b.rect[1]+=dz}if(b.o0){b.o0.P=b.o0.P.map(f);b.o0.cx+=dx;b.o0.cz+=dz}}
   // v108: Amit: Karaso is a lot bigger in real life -> grow it a further 20 % to the north and east (the south-west corner on the street stays; B1103 next door becomes part of it)
   {const b=BL[1115];if(b){let ax=1e9,az=-1e9;for(const q of b.P){ax=Math.min(ax,q[0]);az=Math.max(az,q[1])}const s=1.2,f=q=>[ax+(q[0]-ax)*s,az+(q[1]-az)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);{const c=f([b.cx,b.cz]);b.cx=c[0];b.cz=c[1]}if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
   const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:r[3]?r[3]/10:RWD[r[0]],mw:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));window.__EYR=ROADS;
@@ -41,7 +43,10 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const WAT=D.W.map(w=>({pool:w[0]===1,n:w[1]>=0?NM[w[1]]:null,polys:w[2].map(p=>p.map(dec))}));
   const polysOf=a=>a.map(p=>p.map(dec));
   const RA=polysOf(D.RA);for(const[z0,z1]of[[578,578],[-99,-99]])RA.push([[[1594,z0-4.4],[1694,z1-4.4],[1694,z1+4.4],[1594,z0+4.4]]]);const RDp=polysOf(D.RD),RPp=polysOf(D.RP),SWp=polysOf(D.SW);
-/*@include src/mallplan.js*/  const JUN=D.J.map(j=>[B[0]+j[0]/10,B[2]+j[1]/10]);
+/*@include src/mallplan.js*/
+  // v162: רחוב השרון: the sidewalk runs on in front of the two carports that were moved back
+  SWp.push([[[2586.6,-5458.7],[2593,-5458.3],[2593,-5454.2],[2586.6,-5454.6]]],[[[2616.9,-5457.3],[2625,-5457.1],[2625,-5453],[2616.9,-5453]]]);
+  const JUN=D.J.map(j=>[B[0]+j[0]/10,B[2]+j[1]/10]);
   const INF=D.I.map(i=>({c:i[0],n:i[1]>=0?NM[i[1]]:null,x:B[0]+i[2]/10,z:B[2]+i[3]/10}));
   // ---------------------------------------------------------------- terrain surface (the rendered grid; meshY is exact on it)
   const ST=LITE?20:10,TX0=B[0]+10,TZ0=B[2]-70,TNX=Math.ceil((B[1]+80-TX0)/ST)+1,TNZ=Math.ceil((B[3]+70-TZ0)/ST)+1;

@@ -27,10 +27,10 @@ float j=hoH(floor(vec3(u*3.4+20.,vHoW.y*5.,float(i))))*.26+hoH(floor(vec3(u*11.,
 #endif
 `,FC=`#ifdef WCHOLE
 float hoG=0.;if(wcHn.z>.5)for(int i=0;i<${NS};i++){if(float(i)>=wcHn.z)break;vec4 a=wcSc[i*2],b=wcSc[i*2+1];vec2 e=a.zw-a.xy,d=vHoW.xz-a.xy;float L=max(1e-4,dot(e,e)),t=clamp(dot(d,e)/L,0.,1.),r=length(d-e*t);if(r>.4)continue;
-float y=abs(vHoW.y-b.x)/b.y;if(y>1.)continue;float al=t*sqrt(L),st=hoH(vec3(floor(vHoW.y*70.),floor(al*1.3),3.)),k=smoothstep(1.,.55,y)*step(.25,st)*(1.-smoothstep(.25,.4,r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.43)*(.6+.6*st),k*b.w);hoG=max(hoG,smoothstep(1.,.2,y)*b.z*(.75+.25*st));}
+float y=abs(vHoW.y-b.x)/b.y;if(y>1.)continue;float al=t*sqrt(L),st=hoH(vec3(floor(vHoW.y*70.),floor(al*1.3),3.)),k=smoothstep(1.,.55,y)*step(.25,st)*(1.-smoothstep(.25,.4,r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.43)*(.6+.6*st),k*b.w);hoG=max(hoG,smoothstep(1.,.2,y)*b.z*(.75+.25*st)*(1.-smoothstep(.3,.4,r)));}
 #endif
 `,FE=`#ifdef WCHOLE
-if(hoG>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.75,.03,0.),vec3(3.6,1.,.09),hoG*hoG),min(1.,hoG*1.7));
+if(hoG>.005){float ho=smoothstep(.01,.3,hoG);gl_FragColor.rgb=mix(gl_FragColor.rgb*mix(vec3(1.),vec3(.34,.24,.17),smoothstep(0.,.12,hoG)),mix(vec3(.62,.09,.005),vec3(3.4,1.15,.1),smoothstep(.1,.9,hoG)),ho);}
 #endif
 `;
   const SL=THREE.ShaderLib,uni=s=>{s.uniforms.wcHo={value:H};s.uniforms.wcBe={value:B};s.uniforms.wcSc={value:S};s.uniforms.wcHn={value:N}};

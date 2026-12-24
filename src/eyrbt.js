@@ -34,6 +34,8 @@
     const RB=[];for(const R of ROADS){if(!RCLS.has(R.cls)||R.P.length<4)continue;const f=fit(R.P);if(!f||f.r<4.5||f.r>27||f.e>f.r*.08||f.ang<1)continue;
       let c=RB.find(c=>Math.hypot(c.cx-f.cx,c.cz-f.cz)<8);if(!c){c={cx:0,cz:0,rs:0,n:0,ang:0,w:0,ring:[]};RB.push(c)}
       c.cx=(c.cx*c.n+f.cx)/(c.n+1);c.cz=(c.cz*c.n+f.cz)/(c.n+1);c.rs+=f.r;c.n++;c.ang+=f.ang;c.w=Math.max(c.w,R.w);c.ring.push(R)}
+    // v162: רחוב השרון / העצמאות: a bent lane of רחוב השרון passed for a piece of the circle and pulled it off centre; centre and size read on the GovMap photo
+    for(const c of RB)if(Math.hypot(c.cx-2006,c.cz+5379)<6){c.cx=2005.9;c.cz=-5379.2;c.rs=10.5*c.n;c.ring=c.ring.filter(R=>!R.n)}
     const OLD=[3257.5+EYSH[0],-422.5+EYSH[1]];
     const ALL=RB.filter(c=>c.ang>3.5&&Math.hypot(c.cx-OLD[0],c.cz-OLD[1])>15&&inTown(c.cx,c.cz));window.__EYRBT=[];
     // the sign: give way (top) + blue roundabout (below), one canvas
@@ -83,21 +85,28 @@
         const bedR=rb-(big?.2:.26);rbAdd(cx,cz,ri,(x,z,d,h0)=>{const a=h0+.07;if(d<bedR)return a+.17+rise_*Math.cos(Math.min(1,d/bedR)*PI/2);if(d<rb)return a+(big?.07:.2);return a+.2})}
       // approaches: roads that end on the ring and lead away from it
       const ringSet=new Set(c.ring),ap_=[];
-      for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
-          let dx=o[0]-e[0],dz=o[1]-e[1];const l=Math.hypot(dx,dz);if(l<.5)continue;dx/=l;dz/=l;if(dx*(e[0]-cx)+dz*(e[1]-cz)<0)continue;const an=Math.atan2(e[1]-cz,e[0]-cx);if(ap_.some(q=>Math.abs(Math.atan2(Math.sin(q.an-an),Math.cos(q.an-an)))<.35))continue;ap_.push({R,e,dx,dz,an})}}
+      for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;const on=Q=>Q.find((p,i)=>i&&Math.hypot(p[0]-Q[0][0],p[1]-Q[0][1])>=4)||Q[Q.length-1];for(const[e,o]of[[R.P[0],on(R.P)],[R.P[R.P.length-1],on(R.P.slice().reverse())]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
+          let dx=o[0]-e[0],dz=o[1]-e[1];const l=Math.hypot(dx,dz);if(l<.5)continue;dx/=l;dz/=l;{const Q=e===R.P[0]?R.P:R.P.slice().reverse(),f=Q.find((p,i)=>i&&Math.hypot(p[0]-e[0],p[1]-e[1])>=8)||Q[Q.length-1];if(Math.hypot(f[0]-cx,f[1]-cz)<de+2)continue}/* v162: moves away from the ring (a lane may leave it almost along the circle) */const an=Math.atan2(e[1]-cz,e[0]-cx);if(ap_.some(q=>Math.abs(Math.atan2(Math.sin(q.an-an),Math.cos(q.an-an)))<.28))continue;ap_.push({R,e,dx,dz,an,L:e===R.P[0]?R.P:R.P.slice().reverse()})}}
+      // v162: one-way in and one-way out that part before the ring (they meet again within 60 m): ONE triangular island between the two lanes, as on the photo. It used to get an island inside each lane
+      const len_=P=>{let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l},at_=(P,d)=>{for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d<=l||i===P.length-1){const t=Math.min(1,d/(l||1));return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]}d-=l}};
+      const nr_=(P,a)=>{let b=null,m=1e9;for(let i=1;i<P.length;i++){const x=P[i-1],dx=P[i][0]-x[0],dz=P[i][1]-x[1],t=Math.max(0,Math.min(1,((a[0]-x[0])*dx+(a[1]-x[1])*dz)/(dx*dx+dz*dz||1))),px=x[0]+dx*t,pz=x[1]+dz*t,d=Math.hypot(px-a[0],pz-a[1]);if(d<m){m=d;b=[px,pz]}}return b};
+      for(const q of ap_)if(!q.tw)for(const p of ap_)if(p!==q&&!p.tw){const a=q.L[q.L.length-1],b=p.L[p.L.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<6&&len_(q.L)<60&&len_(p.L)<60&&Math.hypot(q.e[0]-p.e[0],q.e[1]-p.e[1])<22){q.tw=p;p.tw=q;q.lead=1;break}}
       for(const q of ap_){const{R,dx,dz}=q,rx=dz,rz=-dx,ex=cx+Math.cos(q.an)*(rc+w/2),ez=cz+Math.sin(q.an)*(rc+w/2),hw=R.w/2;
         // give-way line: dashes across the lane that enters (right of the arriving traffic)
         const Gm=tb(ex,ez,'mark');for(let s=.35;s<hw-.3;s+=.9){const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
           Gm.quad([p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1])}
         // splitter island on the wider approaches
-        if(R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
+        if(q.tw?q.lead:R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
           for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}
+          if(q.tw){const M=Math.min(len_(q.L),len_(q.tw.L)),S=[];for(let d=1.2;d<M;d+=.5){const a=at_(q.L,d),b=nr_(q.tw.L,a),g=Math.hypot(b[0]-a[0],b[1]-a[1]),hw=g/2-1.95;if(hw<.18){if(S.length)break;continue}const u=[(b[0]-a[0])/g,(b[1]-a[1])/g],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(Math.hypot(m[0]-cx,m[1]-cz)<rc+3.1)continue;S.push([m,u,Math.min(3.2,hw)])}
+            Q.length=0;if(S.length>3){const R7=[];for(let k=0;k<=6;k++)R7.push(S[Math.round(k/6*(S.length-1))]);for(const[m,u,h]of R7)Q.push([m[0]-u[0]*h,m[1]-u[1]*h]);for(const[m,u,h]of R7.reverse())Q.push([m[0]+u[0]*h,m[1]+u[1]*h]);if(Q.some(p=>!(paveAt(p[0],p[1])&1)))Q.length=0;else(window.__EYTRI=window.__EYTRI||[]).push(Q.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]))}}
+          if(Q.length){
           const yy=meshY0(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
               for(let k=0;k<nb;k++){const t0=(k+.5)/nb,kx=a[0]+(b2[0]-a[0])*t0,kz=a[1]+(b2[1]-a[1])*t0;Gs.box(kx,meshY0(kx,kz)+.04,kz,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?bw?C('#26262a'):RED:WHT)}}
-          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
+          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}}
         // v123: a zebra crossing on every approach (the GovMap photo shows one on each arm, across the splitter island), unless one is there already
         {const al=R.mw>=8?Math.min(9,3.6+ri*.25):4.5,ax=ex+dx*al,az=ez+dz*al;if((mask(ax,az)&1)&&!XW.some(p=>Math.hypot(p[0]-ax,p[1]-az)<13)){let sL=0,sR=0;while(sL<12&&(mask(ax+dz*(sL+.5),az-dx*(sL+.5))&1))sL+=.5;while(sR<12&&(mask(ax-dz*(sR+.5),az+dx*(sR+.5))&1))sR+=.5;
-          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(R.mw>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
+          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(!q.tw&&R.mw>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
             Gz.quad(Y(x-hx-bx,z-hz-bz),Y(x+hx-bx,z+hz-bz),Y(x+hx+bx,z+hz+bz),Y(x-hx+bx,z-hz+bz),0,1,0,WHITE,[0,0,1,0,1,1,0,1])}}}}
         // the sign post on the sidewalk to the right of the entering lane
         let sx=0,sz=0,ok=false;for(const al of[3,5,7,9])for(let s=hw;s<hw+4&&!ok;s+=.5){const px=ex+dx*al+rx*s,pz=ez+dz*al+rz*s,m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)){sx=px;sz=pz;ok=true}}

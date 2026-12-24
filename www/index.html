@@ -4721,10 +4721,10 @@ float j=hoH(floor(vec3(u*3.4+20.,vHoW.y*5.,float(i))))*.26+hoH(floor(vec3(u*11.,
 #endif
 `,FC=`#ifdef WCHOLE
 float hoG=0.;if(wcHn.z>.5)for(int i=0;i<${NS};i++){if(float(i)>=wcHn.z)break;vec4 a=wcSc[i*2],b=wcSc[i*2+1];vec2 e=a.zw-a.xy,d=vHoW.xz-a.xy;float L=max(1e-4,dot(e,e)),t=clamp(dot(d,e)/L,0.,1.),r=length(d-e*t);if(r>.4)continue;
-float y=abs(vHoW.y-b.x)/b.y;if(y>1.)continue;float al=t*sqrt(L),st=hoH(vec3(floor(vHoW.y*70.),floor(al*1.3),3.)),k=smoothstep(1.,.55,y)*step(.25,st)*(1.-smoothstep(.25,.4,r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.43)*(.6+.6*st),k*b.w);hoG=max(hoG,smoothstep(1.,.2,y)*b.z*(.75+.25*st));}
+float y=abs(vHoW.y-b.x)/b.y;if(y>1.)continue;float al=t*sqrt(L),st=hoH(vec3(floor(vHoW.y*70.),floor(al*1.3),3.)),k=smoothstep(1.,.55,y)*step(.25,st)*(1.-smoothstep(.25,.4,r));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.43)*(.6+.6*st),k*b.w);hoG=max(hoG,smoothstep(1.,.2,y)*b.z*(.75+.25*st)*(1.-smoothstep(.3,.4,r)));}
 #endif
 `,FE=`#ifdef WCHOLE
-if(hoG>.01)gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.75,.03,0.),vec3(3.6,1.,.09),hoG*hoG),min(1.,hoG*1.7));
+if(hoG>.005){float ho=smoothstep(.01,.3,hoG);gl_FragColor.rgb=mix(gl_FragColor.rgb*mix(vec3(1.),vec3(.34,.24,.17),smoothstep(0.,.12,hoG)),mix(vec3(.62,.09,.005),vec3(3.4,1.15,.1),smoothstep(.1,.9,hoG)),ho);}
 #endif
 `;
   const SL=THREE.ShaderLib,uni=s=>{s.uniforms.wcHo={value:H};s.uniforms.wcBe={value:B};s.uniforms.wcSc={value:S};s.uniforms.wcHn={value:N}};
@@ -5432,6 +5432,8 @@ const EYWALLX=[['F',2583.4,-6731.8,2575.4,-6735.6]];
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i:b[9]!==undefined?b[9]:i,anx:b[10],o0:b[11]?(()=>{const Q=dec(b[11]);let A=0,cx=0,cz=0;for(let k=0,j=Q.length-1;k<Q.length;j=k++){const f=Q[j][0]*Q[k][1]-Q[k][0]*Q[j][1];A+=f;cx+=(Q[j][0]+Q[k][0])*f;cz+=(Q[j][1]+Q[k][1])*f}A/=2;return{P:A<0?Q.reverse():Q,A:Math.abs(A),cx:cx/6/A,cz:cz/6/A}})():null,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
+  // v162: two carports on רחוב השרון stood on the sidewalk up to the asphalt; on the GovMap photo they are 4.5 m further back [building, dx, dz]
+  for(const[i,dx,dz]of[[1328,3.9,-4.4],[1330,3.1,-4.5]]){const b=BL[i];if(!b)continue;const f=q=>[q[0]+dx,q[1]+dz];b.P=b.P.map(f);b.cx+=dx;b.cz+=dz;b.door=f(b.door);if(b.rect){b.rect[0]+=dx;b.rect[1]+=dz}if(b.o0){b.o0.P=b.o0.P.map(f);b.o0.cx+=dx;b.o0.cz+=dz}}
   // v108: Amit: Karaso is a lot bigger in real life -> grow it a further 20 % to the north and east (the south-west corner on the street stays; B1103 next door becomes part of it)
   {const b=BL[1115];if(b){let ax=1e9,az=-1e9;for(const q of b.P){ax=Math.min(ax,q[0]);az=Math.max(az,q[1])}const s=1.2,f=q=>[ax+(q[0]-ax)*s,az+(q[1]-az)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);{const c=f([b.cx,b.cz]);b.cx=c[0];b.cz=c[1]}if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
   const ROADS=D.R.map(r=>({c:r[0],cls:RCL[r[0]],w:r[3]?r[3]/10:RWD[r[0]],mw:RWD[r[0]],n:r[1]>=0?NM[r[1]]:null,P:dec(r[2])}));window.__EYR=ROADS;
@@ -5461,6 +5463,9 @@ const EYWALLX=[['F',2583.4,-6731.8,2575.4,-6735.6]];
       ...W.slice(1).reverse().map(q=>[q[0]-.05,q[1]+.1]),[2746,-5731.7]]]);
     if(typeof EYBAY!=='undefined')EYBAY.push([2764,-5741,1,0,1,9,4]);// paid bays along the podium (day photos, aerial)
     return{W,Dm}})();
+
+  // v162: רחוב השרון: the sidewalk runs on in front of the two carports that were moved back
+  SWp.push([[[2586.6,-5458.7],[2593,-5458.3],[2593,-5454.2],[2586.6,-5454.6]]],[[[2616.9,-5457.3],[2625,-5457.1],[2625,-5453],[2616.9,-5453]]]);
   const JUN=D.J.map(j=>[B[0]+j[0]/10,B[2]+j[1]/10]);
   const INF=D.I.map(i=>({c:i[0],n:i[1]>=0?NM[i[1]]:null,x:B[0]+i[2]/10,z:B[2]+i[3]/10}));
   // ---------------------------------------------------------------- terrain surface (the rendered grid; meshY is exact on it)
@@ -8608,6 +8613,8 @@ PACK();  // ---------------------------------------------------------------- v99
     const RB=[];for(const R of ROADS){if(!RCLS.has(R.cls)||R.P.length<4)continue;const f=fit(R.P);if(!f||f.r<4.5||f.r>27||f.e>f.r*.08||f.ang<1)continue;
       let c=RB.find(c=>Math.hypot(c.cx-f.cx,c.cz-f.cz)<8);if(!c){c={cx:0,cz:0,rs:0,n:0,ang:0,w:0,ring:[]};RB.push(c)}
       c.cx=(c.cx*c.n+f.cx)/(c.n+1);c.cz=(c.cz*c.n+f.cz)/(c.n+1);c.rs+=f.r;c.n++;c.ang+=f.ang;c.w=Math.max(c.w,R.w);c.ring.push(R)}
+    // v162: רחוב השרון / העצמאות: a bent lane of רחוב השרון passed for a piece of the circle and pulled it off centre; centre and size read on the GovMap photo
+    for(const c of RB)if(Math.hypot(c.cx-2006,c.cz+5379)<6){c.cx=2005.9;c.cz=-5379.2;c.rs=10.5*c.n;c.ring=c.ring.filter(R=>!R.n)}
     const OLD=[3257.5+EYSH[0],-422.5+EYSH[1]];
     const ALL=RB.filter(c=>c.ang>3.5&&Math.hypot(c.cx-OLD[0],c.cz-OLD[1])>15&&inTown(c.cx,c.cz));window.__EYRBT=[];
     // the sign: give way (top) + blue roundabout (below), one canvas
@@ -8657,21 +8664,28 @@ PACK();  // ---------------------------------------------------------------- v99
         const bedR=rb-(big?.2:.26);rbAdd(cx,cz,ri,(x,z,d,h0)=>{const a=h0+.07;if(d<bedR)return a+.17+rise_*Math.cos(Math.min(1,d/bedR)*PI/2);if(d<rb)return a+(big?.07:.2);return a+.2})}
       // approaches: roads that end on the ring and lead away from it
       const ringSet=new Set(c.ring),ap_=[];
-      for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;for(const[e,o]of[[R.P[0],R.P[1]],[R.P[R.P.length-1],R.P[R.P.length-2]]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
-          let dx=o[0]-e[0],dz=o[1]-e[1];const l=Math.hypot(dx,dz);if(l<.5)continue;dx/=l;dz/=l;if(dx*(e[0]-cx)+dz*(e[1]-cz)<0)continue;const an=Math.atan2(e[1]-cz,e[0]-cx);if(ap_.some(q=>Math.abs(Math.atan2(Math.sin(q.an-an),Math.cos(q.an-an)))<.35))continue;ap_.push({R,e,dx,dz,an})}}
+      for(const R of ROADS){if(!DRIVE.has(R.cls)||ringSet.has(R))continue;const on=Q=>Q.find((p,i)=>i&&Math.hypot(p[0]-Q[0][0],p[1]-Q[0][1])>=4)||Q[Q.length-1];for(const[e,o]of[[R.P[0],on(R.P)],[R.P[R.P.length-1],on(R.P.slice().reverse())]]){const de=Math.hypot(e[0]-cx,e[1]-cz);if(Math.abs(de-rc)>3.5)continue;
+          let dx=o[0]-e[0],dz=o[1]-e[1];const l=Math.hypot(dx,dz);if(l<.5)continue;dx/=l;dz/=l;{const Q=e===R.P[0]?R.P:R.P.slice().reverse(),f=Q.find((p,i)=>i&&Math.hypot(p[0]-e[0],p[1]-e[1])>=8)||Q[Q.length-1];if(Math.hypot(f[0]-cx,f[1]-cz)<de+2)continue}/* v162: moves away from the ring (a lane may leave it almost along the circle) */const an=Math.atan2(e[1]-cz,e[0]-cx);if(ap_.some(q=>Math.abs(Math.atan2(Math.sin(q.an-an),Math.cos(q.an-an)))<.28))continue;ap_.push({R,e,dx,dz,an,L:e===R.P[0]?R.P:R.P.slice().reverse()})}}
+      // v162: one-way in and one-way out that part before the ring (they meet again within 60 m): ONE triangular island between the two lanes, as on the photo. It used to get an island inside each lane
+      const len_=P=>{let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l},at_=(P,d)=>{for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d<=l||i===P.length-1){const t=Math.min(1,d/(l||1));return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]}d-=l}};
+      const nr_=(P,a)=>{let b=null,m=1e9;for(let i=1;i<P.length;i++){const x=P[i-1],dx=P[i][0]-x[0],dz=P[i][1]-x[1],t=Math.max(0,Math.min(1,((a[0]-x[0])*dx+(a[1]-x[1])*dz)/(dx*dx+dz*dz||1))),px=x[0]+dx*t,pz=x[1]+dz*t,d=Math.hypot(px-a[0],pz-a[1]);if(d<m){m=d;b=[px,pz]}}return b};
+      for(const q of ap_)if(!q.tw)for(const p of ap_)if(p!==q&&!p.tw){const a=q.L[q.L.length-1],b=p.L[p.L.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<6&&len_(q.L)<60&&len_(p.L)<60&&Math.hypot(q.e[0]-p.e[0],q.e[1]-p.e[1])<22){q.tw=p;p.tw=q;q.lead=1;break}}
       for(const q of ap_){const{R,dx,dz}=q,rx=dz,rz=-dx,ex=cx+Math.cos(q.an)*(rc+w/2),ez=cz+Math.sin(q.an)*(rc+w/2),hw=R.w/2;
         // give-way line: dashes across the lane that enters (right of the arriving traffic)
         const Gm=tb(ex,ez,'mark');for(let s=.35;s<hw-.3;s+=.9){const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
           Gm.quad([p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1])}
         // splitter island on the wider approaches
-        if(R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
+        if(q.tw?q.lead:R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
           for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}
+          if(q.tw){const M=Math.min(len_(q.L),len_(q.tw.L)),S=[];for(let d=1.2;d<M;d+=.5){const a=at_(q.L,d),b=nr_(q.tw.L,a),g=Math.hypot(b[0]-a[0],b[1]-a[1]),hw=g/2-1.95;if(hw<.18){if(S.length)break;continue}const u=[(b[0]-a[0])/g,(b[1]-a[1])/g],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(Math.hypot(m[0]-cx,m[1]-cz)<rc+3.1)continue;S.push([m,u,Math.min(3.2,hw)])}
+            Q.length=0;if(S.length>3){const R7=[];for(let k=0;k<=6;k++)R7.push(S[Math.round(k/6*(S.length-1))]);for(const[m,u,h]of R7)Q.push([m[0]-u[0]*h,m[1]-u[1]*h]);for(const[m,u,h]of R7.reverse())Q.push([m[0]+u[0]*h,m[1]+u[1]*h]);if(Q.some(p=>!(paveAt(p[0],p[1])&1)))Q.length=0;else(window.__EYTRI=window.__EYTRI||[]).push(Q.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)]))}}
+          if(Q.length){
           const yy=meshY0(ex+dx*L*.5,ez+dz*L*.5)+.07;for(let i=0;i<Q.length;i++){const a=Q[i],b2=Q[(i+1)%Q.length],ll=Math.hypot(b2[0]-a[0],b2[1]-a[1]);if(ll<.01)continue;const nb=Math.max(1,Math.round(ll));
               for(let k=0;k<nb;k++){const t0=(k+.5)/nb,kx=a[0]+(b2[0]-a[0])*t0,kz=a[1]+(b2[1]-a[1])*t0;Gs.box(kx,meshY0(kx,kz)+.04,kz,ll/nb+.02,.2,.22,-Math.atan2(b2[1]-a[1],b2[0]-a[0]),(i+k)%2?bw?C('#26262a'):RED:WHT)}}
-          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}
+          const k0=Gs.p.length/3;for(const p of Q)Gs.v(p[0],meshY0(p[0],p[1])+.25,p[1],0,1,0,SPL);for(let i=0;i<Q.length;i+=2)solidCirc(Q[i][0],Q[i][1],.35,meshY0(Q[i][0],Q[i][1])+.16);for(let i=1;i<6;i++){upTri(Gs,k0+i-1,k0+i,k0+13-i);upTri(Gs,k0+i-1,k0+13-i,k0+14-i)}upTri(Gs,k0+5,k0+6,k0+7);upTri(Gs,k0+5,k0+7,k0+8)}}
         // v123: a zebra crossing on every approach (the GovMap photo shows one on each arm, across the splitter island), unless one is there already
         {const al=R.mw>=8?Math.min(9,3.6+ri*.25):4.5,ax=ex+dx*al,az=ez+dz*al;if((mask(ax,az)&1)&&!XW.some(p=>Math.hypot(p[0]-ax,p[1]-az)<13)){let sL=0,sR=0;while(sL<12&&(mask(ax+dz*(sL+.5),az-dx*(sL+.5))&1))sL+=.5;while(sR<12&&(mask(ax-dz*(sR+.5),az+dx*(sR+.5))&1))sR+=.5;
-          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(R.mw>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
+          if(sL+sR>=3){XW.push([ax,az]);const Gz=tb(ax,az,'mark');for(let s=-sL+.6;s<sR-.4;s+=1){if(!q.tw&&R.mw>=8&&Math.abs(s)<1.05)continue;const x=ax-dz*s,z=az+dx*s,hx=-dz*.25,hz=dx*.25,bx=dx*1.5,bz=dz*1.5,Y=(px,pz)=>[px,meshY0(px,pz)+.115,pz];
             Gz.quad(Y(x-hx-bx,z-hz-bz),Y(x+hx-bx,z+hz-bz),Y(x+hx+bx,z+hz+bz),Y(x-hx+bx,z-hz+bz),0,1,0,WHITE,[0,0,1,0,1,1,0,1])}}}}
         // the sign post on the sidewalk to the right of the entering lane
         let sx=0,sz=0,ok=false;for(const al of[3,5,7,9])for(let s=hw;s<hw+4&&!ok;s+=.5){const px=ex+dx*al+rx*s,pz=ez+dz*al+rz*s,m=mask(px,pz);if(!(m&1)&&!(m&4)&&(m&2)){sx=px;sz=pz;ok=true}}
@@ -9113,8 +9127,8 @@ PACK();  // ---------------------------------------------------------------- v14
         s+=L}});
     // the green hoop railings that keep people on the zebra: both kerbs, both sides of every crossing on the main streets
     {const HP=[],HS=new Set(['הבנים','העצמאות','הנוטר','המייסדים','מרבד הקסמים','השרון']);for(const q of XW){const r=nearRoad(q[0],q[1],8,R=>DRIVE.has(R.cls)&&R.cls!=='service'&&HS.has(R.n));if(!r||!inEY(q[0],q[1])||Math.hypot(q[0]-2805,q[1]+5737)<16/* none at the mall corner (video) */)continue;
-        for(const sd of[-1,1])for(const al of[-1,1])for(let k=0;k<3;k++){const f=al*(2.9+k*2),x0=r.x+r.dx*f,z0=r.z+r.dz*f,nx=-r.dz*sd,nz=r.dx*sd;let o=1.5;while(o<9&&!(paveAt(x0+nx*o,z0+nz*o)&2))o+=.15;if(o>=9)break;const x=x0+nx*(o+.42),z=z0+nz*(o+.42),ok=[-1,0,1].every(t=>{const p=paveAt(x+r.dx*t,z+r.dz*t);return (p&2)&&!(p&1)});
-          if(!ok||XW.some(p=>p!==q&&Math.abs(p[0]-x)<3.2&&Math.abs(p[1]-z)<3.2)||INF.some(p=>p.c==='bus_stop'&&Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9))break;const ry=Math.atan2(-r.dz,r.dx);HP.push([x,z,meshY0(x,z)+.16,ry]);obb(x,z,ry,1,.05,meshY0(x,z)+1.1,meshY0(x,z)-1).k={k:'hoop',g:meshY0(x,z)+.16}}}
+        for(const sd of[-1,1])for(const al of[-1,1])for(let k=0;k<3;k++){const f=al*(2.9+k*2),x0=r.x+r.dx*f,z0=r.z+r.dz*f,nx=-r.dz*sd,nz=r.dx*sd;let o=1.5;while(o<9&&!(paveAt(x0+nx*o,z0+nz*o)&2))o+=.15;if(o>=9)break;const x=x0+nx*(o+.55),z=z0+nz*(o+.55),ok=[-1,0,1].every(t=>{const p=paveAt(x+r.dx*t,z+r.dz*t);return (p&2)&&!(p&1)});
+          if(!ok||XW.some(p=>p!==q&&Math.abs(p[0]-x)<3.2&&Math.abs(p[1]-z)<3.2)||INF.some(p=>p.c==='bus_stop'&&Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9))break;const ry=Math.atan2(-r.dz,r.dx);HP.push([x,z,meshY0(x,z)+.16,ry]);/* v162: obb() counts angles the other way round from the drawn railing: mirrored boxes reached into the lanes */obb(x,z,-ry,1,.05,meshY0(x,z)+1.1,meshY0(x,z)-1).k={k:'hoop',g:meshY0(x,z)+.16}}}
       if(HP.length){const L=[],g='#3c6a57',ad=(q,m)=>L.push({g:q,m,c:C(g)});for(const s_ of[-.97,.97])ad(new THREE.CylinderGeometry(.04,.04,.78,8),T_(s_,.39,0));const hp=y=>tubeG([[-.97,y,0],[-.6,y+.2,0],[0,y+.3,0],[.6,y+.2,0],[.97,y,0]],.028);ad(hp(.76),T_(0,0,0));ad(hp(.36),T_(0,0,0));
         const HM=vcm({roughness:.45,metalness:.2});CRH.tag(HM);INAME='hoop_rail';im(merge(L),HM,HP,o=>TR(o[0],o[2],o[1],0,o[3],0),true)}cnt.hoop=HP.length}
     // painted words / triangles before the stop and give-way lines
@@ -9174,11 +9188,13 @@ PACK();  // v127: Israeli bus stops modelled like the real ones (Ministry of Tra
     // place each shelter on its real sidewalk: exact point-in-polygon on the road (RA) and sidewalk (SWp) polygons, probed outward from the
     //  road axis: the roof's front edge 0.45 m behind the kerb, the back wall inside the sidewalk's outer edge when it is wide enough
     {const at=paveAt;
-      for(const q of BUS){if(q.length<10)continue;const rx=q[5],rz=q[6],nx=q[7],nz=q[8];let kb=-1,ou=-1;
+      for(const q of BUS){if(q.length<10)continue;const nx=q[7],nz=q[8];/* v162: at a bend or a junction the pole or the side wing stood on the asphalt: slide the stop along the kerb until every part is on the sidewalk */let q0=null;for(const[sl,xo]of[[0,0],[1,0],[-1,0],[2,0],[-2,0],[3,0],[-3,0],[0,.3],[2,.3],[-2,.3],[4,.3],[-4,.3],[6,.3],[-6,.3],[8,.3],[-8,.3]]){const rx=q[5]-nz*sl,rz=q[6]+nx*sl;let kb=-1,ou=-1;
         let ss=-1;for(let d=Math.max(1,q[9]/2-2.5);d<q[9]/2+10;d+=.1){const m=at(rx+nx*d,rz+nz*d);if(kb<0){if(!(m&1))kb=d}else if(ss<0){if(m&2)ss=d;else if(d>kb+1.6)break}else if(!(m&2)||(mask(rx+nx*d,rz+nz*d)&4)){ou=d;break}}
-        if(kb<0)continue;if(ss<0)ou=kb;else if(ou<0)ou=kb+3;const sw=ou-kb;let o=sw>0?kb+Math.max(1.05,Math.min(sw-.95,2.1)):kb+1.55;
+        if(kb<0)continue;if(sl&&ss<0)continue;if(ss<0)ou=kb;else if(ou<0)ou=kb+3;const sw=ou-kb;let o=sw>0?kb+Math.max(1.05,Math.min(sw-.95,2.1)):kb+1.55;o+=xo;
         for(let k=0;k<16&&window.__KPIT&&(__KPIT(rx+nx*(o+1.8),rz+nz*(o+1.8))||__KPIT(rx+nx*o,rz+nz*o));k++)o-=.3;
-        q[0]=rx+nx*o;q[2]=rz+nz*o;q[1]=meshY0(q[0],q[2])+.17;q[10]=o-kb;q[11]=sw}}
+        q[0]=rx+nx*o;q[2]=rz+nz*o;q[1]=meshY0(q[0],q[2])+.17;q[10]=o-kb;q[11]=sw;
+        const ca=Math.cos(q[3]),sa=Math.sin(q[3]),bad=[[-2.9,1.15],[-2.35,.9],[-2.15,.6],[2.35,.65],[2.35,-.7],[0,1]].some(([lx,lz])=>at(q[0]+lx*ca+lz*sa,q[2]-lx*sa+lz*ca)&1);const s_=[q[0],q[1],q[2],q[10],q[11]];if(!q0)q0=s_;if(!bad){q0=null;break}}
+        if(q0){q[0]=q0[0];q[1]=q0[1];q[2]=q0[2];q[10]=q0[3];q[11]=q0[4]}}}
     const LOW=!!(window.__LITE||window.__MT0),PW=LOW?1024:2048;
     // uv-carrying merge: [{g,m,c,uv:[u0,v0,u1,v1]}]
     const mg=list=>{const P=[],N=[],Cc=[],U=[],I=[];const v=new THREE.Vector3(),nm=new THREE.Matrix3();
@@ -9769,13 +9785,16 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     const nearRB=(x,z)=>{for(const q of(window.__EYRBT||[]))if(Math.hypot(q[0]-x,q[1]-z)<q[2]+22)return true;return false};
     const BUMPC=new Set(['residential','living_street','unclassified']);
     // ---- speed bumps
+    // v162: רחוב השרון has its bumps where the GovMap photo shows them (x of the painted ramps), not one every 110 m
+    const REAL={'השרון':[2648,2524,2128,1923,1851]};
     const bv=[],bc=[],cW=C('#e9e7df'),cK=C('#2c2d2e'),cA=C('#4a4b4c');
     for(const R of ROADS){if(!BUMPC.has(R.cls)||R.P.length<2)continue;let Ltot=0;const S=[];for(let i=0;i+1<R.P.length;i++){const a=R.P[i],b=R.P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push(l);Ltot+=l}
-      if(Ltot<80)continue;const n=Math.max(1,Math.floor((Ltot-40)/110));
-      for(let k=0;k<n;k++)for(const of_ of[0,7,-7,14,-14]){const at=Ltot*(k+1)/(n+1)+of_;if(at<32||Ltot-at<32)continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
+      const RL_=REAL[R.n],AT=[];if(RL_){let acc=0;for(let i=0;i<S.length;i++){const a=R.P[i][0],b=R.P[i+1][0];for(const X of RL_)if((X-a)*(X-b)<=0&&Math.abs(b-a)>.01)AT.push(acc+S[i]*(X-a)/(b-a));acc+=S[i]}}
+      if(RL_?!AT.length:Ltot<80)continue;const n=RL_?AT.length:Math.max(1,Math.floor((Ltot-40)/110));
+      for(let k=0;k<n;k++)for(const of_ of RL_?[0]:[0,7,-7,14,-14]){const at=RL_?AT[k]:Ltot*(k+1)/(n+1)+of_;if(!RL_&&(at<32||Ltot-at<32))continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
         const a=R.P[i],b=R.P[i+1],l=S[i]||1,t=(at-acc)/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;
-        if(PKS.some(p=>Math.abs(p[0]-x)<7&&Math.abs(p[1]-z)<7&&Math.abs((p[0]-x)*dx+(p[1]-z)*dz)<4.6))continue;// v146: never across a painted bay
-        if(!inTown(x,z)||nearXW(x,z,25)||nearRB(x,z)||!(mask(x,z)&1))continue;
+        if(!RL_&&PKS.some(p=>Math.abs(p[0]-x)<7&&Math.abs(p[1]-z)<7&&Math.abs((p[0]-x)*dx+(p[1]-z)*dz)<4.6))continue;// v146: never across a painted bay
+        if(!RL_&&(!inTown(x,z)||nearXW(x,z,25)||nearRB(x,z))||!(mask(x,z)&1))continue;
         // asphalt half-width measured from the mask, both sides
         const nx=-dz,nz=dx;let hw=[0,0];for(const s of[1,-1]){let v=0;while(v<R.w&&(mask(x+nx*s*(v+.25),z+nz*s*(v+.25))&1))v+=.25;hw[s>0?0:1]=v}
         if(hw[0]+hw[1]<3.5)continue;const W0=-hw[1]+.15,W1=hw[0]-.15,LL=3.0,H=.08;
@@ -22781,7 +22800,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 161 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 162 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -23137,7 +23156,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 161';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 162';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -23921,4 +23940,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 161 · תאונות משאירות סימן: מעקות מתכת מתעקמים, ניצוצות וברזל לוהט, גדרות וקירות נשברים, עמודי תאורה ותמרורים נופלים, ברזי כיבוי משפריצים, עצים רועדים ומשירים עלים · קרב רחוב חדש: 45 מכות, בעיטות, מרפקים וברכיים מהקלטת תנועה, שרשראות של 2-5 מכות, הגנה, הדיפה, התחמקות, דחיפה, הטלה ומכת סיום; אנשים מחזירים מכות ונופלים אחרת בכל פעם</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 162 · רחוב השרון פתוח לנסיעה: בלי מחסומים בלתי נראים, איי תנועה וכיכרות במקום הנכון, פסי האטה כמו במציאות</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

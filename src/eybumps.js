@@ -10,13 +10,16 @@
     const nearRB=(x,z)=>{for(const q of(window.__EYRBT||[]))if(Math.hypot(q[0]-x,q[1]-z)<q[2]+22)return true;return false};
     const BUMPC=new Set(['residential','living_street','unclassified']);
     // ---- speed bumps
+    // v162: רחוב השרון has its bumps where the GovMap photo shows them (x of the painted ramps), not one every 110 m
+    const REAL={'השרון':[2648,2524,2128,1923,1851]};
     const bv=[],bc=[],cW=C('#e9e7df'),cK=C('#2c2d2e'),cA=C('#4a4b4c');
     for(const R of ROADS){if(!BUMPC.has(R.cls)||R.P.length<2)continue;let Ltot=0;const S=[];for(let i=0;i+1<R.P.length;i++){const a=R.P[i],b=R.P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push(l);Ltot+=l}
-      if(Ltot<80)continue;const n=Math.max(1,Math.floor((Ltot-40)/110));
-      for(let k=0;k<n;k++)for(const of_ of[0,7,-7,14,-14]){const at=Ltot*(k+1)/(n+1)+of_;if(at<32||Ltot-at<32)continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
+      const RL_=REAL[R.n],AT=[];if(RL_){let acc=0;for(let i=0;i<S.length;i++){const a=R.P[i][0],b=R.P[i+1][0];for(const X of RL_)if((X-a)*(X-b)<=0&&Math.abs(b-a)>.01)AT.push(acc+S[i]*(X-a)/(b-a));acc+=S[i]}}
+      if(RL_?!AT.length:Ltot<80)continue;const n=RL_?AT.length:Math.max(1,Math.floor((Ltot-40)/110));
+      for(let k=0;k<n;k++)for(const of_ of RL_?[0]:[0,7,-7,14,-14]){const at=RL_?AT[k]:Ltot*(k+1)/(n+1)+of_;if(!RL_&&(at<32||Ltot-at<32))continue;let acc=0,i=0;while(i<S.length-1&&acc+S[i]<at){acc+=S[i];i++}
         const a=R.P[i],b=R.P[i+1],l=S[i]||1,t=(at-acc)/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;
-        if(PKS.some(p=>Math.abs(p[0]-x)<7&&Math.abs(p[1]-z)<7&&Math.abs((p[0]-x)*dx+(p[1]-z)*dz)<4.6))continue;// v146: never across a painted bay
-        if(!inTown(x,z)||nearXW(x,z,25)||nearRB(x,z)||!(mask(x,z)&1))continue;
+        if(!RL_&&PKS.some(p=>Math.abs(p[0]-x)<7&&Math.abs(p[1]-z)<7&&Math.abs((p[0]-x)*dx+(p[1]-z)*dz)<4.6))continue;// v146: never across a painted bay
+        if(!RL_&&(!inTown(x,z)||nearXW(x,z,25)||nearRB(x,z))||!(mask(x,z)&1))continue;
         // asphalt half-width measured from the mask, both sides
         const nx=-dz,nz=dx;let hw=[0,0];for(const s of[1,-1]){let v=0;while(v<R.w&&(mask(x+nx*s*(v+.25),z+nz*s*(v+.25))&1))v+=.25;hw[s>0?0:1]=v}
         if(hw[0]+hw[1]<3.5)continue;const W0=-hw[1]+.15,W1=hw[0]-.15,LL=3.0,H=.08;

@@ -78,6 +78,12 @@ const FX114=(function(){
 {vec3 ip=vec3(instanceMatrix[3]);float a=uT114*1.5+ip.x*.55+ip.z*.35;transformed.x+=sin(a)*.035+sin(a*2.3)*.01;transformed.z+=cos(a*.8+ip.x)*.03;transformed.y+=-abs(sin(a))*.01;}
 #endif`)};m.customProgramCacheKey=()=>'bsw114';m.needsUpdate=true}
   let inited=false,t0=0;
-  return{update(dt){if(OFF)return;dt=Math.min(dt,.05);if(!inited){if(!t0)t0=performance.now();if(performance.now()-t0<4000)return;inited=true;try{const q=location.search;if(!/fxnb/.test(q))initBodies();if(!/fxnl/.test(q))leafInit();if(!/fxns/.test(q))sway()}catch(e){console.warn('FX114',e)}window.__FX114={B,LF}}
+  // admin panel: extra loose props (20 of each kind). geo = {g geometry, hx,hy,hz half size, mass}; bins and cones borrow the town's own shape
+  const XK={};
+  function spawn(k,x,z,ry,geo){let K=XK[k];if(!K){let g=geo&&geo.g,m=geo&&geo.mat,S=geo||{};if(k==='bin'){const H=(window.__EYBINS&&__EYBINS.im)||(window.__WALK&&__WALK.binIM);if(!H)return null;g=H.geometry;m=H.material;S={hx:.29,hy:.52,hz:.35,mass:1}}else if(k==='cone'){if(!coneIM)return null;g=coneIM.geometry;m=coneIM.material;S={hx:.2,hy:.36,hz:.2,mass:.25}}if(!g)return null;
+      const im=new THREE.InstancedMesh(g,m||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}),20);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<20;i++)im.setMatrixAt(i,_m.makeScale(0,0,0));scene.add(im);K=XK[k]={im,S,free:Array.from({length:20},(_,i)=>19-i)}}
+    if(!K.free.length)return null;const i=K.free.pop(),S=K.S;addBody(K.im,i,x,groundY(x,z),z,ry,S.hx,S.hy,S.hz,null,S.mass);const b=B[B.length-1];b.K=K;write(b);return b}
+  function unspawn(b){const i=B.indexOf(b);if(i<0||!b.K)return;B.splice(i,1);b.im.setMatrixAt(b.i,_m.makeScale(0,0,0));b.im.instanceMatrix.needsUpdate=true;b.K.free.push(b.i)}
+  return{spawn,unspawn,update(dt){if(OFF)return;dt=Math.min(dt,.05);if(!inited){if(!t0)t0=performance.now();if(performance.now()-t0<4000)return;inited=true;try{const q=location.search;if(!/fxnb/.test(q))initBodies();if(!/fxnl/.test(q))leafInit();if(!/fxns/.test(q))sway()}catch(e){console.warn('FX114',e)}window.__FX114={B,LF}}
     try{physStep(dt)}catch(e){}try{leafStep(dt)}catch(e){}}}
 })();

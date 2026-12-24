@@ -1,7 +1,7 @@
 /* ---------- camera ---------- */
 let camX=0,camY=3,camZ=0,carZoom=1,fov=50;const CHC={c:null,px:0,pz:0,py:0,yv:0,roll:0,hp:0,dd:0};/*@if test*/window.__setZoom=v=>{carZoom=v};/*@endif*/
 function camRoom(px,pz,d){const S=player.room;if(!S||player.car)return 99;const b=S.loc(px,pz)[1],v=-(d[0]*S.n[0]+d[2]*S.n[1]);return v>.02?Math.max(.4,(S.H-.75-b)/v):99}
-function updateCamera(dt){if(window.SEAT)SEAT.sync();
+function updateCamera(dt){if(window.__ADM&&__ADM.fly){__ADM.cam(dt);return}if(window.SEAT)SEAT.sync();
   const moved=game.time-inp.lastMouse;const s=.0023*(inp.aim?.65:1)*(window.__SENS||1);camYaw=wrap(camYaw-inp.mx*s);camPitch=clamp(camPitch-inp.my*s,-1.25,player.car?.3:.95);inp.mx=inp.my=0;
   let px,py,pz,dist,side=0,want=50;/* v151: 50 degrees like a normal lens, so sizes read true (was 62) */
   if(player.veh){VEH.camera(dt,moved);return}

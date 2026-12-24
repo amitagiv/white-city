@@ -40,7 +40,7 @@ function updateTrafficCar(c,dt){
   while(g++<8){const p=a.path[0];dx=p.x-a.prev.x;dz=p.z-a.prev.z;L=hyp(dx,dz)||.01;dx/=L;dz/=L;t=(c.x-a.prev.x)*dx+(c.z-a.prev.z)*dz;if(t>=L-.5||(p.k!=='stop'&&hyp(p.x-c.x,p.z-c.z)<1.6)){a.prev=a.path.shift();if(a.prev.k==='end')beginEdge(c,a.i,a.j,a.nd)}else break}
   const p=a.path[0];t=clamp(t,0,L);let la=3.6+Math.abs(c.vf)*.35,ax=a.prev.x+dx*t,az=a.prev.z+dz*t,rem=L-t;
   if(la<=rem){ax+=dx*la;az+=dz*la}else{la-=rem;let q=p,n=1;while(n<a.path.length){const w=a.path[n],ex=w.x-q.x,ez=w.z-q.z,el=hyp(ex,ez)||.01;if(la<=el){ax=q.x+ex/el*la;az=q.z+ez/el*la;la=0;break}la-=el;q=w;n++}if(la>0){ax=q.x;az=q.z}}
-  let want=a.panic>0?19:a.v;const turning=a.nd[0]!==a.d[0]||a.nd[1]!==a.d[1];
+  let want=a.panic>0?19:a.v*WX.road();const turning=a.nd[0]!==a.d[0]||a.nd[1]!==a.d[1];
   if(p.k==='stop'){const ds=L-t;if(turning)want=Math.min(want,Math.sqrt(36+2*5*Math.max(0,ds)));
     const sg=sig(a.i,a.j,a.d[0]!==0?1:0,game.time);if(!(a.panic>0)&&(sg===0&&ds>.9||(sg===1&&ds>7)))want=Math.min(want,Math.sqrt(2*3.6*Math.max(0,ds-2)))}
   else if(p.k==='turn'||p.turn)want=Math.min(want,a.panic>0?9:6.2);

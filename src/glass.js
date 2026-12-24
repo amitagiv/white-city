@@ -91,7 +91,7 @@ const open=b=>{if(!b){U.gX.value[1].x=0;return}U.gX.value[0].set(b[0],b[1],Math.
 function floor(m,rough,k){const s=k||(rough<.2?1:rough<.32?.8:rough<.45?.5:rough<.6?.28:0);if(!POST||!s||m.userData.ssr)return m;m.userData.ssr=s;const pb=m.onBeforeCompile,pk=m.customProgramCacheKey;
   m.onBeforeCompile=(a,r)=>{if(pb)pb.call(m,a,r);a.fragmentShader=a.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n{vec3 uN=normalize((vec4(normal,0.)*viewMatrix).xyz);if(uN.y>.9)gl_FragColor.a=${(2+2*s).toFixed(3)};}`)};m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|ssr'+s;m.needsUpdate=true;return m}
 let sr=null;const sVP=new THREE.Matrix4();
-function ssr(P,pass){const C_=P.comp.uniforms;if(!C_.sr)return;const on=!OFF&&(INTON||window.__INPIN||(window.__SHOPG&&__SHOPG.ON.size));C_.srK.value=on?1:0;if(!on)return;
+function ssr(P,pass){const C_=P.comp.uniforms;if(!C_.sr)return;const on=!OFF&&(WET.on||INTON||window.__INPIN||(window.__SHOPG&&__SHOPG.ON.size));C_.srK.value=on?1:0;if(!on)return;
   if(!sr){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});
     const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},d:{value:null},iVP:{value:new THREE.Matrix4()},VP:{value:sVP},c:{value:new THREE.Vector3()},nf:{value:new THREE.Vector2()}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:`varying vec2 v;uniform sampler2D t,d;uniform mat4 iVP,VP;uniform vec3 c;uniform vec2 nf;float ld(float z){return 2.*nf.x*nf.y/(nf.y+nf.x-(z*2.-1.)*(nf.y-nf.x));}

@@ -24,9 +24,12 @@ const RCAR=(()=>{
     const W=E.wheels||{},xs=Object.values(W).map(w=>Math.abs(w[0])),zs=Object.values(W).map(w=>w[2]);
     const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6;
     // v59: the template's vertex arrays are dropped once on the GPU (clones share them); bounds are what the fitting code reads later
+    // v155: the windscreen in the middle of the car: foot [y,z] and top [y,z] (for the wipers), before the vertex arrays go
+    let ws=null;{const ez=E.eye?E.eye[2]:0,v=new THREE.Vector3(),P=[];for(const o of parts.glass){const a=o.geometry.attributes.position;if(!a||!a.array)continue;for(let i=0;i<a.count;i+=1){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)<.28&&v.z>ez+.12)P.push([v.y,v.z])}}
+      if(P.length>5){const y0=Math.min(...P.map(q=>q[0])),y1=Math.max(...P.map(q=>q[0])),A=P.filter(q=>q[0]<y0+(y1-y0)*.12),B=P.filter(q=>q[0]>y1-(y1-y0)*.15),z0=Math.max(...A.map(q=>q[1])),z1=Math.max(...B.map(q=>q[1]));if(y1-y0>.2&&y1-y0<1.4&&z0>z1)ws=[y0,z0,y1,z1]}}
     {const drop=function(){this.array=null};S.traverse(o=>{if(!o.isMesh||!o.geometry)return;const G=o.geometry;G.computeBoundingBox();G.computeBoundingSphere();
       for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
-    return{S,E,parts,shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
+    return{S,E,parts,ws,shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.rimR&&E.tireR?E.rimR/E.tireR:.66}}
   // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
   const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});SHM.shadowSide=THREE.FrontSide;/* faces are wound inwards: only the side away from the sun is drawn, so the body never shades itself in patches */
   function shProxy(P){const b=new THREE.Box3(),q=new THREE.Box3();for(const o of[...P.body,...P.paint]){q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(q)}if(b.isEmpty())return null;
@@ -83,7 +86,7 @@ const RCAR=(()=>{
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm,...(c._tkO||[])])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
     if(T.parts.wheel.length){for(const w of c.wF)hide(w.m.children[1]);hide(c.wR.children[1])}
-    const e=T.E.eye;c._real={R,rims,sp,hid,k,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
+    const e=T.E.eye;c._real={R,rims,sp,hid,k,ws:T.ws?[(T.ws[0])*sy,T.ws[1]*sz,T.ws[2]*sy,T.ws[3]*sz]:null,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
   function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
     for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
   const cp=new THREE.Vector3(),ZA=new THREE.Vector3(0,0,1);

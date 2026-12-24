@@ -93,7 +93,11 @@ const LEAFTR=`#if NUM_DIR_LIGHTS > 0
 {vec3 tl=directionalLights[0].direction;float bk=max(dot(-geometry.normal,tl)*.6+.25,0.),vw=pow(max(dot(-geometry.viewDir,tl),0.),4.);reflectedLight.directDiffuse+=directionalLights[0].color*wcLS*(bk*.26+vw*.4)*diffuseColor.rgb*vec3(1.3,1.2,.45);}
 #endif
 `,LEAFA=`#include <map_fragment>
-{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb)*spT;}`,
+{vec2 lt=vUv*512.;float ml=.5*log2(max(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt))),1.));diffuseColor.a*=1.+max(ml,0.)*.28;diffuseColor.a=clamp((diffuseColor.a-.5)/max(fwidth(diffuseColor.a),.02)+.5,0.,1.);diffuseColor.rgb=wcGr(diffuseColor.rgb)*spT;
+#ifdef WCBL
+${SEAS.FR}
+#endif
+}`,
   // photo leaves are lime; the town's ficus, oak and carob are a dustier olive
   LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(.88,1.12,.7),.74)*1.08;}/* v146: measured on 11 street photos: real crowns are far less saturated (blue 55, the game had 7) */\n';
 function leafMatFor(type,depth,vi,bush){
@@ -101,7 +105,8 @@ function leafMatFor(type,depth,vi,bush){
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:type==='oak'?'#d6dcc4':'#e2e6d0')});
   if(bush)windShader(m,2,.03,true);else windShader(m,0,0,true);
   if(!depth)m.defines=Object.assign(m.defines||{},{WCLEAF:1});// csm.js: a crown must not count itself as its own roof
-  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.uniforms.spT={value:vi===undefined?new THREE.Vector3(1,1,1):SPT[vi]};s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>\nuniform vec3 spT;'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
+  const BB=!depth&&!bush&&(vi===2||vi===3);if(BB){m.defines=Object.assign(m.defines||{},{WCBL:''})}
+  if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.uniforms.spT={value:vi===undefined?new THREE.Vector3(1,1,1):SPT[vi]};if(BB){s.uniforms.uB1={value:SEAS.BL[vi][0]};s.uniforms.uB2={value:SEAS.BL[vi][1]};s.vertexShader='uniform vec4 uB1,uB2;varying vec4 vBl;\n'+SEAS.GL+'\n'+s.vertexShader.replace('#include <project_vertex>','#ifdef USE_INSTANCING\nvBl=wcBh(instanceMatrix[3].xyz,uB1,uB2);\n#else\nvBl=vec4(0.);\n#endif\n#include <project_vertex>');s.fragmentShader='varying vec4 vBl;\n'+s.fragmentShader}s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>\nuniform vec3 spT;'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
   return m}
 const TV=[];   // variants
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
@@ -432,7 +437,7 @@ let treeHitT=0;function treeContacts(dt){treeHitT-=dt;if(treeHitT>0)return;treeH
 
 let inited=false;
 return{
-  UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('ash',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
+  SPT,CRNV,UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('ash',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
   trees(list){try{const t0=performance.now();addTrees(list);console.log('nature trees ms',Math.round(performance.now()-t0))}catch(e){console.error('nature trees',e)}},
   props(g,m){try{initProps(g,m)}catch(e){console.error('nature props',e)}},
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},

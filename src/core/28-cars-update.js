@@ -9,7 +9,7 @@ function parkCars(){
 }
 function updateParked(){for(const p of parked){const d=hyp(p.x-focus.x,p.z-focus.z);if(p.c&&(p.c.gone||p.c.dead&&game.time-(p.c.deadT||0)>30))p.c=null;if(!p.c&&d<165&&(d>70||!game.warm)){if(!cars.some(c=>hyp(c.x-p.x,c.z-p.z)<4.4)){p.c=newCar(p.id,p.x,p.z,p.h,p.col?{col:p.col}:{});p.c.sleep=true;if(p.dress)p.dress(p.c)}}else if(p.c&&!p.c.mine&&!p.c.keep&&d>185){removeCar(p.c);p.c=null}}}
 function updateCars(dt){
-  let tr=0;ISR.update(dt);INT.update(dt);FAC3.update(dt);GLASS.update(dt);NAV.update(dt);WCCULL();try{window.__wcPreUp&&__wcPreUp(renderer,scene)}catch(e){}EXTRA.update(dt);WILD.update(dt);LIFE.update(dt);EYC.update(dt);try{window.__FOLW&&__FOLW.update(dt)}catch(e){if(!window.__folErr){window.__folErr=1;console.warn('FOLW',e)}}EXTRA2.update(dt);FX114.update(dt);CATS.update(dt);V46.update(dt);try{RCAR.update(dt)}catch(e){if(!window.__rcErr){window.__rcErr=1;console.warn('RCAR',e)}}
+  let tr=0;ISR.update(dt);INT.update(dt);FAC3.update(dt);GLASS.update(dt);NAV.update(dt);WCCULL();try{window.__wcPreUp&&__wcPreUp(renderer,scene)}catch(e){}EXTRA.update(dt);WILD.update(dt);LIFE.update(dt);EYC.update(dt);try{window.__FOLW&&__FOLW.update(dt)}catch(e){if(!window.__folErr){window.__folErr=1;console.warn('FOLW',e)}}EXTRA2.update(dt);FX114.update(dt);RAIN.update(dt);LIFEWX.update(dt);CATS.update(dt);V46.update(dt);try{RCAR.update(dt)}catch(e){if(!window.__rcErr){window.__rcErr=1;console.warn('RCAR',e)}}
   for(const c of cars.slice()){if(c.gone)continue;if(c.remote)continue;
     if(c.autoClose>0){c.autoClose-=dt;if(c.autoClose<=0)c.doorT=0}
     if(c.held>0&&c.ai&&!c.dead){c.held-=dt;c.inT=0;c.inS=0;c.inH=true;if(c.ai.mode==='traffic')tr++;c.vx*=Math.exp(-7*dt);c.vz*=Math.exp(-7*dt)}

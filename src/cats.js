@@ -109,15 +109,15 @@ const CATS=(()=>{
     for(const q of window.__EYBS||[])if(q.length>9){const c=Math.cos(q[3]),s=Math.sin(q[3]),lx=.5,lz=-.34;add(q[0]+lx*c+lz*s,q[1]+.49,q[2]-lx*s+lz*c,q[3],2)}
     // wall tops from the collision boxes: thin, long enough, 0.7-1.5 m over the ground
     const O=window.__EYOBB||[];for(let i=0;i<O.length;i+=3){const o=O[i];if(o.off||o.hw<.8||o.hd<.13||o.hd>.2||h1(o.cx,o.cz)>.32)continue;const y=groundY(o.cx,o.cz);if(!(o.h-y>.65&&o.h-y<1.45))continue;add(o.cx,o.h,o.cz,Math.atan2(o.ca,o.sa)+(h1(o.cz,o.cx)<.5?0:PI),1)}}
-  const pick=(fx,fz,mn)=>{const a=Math.floor(fx/40),b=Math.floor(fz/40),r=Math.ceil(R1/40),o=[];for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const g=G.get((a+i)*100003+b+j);if(g)for(const s of g){const d=hyp(s[0]-fx,s[2]-fz);if(d<R1&&d>mn&&s[5]<game.time&&!L.some(c=>hyp(c.x-s[0],c.z-s[2])<7))o.push(s)}}
-    if(!LO||Math.random()<.5)for(const p of parked)if(p.c&&!p.c.dead){const d=hyp(p.x-fx,p.z-fz);if(d<R1&&d>mn&&h1(p.x,p.z)<.4&&!L.some(c=>hyp(c.x-p.x,c.z-p.z)<7))o.push([p.x+Math.sin(p.h)*.5,null,p.z+Math.cos(p.h)*.5,p.h+1.2,3,0,p])}
+  const pick=(fx,fz,mn)=>{const a=Math.floor(fx/40),b=Math.floor(fz/40),r=Math.ceil(R1/40),o=[];for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const g=G.get((a+i)*100003+b+j);if(g)for(const s of g){if(WX.rain>.05&&s[4]!==2)continue;const d=hyp(s[0]-fx,s[2]-fz);if(d<R1&&d>mn&&s[5]<game.time&&!L.some(c=>hyp(c.x-s[0],c.z-s[2])<7))o.push(s)}}
+    if(!LO||WX.rain>.05||Math.random()<.5)for(const p of parked)if(p.c&&!p.c.dead){const d=hyp(p.x-fx,p.z-fz);if(d<R1&&d>mn&&h1(p.x,p.z)<(WX.rain>.05?.95:.4)&&!L.some(c=>hyp(c.x-p.x,c.z-p.z)<7))o.push([p.x+Math.sin(p.h)*.5,null,p.z+Math.cos(p.h)*.5,p.h+1.2,3,0,p])}
     return o.length?o[Math.floor(Math.random()*o.length)]:null};
   const REST={0:['sit','groom','loaf','stand','sit'],1:['loaf','sit','groom','sit'],2:['loaf','groom','sit'],3:['loaf']};
   function spawn(s){const c={x:s[0],z:s[2],y:s[1]===null?groundY(s[0],s[2]):s[1],ry:s[3],k:s[4],spot:s,coat:0,s:Math.random(),st:'rest',act:'',t:0,ph:Math.random(),v:0,vy:0,P:null,car:s[6]||null,sc:.94+Math.random()*.16,fade:0};c.coat=Math.floor(h1(s[0],s[2])*CATR.COAT.length);const R=REST[c.k];c.act=R[Math.floor(Math.random()*R.length)];c.T=rnd(6,18);s[5]=1e9;L.push(c)}
   const free=(x,z,y)=>!pushOut(x,z,.14,y+.2).hit;
   function away(c,x,z,run){let a=Math.atan2(c.x-x,c.z-z)+rnd(-.5,.5);c.st='flee';c.aim=a;c.v=run?rnd(5,6.5):2.6;c.T=run?rnd(2.6,4):1.6;c.air=c.k===1||c.k===2;c.vy=c.air?1.6:0;c.k=0;c.car=null;c.P=null}
   function step(c,dt){c.t+=dt;c.T-=dt;c.fade=Math.min(1,c.fade+dt*2);const h=player.hum,px=player.car?player.car.x:h.x,pz=player.car?player.car.z:h.z,d=hyp(c.x-px,c.z-pz),sp=player.car?Math.abs(player.car.vf||0):(h.sp||0);
-    if(c.st!=='flee'){if(!player.veh&&(d<(player.car?4+sp*.55:sp>3?6:c.k===1?1.6:2.3)))away(c,px,pz,player.car||sp>3||d<1.5);
+    if(c.st!=='flee'){if(WX.rain>.08&&c.k<2&&Math.random()<dt*.4){away(c,c.x+rnd(-1,1),c.z+rnd(-1,1),true);c.gone=game.time+5}else if(!player.veh&&(d<(player.car?4+sp*.55:sp>3?6:c.k===1?1.6:2.3)))away(c,px,pz,player.car||sp>3||d<1.5);
       else for(const q of cars){if(q.sleep||q===player.car||c.k===1||c.k===2)continue;const dx=c.x-q.x,dz=c.z-q.z;if(dx*dx+dz*dz<36&&Math.abs(q.vf||0)>1.5&&dx*Math.sin(q.h)+dz*Math.cos(q.h)>-1){away(c,q.x,q.z,true);break}}
       if(c.car&&(!c.car.c||!c.car.c.sleep&&Math.abs(c.car.c.vf||0)>.5))away(c,c.x-1,c.z,true)}
     let P;

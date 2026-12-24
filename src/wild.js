@@ -77,12 +77,13 @@ const WILD=(()=>{
     vec3 bw=pow(abs(vWN2),vec3(4.));bw/=bw.x+bw.y+bw.z;
     vec3 r=wcL(texture2D(tR,vWW2.zy*.07).rgb)*bw.x+wcL(texture2D(tR,wp*.07).rgb)*bw.y+wcL(texture2D(tR,vWW2.xy*.07).rgb)*bw.z;r*=.85+.3*nz2;
     vec3 sa=wcL(texture2D(tS,wp*.23).rgb);
-    diffuseColor.rgb*=(g*sp.x+d*sp.y+r*sp.z+sa*sp.w)*(.86+.28*nz);}`;
+    diffuseColor.rgb*=(g*sp.x+d*sp.y+r*sp.z+sa*sp.w)*(.86+.28*nz);
+    {float gn=smoothstep(.0,.4,uSea.x*1.3-nz*.6)*step(.01,uSea.x)*clamp(sp.x+sp.y*.55,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,min(.17,dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(.74,1.22,.26),gn*.75);}/* v155: green after the winter rains */}`;
   const tMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0,envMapIntensity:.35,normalMap:nTer,normalScale:new THREE.Vector2(.85,.85)});
-  tMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{tG:{value:tG},tD:{value:tD},tR:{value:tR},tS:{value:tS},tNz:{value:tNz}});
+  tMat.onBeforeCompile=s=>{s.uniforms.uSea=SEAS.U;Object.assign(s.uniforms,{tG:{value:tG},tD:{value:tD},tR:{value:tR},tS:{value:tS},tNz:{value:tNz}});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 splat;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;')
       .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSpl=splat;vWW2=(modelMatrix*vec4(transformed,1.)).xyz;vWN2=normalize(mat3(modelMatrix)*objectNormal);');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG,tD,tR,tS,tNz;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;\nvec3 wcL(vec3 c){return pow(c,vec3(2.2));}')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uSea;uniform sampler2D tG,tD,tR,tS,tNz;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;\nvec3 wcL(vec3 c){return pow(c,vec3(2.2));}')
       .replace('#include <map_fragment>',SPLAT+'\n#include <map_fragment>')};
   weather(tMat,3);{const k0=tMat.customProgramCacheKey;tMat.customProgramCacheKey=()=>'wild'+k0()}
   const tMeshes=REG.map(W=>{const m=new THREE.Mesh(terrGeo(W),tMat);m.receiveShadow=true;scene.add(m);return m}),tMesh=tMeshes[0];

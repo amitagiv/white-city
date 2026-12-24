@@ -26,7 +26,7 @@ function updatePed(h,dt){
         const k=CO[a.co];const X=Math.random()<.5,ni=a.bi+(X?k[0]:0),nj=a.bj+(X?0:k[1]);
         if(Math.random()<.4&&ni>=0&&nj>=0&&ni<N&&nj<N){a.wi=a.bi+(k[0]>0?1:0);a.wj=a.bj+(k[1]>0?1:0);a.wx=X?0:1;a.wait=12;a.bi=ni;a.bj=nj;a.co=CO.findIndex(c=>c[0]===(X?-k[0]:k[0])&&c[1]===(X?k[1]:-k[1]));pedTarget(h)}
         else{a.co=(a.co+a.dir+4)%4;pedTarget(h);if(Math.random()<.1)a.wait=rnd(1,4)}
-      }else{tx=dx/d;tz=dz/d;sp=h.spd||1.4}
+      }else{tx=dx/d;tz=dz/d;sp=(h.spd||1.4)*(WX.rain>.06&&!h.keep?h.umb?1.12:1.75:1)}
       a.chk=(a.chk||0)+dt;if(a.chk>2.5){if(hyp(h.x-(a.lx||0),h.z-(a.lz||0))<.6&&a.wait<=0){a.dir*=-1;a.co=(a.co+a.dir+4)%4;pedTarget(h)}a.chk=0;a.lx=h.x;a.lz=h.z}
     }
     if(player.car&&Math.abs(player.car.vf)>9){const c=player.car,dx=h.x-c.x,dz=h.z-c.z,d=hyp(dx,dz);if(d<13&&(dx*c.vx+dz*c.vz)/(d||1)>6){h.state='flee';h.flee=2.2;a.fx=c.x;a.fz=c.z;a.jit=rnd(-.9,.9)}}
@@ -63,7 +63,7 @@ function updateHumans(dt){
       if(h.alert&&d<75){h.st=(h.st||0)-dt;if(h.st<=0){h.st=.35;h.seen=d<45&&los(h.x,h.y+1.5,h.z,focus.x,focus.y+1.2,focus.z)}combat(h,dt,focus.x,focus.z,h.seen,15,1.25,h.weapon,5)}else{h.sp=0;h.aim=0}}
     if(!player.car&&!player.seq&&!h.sit&&h.kind!=='clerk'&&d<.6&&d>.01){const n=(.6-d)/d;h.x+=(h.x-focus.x)*n;h.z+=(h.z-focus.z)*n}
   }
-  game.spT=(game.spT||0)-dt;if(game.spT<=0&&ped<PEDS){game.spT=.12;spawnPed()}
+  game.spT=(game.spT||0)-dt;if(game.spT<=0&&ped<PEDS*(1-.6*Math.min(1,WX.rain*1.4)-(WX.fog>.5?.15:0))){game.spT=.12;spawnPed()}
   // car hits
   for(const c of cars){const v=hyp(c.vx,c.vz);if(v<2.6||c.sleep)continue;const s=Math.sin(c.h),k=Math.cos(c.h);
     for(const h of humans){if(h.hide||h.dead||h.down>1.6||h===player.hum&&player.seq||h.rideC)continue;const dx=h.x-c.x,dz=h.z-c.z;if(dx*dx+dz*dz>14||h.y>c.y+1.3||h.y<c.y-1.5)continue;const a=dx*s+dz*k,b=dx*k-dz*s;if(Math.abs(a)>c.t.L/2+.36||Math.abs(b)>c.t.W/2+.34)continue;

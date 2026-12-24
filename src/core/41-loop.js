@@ -1,9 +1,10 @@
 /* ---------- loop ---------- */
 function step(dt){
-  game.time+=dt;game.hour=(game.hour+dt/60)%24;updateSignals(game.time);
-  if(game.mode==='play'){updatePlayer(dt)}
+  game.time+=dt;if(!WX.freeze)game.hour=(game.hour+dt/60)%24;updateSignals(game.time);
+  if(game.mode==='play'&&ADM.fly&&!player.car){player.hum.vx=player.hum.vz=0;player.hum.sp=0;syncFocus()}else if(game.mode==='play'){updatePlayer(dt)}
   else if(game.mode==='dead'&&!player.car){const h=player.hum;h.vx*=Math.exp(-4*dt);h.vz*=Math.exp(-4*dt);moveHuman(h,dt);h.sp=0;h.tilt=lerp(h.tilt,h.tiltT,Math.min(1,dt*9));syncFocus()}
   else if(game.mode==='dead'&&player.car){player.car.inT=0;player.car.inH=true;syncFocus()}
+  if(game.mode==='world'){player.hum.sp=0;player.hum.vx=player.hum.vz=0;if(player.car){player.car.inT=0;player.car.inH=true}}
   updateHumans(dt);updateCars(dt);
   if(player.car)syncFocus();
   updateActs(dt);updateShops(dt);updateAmbient(dt);NAT.update(dt);VEH.update(dt);
@@ -19,14 +20,14 @@ function beaconsFrame(){
 function frame(dt){
   if(game.mode==='map'&&M3D.on){try{M3D.render();return}catch(e){console.warn('M3D',e)}}
   if(game.mode==='design'){DSG.frame(dt);audioFrame(dt);return}
-  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu';
+  const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();
   if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}
   if(game.mode==='menu'){const a=performance.now()*.00005+2.2;camera.position.set(Math.cos(a)*118,40,Math.sin(a)*118);camera.lookAt(0,13,0);if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}}
   else if(live)updateCamera(dt);
   if(game.mode==='dead'){game.fadeT+=dt;const f=$('fade');f.style.opacity=smooth(.7,2,game.fadeT);f.firstChild.textContent=game.deadTitle;if(game.fadeT>3.6)respawn()}
   else{const f=$('fade');if(game.fadeFx>0){game.fadeFx-=dt*1.4;f.firstChild.textContent='';f.style.opacity=clamp(game.fadeFx,0,1)}else if(f.style.opacity!=='0')f.style.opacity=clamp((+f.style.opacity||0)-dt*1.4,0,1)}
   sky.position.copy(camera.position);const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z;
-  updateSky(game.mode==='menu'?17.35:game.hour,fx,fz);beamMat.opacity=nightF*.34;
+  updateSky(game.mode==='menu'?WX.sunset()-.75:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
   for(const c of cars)syncCar(c,live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
   if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
@@ -60,6 +61,9 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 
 /*@include src/v46.js*/
 /*@include src/extras2.js*//*@include src/fx114.js*/
+/*@include src/rain.js*/
+/*@include src/season.js*/
+/*@include src/admin.js*/
 /*@include src/cats.js*//*@include src/tex118.js*/
 
 try{if(window.__EYC)__EYC.dropCPU()}catch(e){}try{(function(){const R=window.__REAL,C=window.__RCAR;if(!R)return;

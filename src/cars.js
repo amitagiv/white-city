@@ -338,9 +338,9 @@ function carEnvFrame(dt){
   }catch(e){CENV.ok=false;CENV.f=-1;console.warn('car env',e)}
 }
 const headSpot=new THREE.SpotLight(0xfff1d8,0,60,.5,.55,1.3);headSpot.target=new THREE.Object3D();scene.add(headSpot,headSpot.target);
-function carLightsFrame(dt){
-  CM.headOn.color.setScalar(lerp(1.3,4.2,nightF));CM.drlOn.color.setScalar(lerp(2.4,3.4,nightF));tailRun.color.setScalar(lerp(.9,1.7,nightF));tailOn.color.setScalar(lerp(3,4.4,nightF));
-  const c=player.car;if(c&&!c.dead&&nightF>.08){const f=fwd(c.h);headSpot.intensity=2.6*nightF;headSpot.position.set(c.x+f[0]*(c.t.L/2),c.y+.75,c.z+f[1]*(c.t.L/2));headSpot.target.position.set(c.x+f[0]*22,c.y-.6,c.z+f[1]*22);headSpot.target.updateMatrixWorld()}else headSpot.intensity=0;
+function carLightsFrame(dt){const lF=WX.dim();
+  CM.headOn.color.setScalar(lerp(1.3,4.2,lF));CM.drlOn.color.setScalar(lerp(2.4,3.4,lF));tailRun.color.setScalar(lerp(.9,1.7,lF));tailOn.color.setScalar(lerp(3,4.4,lF));
+  const c=player.car;if(c&&!c.dead&&lF>.08){const f=fwd(c.h);headSpot.intensity=2.6*lF;headSpot.position.set(c.x+f[0]*(c.t.L/2),c.y+.75,c.z+f[1]*(c.t.L/2));headSpot.target.position.set(c.x+f[0]*22,c.y-.6,c.z+f[1]*22);headSpot.target.updateMatrixWorld()}else headSpot.intensity=0;
 }
 
 /* --- instrument cluster (driver view) --- */
@@ -378,7 +378,7 @@ function burnCar(c){for(const m of[c.mB,c.mT,c.mC,c.mI])m.material=burnt;c.mL.vi
 function removeCar(c){const k=cars.indexOf(c);if(k>=0)cars.splice(k,1);scene.remove(c.g);c.gone=true;if(CLU.mesh.parent===c.b)c.b.remove(CLU.mesh)}
 function repaint(c,col){restoreCar(c);c.col=col;c.mB.material=bodyMat(col);if(c.dg)c.dg.material=c.mB.material}
 function syncCar(c,dt){
-  const d2=(c.x-camera.position.x)**2+(c.z-camera.position.z)**2;c.g.visible=d2<230*230;
+  const d2=(c.x-camera.position.x)**2+(c.z-camera.position.z)**2;c.g.visible=d2<230*230||c===player.car;/* v155: my own car is always placed: after a map jump in first person the camera hung where it was */
   if(dt)c.door+=clamp(c.doorT-c.door,-dt*3.6,dt*3.6);
   if(!c.g.visible)return;
   c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,c.h,0);c.g.rotation.order='YXZ';c.g.rotation.x=c.pitch;c.b.rotation.z=c.roll;c.b.rotation.x=c.dive||0;

@@ -115,7 +115,7 @@ const EXTRA=(()=>{
       const row='margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:space-between',btn='padding:7px 12px;border-radius:9px;border:0;color:#fff;font:600 14px system-ui;background:#3b4a5c';
       d.innerHTML='<div style="background:#14202e;border-radius:16px;padding:18px 20px;width:min(420px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box"><div style="font-size:21px">⚙️ הגדרות</div>'+
         '<div style="'+row+'"><span>גרפיקה</span><select data-k="q" style="font:600 14px system-ui;padding:5px;border-radius:8px"><option value="">אוטומטי</option><option value="max">מקסימום — סופר-דגימה (מחשב/טלפון חזק)</option><option value="high">גבוהה<option value="med">בינונית (מחשב חלש / טלפון חזק)</option><option value="low">נמוכה (טלפון)</option><option value="ultra">נמוכה מאוד</option></select></div>'+
-        '<div style="'+row+'"><span>מזג אוויר</span><select data-k="wx" style="font:600 14px system-ui;padding:5px;border-radius:8px"><option value="auto">משתנה</option><option value="clear">שמיים בהירים</option><option value="few">מעט עננים</option><option value="scattered">מעונן חלקית</option><option value="overcast">מעונן</option></select></div>'+
+        '<div style="'+row+'"><span>מזג אוויר</span><select data-k="wx" style="font:600 14px system-ui;padding:5px;border-radius:8px"><option value="auto">לפי העונה והתאריך</option><option value="live">מזג אוויר אמיתי עכשיו</option><option value="clear">שמיים בהירים</option><option value="few">מעט עננים</option><option value="scattered">מעונן חלקית</option><option value="overcast">מעונן</option><option value="drizzle">טפטוף</option><option value="rain">גשם</option><option value="pour">גשם שוטף</option><option value="storm">סופת ברקים</option><option value="fog">ערפל</option><option value="sharav">שרב</option></select></div>'+
         '<div data-k="qn" style="font-size:12px;opacity:.7;margin-top:4px"></div>'+
         '<div style="'+row+'"><span>רגישות מבט</span><input data-k="s" type="range" min="0.4" max="2.2" step="0.1" style="width:55%"></div>'+
         '<div style="'+row+'"><span>עוצמת קול</span><input data-k="v" type="range" min="0" max="1" step="0.05" style="width:55%"></div>'+
@@ -126,7 +126,8 @@ const EXTRA=(()=>{
         '<button data-k="close" style="'+btn+';width:100%;margin-top:12px;background:#555">סגירה</button></div>';
       document.body.appendChild(d);SP=d;const q=k=>d.querySelector('[data-k="'+k+'"]');d.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape')settings(false)});
       q('q').onchange=()=>{LS('wc-quality',q('q').value);q('qn').textContent='יחול אחרי טעינה מחדש של המשחק.';const b=document.createElement('button');b.textContent='טעינה מחדש עכשיו';b.style.cssText=btn+';margin-top:6px;background:#2a6fdb';b.onclick=()=>{save();location.reload()};q('qn').appendChild(document.createElement('br'));q('qn').appendChild(b)};
-      q('wx').onchange=()=>WX.set(q('wx').value);
+      const wn=()=>{const n=WX.name(),L=WX.sel==='live';q('wxn').innerHTML='עכשיו באבן יהודה: '+n[1]+' '+n[0]+' · '+Math.round(L&&WX.live?WX.live.temp:WX.temp)+'°'+(L?(WX.live?' · ':WX.liveErr?' · אין חיבור לשירות, לפי התאריך · ':' · בודקים… ')+'<a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Weather data by Open-Meteo.com (CC BY 4.0)</a>':'')};SP.wn=wn;WX.onLive=()=>{if(SP.wn)SP.wn()};
+      q('wx').onchange=()=>{WX.set(q('wx').value);setTimeout(wn,900);wn()};
       q('s').oninput=()=>{window.__SENS=+q('s').value;LS('wc-sens',q('s').value)};
       q('v').oninput=()=>{window.__VOL=+q('v').value;LS('wc-vol',q('v').value);if(AU.master&&AU.on)AU.master.gain.value=.6*window.__VOL};
       q('vb').onchange=()=>{window.__VIB=q('vb').checked;LS('wc-vib',q('vb').checked?'1':'0');if(window.__VIB&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}};
@@ -134,7 +135,7 @@ const EXTRA=(()=>{
       q('imp').onclick=()=>{const v=q('code').value.trim();try{if(!v.startsWith('WC1.'))throw 0;const raw=decodeURIComponent(escape(atob(v.slice(4))));const o=JSON.parse(raw);if(typeof o.money!=='number'||!Array.isArray(o.found)||!o.ammo||!o.own)throw 0;
           LS(SAVE,raw);q('msg').textContent='נטען! המשחק נפתח מחדש…';setTimeout(()=>location.reload(),900)}catch(e){q('msg').textContent='הקוד לא תקין'}};
       q('close').onclick=()=>settings(false);q('unstuck').onclick=()=>{settings(false);unstuck()};SP.q=q}
-    const q=SP.q;q('q').value=LS('wc-quality')||'';q('wx').value=WX.sel;q('s').value=window.__SENS;q('v').value=window.__VOL;q('vb').checked=window.__VIB;q('msg').textContent='';
+    const q=SP.q;q('q').value=LS('wc-quality')||'';q('wx').value=WX.sel;if(SP.wn)SP.wn();q('s').value=window.__SENS;q('v').value=window.__VOL;q('vb').checked=window.__VIB;q('msg').textContent='';
     SP.style.display=open?'flex':'none';if(open){SP.prev=game.mode;game.mode='world';clearInput();unlock()}else{if(game.mode==='world')game.mode=SP.prev==='world'?'play':(SP.prev||'play');canvas.focus();lock()}}
   {const b=document.createElement('div');b.className='tb';b.dataset.k='settings';b.style.cssText='left:50%;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;margin-left:-74px;font-size:20px';b.textContent='⚙️';const T=$('touch');if(T)T.appendChild(b)}
   // touch pedals while driving

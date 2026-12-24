@@ -1,7 +1,7 @@
 /* ---------- player damage / wanted ---------- */
 const HEAT=[0,1,4,9,16,26];
 function crime(a,x,z,force){
-  if(game.mode!=='play')return;
+  if(game.mode!=='play'||ADM.noWanted)return;
   let witness=!!force;if(!witness)for(const h of humans)if(h!==player.hum&&!h.dead&&!h.hide&&h.kind!=='thug'&&hyp(h.x-x,h.z-z)<32){witness=true;break}
   if(!witness)return;
   player.heat=Math.min(34,Math.max(player.heat,HEAT[player.stars])+a);
@@ -12,7 +12,7 @@ function crime(a,x,z,force){
 function setStars(s){const fresh=!player.stars;if(s>player.stars)sfx('star');player.stars=s;player.heat=s?Math.max(player.heat,HEAT[s]):0;if(fresh)game.copT=.5;if(s){player.unseen=fresh?-9:Math.min(0,player.unseen);player.lastSeen.x=focus.x;player.lastSeen.z=focus.z}}
 function clearStars(){player.stars=0;player.heat=0;player.unseen=0;player.arrest=0}
 function hurtPlayer(d){
-  if(game.mode!=='play'||player.inv>0||d<=0)return;
+  if(game.mode!=='play'||player.inv>0||d<=0||ADM.god)return;
   if(player.armor>0){const a=Math.min(player.armor,d*.7);player.armor-=a;d-=a}
   player.hum.flinch=Math.min(1,player.hum.flinch+.5);player.hp-=d;player.hurt=Math.min(1,player.hurt+.15+d/60);
   if(player.hp<=0){player.hp=0;endLife('אשפוז','hospital')}

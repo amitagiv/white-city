@@ -46,7 +46,10 @@ OUTFITS.forEach(([n,o])=>addLook('player',{sex:'m',skin:SKIN[1],top:C(o.top),top
 for(const L of LOOKS){L.geo=null;L.lo=makeBody(L.def,true)}
 const HIQ=[];let hiBudget=1;
 function hiGeo(L){if(L.geo){L.used=game.time;return L.geo}if(hiBudget<=0)return L.lo;hiBudget--;L.geo=makeBody(L.def);L.used=game.time;HIQ.push(L);if(HIQ.length>14){HIQ.sort((a,b)=>a.used-b.used);const o=HIQ.shift();if(game.time-o.used>2){o.geo.dispose();o.geo=null}else HIQ.push(o)}return L.geo}
-const newLook=()=>({g:pick(LK.ped),k:rnd(.95,1.05)}),COPLOOK=()=>({g:pick(LK.cop),k:1.02}),THUGLOOK=()=>({g:pick(LK.thug),k:1.04}),PLAYERLOOK=n=>({g:LK.player[clamp(n|0,0,OUTFITS.length-1)],k:1.02});
+// v155: people dress for the day: coats, hoodies and long sleeves when it is cold, shorts and summer dresses when it is hot
+const DRESS={warm:new Set(['M05','M07','M09','M10','M12','F03','F04','F14']),cool:new Set(['M04','M06','M11','F06','F07','F10','F12','M02'])};
+function dressFor(){let g=pick(LK.ped);for(let q=0;q<6;q++){const n=LOOKS[g].rbn,t=WX.temp;if(!n)break;if(t<18?(DRESS.cool.has(n)&&Math.random()<.93||!DRESS.warm.has(n)&&Math.random()<.55):t>24&&(DRESS.warm.has(n)?Math.random()<.88:!DRESS.cool.has(n)&&Math.random()<.35))g=pick(LK.ped);else break}return g}
+const newLook=()=>({g:dressFor(),k:rnd(.95,1.05)}),COPLOOK=()=>({g:pick(LK.cop),k:1.02}),THUGLOOK=()=>({g:pick(LK.thug),k:1.04}),PLAYERLOOK=n=>({g:LK.player[clamp(n|0,0,OUTFITS.length-1)],k:1.02});
 const humans=[];
 function newHuman(x,z,o){const h=Object.assign({x,z,y:groundY(x,z),vx:0,vy:0,vz:0,h:rnd(-PI,PI),sp:0,ph:rnd(0,6),hp:60,look:newLook(),kind:'ped',state:'walk',tilt:0,tiltT:0,down:0,dead:false,aim:0,pitch:0,punch:0,flee:0,cd:rnd(.5,1.5),weapon:null,onG:true,seen:false,ai:{},hide:false,sd:Math.random()*100,act:null,flinch:0,recoil:0,pose:null},o||{});humans.push(h);return h}
 function doAct(h,n,d,prop){h.act={n,t:0,d,prop:prop||null}}
@@ -151,7 +154,7 @@ function drawPeople(dt){
   if(window.SEAT)SEAT.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
   for(const h of humans){if(h.hide)continue;const d=(h.x-cp.x)**2+(h.z-cp.z)**2+(h.y-cp.y)**2;if(d<130*130)list.push([d,h,null])}
   for(const c of cars){const p=c.driver===player;if(p&&(carZoom===3||FPON))continue;if(c.dead||!(p||c.remote||c.ai&&c.ai.crew!==0)||c.hideDrv)continue;const d=(c.x-cp.x)**2+(c.z-cp.z)**2;if(d<(p?1e9:48*48)){const v=c.drv||(c.drv={look:c.cop?COPLOOK():newLook(),sd:Math.random()*100,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0});list.push([d,v,c])}}
-  if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
+  if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;LIFEWX.begin();hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
     const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
@@ -159,7 +162,7 @@ function drawPeople(dt){
     if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0)}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);m.rotation.set(h.tilt,h.h,0)}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
-    applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
+    applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(!c&&WX.rain>.04&&h!==player.hum){if(h.umb===undefined)h.umb=((h.sd||0)*3.7)%1<.62;LIFEWX.pose(o,h,d)}if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
     if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);
     if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
     {const tt=game.time+(h.sd||0)*3.7,per=2.6+(((h.sd||0)*13)%3.4),ph=tt%per,bl=ph<.17?Math.sin(ph/.17*PI):0;m.morphTargetInfluences[0]=h.dead?.92:h.down>0?.6:bl;m.morphTargetInfluences[1]=c?1:(h.fistW||.22);
@@ -169,7 +172,7 @@ function drawPeople(dt){
     let pr_=h.act&&h.act.prop||h.idleProp||(h.sit==='seat'?'cup':null);if(!pr_&&h.weapon&&PROP[h.weapon]&&!h.dead&&h.down<=0&&!h.sit&&!h.hands)pr_=h.weapon;
     if(pr_&&d<70*70){o.p.visible=true;if(o.p.geometry!==PROP[pr_])o.p.geometry=PROP[pr_];o.p.castShadow=d<400}else o.p.visible=false;
   }
-  for(let k=n;k<MAXB;k++)pool[k].m.visible=false;
+  for(let k=n;k<MAXB;k++)pool[k].m.visible=false;LIFEWX.end();
   rbSweep();
 }
 
@@ -188,14 +191,14 @@ window.__REAL=REAL;window.__SHOWP=SHOWP;
 /*@include src/liners2.js*/
 /*@include src/runways.js*/
 /*@include src/acoll.js*/
-window.__veh={LIST,enter,exit,P0,J0,BZ0,H0,MAT,LN0};
+window.__veh={newPlane,newHeli,newBoat,MIL,LIST,enter,exit,P0,J0,BZ0,H0,MAT,LN0};
 return{fpOff,blips,update,frame,control,act:vAct,camera:camera_,ghost,unghost,presence,heliModel,LIST,get near(){return nearest(3.2)}};
 })();
 
 /*@include src/cars.js*/
 const fwd=h=>[Math.sin(h),Math.cos(h)];
 const off=c=>{const t=c.t;if(t.offs)return t.offs;const r=t.W/2,k=t.L/2-r;if(k<=r*1.7)return t.offs=[-k,0,k];const n=Math.ceil(k/(r*.9)),a=[];for(let i=-n;i<=n;i++)a.push(k*i/n);return t.offs=a};
-function hurtCar(c,d,by){if(c.dead||d<=0)return;c.hp-=d;if(by)c.lastBy=by;if(c.hp<=0&&!c.burn)c.burn=.01;if(c.ai&&c.ai.mode==='traffic'&&by==='player'&&d>3)c.ai.panic=14}
+function hurtCar(c,d,by){if(c.dead||d<=0||ADM.god&&c===player.car)return;c.hp-=d;if(by)c.lastBy=by;if(c.hp<=0&&!c.burn)c.burn=.01;if(c.ai&&c.ai.mode==='traffic'&&by==='player'&&d>3)c.ai.panic=14}
 // v142: wheels climb anything up to CLIMB over the road (kerbs, low stones, planter rims) instead of treating it as a wall.
 // carFloor = the ground or the top of a low solid under the point; pushOut() is asked from CLIMB above the car, so low solids never block.
 const CLIMB=.5;
@@ -213,14 +216,14 @@ function stepCar(c,dt){
   c.throttle=lerp(c.throttle,th,Math.min(1,dt*8));
   const maxS=.62/(1+Math.abs(vf)/13)+.035;c.steer=lerp(c.steer,st*maxS,Math.min(1,dt*9));
   if(c.onG){
-    const sand=c.y<.14&&c.y>-.05&&isleD(c.x,c.z)>272?.75:1,wet=c.y<-.4?.35:1;
-    if(th!==0&&Math.sign(th)!==Math.sign(vf)&&Math.abs(vf)>1.2)vf-=Math.sign(vf)*Math.min(Math.abs(vf),24*Math.abs(th)*dt);
+    const slk=INTON?1:1-WX.wet*.26-WX.pud*.12;/* v155: wet road: longer braking, less side grip */const sand=c.y<.14&&c.y>-.05&&isleD(c.x,c.z)>272?.75:1,wet=c.y<-.4?.35:1;
+    if(th!==0&&Math.sign(th)!==Math.sign(vf)&&Math.abs(vf)>1.2)vf-=Math.sign(vf)*Math.min(Math.abs(vf),24*slk*Math.abs(th)*dt);
     else if(th>0)vf+=t.acc*th*Math.max(0,1-Math.pow(Math.max(0,vf)/(t.max*sand*wet),1.6))*dt*(c.hp<25?.7:1);
     else if(th<0)vf+=th*t.acc*.7*Math.max(0,1-Math.max(0,-vf)/12)*dt;
     else vf-=Math.sign(vf)*Math.min(Math.abs(vf),2.6*dt);
     if(wet<1)vf*=Math.exp(-1.2*dt);
-    if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),(c.driver?9:12)*dt);
-    const slipK=Math.abs(vl)>6?.55:1;vl*=Math.exp(-(hb&&c.driver?1.7:t.grip*sand*slipK)*dt);
+    if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),(c.driver?9:12)*slk*dt);
+    const slipK=Math.abs(vl)>6?.55:1;vl*=Math.exp(-(hb&&c.driver?1.7:t.grip*sand*slk*slipK)*dt);
     const yt=-vf/t.wb*Math.tan(c.steer)*(hb&&Math.abs(vf)>5?1.35:1);c.yaw=lerp(c.yaw,yt,Math.min(1,dt*(hb?5:9)));
   }else c.yaw*=Math.exp(-.8*dt);
   c.vx=f[0]*vf+lx*vl;c.vz=f[1]*vf+lz*vl;

@@ -4,14 +4,9 @@
    is redrawn a small tile per frame (about every 1.5 s) and cross-faded, so turning the camera is free and there is no shimmer. The map stores how much
    sun and how much sky light each direction gets plus what shines through; the sky shader colours it with the current sun, so sunsets change at once.
    The same clouds throw soft moving shadows on the town: a small map drawn into the free corner of the shadow atlas (wcCl() in csm.js).
-   WX = weather: auto / clear / scattered / overcast (settings, localStorage wc-wx), and the haze that makes the light beams. Off on ULTRA. Debug __CLD, __WX */
-const WX=(()=>{const K={clear:[.17,0],few:[.3,0],scattered:[.43,.04],overcast:[.82,.2]};let sel='auto';try{sel=localStorage.getItem('wc-wx')||'auto'}catch(e){}
-  const W={sel,look:'few',cov:.3,haze:0,mist:0,t:rnd(120,300),K,set(s){W.sel=s;try{localStorage.setItem('wc-wx',s)}catch(e){}if(s!=='auto')W.look=s;W.t=240},
-    step(dt){W.t-=dt;if(W.sel!=='auto')W.look=W.sel;else if(W.t<0){W.t=rnd(200,420);const r=Math.random();W.look=r<.34?'clear':r<.68?'few':r<.93?'scattered':'overcast';W.mist=Math.random()<.45?rnd(.35,1):0}
-      const k=Math.min(1,dt*.03),T=K[W.look]||K.few;W.cov+=(T[0]-W.cov)*(W.jump?1:k);W.haze+=(T[1]+W.mist*nightF*.8-W.haze)*(W.jump?1:k);W.jump=0}};
-  if(sel!=='auto')W.look=sel;W.cov=K[W.look][0];W.mist=.6;return window.__WX=W})();
+   The weather itself is WX in wx.js. Off on ULTRA. Debug __CLD */
 const CLD=(()=>{
-  if(window.__ULTRA||!renderer.capabilities.isWebGL2||/noclouds/.test(location.search))return window.__CLD={on:false,frame(){}};
+  if(window.__ULTRA||!renderer.capabilities.isWebGL2||/noclouds/.test(location.search))return window.__CLD={on:false,frame(dt){WX.step(dt)}};
   const LO=!!(window.__LITE||window.__MOB),SZ=window.__CLDSZ||(LO?640:1536),NT=LO?8:12,N=64,H0=1100,H1=2150;
   // ---- noise: R = Perlin-Worley shape, G = Worley detail (all tile)
   const data=new Uint8Array(N*N*N*4);let nz=0,ready=false,tex3=null;
@@ -64,7 +59,7 @@ void main(){vec3 d=oct(v);if(uY<H0-50.&&d.y<.0)d=normalize(vec3(d.x,.002,d.z));
   const wind=new THREE.Vector2(),A={on:true,ready:false,begin:()=>begin(),RT,CP,WX,SZ};let sT=0,built=0,tm=0;
   function begin(){const y=camera.position.y;CP[bld].copy(camera.position);U.uY.value=y;U.uC.value=WX.cov;U.uS.value.copy(sunDir());U.uW.value.set(camera.position.x+wind.x,game.time*1.6%2500,camera.position.z+wind.y);plan(y>H0-60);ti=0}
   const _sd=new THREE.Vector3();function sunDir(){_sd.copy(skyU.sd.value);if(_sd.y<0)_sd.set(.35,.8,-.4);_sd.y=Math.max(_sd.y,.06);return _sd.normalize()}
-  A.frame=(dt)=>{WX.step(dt);wind.x+=dt*9;wind.y+=dt*4;if(!ready){const t=performance.now();while(nz<N&&performance.now()-t<(A.fast?1e9:3))slice(nz++);if(nz>=N){ready=true;tex3=new THREE.DataTexture3D(data,N,N,N);tex3.format=THREE.RGBAFormat;tex3.type=THREE.UnsignedByteType;tex3.minFilter=tex3.magFilter=THREE.LinearFilter;tex3.wrapS=tex3.wrapT=tex3.wrapR=THREE.RepeatWrapping;tex3.unpackAlignment=1;tex3.needsUpdate=true;U.uN.value=tex3;begin()}return}
+  A.frame=(dt)=>{WX.step(dt);wind.x-=dt*(4+WX.wind*1.6)*WX.wx;wind.y-=dt*(4+WX.wind*1.6)*WX.wz;if(!ready){const t=performance.now();while(nz<N&&performance.now()-t<(A.fast?1e9:3))slice(nz++);if(nz>=N){ready=true;tex3=new THREE.DataTexture3D(data,N,N,N);tex3.format=THREE.RGBAFormat;tex3.type=THREE.UnsignedByteType;tex3.minFilter=tex3.magFilter=THREE.LinearFilter;tex3.wrapS=tex3.wrapT=tex3.wrapR=THREE.RepeatWrapping;tex3.unpackAlignment=1;tex3.needsUpdate=true;U.uN.value=tex3;begin()}return}
     if(INTON&&A.ready)return;
     const q=SZ/NT,k=A.fast?999:A.ready?1:4;for(let i=0;i<k&&ti<tiles.length;i++){const[x,y]=tiles[ti++];pass(march,RT[bld],{full:1,r:[Math.floor(x*q),Math.floor(y*q),Math.ceil(q),Math.ceil(q)]})}
     if(ti>=tiles.length&&(fade>=1||A.fast)){const p=prev;prev=cur;cur=bld;bld=p;fade=0;built++;if(built===1){RT_copy()}A.ready=true;skyU.uC0.value=RT[prev].texture;skyU.uC1.value=RT[cur].texture;begin()}

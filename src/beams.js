@@ -39,4 +39,4 @@ void main(){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);vec3 r
         fragmentShader:'varying vec3 n,e;varying float h;uniform float k;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.80,.50)*(k*f*f*(1.-h)*(1.-h)*1.6/(.25+h*2.)),1.);}'});
       cone=new THREE.InstancedMesh(g,m,10);cone.frustumCulled=false;cone.castShadow=cone.receiveShadow=false;cone.renderOrder=4;scene.add(cone);A.cone=cone}
     cone.visible=true;cone.material.uniforms.k.value=k;if((cT=(cT+1)%20)===1){const N=lampsNear(10,90);cone.count=N.length;const M=new THREE.Matrix4();N.forEach((q,i)=>cone.setMatrixAt(i,M.makeTranslation(q[0],q[1],q[2])));cone.instanceMatrix.needsUpdate=true}};
-  return window.__BEAM=A})();
+  A.lamps=lampsNear;return window.__BEAM=A})();

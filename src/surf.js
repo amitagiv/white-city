@@ -76,4 +76,7 @@ float sfLine(float v,float w){float fw=fwidth(v)+w;return 1.0-smoothstep(0.0,fw,
          vec3 sfR1=cross(sfSY,normal),sfR2=cross(normal,sfSX);float sfDet=dot(sfSX,sfR1);vec3 sfGr=sign(sfDet)*(sfHX*sfR1+sfHY*sfR2);normal=normalize(abs(sfDet)*normal-sfGr*.5);}}`)};
       m.customProgramCacheKey=()=>key;m.needsUpdate=true}
     return{apply}})();
-  if(window.__MT0!=='1'){SURF.apply(N3.n_pl,'sf_pl',0,.
+  // v167: plaster and stone are the shared wall material now (wallx.js), on every device; SURF is left for the wooden walls
+  for(const[m,k,e]of[[N3.n_pl,0,1.2],[N3.n_st,1,1.1]]){m.map=m.normalMap=m.roughnessMap=null;m.defines=Object.assign({},m.defines,{USE_UV:''});m.envMapIntensity=e;k?m.color.setRGB(.78,.735,.64):m.color.setScalar(.88);m.roughness=.93;WALLX.apply(m,k,{foot:1})}
+  N3.hx_pave=WALLX.apply(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,envMapIntensity:.8}),4);
+  if(window.__MT0!=='1')SURF.apply(N3.n_wd,'sf_wd',2,.35);

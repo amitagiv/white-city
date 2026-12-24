@@ -76,8 +76,8 @@
       if(!kind)box(UB,r.x,y1+.14,r.z,r.w+.3,.07,r.d+.3,-r.a,rc);else{const al=r.w>=r.d,L=al?r.w:r.d,n=Math.round(L/.24);for(let k=0;k<=n;k++){const o=(k/n-.5)*L;box(UBM,r.x+(al?o*r.ca:-o*r.sa),y1+.14,r.z+(al?o*r.sa:o*r.ca),al?.045:r.w+.24,.09,al?r.d+.24:.045,-r.a,rc)}}}
     function yard(b,tk,HE,h1,h2,mod,box){const dn=b.door;
       const free=(r,road)=>{const Q=cor(r,-.15).concat([[r.x,r.z]]);let lo=1e9,hi=-1e9;for(const u of[-.45,0,.45])for(const v of[-.45,0,.45])Q.push([r.x+u*r.w*r.ca-v*r.d*r.sa,r.z+u*r.w*r.sa+v*r.d*r.ca]);for(const p of Q){if(paveAt(p[0],p[1])&3||pip(b.P,p[0],p[1]))return null;const y=meshY(p[0],p[1]);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(hi-lo>.55||Math.abs(hi-b.base)>1)return null;const dx=dn[0]+b.dn[0]*.7-r.x,dz=dn[1]+b.dn[1]*.7-r.z;return{lo,hi,door:Math.abs(dx*r.ca+dz*r.sa)<r.w/2+.5&&Math.abs(-dx*r.sa+dz*r.ca)<r.d/2+.5}};
-      const slab=(r,f,c)=>box(UB,r.x,f.lo-.25,r.z,r.w,f.hi-f.lo+.4,r.d,-r.a,c),taken=[];
-      for(const q of HE[3]){const r=R4(HE,q),f=free(r);if(!f)continue;HXN.patio++;taken.push(r);slab(r,f,mod?C('#5f5b55'):C('#6e6455'));const y1=Math.max(f.hi+2.35,b.base+2.35);if(b.h<2.9)continue;
+      const slab=(r,f,c,t)=>t?tb(r.x,r.z,t).box(r.x,f.lo-.25,r.z,r.w,f.hi-f.lo+.4,r.d,-r.a,c):box(UB,r.x,f.lo-.25,r.z,r.w,f.hi-f.lo+.4,r.d,-r.a,c),taken=[];
+      for(const q of HE[3]){const r=R4(HE,q),f=free(r);if(!f)continue;HXN.patio++;taken.push(r);slab(r,f,mod?C('#8a857b'):C('#90836d'),mod?0:'hx_pave');const y1=Math.max(f.hi+2.35,b.base+2.35);if(b.h<2.9)continue;
         if(r.on||h1<.4){HXN.cover++;HXN.at.push(['cover',b.i,Math.round(r.x),Math.round(r.z)]);const w=WD[Math.floor(h2*2.99)];if(r.on)shed(tk,box,r,y1,h2<.45?1:0,ALW,C('#f1efe9'));else shed(tk,box,r,y1,1,mod?GRD:w,mod?GRD:w)}
         if(!f.door&&Math.min(r.w,r.d)>=2.6&&h2<.75){push(KL,tk*64+kitId.gset,[r.x,f.hi+.14,r.z,-r.a+(r.w>=r.d?0:PI/2)]);obb(r.x,r.z,r.a+(r.w>=r.d?0:PI/2),.76,.45,f.hi+.8,f.lo-1)}}
       for(const q of HE[4]){const r=R4(HE,q),f=free(r);if(!f||f.door||taken.some(t=>Math.hypot(t.x-r.x,t.z-r.z)<4))continue;

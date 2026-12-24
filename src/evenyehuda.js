@@ -148,7 +148,8 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       for(let i=0;i<6;i++){g.fillStyle=`rgba(0,0,0,${.05+Math.random()*.08})`;g.fillRect(0,y+Math.random()*h,128,.8)}g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,y,128,1);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,y+h-1,128,1)}return c})();
   const cutMat=(c,o)=>{const t=ctex(c,true),m=new THREE.MeshStandardMaterial(Object.assign({map:t,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true,roughness:.5,metalness:.35,envMapIntensity:.5},o||{}));
     m.userData.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.45});return m};
-  const gwPMat=triMat(ctex(gwPlC,true),'p',.5),gwSMat=triMat(ctex(gwStC,true),'s',.5,{roughness:.85}),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
+  // v167: garden walls are the shared wall material (wallx.js)
+  const gwM=(k,c)=>WALLX.apply(new THREE.MeshStandardMaterial({color:C(c),vertexColors:true,roughness:.92,envMapIntensity:1}),k),gwPMat=gwM(0,'#e9e6df'),gwSMat=gwM(1,'#dfd2b8'),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
   const railMat=cutMat(railC),slatMat=cutMat(slatC,{metalness:.1,roughness:.7});
   // v124: real wood grain on the slat fences (the composite-wood scan, turned so the grain runs along each slat, grey so the vertex colour tints it)
   if(!window.__ULTRA){const im=new Image();im.onload=()=>{try{const W=512,n=9,ph=W/n,o=document.createElement('canvas');o.width=o.height=W;const q=o.getContext('2d');
@@ -605,7 +606,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     // door
     if(!PX){const dx=b.door[0],dz=b.door[1];let best=null,bd=1e9;for(let i=0;i<n;i++){const q=segD(dx,dz,P[i],P[(i+1)%n]);if(q[0]<bd){bd=q[0];best=i}}
       if(best!==null){const a=P[best],c=P[(best+1)%n],[nx,nz]=outN(a,c);b.dn=[nx,nz];b.de=best;const kind=b.k;
-        if(!b.pit&&kind!=='greenhouse'&&kind!=='shed'&&kind!=='industrial'){DOORL.push([dx+nx*.03,base,dz+nz*.03,Math.atan2(nx,nz),kind==='school'||kind==='public'||kind==='commercial'||kind==='sports'?1:0,doorCol(b)]);
+        if(!b.pit&&kind!=='greenhouse'&&kind!=='shed'&&kind!=='industrial'){DOORL.push([dx+nx*.03,base,dz+nz*.03,Math.atan2(nx,nz),kind==='school'||kind==='public'||kind==='commercial'||kind==='sports'?1:0,doorCol(b),b.i]);
           const k=kind==='house'||kind==='kindergarten'?'house':kind==='apartments'?'home':'office';
           LIVE_ADD.push({x:b.cx,z:b.cz,w:b.rect?b.rect[2]:Math.sqrt(b.A),d:b.rect?b.rect[3]:Math.sqrt(b.A),y:GY(dx+nx*1.1,dz+nz*1.1),floors:Math.max(1,Math.round(b.h/3.05)),style:k==='office'?4:1,kind:k,k,
             nx,nz,fx:dx,fz:dz,tx:dx+nx*1.1,tz:dz+nz*1.1,seed:Math.floor(hs(b.cx,b.cz)*1e6),ent:true,name:b.n||undefined,ey:1,bi:b.i,inp:window.__MIN||b.cust?0:b.k==='house'&&b.A>35&&b.A<650&&b.h<11.5?1:b.k==='apartments'&&b.A>60&&b.A<1800&&b.h<44?2:0})}}}
@@ -658,7 +659,8 @@ PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1
       // v130 (אירוס הארגמן videos): low white wall + grey horizontal aluminium slats, the main-road wall (white plaster + pale panels), tall white wall
       {w:'P',h:.75,cap:1,slat:1.05,col:'#f0efea',rcol:'#b3b9bd'},{w:'P',h:1.35,cap:1,slat:.9,col:'#efeee9',rcol:'#b8bfc3'},{w:'P',h:1.65,cap:1,col:'#efeee9'}];
     const PLC=['#f2eee6','#e9e3d5','#f4f1ea','#e3d9c6','#dcd7cd','#efe6d2','#e8e4dc'].map(C),STC=['#ffffff','#f3ede2','#e9e1d2'].map(C),RLC=['#26292b','#383c40','#e7e7e2','#2f4436','#4a4f53'].map(C),WDC=['#8a5a36','#6e4528','#a5764c','#5a3a26','#b48a5c','#8d8071'].map(C)/* ipe, walnut stain, cedar, dark ipe, new pine, weathered pine */,ALC=['#34383b','#4a4e51','#d9d9d4'].map(C);
-    const STEP=LITE?3.2:2.2;let nW=0,nKV=0,nRW=0;const HB=window.__MT0!=='1';const GWR=window.__EYGW=[];
+    const STEP=LITE?3.2:2.2;let nW=0,nKV=0,nRW=0;const HB=true,HS=LITE||window.__MOB?1.2:1.05;// HS = distance between the bushes of a hedge
+   const GWR=window.__EYGW=[];
 PACK();/*@include src/eylotw.js*/
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
       for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0,lastE=null;
@@ -913,11 +915,7 @@ const n=1+Math.floor(rc()*1.6);
     console.log('EY landmarks',nL,'kindergartens',nK,'gas',nG);PACK()}
 /*@include src/ey3d.js*/PACK();/*@include src/eyland.js*/PACK();/*@include src/eyshops.js*//*@include src/eyaddr.js*//*@include src/hadassim.js*//*@include src/mallout.js*/PACK();/*@include src/eyrbt.js*/
 /*@include src/mallstreet.js*//*@include src/eydet.js*//*@include src/eysigns.js*/  const IMS=[];const im=(g,m,list,fn,cast)=>{if(!list.length){INAME="";return null}const o=inst(g,m,list,fn,cast);IMS.push(o);return o};
-  {const L=[];const b=(w,h,d,x,y,z,c)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:T_(x,y,z),c:C(c)});/* v151: a real front door: leaf 1.0 x 2.1 m, steel frame around it */b(.09,2.19,.14,-.545,1.095,.05,'#3b3530');b(.09,2.19,.14,.545,1.095,.05,'#3b3530');b(1.18,.09,.14,0,2.145,.05,'#3b3530');
-    const LF=[{g:new THREE.BoxGeometry(1.0,2.1,.06),m:T_(0,1.05,.03),c:C('#ffffff')},{g:new THREE.BoxGeometry(.8,.6,.02),m:T_(0,.52,.065),c:C('#d2d2d2')},{g:new THREE.BoxGeometry(.8,.6,.02),m:T_(0,1.45,.065),c:C('#d2d2d2')}];b(.05,.2,.05,.4,1.05,.09,'#d6c27a');b(1.7,.1,1.0,0,2.42,.5,'#e2ded6');b(1.5,.14,.7,0,-.05,.3,'#bdb7aa');b(.22,.12,.02,0,1.92,.07,'#1f4f8a');
-    const L2=L.slice(0,3).concat([{g:new THREE.BoxGeometry(2.6,2.4,.06),m:T_(0,1.2,.03),c:C('#2d3a42')},{g:new THREE.BoxGeometry(3,.12,1.6),m:T_(0,2.6,.8),c:C('#d8d4cc')},{g:new THREE.BoxGeometry(2.6,.14,1),m:T_(0,-.05,.5),c:C('#bdb7aa')}]);
-    const gd=[merge(L),merge(L2)];for(const k of[0,1])(INAME=k?'door_apt':'door_frame',im(gd[k],vcm({roughness:.5}),DOORL.filter(q=>q[4]===k),o=>TR(o[0],o[1],o[2],0,o[3],0),true))
-    const dl=DOORL.filter(q=>q[4]===0),lm=(INAME='door_leaf',im(merge(LF),vcm({roughness:.45}),dl,o=>TR(o[0],o[1],o[2],0,o[3],0),false));if(lm)dl.forEach((o,i)=>lm.setColorAt(i,C(o[5])))}
+/*@include src/eydoor.js*/
   (INAME='tombstone',im(merge([{g:new THREE.BoxGeometry(.6,.9,.14),m:T_(0,.45,0),c:C('#e9e6de')},{g:new THREE.BoxGeometry(.8,.1,1.9),m:T_(0,.05,-.9),c:C('#d8d3c8')}]),vcm({}),STONES,o=>TR(o[0],o[1],o[2],0,o[3],0),false));
   (INAME='orchard_tree',im(merge([{g:new THREE.CylinderGeometry(.08,.12,1.1,6),m:T_(0,.55,0),c:C('#5a4532')},{g:new THREE.IcosahedronGeometry(1.5,1),m:TR(0,2.1,0,0,0,0,1,.85,1),c:C('#3f6a2e')}]),vcm({roughness:.9}),ORCH,o=>TR(o[0],o[1],o[2],0,o[0],0,o[3],o[3],o[3]),!LITE));
   {const bg=[],FC=['#b8327f','#d04a96','#9c2c6e','#c2407f','#4f7a35','#3f6a2e'];let sd=7;const rq=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let k=0;k<26;k++){const a=rq()*6.28,r=.15+rq()*.75,y=.35+rq()*1.9*(1-r*.4);const s=.22+rq()*.26;bg.push({g:new THREE.IcosahedronGeometry(s,1),m:TR(Math.cos(a)*r,y,Math.sin(a)*r,rq(),rq(),0,1,.7+rq()*.4,1),c:C(FC[k%6])})}bg.push({g:new THREE.CylinderGeometry(.04,.07,1.2,5),m:T_(0,.6,0),c:C('#5a4532')});
@@ -1048,7 +1046,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyr
   for(const k of FK)MATS['w_'+k]=wallMat[k];Object.assign(MATS,N3);Object.assign(MATS,IRM);
 /*@include src/relief.js*//*@include src/pbrey.js*/
 
-  const DETK=new Set(['det','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
+  const DETK=new Set(['det','hx_pave','wall','gwP','gwS','hedge','rail','slat','fringe','fbar','fmesh','mark','curb','sail','fence']);
   let tris=0;for(const[k,T]of TILES){for(const name in T){const G=T[name];if(!G.has())continue;const m=new THREE.Mesh(G.geo(),MATS[name]||detMat);tris+=m.geometry.index.count/3;
       // v124: yard terraces are drawn as offset rings round each house; where neighbours' rings meet, the interpolated normals made wavy dark bands
       //  across every garden. Gardens are level ground: light them as flat (the banks are only 1.6 m wide)

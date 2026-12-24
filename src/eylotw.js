@@ -39,7 +39,7 @@
         if(T.rail)panel('rail',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,yb,T.rail,cR,1.2);
         if(T.slat)panel('slat',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,y+h,T.slat,cR,2.4);
         if(T.mesh)panel('mesh',ax-dx*ext/2,az-dz*ext/2,bx+dx*ext/2,bz+dz*ext/2,yb,T.mesh,cR,2);
-        if(T.hedge){if(HB)HQW.push([x+nx*.45,y+h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+h,z+nz*.4,len,.5,.5,ry,C('#ffffff'))}
+        if(T.hedge){if(HB){const n=Math.max(1,Math.round(L/HS));for(let k=0;k<n;k++){const t=(k+.5)/n;HQW.push([ax+(bx-ax)*t+nx*.5,y+h+.1,az+(bz-az)*t+nz*.5,.6+HS*.05+hs(x+k,z+1)*.22])}}else tb(x,z,'hedge').box(x+nx*.4,y+h,z+nz*.4,len,.5,.5,ry,C('#ffffff'))}
         if(T.hoard)tb(x,z,'det').box(x-nx*.16,y-.3,z-nz*.16,.08,h+.35,.08,ry,C('#8d9193'))};
       // pillar on a corner / run end (masonry and fences; hedges need none)
       const pillar=(T,x,z,ry,front,cW,cS,cR)=>{if(T.hedge===2||inPv(x,z)||onAs(x,z,x,z)||inPlay(x,z))return;const y0=meshY(x,z),y=y0+.12,bot=Math.min(y0,meshY0(x,z))-.3,ph=(T.terr?.9:(T.h||0)+(T.up||0))+(T.rail||T.slat||T.mesh||0)+.12;

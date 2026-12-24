@@ -5,7 +5,7 @@ const HX=[476,556,636,716,796,866],HZN=[-680,-600,-520,-440],HZS=[440,520,600,68
 const hRoofTex=tex(256,256,(g,w,h)=>{g.fillStyle='#9a3b25';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<8;k++){const x=k*32+(r%2)*16,y=r*32,v=Math.random();
     const gr=g.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,`rgb(${178+v*30|0},${72+v*20|0},${44+v*14|0})`);gr.addColorStop(1,`rgb(${120+v*20|0},${44+v*12|0},${28+v*10|0})`);g.fillStyle=gr;g.beginPath();g.ellipse(x+16,y+18,15,17,0,0,PI);g.lineTo(x+1,y);g.lineTo(x+31,y);g.fill()}
   for(let i=0;i<500;i++){g.fillStyle=`rgba(${Math.random()<.5?40:230},${Math.random()<.5?30:200},20,${Math.random()*.08})`;g.fillRect(Math.random()*w,Math.random()*h,4,4)}},true);
-const hRoofMat=weather(new THREE.MeshStandardMaterial({map:hRoofTex,vertexColors:true,roughness:.72,side:THREE.DoubleSide}),3);
+const hRoofMat=WALLX.apply(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),9);
 const hRoof=new GB(),hWalk=new GB(),hPool=new GB(),hRoad=new GB();
 const HWH=C('#ffffff');
 // a quad with UVs projected on its own plane (u along a->b, v along a->d), world scale s metres per tile

@@ -93,8 +93,9 @@
       for(const q of ap_)if(!q.tw)for(const p of ap_)if(p!==q&&!p.tw){const a=q.L[q.L.length-1],b=p.L[p.L.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<6&&len_(q.L)<60&&len_(p.L)<60&&Math.hypot(q.e[0]-p.e[0],q.e[1]-p.e[1])<22){q.tw=p;p.tw=q;q.lead=1;break}}
       for(const q of ap_){const{R,dx,dz}=q,rx=dz,rz=-dx,ex=cx+Math.cos(q.an)*(rc+w/2),ez=cz+Math.sin(q.an)*(rc+w/2),hw=R.w/2;
         // give-way line: dashes across the lane that enters (right of the arriving traffic)
-        const Gm=tb(ex,ez,'mark');for(let s=.35;s<hw-.3;s+=.9){const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
-          Gm.quad([p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1])}
+        const Gm=tb(ex,ez,'mark'),QS=[];for(let s=.35;s<hw-.3;s+=.9){if((paveAt(ex+rx*(s-.05),ez+rz*(s-.05))&3)!==1||(paveAt(ex+rx*(s+.6),ez+rz*(s+.6))&3)!==1)continue;const s1=Math.min(hw-.3,s+.5),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,yy=meshY(ex,ez)+.095;
+          QS.push([[p0x,yy,p0z],[p1x,yy,p1z],[p1x+dx*.3,yy,p1z+dz*.3],[p0x+dx*.3,yy,p0z+dz*.3],0,1,0,WHITE,[0,0,1,0,1,1,0,1]])}
+        if(QS.length>1)for(const q of QS)Gm.quad(...q);
         // splitter island on the wider approaches
         if(q.tw?q.lead:R.mw>=8){const bw=Math.hypot(ex-2805,ez+5738)<16;if(bw)(window.__EYSPL=window.__EYSPL||[]).push([ex,ez,dx,dz]);const L=Math.min(12,5+ri*.5),Gs=tb(ex,ez,'det'),Q=[];const W0=R.mw>=9.5?.85:.5,W1=.15;
           for(let k=0;k<=6;k++){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)+rx*ww,ez+dz*(.6+t*L)+rz*ww])}for(let k=6;k>=0;k--){const t=k/6,ww=W0+(W1-W0)*t;Q.push([ex+dx*(.6+t*L)-rx*ww,ez+dz*(.6+t*L)-rz*ww])}

@@ -33,7 +33,7 @@
        float pat=0.5+0.5*sin(q.x*0.83+q.y*1.37+h)*sin(q.x*0.31-q.y*0.57);
        diffuseColor.rgb*=(1.0-${amt}*(0.55*foot+0.35*st))*(0.94+0.08*pat);}`)};m.customProgramCacheKey=()=>k};
     if(window.__MT0!=='1'){/* v112: WEATH dropped on purpose: SURF (below) replaced its onBeforeCompile anyway, so it never ran */N3.n_pl.envMapIntensity=1.2;N3.n_st.envMapIntensity=1.1}/* v129 */
-/*@include src/surf.js*/09);SURF.apply(N3.n_st,'sf_st',1,.1);SURF.apply(N3.n_wd,'sf_wd',2,.35)}
+/*@include src/surf.js*/
   window.__SURF=SURF;
   window.__N3=N3;
 

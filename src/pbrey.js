@@ -5,7 +5,7 @@
   {const L=new THREE.TextureLoader(),AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy()),B=(window.__MODEL_BASE||'')+'tex/ey/';
     const meanOf=img=>{try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;const s=[0,0,0];
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return[s[0]/n,s[1]/n,s[2]/n]}catch(e){return null}};
-    const ld=(f,srgb)=>new Promise(res=>L.load(B+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
+    const ld=(f,srgb)=>/^(asph3|paver3|roof3)_(diff|nor)/.test(f)?__TX(f,srgb):new Promise(res=>L.load(B+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
     const apply=(m,name,o)=>{if(!m)return;o=o||{};Promise.all([ld(name+'_diff.jpg',true),o.nor===false?null:ld(name+'_nor.jpg'),o.rough===false?null:ld(name+'_rough.jpg')]).then(([d,n,r])=>{
       if(!d)return;const a=m.map&&m.map.image?meanOf(m.map.image):null,b=meanOf(d.image);
       if(a&&b){const k=[a[0]/b[0],a[1]/b[1],a[2]/b[2]],mx=Math.max(k[0],k[1],k[2]);if(mx>1.25){k[0]*=1.25/mx;k[1]*=1.25/mx;k[2]*=1.25/mx}m.color.setRGB(m.color.r*k[0],m.color.g*k[1],m.color.b*k[2])}if(o.lift)m.color.multiplyScalar(o.lift);
@@ -15,11 +15,9 @@
     // v124: back to real photo scans (Poly Haven CC0, tools/tex/ph3_prep.py, `<name>3_*`), at their real size, colour means matched to the
     // v117 set they replace so the GovMap calibration holds; no softening: the surface is the photographed one (fine stucco, Jerusalem-stone
     // courses, red interlocking clay tiles, grey herringbone sidewalks with red bands, worn asphalt, composite wood slats, metal shutters).
-    apply(N3.n_pl,'plaster3',{ns:1,rg:.92,then:()=>{N3.n_pl.color.setRGB(.95,.95,.94)/* v129: white plaster albedo ~.78 (was ~1) */}});
-    apply(N3.n_st,'stone3',{ns:1.1,then:()=>N3.n_st.color.setRGB(.95,.97,1.2)/* v146: street photos: Jerusalem stone is grey-cream (blue/red .85), the scan was khaki (.76) */});
+    // v167: plaster and stone walls are the shared wall material (wallx.js), no maps of their own any more
     apply(N3.n_wd,'slat3',{ns:1});
     apply(MATS.roofT,'roof3',{ns:1.1,then:()=>{if(window.__EYRCN)__EYRCN(MATS.roofT,MATS.roofT.map.image,'roofT');if(window.__RELIEF&&__RELIEF.RU.roofT)ld('roof3_disp.jpg').then(t=>{if(t)__RELIEF.RU.roofT.value=t})}});
-    apply(MATS.gwS,'stonew3',{nor:false,rough:false,then:()=>MATS.gwS.color.setRGB(.95,.97,1.14)});apply(MATS.gwP,'plaster3',{nor:false,rough:false,then:()=>MATS.gwP.color.setRGB(.93,.93,.93)});
     {let n=0;const w=()=>{if(N3.shut)apply(N3.shut,'shut3',{ns:1});else if(n++<60)setTimeout(w,2000)};w()}
     // ---------------------------------------------------------------- v113: scanned ground set (Poly Haven CC0, tools/tex/ph2_prep.py): asphalt, red/grey
     // interlocking sidewalk pavers, grey I-pavers on footways and garden paths, dirt, kerbs, flat roofs. Colour + normal + roughness, and on PC the

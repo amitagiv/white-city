@@ -78,12 +78,8 @@ const LIFE=(()=>{
     if(POST.length)inst(new THREE.BoxGeometry(.1,1,.1),mk('#6b5236',{roughness:.9}),POST,o=>TR(o[0],GY(o[0],o[2])+o[3]/2,o[2],0,0,0,1,o[3],1),false);
     if(RAIL.length)inst(new THREE.BoxGeometry(.05,.08,1),mk('#7a5e3e',{roughness:.9}),RAIL.flatMap(r=>[[r[0],GY(r[0],r[1])+.75,r[1],r[2],r[3]],[r[0],GY(r[0],r[1])+1.1,r[1],r[2],r[3]]]),o=>TR(o[0],o[1],o[2],0,o[4],0,1,1,o[3]),false)}
   // ================================================================ villages
-  const roofT=(()=>{const c=cvs(256),g=c.getContext('2d');g.fillStyle='#a9482f';g.fillRect(0,0,256,256);
-    for(let r=0;r<8;r++){const y=r*32;for(let k=-1;k<9;k++){const x=k*32+(r%2)*16,sh=.85+Math.random()*.3;const gr=g.createLinearGradient(0,y,0,y+32);gr.addColorStop(0,`rgb(${150*sh|0},${62*sh|0},${40*sh|0})`);gr.addColorStop(.75,`rgb(${196*sh|0},${92*sh|0},${62*sh|0})`);gr.addColorStop(1,`rgb(${110*sh|0},${44*sh|0},${30*sh|0})`);
-      g.fillStyle=gr;g.beginPath();g.moveTo(x+1,y);g.lineTo(x+31,y);g.quadraticCurveTo(x+32,y+30,x+16,y+31);g.quadraticCurveTo(x,y+30,x+1,y);g.fill()}}
-    for(let i=0;i<300;i++){g.fillStyle=pk(['rgba(60,60,40,.18)','rgba(240,200,170,.12)']);g.fillRect(Math.random()*256,Math.random()*256,3,2)}return tex(c,true)})();
-  const roofMat=new THREE.MeshStandardMaterial({map:roofT,vertexColors:true,roughness:.78,metalness:0,envMapIntensity:.4});
-  const wallMat=vc({roughness:.9,envMapIntensity:.35});
+  const roofMat=WALLX.apply(new THREE.MeshStandardMaterial({vertexColors:true}),9);
+  const wallMat=WALLX.apply(vc({roughness:.9}),2,{keep:1,ns:.8});
   const glassMat=new THREE.MeshStandardMaterial({color:C('#3b4a55'),roughness:.08,metalness:.4,envMapIntensity:1.2});
   try{XENV.push(glassMat)}catch(e){}
   function hip(R,x,y,z,w,d,rh,col,rot){// tiled hip roof into roof batch R (positions/normals/uvs/colours)

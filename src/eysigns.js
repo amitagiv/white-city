@@ -21,9 +21,11 @@
         PLT[stop?1:0].push([x+dx*.045,y0+.36,z+dz*.045,Math.atan2(dx,dz)]);
         solidCirc(x,z,.12,3);POS.push([x,z,dx,dz,stop?1:0]);nS++;
         // v123: the line on the road (as on the photo): solid stop line or dashed give-way line across the lane that arrives, at the main road's kerb
-        {const al=Math.max(...mains.map(m=>m.R.w))/2+1.4,ex=q.e[0]+dx*al,ez=q.e[1]+dz*al;if(mask(ex,ez)&1){let sR=0;while(sR<8&&(mask(ex+rx*(sR+.4),ez+rz*(sR+.4))&1))sR+=.4;const Gm=tb(ex,ez,'mark'),W2=WHITE,lw=stop?.4:.3;
-          for(let s=.15;s<sR-.1;s+=stop?.5:1){const s1=Math.min(sR-.1,s+(stop?.52:.55)),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,y0=meshY0(p0x,p0z)+.1,y1=meshY0(p1x,p1z)+.1;
-            Gm.quad([p0x,y0,p0z],[p1x,y1,p1z],[p1x+dx*lw,y1,p1z+dz*lw],[p0x+dx*lw,y0,p0z+dz*lw],0,1,0,W2,[0,0,1,0,1,1,0,1])}}}}}
+        {const al=Math.max(...mains.map(m=>m.R.w))/2+1.4,ex=q.e[0]+dx*al,ez=q.e[1]+dz*al;if(mask(ex,ez)&1){let sR=0;while(sR<8&&(mask(ex+rx*(sR+.4),ez+rz*(sR+.4))&1))sR+=.4;const Gm=tb(ex,ez,'mark'),W2=WHITE,lw=stop?.4:.3,QS=[],RD=(x,z)=>(paveAt(x,z)&3)===1;// v167: exact test, dashes used to lie half on the sidewalk
+         
+          for(let s=.15;s<sR-.1;s+=stop?.5:1){if(!RD(ex+rx*(s-.1),ez+rz*(s-.1))||!RD(ex+rx*(s+.65)+dx*lw,ez+rz*(s+.65)+dz*lw))continue;const s1=Math.min(sR-.1,s+(stop?.52:.55)),p0x=ex+rx*s,p0z=ez+rz*s,p1x=ex+rx*s1,p1z=ez+rz*s1,y0=meshY0(p0x,p0z)+.1,y1=meshY0(p1x,p1z)+.1;
+            QS.push([[p0x,y0,p0z],[p1x,y1,p1z],[p1x+dx*lw,y1,p1z+dz*lw],[p0x+dx*lw,y0,p0z+dz*lw],0,1,0,W2,[0,0,1,0,1,1,0,1]])}
+          if(QS.length>1)for(const q of QS)Gm.quad(...q)}}}}
     if(PPS.length){// v157: pressed plates with rounded corners, an edge and a bare metal back, held by two clamps
       const f=(px,py)=>[(px%128-64)/128*.72,(64-py)/128*.72],tri=SLD.plate(SLD.round([f(6,8),f(64,118),f(122,8)],.035),.014,[6/256,118/128,122/256,8/128],[.25,.35]),oc=SLD.plate(SLD.ngon(8,.3375,PI/8),.014,[(192-55.4)/256,(64+55.4)/128,(192+55.4)/256,(64-55.4)/128],[(192-57.5)/256,.5]),cl=merge([-.12,.12].flatMap(v=>[{g:new THREE.BoxGeometry(.1,.035,.1),m:T_(0,v+.05,-.045),c:C('#8d9396')},{g:new THREE.BoxGeometry(.3,.026,.012),m:T_(0,v+.05,-.004),c:C('#8d9396')}]));
       PLT.forEach((l,i)=>{if(!l.length)return;INAME=i?'sign_stop':'sign_yield';inst(i?oc:tri,SM,l,o=>TR(o[0],o[1],o[2],0,o[3],0),true).userData.ey=1;INAME='sign_clamps2';inst(cl,vcm({roughness:.4,metalness:.6}),l,o=>TR(o[0],o[1],o[2],0,o[3],0),false).userData.ey=1});INAME='sign_pole';inst(merge(Array.from({length:9},(_,k)=>({g:new THREE.BoxGeometry(.07,k===8?.2:.26,.07),m:T_(0,k*.26+(k===8?.1:.13),0),c:C(k%2?'#f2f2f2':'#1b1b1b')}))),vcm({roughness:.5,metalness:.4}),PPS,o=>T_(o[0],o[1],o[2]),true).userData.ey=1}

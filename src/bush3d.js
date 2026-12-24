@@ -79,19 +79,21 @@ const BUSH3=(()=>{
   // ---- instancing: one set per list (bushes, flowering shrubs); near bushes get the leaves
   const SETS=[],RN=IOS?28:MOB||LITE?42:70,CS=16,last={x:1e9,z:1e9,t:0};
   const key=(i,j)=>(i+4096)*8192+(j+4096);
-  function add(list,o){const pink=!!(o&&o.pink),MAT=list.map(q=>{const s=q[3],sy=Math.max(.55,s)*(.85+.15*h3(q[0],q[2],1));
-      return pink?TR(q[0],q[1]+.95*s,q[2],0,q[0]*3+q[2],0,s*1.05,s*1.55,s*1.05):TR(q[0],q[1],q[2],0,q[0]*5+q[2],0,s,sy,s)});
-    let ki=0;const im=inst(pink?bodyP:body,bodyMat,list,()=>MAT[ki++],true),GRID=new Map();
+  function add(list,o){const pink=!!(o&&o.pink),mt=q=>{const s=q[3],sy=Math.max(.55,s)*(.85+.15*h3(q[0],q[2],1));
+      return pink?TR(q[0],q[1]+.95*s,q[2],0,q[0]*3+q[2],0,s*1.05,s*1.55,s*1.05):TR(q[0],q[1],q[2],0,q[0]*5+q[2],0,s,sy,s)},MAT=new Float32Array(list.length*16);list.forEach((q,k)=>mt(q).toArray(MAT,k*16));// v167: plain numbers instead of 39,000 matrix objects
+    INAME=pink?'bush_pink':'bush';let ki=0;const mm=new THREE.Matrix4(),im=inst(pink?bodyP:body,bodyMat,list,()=>mm.fromArray(MAT,16*ki++),true),GRID=new Map();
     for(let k=0;k<list.length;k++){const q=list[k],kk=key(Math.floor(q[0]/CS),Math.floor(q[2]/CS));let c=GRID.get(kk);if(!c)GRID.set(kk,c=[]);c.push(k)}
     if(pink&&!leavesP)leavesP=mkLeaves(Math.round(NL*.8),1);
     const cap=pink?(IOS?40:MOB||LITE?80:160):(IOS?260:MOB||LITE?500:1300),L=new THREE.InstancedMesh(pink?leavesP:leaves,pink?leafMat:sprigMat,cap);L.count=0;L.castShadow=false;L.receiveShadow=true;L.frustumCulled=false;
     L.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(L);SETS.push({list,MAT,GRID,L,cap});last.t=0;return im}
+  LODI.RULE.push(n=>n==='bush'||n==='bush_pink'?(IOS||MOB||LITE?230:330):/^(door_|mail_)/.test(n)?(LITE?140:220):0);// v167: smaller than a pixel beyond this
   const init=list=>add(list);
+  const put=(L,n,M,k)=>{const A=L.instanceMatrix.array;for(let a=0,o=n*16,p=k*16;a<16;a++)A[o+a]=M[p+a]};
   function fill(S,cx,cz){const{list,MAT,GRID,L,cap}=S,i0=Math.floor((cx-RN)/CS),i1=Math.floor((cx+RN)/CS),j0=Math.floor((cz-RN)/CS),j1=Math.floor((cz+RN)/CS),cand=[];
     for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=GRID.get(key(i,j));if(!c)continue;
       for(const k of c){const q=list[k],d=Math.hypot(q[0]-cx,q[2]-cz);if(d<=RN)cand.push(d,k)}}
-    let n=0;const cp_=Math.round(cap*Math.min(1,Q_.tree));if(cand.length/2>cp_){const ix=[];for(let q=0;q<cand.length;q+=2)ix.push(q);ix.sort((a,b)=>cand[a]-cand[b]);for(const q of ix){if(n>=cp_)break;L.setMatrixAt(n++,MAT[cand[q+1]])}}
-    else for(let q=0;q<cand.length;q+=2)L.setMatrixAt(n++,MAT[cand[q+1]]);
+    let n=0;const cp_=Math.round(cap*Math.min(1,Q_.tree));if(cand.length/2>cp_){const ix=[];for(let q=0;q<cand.length;q+=2)ix.push(q);ix.sort((a,b)=>cand[a]-cand[b]);for(const q of ix){if(n>=cp_)break;put(L,n++,MAT,cand[q+1])}}
+    else for(let q=0;q<cand.length;q+=2)put(L,n++,MAT,cand[q+1]);
     L.count=n;L.instanceMatrix.needsUpdate=true}
   function frame(){if(!SETS.length)return;const cx=camera.position.x,cz=camera.position.z,now=performance.now();
     if(Math.hypot(cx-last.x,cz-last.z)<1.5&&now-last.t<350)return;last.x=cx;last.z=cz;last.t=now;for(const S of SETS)fill(S,cx,cz)}

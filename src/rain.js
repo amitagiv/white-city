@@ -6,7 +6,7 @@
    sound: rain on street / roof / car, wind, thunder. Phones: a quarter of the drops, no lens drops, no eaves. */
 const RAIN=(()=>{const LO=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(location.search),UL=!!window.__ULTRA,ND=UL?700:LO?1900:8500,NS=UL?50:LO?100:320,BX=LO?9:12,BY=10,NB=LO?3:6;
   // puddles on every street and square
-  const pud=()=>{const M=window.__EYMATS;if(M)for(const k in M)if(/^(asph|walk|paver|gpath|mark|courtS|ir_)/.test(k))for(const m of[].concat(M[k]))WET.add(m);const S=new Set([gAsphalt.map,gPave.map]);scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&m.map&&(S.has(m.map)||/asphalt|paving/.test(m.map.image&&m.map.image.src||'')))WET.add(m)})};
+  const pud=()=>{const M=window.__EYMATS;if(M)for(const k in M)if(/^(asph|walk|paver|gpath|mark|courtS|ir_)/.test(k))for(const m of[].concat(M[k]))WET.add(m);const S=new Set([gAsphalt.map,gPave.map]);scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m&&(m.userData.wxg===5||m.userData.wxg===6||m.map&&S.has(m.map)||/asphalt|paving/.test(m.map&&m.map.image&&m.map.image.src||'')))WET.add(m)})};
   setTimeout(pud,50);
   const LP=[0,1,2,3].map(()=>new THREE.Vector4());
   const U={uC:{value:new THREE.Vector3()},uV:{value:new THREE.Vector3()},uT:{value:0},uE:{value:new THREE.Vector3()},uL:{value:new THREE.Color()},uG:{value:new THREE.Color()},uS:{value:null},wcRN:{value:CSM.RN.u},uBx:{value:[...Array(NB*2)].map(()=>new THREE.Vector4(0,0,0,-1))},uP:{value:LP},uLk:{value:0},uPx:{value:.001},uA:{value:1}};

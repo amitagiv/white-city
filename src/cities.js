@@ -4,7 +4,7 @@ const CITYZ=[];       // name boxes
 function cityTerrain(X0,X1,Z0,Z1,st,pal){const nx=Math.round((X1-X0)/st),nz=Math.round((Z1-Z0)/st),g=new THREE.PlaneGeometry(X1-X0,Z1-Z0,nx,nz);g.rotateX(-PI/2);
   const p=g.attributes.position,col=new Float32Array(p.count*3),uv=g.attributes.uv;
   for(let k=0;k<p.count;k++){const x=p.getX(k)+(X0+X1)/2,z=p.getZ(k)+(Z0+Z1)/2;let y=cityY(x,z);if(y===null)y=-4;p.setXYZ(k,x,Math.max(y,-9),z);uv.setXY(k,x/8,z/8);const c=pal(x,z,y);col.set([c.r,c.g,c.b],k*3)}
-  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.Mesh(g,weather(vc({map:gSand.map,normalMap:gGrass.normalMap,roughness:.95}),3));m.receiveShadow=true;scene.add(m)}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.Mesh(g,WALLX.apply(vc(),8));m.receiveShadow=true;scene.add(m)}
 const cyBase=(x,z,w,d)=>Math.min(SG(x-w/2,z-d/2),SG(x+w/2,z-d/2),SG(x-w/2,z+d/2),SG(x+w/2,z+d/2))-.12;
 function cBuild(x,z,w,d,fl,st,tint){building(x,z,w,d,fl,st,tint,{square:true,base:cyBase(x,z,w,d)})}
 function cFill(x0,x1,z0,z1,fl,pick){const W=x1-x0,D=z1-z0,dd=Math.min(13,Math.max(9,Math.min(W,D)/2-1));

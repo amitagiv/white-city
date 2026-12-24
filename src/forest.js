@@ -9,7 +9,7 @@ const FRC={x:0,z:600,town:{x0:-75,x1:75,z0:398,z1:492}};
     if(inTown(x,z))c=dry.clone();if(r>sh-14)c=sand.clone();if(r>sh)c=sand.clone().lerp(wet,Math.min(1,(r-sh)/8));if(y>5)c=c.lerp(rock,Math.min(1,(y-5)/9));
     const ld=Math.hypot(x-FRL.x,z-FRL.z);if(ld<FRL.r+6)c=dirt.clone().lerp(wet,smooth(FRL.r+6,FRL.r-4,ld));col.set([c.r,c.g,c.b],k*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));{const uv=g.attributes.uv;for(let k=0;k<p.count;k++)uv.setXY(k,p.getX(k)/8,p.getZ(k)/8)}g.computeVertexNormals();
-  const m=new THREE.Mesh(g,weather(vc({map:gGrass.map,normalMap:gGrass.normalMap,roughness:.95}),3));m.receiveShadow=true;scene.add(m);
+  const m=new THREE.Mesh(g,WALLX.apply(vc(),8));m.receiveShadow=true;scene.add(m);
   // roads: bridge approach, main street through town, ring road through the forest, spur to the lake
   const road=new GB(),W_=C('#ffffff');
   const strip=(pts,w)=>{const o=road.p.length/3;for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;

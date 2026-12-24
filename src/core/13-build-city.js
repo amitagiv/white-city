@@ -71,12 +71,12 @@
     const m=new THREE.Mesh(g,mk('#d8793c',{side:THREE.DoubleSide}));m.position.set(r.x,.1,r.z);m.rotation.y=Math.atan2(r.d[0],r.d[1]);m.castShadow=m.receiveShadow=true;scene.add(m);
   }
 })();
-/*@include src/weather.js*/
+/*@include src/wallx.js*//*@include src/weather.js*/
 function addMesh(g,m,cast,recv){const k=new THREE.Mesh(g,m);k.castShadow=!!cast;k.receiveShadow=recv!==false;k.matrixAutoUpdate=false;scene.add(k);return k}
 /*@include src/island.js*/
 FAC.forEach(m=>weather(m,0));bFac.forEach((b,k)=>b.i.length&&addMesh(b.geo(),FAC[k],true));
 addMesh(bPlain.geo(),weather(vc(),3),true);
-addMesh(bPave.geo(),weather(vc({map:gPave.map,normalMap:gPave.normalMap}),1));addMesh(bGrass.geo(),vc({map:gGrass.map,normalMap:gGrass.normalMap,roughness:.95}));addMesh(bLot.geo(),weather(vc({map:gAsphalt.map,normalMap:gAsphalt.normalMap}),2));
+addMesh(bPave.geo(),weather(vc({map:gPave.map,normalMap:gPave.normalMap}),1));addMesh(bGrass.geo(),WALLX.apply(vc(),7));addMesh(bLot.geo(),weather(vc({map:gAsphalt.map,normalMap:gAsphalt.normalMap}),2));
 addMesh(bTile.geo(),vc({map:gTile.map,normalMap:gTile.normalMap,roughness:.3}));addMesh(bWood.geo(),vc({map:gWood.map,normalMap:gWood.normalMap,roughness:.6}));
 addMesh(bMark.geo(),vc({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,roughness:.75}));
 const signMat=vc({map:signTex,emissiveMap:signTex,emissive:0xffffff,emissiveIntensity:0}),shopSignMat=vc({map:shopSignTex,emissiveMap:shopSignTex,emissive:0xffffff,emissiveIntensity:0}),frontMat=vc({map:frontTex,emissiveMap:frontTex,emissive:0xffffff,emissiveIntensity:0,roughness:.35});

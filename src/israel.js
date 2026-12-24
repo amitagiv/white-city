@@ -24,7 +24,7 @@ function boxW(b,x0,x1,y0,y1,z0,z1,col,s){s=s||3;const q=(p,u,v)=>{const i=b.p.le
 function geoN(b){const g=b.geo();g.computeVertexNormals();return g}
 // flat plates of paving at a fixed height
 function plate(x0,x1,z0,z1,y,map,col,uvS,po){const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-PI/2);const uv=g.attributes.uv,p=g.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getX(k)+(x0+x1)/2)/uvS,(p.getZ(k)+(z0+z1)/2)/uvS);
-  const m=new THREE.Mesh(g,weather(new THREE.MeshStandardMaterial({map:map.map,normalMap:map.normalMap,roughness:.9,color:C(col),polygonOffset:!!po,polygonOffsetFactor:po?-1:0,polygonOffsetUnits:po?-1:0}),1));m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
+  const m=new THREE.Mesh(g,WALLX.apply(new THREE.MeshStandardMaterial({color:C(col),polygonOffset:!!po,polygonOffsetFactor:po?-1:0,polygonOffsetUnits:po?-1:0}),map===gAsphalt?5:map===gGrass?7:6));m.position.set((x0+x1)/2,y,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
 // ---------------------------------------------------------------- terrain
 const MASK=[[350,412,-208,208],[412,536,-150,150]];
 const masked=(x,z)=>MASK.some(m=>x>m[0]+1.5&&x<m[1]-1.5&&z>m[2]+1.5&&z<m[3]-1.5);
@@ -37,7 +37,7 @@ function terrain(X0,X1,Z0,Z1,st,own){const nx=Math.round((X1-X0)/st),nz=Math.rou
     
     if(o>-10)c=sand.clone();if(o>0)c=sand.clone().lerp(wet,Math.min(1,o/8));col.set([c.r,c.g,c.b],k*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,weather(vc({map:gSand.map,normalMap:gGrass.normalMap,roughness:.95}),3));m.receiveShadow=true;scene.add(m);return m}
+  const m=new THREE.Mesh(g,WALLX.apply(vc(),8));m.receiveShadow=true;scene.add(m);return m}
 terrain(350,930,-410,430,2.5,()=>true);terrain(350,930,-810,-410,2.5,()=>true);terrain(350,930,430,810,2.5,()=>true);
 terrain(240,352,262,430,2,(x,z)=>!((x>286&&x<350&&z<322)||(x<272&&z<272)));
 plate(350,412,-208,208,.126,gPave,'#a9a8a2',4);                       // apron

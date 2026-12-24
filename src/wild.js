@@ -72,18 +72,21 @@ const WILD=(()=>{
   tg.setAttribute('splat',new THREE.BufferAttribute(spl,4,true));tg.setIndex(new THREE.BufferAttribute(idx.slice(0,q),1));tg.computeVertexNormals();return tg}
   const SPLAT=`{vec2 wp=vWW2.xz;float nz=texture2D(tNz,wp*.0071).r*.6+texture2D(tNz,mat2(.6,.8,-.8,.6)*wp*.0193).r*.4,nz2=texture2D(tNz,mat2(.8,-.6,.6,.8)*wp*.031+.37).r;
     vec4 sp=max(vSpl,0.);sp.y*=.55+.9*nz2;sp.z*=.6+.8*nz;sp.w*=.75+.5*nz2;sp.x+=.002;sp/=dot(sp,vec4(1.));
-    vec2 wq=mat2(.8,-.6,.6,.8)*wp;vec3 g=.88*mix(wcL(texture2D(tG,wp*.19).rgb),wcL(texture2D(tG,wq*.053+.5).rgb),.38);
-    vec3 d=mix(wcL(texture2D(tD,wp*.21).rgb),wcL(texture2D(tD,wq*.067+.2).rgb),.35);
+    vec2 wq=mat2(.8,-.6,.6,.8)*wp;vec3 g=.88*gK*mix(wcL(texture2D(tG,wp*gF.x).rgb),wcL(texture2D(tG,wq*gF.y+.5).rgb),.45);
+    vec3 d=dK*mix(wcL(texture2D(tD,wp*gF.z).rgb),wcL(texture2D(tD,wq*gF.w+.2).rgb),.42);
     vec3 bw=pow(abs(vWN2),vec3(4.));bw/=bw.x+bw.y+bw.z;
     vec3 r=wcL(texture2D(tR,vWW2.zy*.07).rgb)*bw.x+wcL(texture2D(tR,wp*.07).rgb)*bw.y+wcL(texture2D(tR,vWW2.xy*.07).rgb)*bw.z;r*=.85+.3*nz2;
-    vec3 sa=wcL(texture2D(tS,wp*.23).rgb);
+    vec3 sa=sK*wcL(texture2D(tS,wp*.23).rgb);
     diffuseColor.rgb*=(g*sp.x+d*sp.y+r*sp.z+sa*sp.w)*(.86+.28*nz);
     {float gn=smoothstep(.0,.4,uSea.x*1.3-nz*.6)*step(.01,uSea.x)*clamp(sp.x+sp.y*.55,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,min(.17,dot(diffuseColor.rgb,vec3(.3,.59,.11)))*vec3(.74,1.22,.26),gn*.75);}/* v155: green after the winter rains */}`;
+  // v167: the open land wears the same photo scans as Even Yehuda (lawn, soil, sand); the painted canvases stay until they arrive
+  const WT={tG:{value:tG},tD:{value:tD},tS:{value:tS}},WU={gF:{value:new THREE.Vector4(.19,.053,.21,.067)},gK:{value:new THREE.Vector3(1,1,1)},dK:{value:new THREE.Vector3(1,1,1)},sK:{value:new THREE.Vector3(1,1,1)}};
+  if(!window.__ULTRA)Promise.all([__TX('hd/lawn_c.jpg',1,1),__TX('hd/soil_c.jpg',1,1),__TX('hd/sand_c.jpg',1,1)]).then(([a,b,c])=>{if(!a||!b||!c)return;WT.tG.value=a;WT.tD.value=b;WT.tS.value=c;WU.gF.value.set(.4,.113,.33,.092);WU.gK.value.set(.82,1.12,.78);WU.dK.value.set(.72,.68,.86);WU.sK.value.set(1.6,1.6,1.6)});
   const tMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,metalness:0,envMapIntensity:.35,normalMap:nTer,normalScale:new THREE.Vector2(.85,.85)});
-  tMat.onBeforeCompile=s=>{s.uniforms.uSea=SEAS.U;Object.assign(s.uniforms,{tG:{value:tG},tD:{value:tD},tR:{value:tR},tS:{value:tS},tNz:{value:tNz}});
+  tMat.onBeforeCompile=s=>{s.uniforms.uSea=SEAS.U;Object.assign(s.uniforms,WU,{tG:WT.tG,tD:WT.tD,tR:{value:tR},tS:WT.tS,tNz:{value:tNz}});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 splat;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;')
       .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSpl=splat;vWW2=(modelMatrix*vec4(transformed,1.)).xyz;vWN2=normalize(mat3(modelMatrix)*objectNormal);');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uSea;uniform sampler2D tG,tD,tR,tS,tNz;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;\nvec3 wcL(vec3 c){return pow(c,vec3(2.2));}')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uSea;uniform sampler2D tG,tD,tR,tS,tNz;uniform vec4 gF;uniform vec3 gK,dK,sK;varying vec4 vSpl;varying vec3 vWW2;varying vec3 vWN2;\nvec3 wcL(vec3 c){return pow(c,vec3(2.2));}')
       .replace('#include <map_fragment>',SPLAT+'\n#include <map_fragment>')};
   weather(tMat,3);{const k0=tMat.customProgramCacheKey;tMat.customProgramCacheKey=()=>'wild'+k0()}
   const tMeshes=REG.map(W=>{const m=new THREE.Mesh(terrGeo(W),tMat);m.receiveShadow=true;scene.add(m);return m}),tMesh=tMeshes[0];
@@ -207,10 +210,10 @@ const WILD=(()=>{
     m.onBeforeCompile=s=>{s.uniforms.uT=UT;s.uniforms.uR=uR;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uR;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 ip=instanceMatrix[3].xyz;float dc=distance(ip.xz,cameraPosition.xz);transformed*=1.-smoothstep(uR*.68,uR,dc);float hh=position.y;float ph=uT*1.7+ip.x*.23+ip.z*.31;transformed.x+=(sin(ph)*.55+sin(ph*2.7+ip.z)*.22)*hh*hh*.5;transformed.z+=cos(ph*.83)*hh*hh*.3;\n#endif')};
     const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};m.customProgramCacheKey=()=>'wildgrass2'+key;return m};
-  const GCAP=GRR?(LITE?3500:MOB?8000:15000):1,FCAP=GRR?(LITE?700:MOB?2400:4000):1;
-  const gIM=new THREE.InstancedMesh(cardGeo(1.05,.62),grassMat(bladeTex,'g'),GCAP),fIM=new THREE.InstancedMesh(cardGeo(.55,.5),grassMat(flowerTex,'f'),FCAP);
+  const GCAP=GRR?(LITE?4600:MOB?10500:20000):1,FCAP=GRR?(LITE?700:MOB?2400:4000):1;
+  const gIM=new THREE.InstancedMesh(cardGeo(.8,.4),grassMat(bladeTex,'g'),GCAP),fIM=new THREE.InstancedMesh(cardGeo(.55,.5),grassMat(flowerTex,'f'),FCAP);
   for(const m of[gIM,fIM]){m.count=0;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.count===0?(m===gIM?GCAP:FCAP)*3:0),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);scene.add(m)}
-  const CS=8,PER=LITE?34:MOB?50:66,cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
+  const CS=8,PER=LITE?46:MOB?66:92,cache=new Map(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new THREE.Vector3(),_s=new THREE.Vector3();
   const GCOL=[C('#d6dcc0'),C('#c2cca4'),C('#e2dcb4'),C('#ccd4b0'),C('#b4c09a')].map(c=>[c.r,c.g,c.b]);
   function cellData(ci,cj){const key=ci*100003+cj;let D=cache.get(key);if(D)return D;const sv=WS;WS=(ci*73856093^cj*19349663)|0;
     const gm=[],gc=[],fm=[],fc=[];for(let n=0;n<PER;n++){const x=(ci+wr())*CS,z=(cj+wr())*CS,r1=wr(),r2=wr(),r3=wr(),r4=wr();const W=WLG.regAt(x,z);if(!W)continue;const k=W.cell(x,z),h=W.H[k];if(h<.3)continue;const fmk=W.FM[k];if(W.VM[k]||fmk&&fmk<6&&fmk!==1)continue;const wh=fmk===1;

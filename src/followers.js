@@ -22,7 +22,7 @@ const FOLW=(()=>{
       for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getX(k)+(x0+x1)/2)/rep,(p.getZ(k)+(z0+z1)/2)/rep);const o=new THREE.Mesh(g,mat);o.position.set((x0+x1)/2,y,(z0+z1)/2);o.receiveShadow=true;grp.add(o);return o};
     const pave=weather(new THREE.MeshStandardMaterial({map:gPave.map,normalMap:gPave.normalMap,roughness:.85}),1),
       asph=weather(new THREE.MeshStandardMaterial({map:gAsphalt.map,normalMap:gAsphalt.normalMap,roughness:.86,color:C('#86888b')}),2),
-      grass=new THREE.MeshStandardMaterial({map:gGrass.map,normalMap:gGrass.normalMap,roughness:.95});
+      grass=WALLX.apply(new THREE.MeshStandardMaterial(),7);
     top(P.x0,P.x1,P.z0,P.z1,pave,Y,4);
     for(const x of XS)top(x-3.6,x+3.6,P.z0+6,P.z1-6,asph,Y+.012,10);
     for(const z of ZS)top(P.x0+6,P.x1-6,z-3.6,z+3.6,asph,Y+.014,10);
@@ -105,7 +105,7 @@ const FOLW=(()=>{
       L.push({g:new THREE.CylinderGeometry(.12*s,.18*s,2.4*s,6),m:T_(x,Y+1.2*s,z),c:C('#5b4632')},{g:new THREE.IcosahedronGeometry(1.5*s,1),m:TR(x,Y+3*s,z,0,0,0,1,.85,1),c:C(t?'#4f7f3c':'#3f6e35')})}}
     if(!L.length)return;const m=new THREE.Mesh(merge(L),vc({roughness:.9}));m.castShadow=true;m.receiveShadow=true;grp.add(m);
     // lawns on the empty lots
-    const gm=new THREE.MeshStandardMaterial({map:gGrass.map,normalMap:gGrass.normalMap,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1});
+    const gm=WALLX.apply(new THREE.MeshStandardMaterial({polygonOffset:true,polygonOffsetFactor:-1}),7);
     const G=new Batch();for(let k=n;k<LOTS.length;k++){const l=LOTS[k];G.top(l.x,Y+.01,l.z,17,17,WHITE,6)}const o=new THREE.Mesh(G.geo(),gm);o.receiveShadow=true;grp.add(o)}
   // ---------------- build everything for n followers
   function build(n){if(built)return;built=true;N=n;scene.add(grp);ground();sign(n);

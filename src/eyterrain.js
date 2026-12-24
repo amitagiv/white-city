@@ -8,7 +8,7 @@
   if(!window.__ULTRA&&!window.__MIN){
     const TL=new THREE.ImageLoader(),B_=(window.__MODEL_BASE||'')+'tex/ey/',AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy());TL.setCrossOrigin&&TL.setCrossOrigin('anonymous');
     // __wcKeep before the first upload, or iOS would shrink the scan to 512 px
-    const ld=(f,srgb)=>new Promise(res=>TL.load(B_+f,im=>{im.__wcKeep=1;const t=new THREE.Texture(im);t.format=THREE.RGBFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=AN;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;res(t)},undefined,()=>res(null)));
+    const ld=(f,srgb)=>__TX(f,srgb,1);// one shared copy with the other towns (wallx.js)
     const mean=img=>{try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(img,0,0,32,32);const d=g.getImageData(0,0,32,32).data;const s=[0,0,0];
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};for(let i=0;i<d.length;i+=4){s[0]+=lin(d[i]);s[1]+=lin(d[i+1]);s[2]+=lin(d[i+2])}const n=d.length/4;return new THREE.Vector3(s[0]/n,s[1]/n,s[2]/n)}catch(e){return new THREE.Vector3(.2,.2,.2)}};
     // v139: full-resolution scans, one file per real scan (tools/tex/ph4_prep.py): 2048 px on PC, 1024 on phones/tablets (they had 512). *_n = normal xy + height.

@@ -272,6 +272,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const tb=(x,z,name)=>{const k=tileK(x,z);let T=TILES.get(k);if(!T)TILES.set(k,T={});return T[name]||(T[name]=new GB())};
   const PACK=()=>{for(const T of TILES.values())for(const n in T){const G=T[n];if(G&&G.p&&G.p.length>6000)G.pack()}};
   const DET=[];             // detail meshes (hidden when far)
+/*@include src/solid3d.js*/
   const WHITE=C('#ffffff');
   // ---------------------------------------------------------------- terrain mesh + land-use ground texture
   const GR=LITE?6:3,GW=Math.ceil((B[1]-B[0])/GR),GH=Math.ceil((B[3]-B[2])/GR);
@@ -558,7 +559,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       // plinth (stone)
       const Gp=tb(b.cx,b.cz,'w_plain');Gp.quad([a[0],gnd-.4,a[1]],[c[0],gnd-.4,c[1]],[c[0],base,c[1]],[a[0],base,a[1]],nx,0,nz,PLINTH,[0,.95,L/3.4,.95,L/3.4,.99,0,.99]);
       if((shopGF||fk==='shop')&&L>4.5&&b.A<6000){const aw=[C('#2f6e9e'),C('#b8322a'),C('#2e7d4f'),C('#d9a12b'),C('#3b3f44')][Math.floor(hs(b.cx+i,b.cz)*5)];const ry=Math.atan2(nx,nz);
-        tb(b.cx,b.cz,'det').box((a[0]+c[0])/2+nx*.8,base+3.05,(a[1]+c[1])/2+nz*.8,L-.6,.14,1.6,ry,aw);tb(b.cx,b.cz,'det').box((a[0]+c[0])/2+nx*1.58,base+2.75,(a[1]+c[1])/2+nz*1.58,L-.6,.32,.05,ry,aw)}
+        {// v157: a sloping canvas under the name sign (it used to be a flat slab in front of it): striped cloth with a scalloped edge on folding arms
+          const Ga=tb(b.cx,b.cz,'det'),W=L-.6,n=Math.max(4,Math.round(W/(SLD.LO?.46:.32))),tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L,y0=base+2.74,y1=base+2.34,dp=1.35,CR=C('#efe9da'),str=hs(b.cz,b.cx+i)<.7,s0=L/2-W/2,pt=(s,o,y)=>[a[0]+tx*s+nx*o,y,a[1]+tz*s+nz*o];
+          for(let k=0;k<n;k++){const p=s0+W*k/n,q=s0+W*(k+1)/n,cc=str&&k%2?CR:aw;Ga.quad(pt(p,.03,y0),pt(q,.03,y0),pt(q,dp,y1),pt(p,dp,y1),nx*.28,.96,nz*.28,cc);Ga.quad(pt(p,.03,y0-.012),pt(p,dp,y1-.012),pt(q,dp,y1-.012),pt(q,.03,y0-.012),-nx*.28,-.96,-nz*.28,cc);
+            const m=(p+q)/2,w=q-p;Ga.box(...pt(m,dp,y1-.17),w,.17,.014,ry,cc);if(!SLD.LO)Ga.box(...pt(m,dp,y1-.215),w*.62,.05,.014,ry,cc)}
+          Ga.box(...pt(L/2,dp-.02,y1-.03),W,.045,.045,ry,C('#d9dcdd'));Ga.box(...pt(L/2,.07,y0-.05),W,.1,.1,ry,C('#d9dcdd'));
+          for(let s=s0+.4;s<s0+W;s+=Math.max(1.5,(W-.8)/Math.max(1,Math.round((W-.8)/3))))Ga.box(...pt(s,dp/2,(y0+y1)/2-.12),.03,.03,dp*.98,ry,C('#b9bdbf'))}}
       if(shopGF&&b.h>4){const Gs=tb(b.cx,b.cz,'w_shop');Gs.quad([a[0],base,a[1]],[c[0],base,c[1]],[c[0],base+3.6,c[1]],[a[0],base+3.6,a[1]],nx,0,nz,wc,[0,0,u1,0,u1,1,0,1]);
         const G=tb(b.cx,b.cz,'w_'+fk),fl=(b.h-3.6)/3.05;G.quad([a[0],base+3.6,a[1]],[c[0],base+3.6,c[1]],[c[0],top,c[1]],[a[0],top,a[1]],nx,0,nz,wc,[0,0,u1,0,u1,fl,0,fl])}
       else{const G=tb(b.cx,b.cz,'w_'+fkE),fl=fk==='ind'||fk==='gh'?b.h/3.05:Math.max(1,Math.round(b.h/3.05))*(b.h/3.05)/Math.max(1,Math.round(b.h/3.05));
@@ -827,9 +833,10 @@ const n=1+Math.floor(rc()*1.6);
   // ---------------------------------------------------------------- instanced props: doors, tombstones, orchards, bougainvillea, bus stops, traffic lights, poles, street-name signs
   // ---------------------------------------------------------------- v63: school gates with the real names, the American school campus (covered walkways, courtyard pond, flags)
   const SCHX=[];let signMeshG=null,flagCG=null;
-  {const signMesh=(lines,w,h,x,y,z,ry,bg,fg)=>{const c=cvs(512,Math.round(512*h/w)),g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(8,8,c.width-16,c.height-16);
-      g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';const n=lines.length;lines.forEach((t,i)=>{let fs=Math.min(c.height/(n+.6)*(i?.62:.86),70);g.font=`bold ${fs|0}px Arial`;while(g.measureText(t).width>c.width-40&&fs>10){fs-=2;g.font=`bold ${fs|0}px Arial`}g.fillText(t,c.width/2,c.height*(i+.5+.3*(n>1?0:0))/n+(n>1&&i?-4:0))});
-      const t=ctex(c,true),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.6,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.ey=1;m.name='ey_schsign';scene.add(m);SCHX.push(m);return m};
+  {const signMesh=(lines,w,h,x,y,z,ry,bg,fg)=>{// v157: a real board with a raised frame and raised letters (was a picture on a plane)
+      const nx=Math.sin(ry),nz=Math.cos(ry),px=512/w,cH=Math.round(512*h/w),g=cvs(8).getContext('2d'),n=lines.length,at=(u,v,o)=>[x+nz*u+nx*o,y+v,z-nx*u+nz*o],bx=(bw,bh,d,u,v,o,c)=>{const q=at(u,v,o);SLD.box('mat',bw,bh,d,q[0],q[1],q[2],ry,c)};
+      bx(w,h,.04,0,0,.02,bg);for(const s of[-1,1]){bx(w-.02,.05,.03,0,s*(h/2-.045),.05,fg);bx(.05,h-.12,.03,s*(w/2-.035),0,.05,fg)}
+      lines.forEach((tx,i)=>{let fs=Math.min(cH/(n+.6)*(i?.62:.86),70);g.font=`bold ${fs|0}px Arial`;while(g.measureText(tx).width>512-40&&fs>10){fs-=2;g.font=`bold ${fs|0}px Arial`}const q=at(0,h/2-(cH*(i+.5)/n+(n>1&&i?-4:0))/px,.04);SLD.text(tx,q[0],q[1],q[2],nx,nz,(fs|0)/px,w-.2,fg,{dep:.035,font:'Arial'})});return null};
     const flagC=k=>{const c=cvs(192,128),g=c.getContext('2d');if(k==='il'){g.fillStyle='#fff';g.fillRect(0,0,192,128);g.fillStyle='#0038b8';g.fillRect(0,14,192,16);g.fillRect(0,98,192,16);g.strokeStyle='#0038b8';g.lineWidth=5;
         for(const s_ of[1,-1]){g.beginPath();g.moveTo(96,64-28*s_);g.lineTo(96+24,64+14*s_);g.lineTo(96-24,64+14*s_);g.closePath();g.stroke()}}
       else{for(let i=0;i<13;i++){g.fillStyle=i%2?'#fff':'#b22234';g.fillRect(0,i*128/13,192,128/13+1)}g.fillStyle='#3c3b6e';g.fillRect(0,0,80,69);g.fillStyle='#fff';for(let r=0;r<9;r++)for(let k=0;k<(r%2?5:6);k++)g.fillRect(5+k*13+(r%2)*6,4+r*7.3,3,3)}return ctex(c,true)};signMeshG=signMesh;flagCG=flagC;
@@ -848,7 +855,7 @@ const n=1+Math.floor(rc()*1.6);
       // a sliding gate between the pillars (open) and a guard booth inside
       G.box(x+ex*6,y,z+ez*6,4,1.9,.08,ry,C('#2c4f3a'));G.box(x-nx*5+ex*7.5,y,z-nz*5+ez*7.5,2.4,2.6,2.4,ry,C('#efece4'),C('#9aa3a6'));
       if(S.ais){for(const[k,o]of[['us',-2.5],['il',2.5]]){const fx=x-nx*7+ex*o,fz=z-nz*7+ez*o,fy=meshY(fx,fz);G.box(fx,fy,fz,.12,9,.12,0,C('#d9dcdc'));
-          const f=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshStandardMaterial({map:flagC(k),side:THREE.DoubleSide,roughness:.8}));f.position.set(fx+ex*1.25,fy+8.05,fz+ez*1.25);f.rotation.y=ry;f.userData.ey=1;f.name='ey_flag';scene.add(f);SCHX.push(f)}}}
+          SLD.flagAt(fx,fy+8.05,fz,ex,ez,2.4,1.6,flagC(k))}}}
     // American school: separate department buildings joined by open covered walkways (no corridors), a courtyard with trees and water, low skyline
     if(AISB.length){const big=AISB.filter(b=>b.A>80),WOOD=C('#6b4a2e'),ROOF=C('#efeeea'),PATH=C('#d3cab8');let nW=0;
       const inside=(x,z)=>AISB.some(b=>pip(b.P,x,z)),seen=new Set();
@@ -870,8 +877,8 @@ const n=1+Math.floor(rc()*1.6);
       const x=(a[0]+c[0])/2-nx*.4,z=(a[1]+c[1])/2-nz*.4,y=b.top+(b.roof===1?3:.65);const G=tb(x,z,'det');G.box(x-nx*.3,y,z-nz*.3,w*.9,1.4,.15,Math.atan2(nx,nz),C('#5d6467'));
       const col=/מועצה/.test(b.n)?'#1c4f8a':/קניון/.test(b.n)?'#b8322a':/כללית|מכבי/.test(b.n)?'#1f7a5a':'#2f3a44';
       {const tx=[b.n.length>26?b.n.split(/ [-–] |,/)[0]:b.n];signMeshG(tx,w,w*.18,x+nx*.09,y+1.4+w*.09,z+nz*.09,Math.atan2(nx,nz),col,'#ffffff');signMeshG(tx,w,w*.18,x-nx*.09,y+1.4+w*.09,z-nz*.09,Math.atan2(-nx,-nz),col,'#ffffff')}nL++;
-      if(/מועצה/.test(b.n)){for(const o of[-3,0,3]){const fx=b.door[0]+nx*6-nz*o,fz=b.door[1]+nz*6+nx*o,fy=meshY(fx,fz);G.box(fx,fy,fz,.12,9,.12,0,C('#d9dcdc'));
-          const f=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),new THREE.MeshStandardMaterial({map:flagCG('il'),side:THREE.DoubleSide,roughness:.8}));f.position.set(fx-nz*1.25,fy+8.05,fz+nx*1.25);f.rotation.y=Math.atan2(nx,nz)+PI/2;f.userData.ey=1;f.name='ey_flag';scene.add(f);SCHX.push(f)}}}
+      if(/מועצה/.test(b.n)){const ILF=flagCG('il');for(const o of[-3,0,3]){const fx=b.door[0]+nx*6-nz*o,fz=b.door[1]+nz*6+nx*o,fy=meshY(fx,fz);G.box(fx,fy,fz,.12,9,.12,0,C('#d9dcdc'));
+          SLD.flagAt(fx,fy+8.05,fz,-nz,nx,2.4,1.6,ILF)}}}
     // kindergartens: fenced yard in front with a colourful shade sail, sandbox and toys
     const KC=[C('#e94b3c'),C('#f2c230'),C('#3c8dde'),C('#4cb050')];
     for(const b of BL){if(b.k!=='kindergarten'||!b.dn||!inEY(b.cx,b.cz))continue;const[nx,nz]=b.dn,x=b.door[0]+nx*7,z=b.door[1]+nz*7;if(nearB(x,z,1)&&pip(nearB(x,z,1).P,x,z))continue;
@@ -943,7 +950,7 @@ PACK();/*@include src/eywalk.js*/PACK();/*@include src/eyirus.js*/
     if(q.c==='bus_stop'&&r){let nx=q.x-r.x,nz=q.z-r.z;const l=Math.hypot(nx,nz)||1;if(l<.5){nx=-r.dz;nz=r.dx}const L_=Math.hypot(nx,nz);nx/=L_;nz/=L_;let o_=r.R.w/2+2.6;for(let k_=0;k_<16&&window.__KPIT&&(__KPIT(r.x+nx*(o_+1.8),r.z+nz*(o_+1.8))||__KPIT(r.x+nx*o_,r.z+nz*o_));k_++)o_-=.3;const x=r.x+nx*o_,z=r.z+nz*o_;BUS.push([x,meshY0(x,z)+.17,z,Math.atan2(-nx,-nz),q.n,r.x,r.z,nx,nz,r.R.w])}
     else if(q.c==='traffic_signals'&&r){for(const s of[-1,1]){const l=Math.hypot(r.dx,r.dz)||1,nx=-r.dz/l*s,nz=r.dx/l*s,x=r.x+nx*(r.R.w/2+.8),z=r.z+nz*(r.R.w/2+.8);SIG.push([x,meshY0(x,z)+.17,z,Math.atan2(r.dx/l*s,r.dz/l*s)])}}
     else if(q.c==='power_pole')POLE.push([q.x,meshY(q.x,q.z),q.z]);else if(q.c==='power_tower')TOWR.push([q.x,meshY(q.x,q.z),q.z])}
-PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*/
+PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*/SLD.flush();
   if(!BSTOP){const bsG=merge([{g:new THREE.BoxGeometry(4.2,.1,1.7),m:T_(0,2.6,0),c:C('#e6e6e2')},{g:new THREE.BoxGeometry(4.3,.16,.08),m:T_(0,2.6,.86),c:C('#d9572c')},{g:new THREE.BoxGeometry(4.3,.06,1.75),m:T_(0,2.68,0),c:C('#d9572c')},{g:new THREE.BoxGeometry(.12,1.9,1.4),m:T_(-2.05,1.25,-.05),c:C('#f3f1ea')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(-1.9,1.3,-.7),c:C('#4f5559')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(1.9,1.3,-.7),c:C('#4f5559')},
     {g:new THREE.BoxGeometry(4,1.8,.04),m:T_(0,1.5,-.75),c:C('#9fb4bf')},{g:new THREE.BoxGeometry(3,.08,.45),m:T_(0,.46,-.45),c:C('#3b6fa0')},{g:new THREE.BoxGeometry(.06,2.8,.06),m:T_(2.4,1.4,.4),c:C('#9aa0a3')},{g:new THREE.BoxGeometry(.7,.5,.04),m:T_(2.4,2.75,.4),c:C('#1f5aa0')}]);
   im(bsG,vcm({roughness:.4,metalness:.2}),BUS,o=>TR(o[0],o[1],o[2],0,o[3],0),true);for(const q of BUS)solidBox(q[0],q[2],1.2,1.2,q[1]+2.6,q[1]+.6);}
@@ -987,7 +994,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*/PACK();/*@include 
         G.quad([a[0],ya-.4,a[1]],[b[0],yb-.4,b[1]],[b[0],yb+h,b[1]],[a[0],ya+h,a[1]],nx,0,nz,WHITE,[u,0,u1,0,u1,(h+.4)/2.56,u,(h+.4)/2.56]);u=u1;solidCirc(a[0],a[1],.45,h)}
       for(let d=0,i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if((d+=L)<4.6)continue;d=0;Pp.box(a[0],meshY0(a[0],a[1])-.3,a[1],.32,h+.45,.32,Math.atan2(b[0]-a[0],b[1]-a[1]),C('#a6a299'));}nW++}
     const m=new THREE.Mesh(G.geo(),M);m.castShadow=m.receiveShadow=true;m.name='ey_noisewall';scene.add(m);const pm=new THREE.Mesh(Pp.geo(),vcm({roughness:.85}));pm.castShadow=true;scene.add(pm);console.log('EY noise walls',nW)}catch(e){console.error('EY noise walls',e)}if(window.__MT0!=='1')wires(TOWR,480,[[-6.5,0],[6.5,0],[-4.8,5.5],[4.8,5.5],[0,10.6]],23.4,.022,0x4a4e50,'ey_hv');
-  {const L=[],c=C('#8f969a'),bar=(x0,y0,z0,x1,y1,z1,r)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r,r,l,4);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));
+  {const L=[],c=C('#8f969a'),bar=(x0,y0,z0,x1,y1,z1,r)=>{const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r,r,l,4,1,true);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/l,dy/l,dz/l));
       L.push({g,m:new THREE.Matrix4().compose(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),q,new THREE.Vector3(1,1,1)),c})};
     const w=y=>3.2-2.2*Math.min(1,y/24);for(const sx of[-1,1])for(const sz of[-1,1])bar(sx*3.2,0,sz*3.2,sx*1,24,sz*1,.09);
     for(let k=0;k<8;k++){const y0=k*3,y1=y0+3;for(const[ax,az,bx,bz]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){bar(ax*w(y0),y0,az*w(y0),bx*w(y1),y1,bz*w(y1),.04);bar(ax*w(y1),y1,az*w(y1),bx*w(y1),y1,bz*w(y1),.04)}}

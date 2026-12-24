@@ -72,7 +72,7 @@
     const redLeafT=(()=>{const N=128,c=cv(N),g=c.getContext('2d');for(let i=0;i<22;i++){const x=N/2,a=(i/22-.5)*2.6;g.strokeStyle=rgb(['#8a1f3a','#a0284a','#6e1730','#b83256'][i%4],20);g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(x,N*.85);g.lineTo(x+Math.sin(a)*N*.45,N*.85-Math.cos(a)*N*.75);g.stroke()}return ctex(c,false)})();
     M.redleaf=new THREE.MeshStandardMaterial({map:redLeafT,alphaTest:.45,side:THREE.DoubleSide,roughness:.8});
     const card=(k,x,y,z,w,h,rot)=>{const g=hg(k),c=C('#ffffff');for(let q=0;q<3;q++){const a=(rot||0)+q*PI/3,dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2;quad(g,[x-dx,y,z-dz],[x+dx,y,z+dz],[x+dx,y+h,z+dz],[x-dx,y+h,z-dz],[-Math.sin(a),0,Math.cos(a)],c,[0,1,1,1,1,0,0,0])}};
-    const bed=(x0,z0,x1,z1,dens,kind)=>{for(let x=x0;x<x1;x+=1/dens)for(let z=z0;z<z1;z+=1/dens){const px=x+R()*.4/dens,pz=z+R()*.4/dens,s=.6+R()*.5;card(kind||'leaf',px,Y(px,pz)+.02,pz,.9*s,.75*s,R()*3)}};
+    const bed=(x0,z0,x1,z1,dens,kind)=>{if(typeof bushes!=='undefined'){/* v157: real shrubs instead of leaf cards */for(let x=x0+.35;x<x1;x+=.8)for(let z=z0+.3;z<z1;z+=.8){const px=x+(R()-.5)*.3,pz=z+(R()-.5)*.3;bushes.push([px,Y(px,pz)+.12,pz,.34+R()*.16])}return}for(let x=x0;x<x1;x+=1/dens)for(let z=z0;z<z1;z+=1/dens){const px=x+R()*.4/dens,pz=z+R()*.4/dens,s=.6+R()*.5;card(kind||'leaf',px,Y(px,pz)+.02,pz,.9*s,.75*s,R()*3)}};
     // ---------------------------------------------------------------- furniture makers
     const bench=(x,z,ry,col,back)=>{const y=Y(x,z),ca=Math.cos(ry),sa=Math.sin(ry),L=(lx,lz)=>[x+lx*ca+lz*sa,z-lx*sa+lz*ca];
       for(const s of[-.75,.75]){const p=L(s,0);box('metal',p[0],y,p[1],.06,.44,.46,ry,'#2c2c2c')}
@@ -83,7 +83,7 @@
       box('wood',x,y+.72,z,1.9,.05,.8,ry,col);for(const s of[-1,1]){const p=L(0,s*.72);box('wood',p[0],y+.43,p[1],1.9,.05,.3,ry,col);for(const e of[-.8,.8]){const q=L(e,s*.35);box('wood',q[0],y,q[1],.06,.72,.06,ry,col)}}
       obb(x,z,-ry,1,.9,.8,y)};
     const blockB=(x,z,ry,w)=>{const y=Y(x,z);box('wood',x,y,z,w||2.2,.42,.5,ry,'#c98d4f');box('col',x,y,z,(w||2.2)-.3,.06,.46,ry,'#5a4a3a');obb(x,z,-ry,(w||2.2)/2,.28,.45,y)};
-    const youngTree=(x,y,z,s)=>{s=s||1;cyl('col',x,y,z,.05*s,.035*s,2.6*s,'#5b4a3d',6);for(let k=0;k<5;k++){const a=R()*6.3,r=.35*s,h=(1.9+R()*.9)*s;card('leafT',x+Math.cos(a)*r,y+h,z+Math.sin(a)*r,1*s,.9*s,R()*3)}};
+    const youngTree=(x,y,z,s)=>{s=s||1;if(typeof trees!=='undefined'){trees.push([x,z,.4*s]);return}cyl('col',x,y,z,.05*s,.035*s,2.6*s,'#5b4a3d',6);for(let k=0;k<5;k++){const a=R()*6.3,r=.35*s,h=(1.9+R()*.9)*s;card('leafT',x+Math.cos(a)*r,y+h,z+Math.sin(a)*r,1*s,.9*s,R()*3)}};
     M.leafT=new THREE.MeshStandardMaterial({map:(()=>{const N=128,c=cv(N),g=c.getContext('2d');for(let i=0;i<70;i++){g.fillStyle=rgb(['#4c7a32','#5d8f3a','#3e6a2b','#6c9b45'][i%4],24);g.beginPath();g.ellipse(10+R()*108,10+R()*108,5,9,R()*3,0,7);g.fill()}return ctex(c,false)})(),alphaTest:.45,side:THREE.DoubleSide,roughness:.8});
     const deckBox=(x,z,w,d,ry,tree)=>{const y=Y(x,z);box('wood',x,y,z,w,.48,d,ry,'#7a3f2e');box('col',x,y+.48,z,w-.12,.02,d-.12,ry,'#5c4033');if(tree)youngTree(x,y+.5,z,1);obb(x,z,-ry,w/2,d/2,.5,y)};
     const rail=(x0,z0,x1,z1,col,h)=>{const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(z1-z0,x1-x0),y0=Y(x0,z0),y1=Y(x1,z1),H=h||.95;
@@ -130,7 +130,7 @@
     for(let x=2316;x<2322;x+=1.8)barFence(x,-7672.6,x+1.7,-7672.6,1.1);
     // S6: red herringbone around the light-blue prefab, white concrete blocks with flowers, an overhead line pole
     pave('herr',2290.5,-7652,33,24,0,.19,'#ffffff');
-    for(const[x,z,r]of[[2286,-7660,0],[2301,-7661,.4],[2304,-7645,.2]]){const y=Y(x,z);box('col',x,y,z,1.3,.62,.65,r,'#efefec');pave('dirt',x,z,1.1,.45,r,.64,'#ffffff',1);for(let k=0;k<3;k++)card('leaf',x-.4+k*.4,y+.64,z,.45,.4,R()*3);obb(x,z,-r,.65,.33,.62,y)}
+    for(const[x,z,r]of[[2286,-7660,0],[2301,-7661,.4],[2304,-7645,.2]]){const y=Y(x,z);box('col',x,y,z,1.3,.62,.65,r,'#efefec');pave('dirt',x,z,1.1,.45,r,.64,'#ffffff',1);for(let k=0;k<3;k++)bushes.push([x-.4+k*.4,y+.72,z,.2]);obb(x,z,-r,.65,.33,.62,y)}
     {const x=2277,z=-7645,y=Y(x,z);box('col',x,y,z,.3,8.2,.3,0,'#9b9893');box('col',x,y+7.6,z,1.6,.12,.12,0,'#6b6863')}
     // S7: the village sign on the turquoise wall, then the narrow brick path north by the grey bar fence, bushes and palms on the left
     {const x=2279.5,z=-7664.3,y=Y(x,z);const c=document.createElement('canvas');c.width=512;c.height=640;const g=c.getContext('2d');

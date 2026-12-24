@@ -11,14 +11,16 @@
     const A=[[],[],[],[]],B_=[[],[],[],[]];// pos,uv,nrm,idx for name / number
     const quad=(L,cx,cy,cz,nx,nz,w,h,u0,v0,u1,v1)=>{const[P,U,N,I]=L,rx=nz,rz=-nx,k=P.length/3;
       for(const[a,b,u,v]of[[-1,-1,u0,v0],[1,-1,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]){P.push(cx+rx*a*w/2,cy+b*h/2,cz+rz*a*w/2);N.push(nx,0,nz);U.push(u,v)}I.push(k,k+1,k+2,k,k+2,k+3)};
-    let n=0;const FR=C('#e9ecef');
+    const DG=Array.from({length:10},()=>[]);let n=0;const FR=C('#e9ecef');
     for(const[bi,si,num]of EYBIZ.H){const b=BL[bi];if(!b||b.de===undefined||!b.dn)continue;const P=b.P,a=P[b.de],c=P[(b.de+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1.6)continue;
-      const[nx,nz]=b.dn,dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,t0=((b.door[0]-a[0])*dx+(b.door[1]-a[1])*dz),side=t0+1.05<L-.3?1:-1,t=Math.max(.3,Math.min(L-.3,t0+side*1.05));
+      const[nx,nz]=b.dn,dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,t0=((b.door[0]-a[0])*dx+(b.door[1]-a[1])*dz),side=t0+1.17<L-.3?1:-1,t=Math.max(.3,Math.min(L-.3,t0+side*1.17));
       const px=a[0]+dx*t+nx*.035,pz=a[1]+dz*t+nz*.035,y=b.base+(b.k==='apartments'?2.35:1.95),ry=Math.atan2(nx,nz);
       // plate body: white frame + blue face, number on top, street name below (text reads left-to-right from outside)
       tb(px,pz,'det').box(px-nx*.02,y-.2,pz-nz*.02,.46,.4,.04,ry,FR);
-      const ix=ui.get(num),u0=(ix%UC)/UC,v1=1-Math.floor(ix/UC)/UR;quad(B_,px+nx*.005,y+.05,pz+nz*.005,nx,nz,.38,.21,u0,v1-1/UR,u0+1/UC,v1);
+      const ix=ui.get(num),u0=(ix%UC)/UC,v1=1-Math.floor(ix/UC)/UR;quad(B_,px+nx*.005,y+.05,pz+nz*.005,nx,nz,.38,.21,u0,v1-1/UR,u0+1/UC,v1);{const s=String(num);if(/^\d+$/.test(s)&&!window.__ULTRA)for(let i=0;i<s.length;i++){const o=(i-(s.length-1)/2)*.0934*1.131;DG[+s[i]].push([px+nx*.005+nz*o,y+.0375,pz+nz*.005-nx*o,ry])}}
       const s0=(si%NC)/NC,w1=1-Math.floor(si/NC)/NR;quad(A,px+nx*.005,y-.12,pz+nz*.005,nx,nz,.42,.09,s0,w1-1/NR,s0+1/NC,w1);n++}
     for(const[L,m]of[[A,mN],[B_,mU]]){if(!L[3].length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L[0],3));g.setAttribute('uv',new THREE.Float32BufferAttribute(L[1],2));g.setAttribute('normal',new THREE.Float32BufferAttribute(L[2],3));g.setIndex(L[3]);g.computeBoundingSphere();
       const me=new THREE.Mesh(g,m);me.userData.ey=1;scene.add(me);DET.push(me)}
+    // v157: raised metal digits on the plates
+    {const dm=new THREE.MeshStandardMaterial({color:C('#f4f5f6'),roughness:.35,metalness:.2});DG.forEach((l,i)=>{if(!l.length)return;const g=SLD.glyphs(String(i),.168,1,.012,'Arial, sans-serif');if(!g)return;INAME='house_digit';inst(g,dm,l,o=>TR(o[0],o[1],o[2],0,o[3],0,1.131,1,1),false).userData.ey=1})}
     console.log('EY house plates',n,Math.round(performance.now()-T0),'ms')}

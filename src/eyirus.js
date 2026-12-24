@@ -52,7 +52,9 @@
       const mc=cvs(128,128),mg=mc.getContext('2d');mg.fillStyle='#6e3a2a';mg.fillRect(0,0,128,128);let sd=5;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
       for(let k=0;k<1400;k++){mg.fillStyle=['#8a4a35','#5a2e22','#9b5a40','#4a3328','#7a5a48'][Math.floor(r()*5)];mg.fillRect(r()*128,r()*128,1+r()*3,1+r()*2)}
       const mt=new THREE.CanvasTexture(mc);mt.encoding=THREE.sRGBEncoding;
-      im(new THREE.CircleGeometry(1,24).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:mt,roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),mul,o=>TR(o[0],o[2],o[1],0,0,0,o[3]-.05,1,o[3]-.05),false)}
+      {// v157: a heaped bed of bark chips
+        const L=[{g:new THREE.SphereGeometry(1,18,4,0,PI*2,0,PI/2),m:TR(0,-.02,0,0,0,0,1,.09,1),c:C('#4a2a20')}],n=SLD.LO?130:300;for(let k=0;k<n;k++){const a=r()*6.283,q=Math.sqrt(r())*.97;L.push({g:new THREE.BoxGeometry(.03+r()*.05,.014,.014+r()*.016),m:TR(Math.cos(a)*q,.074*Math.sqrt(1-q*q)+.004+r()*.012,Math.sin(a)*q,(r()-.5)*.7,r()*3.1,(r()-.5)*.7),c:C(['#6b3a2a','#4a271d','#7a4632','#3b2820','#5e463a'][Math.floor(r()*5)])})}
+        INAME='mulch';im(merge(L),vcm({roughness:1}),mul,o=>TR(o[0],o[2],o[1],0,o[0],0,o[3]-.05,1,o[3]-.05),false)}}
     // green bench (steel frame, wooden slats painted green)
     {const g_=C('#2f7a64'),f_=C('#2b2e30'),L=[];for(let k=0;k<4;k++)L.push({g:new THREE.BoxGeometry(1.7,.04,.1),m:T_(0,.45,-.2+k*.12),c:g_});for(let k=0;k<3;k++)L.push({g:new THREE.BoxGeometry(1.7,.09,.03),m:TR(0,.62+k*.13,-.28,-.2,0,0),c:g_});
       for(const s of[-.72,.72]){L.push({g:new THREE.BoxGeometry(.05,.45,.05),m:T_(s,.22,.2),c:f_});L.push({g:new THREE.BoxGeometry(.05,.85,.05),m:T_(s,.42,-.27),c:f_});L.push({g:new THREE.BoxGeometry(.05,.05,.5),m:T_(s,.47,0),c:f_})}
@@ -100,7 +102,7 @@
         const a=P[e],c=P[(e+1)%P.length],mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2,ux=(c[0]-a[0])/el,uz=(c[1]-a[1])/el;let nx=uz,nz=-ux;if((mx-best.cx)*nx+(mz-best.cz)*nz<0){nx=-nx;nz=-nz}
         const fx=mx+nx*.12+ux*el*.3,fz=mz+nz*.12+uz*el*.3,fy=(best.base||meshY(fx,fz))+2.6,G=new THREE.Group();
         const pole=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.6,6),new THREE.MeshStandardMaterial({color:C('#d8d8d4'),metalness:.6,roughness:.3}));pole.rotation.z=-PI/2+.5;pole.position.set(.62,.36,0);G.add(pole);
-        const f=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.78),new THREE.MeshStandardMaterial({map:flagCG('il'),side:THREE.DoubleSide,roughness:.8}));f.position.set(.95,.18,0);f.rotation.y=PI/2;G.add(f);
+        const f=SLD.flag(1.1,.78,flagCG('il'));f.position.set(.93,.53,0);f.rotation.z=-1.07;G.add(f);
         G.position.set(fx,fy,fz);G.rotation.y=Math.atan2(nx,nz)-PI/2;scene.add(G);window.__IRFLAG=[fx,fz,best.i]}}
 
     // front boundaries along the street and the loop (the plot data is too broken up here): the wall stands on the outer edge of the sidewalk /

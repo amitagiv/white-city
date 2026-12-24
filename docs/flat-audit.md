@@ -22,6 +22,11 @@ Made by searching the source for flat planes, circles, sprites and alpha-cut car
 | rugs in homes | src/decor.js:113 | pile thickness and fringe |
 | bus outside panels, plates, LED signs | src/bus2.js:123-186 | plates and signs as boxes; the body itself is already curved |
 
+## State after v157
+
+Done: flags, school and council signs, crosswalk/STOP/give-way/keep-right signs, mulch beds, mall and cinema letters, poster cases, Karaso board, banner and screens, shop signs of the town and the strip, awnings, planters, house numbers, manholes, drain grates, bus number plates, low planting in Hadassim.
+Not done: creepers on the Hadassim walls are still leaf cards; rugs are a flat print on a 1 cm slab; the glow round the mall floodlights is still a light sprite (the lamp under it is modelled); playgrounds and courts come with the parks version; second lines on shop signs stay printed on phones.
+
 ## Stays flat on purpose
 
 | what | why |

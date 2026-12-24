@@ -33,7 +33,7 @@
         const st=new THREE.CanvasTexture(s);st.wrapS=st.wrapT=THREE.RepeatWrapping;st.encoding=THREE.sRGBEncoding;N3.s_shut=new THREE.MeshStandardMaterial({map:st,roughness:.5,metalness:.35})}
       const Gt=K('s_shut'),SG=[],SN=[],SU=[],SI=[];
       const sq=(i,s,o,yc,w,h)=>{const[x,z]=W(s,o),k=SG.length/3,v1=1-i/UN.length,v0=v1-1/UN.length;
-        const rx=nz,rz=-nx;for(const[a,bb,u,v]of[[-1,-1,0,v0],[1,-1,1,v0],[1,1,1,v1],[-1,1,0,v1]]){SG.push(x+rx*a*w/2,yc+bb*h/2,z+rz*a*w/2);SN.push(nx,0,nz);SU.push(u,v)}SI.push(k,k+1,k+2,k,k+2,k+3)};
+        {const Q=UN[i],fs=Q[2]==='MATCH'?74:58,sc=h/128;if(Q[2]&&w>1.2){const o={dep:.04,sx:w/512/sc,font:Q[2]==='MATCH'?'Georgia, "Times New Roman", serif':undefined};SLD.text(Q[2],x,yc+(Q[2]==='MATCH'?-.12:.08)*h,z,nx,nz,fs*sc,99,Q[5],o);if(Q[2]!=='MATCH')SLD.text(Q[3],x,yc-.3*h,z,nx,nz,24*sc,99,Q[5],{dep:.02,sx:o.sx})}}const rx=nz,rz=-nx;for(const[a,bb,u,v]of[[-1,-1,0,v0],[1,-1,1,v0],[1,1,1,v1],[-1,1,0,v1]]){SG.push(x+rx*a*w/2,yc+bb*h/2,z+rz*a*w/2);SN.push(nx,0,nz);SU.push(u,v)}SI.push(k,k+1,k+2,k,k+2,k+3)};
       // ---------- body: plaster walls, flat grey roof with a parapet, roof-top AC units
       {for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length];if(i!==1){Gd.quad([a[0],y-.25,a[1]],[q[0],y-.25,q[1]],[q[0],y+H+.45,q[1]],[a[0],y+H+.45,a[1]],...(()=>{const n=outN(a,q);return[n[0],0,n[1]]})(),CREAM);continue}
           // v153: the front is a real opening at every lit shop: header, pier between units, floor, ceiling and partitions behind the glass
@@ -64,6 +64,10 @@
       // ---------- herringbone walk in front, as far as the road (max 6 m)
       for(let s=-4.5;s<L+5;s+=1){let pd=6;for(let o=.6;o<=6;o+=.3){const[x,z]=W(s+.5,o);if(mask(x,z)&1){pd=o-.35;break}}if(pd<.8)continue;{const[x,z]=W(s+.5,.9);if(mask(x,z)&4)continue}
         const q=[W(s,.02),W(s+1,.02),W(s+1,pd),W(s,pd)].map(([x,z])=>[x,meshY(x,z)+.17,z]);Gv.quad(q[0],q[1],q[2],q[3],0,1,0,WHITE,q.flatMap(p=>[p[0]/2,p[2]/2]))}
+      // v157: palm leaves with real leaflets on a bent rib
+      const FROND=[.75,.45,.15].map(up=>{const V=[],N=[],tri=(p,q,r)=>{const u=new THREE.Vector3().subVectors(q,p),v=new THREE.Vector3().subVectors(r,p).cross(u).negate().normalize();for(const s of[1,-1])for(const w of s>0?[p,q,r]:[p,r,q]){V.push(w.x,w.y,w.z);N.push(v.x*s,Math.abs(v.y)*.6+.4,v.z*s)}},P=s=>new THREE.Vector3(0,up*s-1.05*s*s*(.55+up*.3),s*.92-s*s*.12);
+        const M=SLD.LO?7:12;for(let i=0;i<M;i++){const s=i/M,a=P(s),b=P(s+1/M),w=.012*(1-s);tri(a.clone().setX(-w),a.clone().setX(w),b);const l=.34*Math.sin((s*.82+.16)*PI)+.05;for(const q of[-1,1]){const c=a.clone().lerp(b,.5),e=c.clone().add(new THREE.Vector3(q*l,-.1*l-.04,l*.62)),d=b.clone().sub(a).multiplyScalar(SLD.LO?.42:.3);tri(c.clone().sub(d),c.clone().add(d),e)}}
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g});
       // ---------- MATCH: black canvas awning over a terrace, orange chairs, aluminium planters with palms, orange cooler
       {const s0=4.6,s1=9.4,sm=7,hi=y+2.88,lo=y+2.42,o1=3.7;const a0=W(s0,1.6),a1=W(s1,1.6),b0=W(s0,o1),b1=W(s1,o1);
         for(const up of[1,-1])Gd.quad([a0[0],hi,a0[1]],[a1[0],hi,a1[1]],[b1[0],lo,b1[1]],[b0[0],lo,b0[1]],nx*.2*up,up,nz*.2*up,C('#141414'));
@@ -75,10 +79,10 @@
             for(const q of[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])Gd.box(cx+tx*q[0]+nx*q[1],gy,cz+tz*q[0]+nz*q[1],.03,.44,.03,rr,C('#d84a16'))}}
         for(const[s,o,ln]of[[5.3,4.05,1.8],[8.7,4.05,1.8],[4.8,2.0,.0]]){if(!ln)continue;const[x,z]=W(s,o),gy=meshY(x,z)+.17;Gd.box(x,gy,z,ln,.55,.5,ry,C('#c7ccd0'));Gd.box(x,gy+.5,z,ln-.06,.04,.44,ry,C('#3a2a1e'));
           for(let k=0;k<3;k++){const px=x+tx*(k-1)*.55,pz=z+tz*(k-1)*.55,ph=.7+((k*37)%5)*.12;xe(new THREE.CylinderGeometry(.04,.06,ph,6),T_(px,gy+.54+ph/2,pz),'#6d5a3c');
-            for(let f=0;f<9;f++){const fy=f*.7+k;xe(new THREE.BoxGeometry(.16,.015,1.0).translate(0,0,.5),TR(px,gy+.54+ph,pz,-.35-(f%3)*.22,fy,0),f%2?'#3f7f3a':'#4f9444')}}}
+            for(let f=0;f<9;f++)xe(FROND[f%3],TR(px,gy+.54+ph,pz,0,f*.7+k,0),f%2?'#3f6f34':'#4d8340')}}
         {const[x,z]=W(9.2,2.2),gy=meshY(x,z)+.17;Gd.box(x,gy,z,.75,1.45,.65,ry,C('#e8531e'));Gd.box(x+nx*.33,gy+.2,z+nz*.33,.6,1.0,.02,ry,C('#c94512'))}
         {const[x,z]=W(4.75,1.3),gy=meshY(x,z)+.17;xe(new THREE.CylinderGeometry(.24,.18,.42,12),T_(x,gy+.42,z),'#ededea');for(const q of[[.15,0],[-.15,0],[0,.15]])Gd.box(x+tx*q[0]+nx*q[1],gy,z+tz*q[0]+nz*q[1],.025,.25,.025,ry,C('#6b4a2e'));
-          for(let f=0;f<8;f++)xe(new THREE.BoxGeometry(.13,.015,.85).translate(0,0,.42),TR(x,gy+.85,z,-.45-(f%2)*.3,f*.8,0),'#4a8f3f')}}
+          for(let f=0;f<8;f++)xe(FROND[f%3],TR(x,gy+.85,z,0,f*.8,0,.85,.85,.85),f%2?'#3f6f34':'#4d8340')}}
       // ---------- גוטלה: wooden deck, slatted fence, timber pergola with strings of bulbs, tables; kiosk hut + artificial grass beyond the end
       const BULB=[];
       // v112: keep the deck, kiosk and grass >= 4.5 m from מרכז קרסו (B1115): they used to run in under its slab and roof

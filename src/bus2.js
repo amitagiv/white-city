@@ -143,7 +143,7 @@ const BUS2=(()=>{
     add(rbox(W-.06,.24,.22,.08,2),trim,0,.5,FZ-.04);
     for(let k=0;k<3;k++)add(new THREE.BoxGeometry(1.0,.022,.03),blk,0,.44+k*.05,FZ+.075,0,false);
     const plateM=new THREE.MeshStandardMaterial({map:tex(256,56,(g,w,h)=>{g.fillStyle='#f6c400';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#111';g.font='bold 40px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText((10+Math.random()*89|0)+'-'+(100+Math.random()*899|0)+'-'+(10+Math.random()*89|0),w/2+10,h/2+2);g.fillStyle='#1d4fa3';g.fillRect(4,4,24,h-8)}),roughness:.4});
-    add(new THREE.PlaneGeometry(.52,.115),plateM,0,.66,FZ+.008,0,false);
+    add(new THREE.BoxGeometry(.52,.115,.012),plateM,0,.66,FZ+.008,0,false);
     // LED headlamp clusters in the lower corners: black housing, three projectors, a DRL strip that follows the corner
     const hlG=new THREE.MeshStandardMaterial({color:C('#f2f4f6'),roughness:.08,metalness:.4,emissive:C('#fff6e6'),emissiveIntensity:.35}),drl=new THREE.MeshBasicMaterial({color:C('#f4f8ff'),toneMapped:false}),amb=new THREE.MeshBasicMaterial({color:C('#ffae2a'),toneMapped:false});
     for(const s of[1,-1]){add(rbox(.62,.2,.06,.05,2),trim,s*(xc-.3),.83,FZ+.012,0,false);
@@ -167,7 +167,7 @@ const BUS2=(()=>{
     {const m=add(new THREE.PlaneGeometry(2*xc-.2,.66).rotateY(PI),glassF,0,2.17,RZ-.006,0,false);m.renderOrder=3}
     add(new THREE.BoxGeometry(1.6,.62,.03),trim,0,1.15,RZ-.012,0,false);for(let k=0;k<9;k++)add(new THREE.BoxGeometry(1.5,.03,.05),blk,0,.9+k*.062,RZ-.03,0,false);
     for(const s of[1,-1]){add(rbox(.22,.75,.06,.05,2),trim,s*(xc-.05),1.3,RZ-.01,0,false);add(new THREE.BoxGeometry(.16,.3,.02),VMAT.tail,s*(xc-.05),1.42,RZ-.045,0,false);add(new THREE.BoxGeometry(.16,.12,.02),amb,s*(xc-.05),1.15,RZ-.045,0,false);add(new THREE.BoxGeometry(.16,.1,.02),new THREE.MeshStandardMaterial({color:C('#e9ecee'),roughness:.1}),s*(xc-.05),1.0,RZ-.045,0,false)}
-    add(rbox(W-.06,.26,.2,.08,2),trim,0,.48,RZ+.05);add(new THREE.PlaneGeometry(.52,.115).rotateY(PI),plateM,0,.7,RZ-.01,0,false);
+    add(rbox(W-.06,.26,.2,.08,2),trim,0,.48,RZ+.05);add(new THREE.BoxGeometry(.52,.115,.012).rotateY(PI),plateM,0,.7,RZ-.01,0,false);
     add(new THREE.PlaneGeometry(.8,.2).rotateY(PI),new THREE.MeshBasicMaterial({map:ledTex([r[0],'']),toneMapped:false}),0,2.69,RZ-.006,0,false);
     // roof: AC pod with grilles, a second unit at the rear, two escape hatches
     {const acM=new THREE.MeshStandardMaterial({color:C('#e9ebeb'),roughness:.45});add(rbox(1.9,.32,3.4,.13,3),acM,0,YT+R0+.15,1.1);for(let k=0;k<4;k++)add(new THREE.BoxGeometry(1.4,.012,.32),blk,0,YT+R0+.315,.0+k*.72,0,false);

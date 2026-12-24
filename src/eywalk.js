@@ -64,7 +64,8 @@
       const pc=document.createElement('canvas');pc.width=4;pc.height=64;const pg=pc.getContext('2d');for(let i=0;i<16;i++){pg.fillStyle=i%2?'#f2f2f2':'#151515';pg.fillRect(0,i*4,4,4)}
       const ptex=new THREE.CanvasTexture(pc);ptex.encoding=THREE.sRGBEncoding;
       (INAME='crossing_pole',im(new THREE.CylinderGeometry(.04,.04,2.9,8).translate(0,1.45,0),new THREE.MeshStandardMaterial({map:ptex,roughness:.5,metalness:.3}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),true));
-      const pl=new THREE.PlaneGeometry(.6,.6);pl.translate(0,2.6,.06);im(pl,new THREE.MeshStandardMaterial({map:stex,roughness:.4,side:THREE.DoubleSide}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}
+      const pl=SLD.plate(SLD.rrect(.6,.6,.045),.016,[0,0,1,1],[.039,.5]);pl.translate(0,2.6,.055);INAME='crossing_sign';im(pl,new THREE.MeshStandardMaterial({map:stex,roughness:.35,vertexColors:true}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),true);
+      const bk=merge([-.17,.17].flatMap(y=>[{g:new THREE.CylinderGeometry(.05,.05,.035,10),m:T_(0,2.6+y,0),c:C('#8d9396')},{g:new THREE.BoxGeometry(.4,.03,.012),m:T_(0,2.6+y,.047),c:C('#8d9396')}]));INAME='sign_clamps';im(bk,vcm({roughness:.4,metalness:.6}),XP,o=>TR(o[0],o[2],o[1],0,o[3],0),false)}
     // the end: recycling board, dirt lot, site barriers
     if(END){const{px,pz,rx,rz,dx,dz,sOut}=END,ry=Math.atan2(rx,rz);
       const bc=document.createElement('canvas');bc.width=384;bc.height=256;const g=bc.getContext('2d');g.fillStyle='#f4f4ef';g.fillRect(0,0,384,256);g.fillStyle='#2f8f3f';g.fillRect(0,170,384,86);

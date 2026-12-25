@@ -5,7 +5,7 @@
   // (grass blades / pebbles poke through instead of a cross-fade), the lawn is de-tiled with a rotated second sample, and the lawn / ground
   // normal maps light the relief by the sun. The worn bare patches (dmAt) take the soil scan, the Karaso hole still discards.
   // The shell-grass carpet takes the same lawn scan and mean, so blades and ground are one colour.
-  if(!window.__ULTRA&&!window.__MIN){
+  if(!window.__ULTRA&&!window.__MIN){const TURFR=/[?&]gndhi/.test(location.search)?['20.','42.']:LITE||window.__MT0==='1'?['10.','21.']:window.__MOB?['13.','27.']:['20.','42.'];
     const TL=new THREE.ImageLoader(),B_=(window.__MODEL_BASE||'')+'tex/ey/',AN=window.__MT0==='1'?4:Math.min(window.__LITE?4:8,renderer.capabilities.getMaxAnisotropy());TL.setCrossOrigin&&TL.setCrossOrigin('anonymous');
     // __wcKeep before the first upload, or iOS would shrink the scan to 512 px
     const ld=(f,srgb)=>__TX(f,srgb,1);// one shared copy with the other towns (wallx.js)
@@ -18,9 +18,9 @@
       if(T.some(t=>!t))return;const[tL,tY,tS,tR,tD,nL,nY,nS,nR,nD]=T,M=[tL,tY,tS,tR,tD].map(t=>mean(t.image));
       const U={tL:{value:tL},tY:{value:tY},tS:{value:tS},tR:{value:tR},tD:{value:tD},nL:{value:nL},nY:{value:nY},nS:{value:nS},nR:{value:nR},nD:{value:nD},mL:{value:M[0]},mY:{value:M[1]},mS:{value:M[2]},mR:{value:M[3]},mD:{value:M[4]}};
       terrMat.extensions=Object.assign(terrMat.extensions||{},{derivatives:true,shaderTextureLOD:true});terrMat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.tDet={value:detT};s.uniforms.tDM={value:DMT};
-        s.uniforms.uSea=SEAS.U;s.uniforms.uEYN=(window.__EYTN=window.__EYTN||{value:__EYCAL.tn.slice()});s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
+        s.uniforms.uSea=SEAS.U;s.uniforms.uGon=(window.__EYGON=window.__EYGON||{value:0});s.uniforms.uEYN=(window.__EYTN=window.__EYTN||{value:__EYCAL.tn.slice()});s.uniforms.uEYK=(window.__EYK=window.__EYK||{value:__EYCAL.terr.map(v=>new THREE.Vector3().fromArray(v))});s.uniforms.uKH=(window.__KHOLE=window.__KHOLE||{value:[0,1,2,3].map(()=>new THREE.Vector4(0,0,-1e9,0))});
         s.vertexShader='varying vec3 vEyW;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvEyW=(modelMatrix*vec4(transformed,1.0)).xyz;');
-        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform float uEYN[6];uniform vec4 uSea;uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nY,nS,nR,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;vec2 tNrm=vec2(0.),gX,gY;float kK=0.;
+        s.fragmentShader=`uniform vec4 uKH[4];uniform vec3 uEYK[6];uniform float uEYN[6];uniform vec4 uSea;uniform float uGon;uniform sampler2D tDet,tDM,tL,tY,tS,tR,tD,nL,nY,nS,nR,nD;uniform vec3 mL,mY,mS,mR,mD;varying vec3 vEyW;vec2 tNrm=vec2(0.),gX,gY;float kK=0.;
 const mat2 tRo=mat2(.8,-.6,.6,.8);
 float tN(vec2 p){return texture2D(tDet,p).r;}
 // a scan at its real size s (1/m); where kK goes to 1 a rotated copy takes over, so no repeat shows
@@ -67,15 +67,19 @@ float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH
  tNrm=hnL.xy*Wq.x*.55+hnY.xy*Wq.y*.75+hnS.xy*Wq.z*.8+hnR.xy*Wq.w*.85+hnD.xy*Wq5*.85;float hh=hnL.z*Wq.x+hnY.z*Wq.y+hnS.z*Wq.z+hnR.z*Wq.w+hnD.z*Wq5;
  // each layer: tinted to the guide colour, with a third of the scan's own hue kept (scaled to the guide brightness)
  #define TLAY(c,m) mix(base*mix(vec3(1.),mix(vec3(1.),(c)/(m),.5+.62*fine),near),(c)*(lb/max(tLum(m),1e-4)),.16*near+.36*fine)
- vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*mix(mix(mix(vec3(.84,.7,.6),vec3(.98,.66,.47),clamp(Wq5+Wq.w,0.,1.)*.85),vec3(.88,1.,.6),Wq.x),/* v171: the bare earth of the town is orange-red hamra (IMG_0620) */ mix(uEYK[0]*mix(vec3(1.),vec3(.76,.62,.92),Wq.x),vec3(.92,1.,.8),wSe),smoothstep(45.,260.,camD));   // the photo calibration (bluish haze) from the air, sunlit earth and grass up close
+ vec3 col=(TLAY(cL,mL)*Wq.x*uEYK[1]+TLAY(cY,mY)*Wq.y*uEYK[2]+TLAY(cS,mS)*Wq.z*uEYK[3]+TLAY(cR,mR)*Wq.w*uEYK[4]+TLAY(cD,mD)*Wq5*uEYK[5])*mix(mix(mix(vec3(.84,.7,.6),vec3(.98,.66,.47),clamp(Wq5+Wq.w,0.,1.)*.85),vec3(.70,.86,.46),Wq.x),/* v171: the bare earth of the town is orange-red hamra (IMG_0620) */ mix(uEYK[0]*mix(vec3(1.),vec3(.76,.62,.92),Wq.x),vec3(.92,1.,.8),wSe),smoothstep(45.,260.,camD));   // the photo calibration (bluish haze) from the air, sunlit earth and grass up close
  col=mix(col,col*vec3(1.06,1.02,.88),ring*.35*(1.-bare));
  col*=mix(.96,1.04,tN(w*.043));
  col*=(1.+(hh-.42)*.55*fine)*(1.-.5*sh);
  {float na=Wq.x*uEYN[1]+Wq.y*uEYN[2]+Wq.z*uEYN[3]+Wq.w*uEYN[4]+Wq5*uEYN[5];vec2 fw=fwidth(w);float px=max(fw.x,fw.y);col*=max(.2,1.+na*(eyVN(w*.55)*.55*smoothstep(1.4,.5,px)+eyVN(tRo*w*1.3+7.1)*.45*smoothstep(.6,.2,px)+eyVN(w*3.1+3.3)*.3*smoothstep(.25,.08,px)));}
+ col=mix(vec3(min(col.r,col.g*1.46+.005),col.g,clamp(col.b,col.g*.5,col.g*.7)),col,clamp(Wq.x+smoothstep(45.,160.,camD),0.,1.));/* no pink or blue fibres in dry earth */
+ /* v177: under the modelled blades (turf.js) the ground is dark thatch */col*=mix(1.,.55,uGon*Wq.x*(1.-smoothstep(${TURFR[0]},${TURFR[1]},camD)));
  diffuseColor.rgb=col;}`)
+        .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+{float wcDry=mix(.2,1.,1.-smoothstep(.5,.75,material.specularRoughness));reflectedLight.directSpecular*=wcDry;reflectedLight.indirectSpecular*=wcDry;} // v177: dry earth and grass have no white sheen at a flat angle`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float k=1.-smoothstep(30.,160.,distance(cameraPosition,vEyW));if(k>0.){vec3 Tv=(viewMatrix*vec4(1.,0.,0.,0.)).xyz,Bv=(viewMatrix*vec4(0.,0.,1.,0.)).xyz;
  normal=normalize(normal+(Tv*tNrm.x+Bv*tNrm.y)*k);}}   // GL normals, v up = +z (the old code had the z axis flipped)`)};
-      terrMat.customProgramCacheKey=()=>'eyterr155'+(HI?'p':'');if(HI)terrMat.defines=Object.assign(terrMat.defines||{},{EYPOM:1});terrMat.needsUpdate=true;
-      if(window.__EYGRU){__EYGRU.tLawn.value=tL;__EYGRU.uLM.value=M[0]}
-      window.__EYTER=U})}
+      terrMat.customProgramCacheKey=()=>'eyterr177'+(HI?'p':'');if(HI)terrMat.defines=Object.assign(terrMat.defines||{},{EYPOM:1});terrMat.needsUpdate=true;
+      
+      window.__EYTER=U;if(window.__TURFREL)__TURFREL(terrMat)})}

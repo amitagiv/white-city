@@ -21,7 +21,7 @@ const BUSH3=(()=>{
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('pk',new THREE.BufferAttribute(pk,1));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g};
   const body=mkBody(0),bodyP=mkBody(1);if(!window.__ULTRA){body.__lods=[mkBody(0,IOS||LITE?1:2),mkBody(0,1)];bodyP.__lods=[mkBody(1,IOS||LITE?1:2),mkBody(1,1)]}// v150: rounder near, 80 triangles from ~120 m
   const leafT=NAT.bushMat.map;
-  const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.2,color:new THREE.Color(1,1,1)});
+  const bodyMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.2,color:new THREE.Color(1,1,1)});bodyMat.defines=Object.assign(bodyMat.defines||{},{WCDULL:1});
   bodyMat.customProgramCacheKey=()=>'bush3body';
   bodyMat.onBeforeCompile=s=>{s.uniforms.uLT={value:leafT};
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float pk;varying float vPk;varying vec3 vBW;varying vec3 vBN;').replace('#include <begin_vertex>',`#include <begin_vertex>

@@ -64,6 +64,8 @@ const WET=(()=>{const LO=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(locat
   #endif
   radiance=mix(radiance,sk*ei,wcWX[1].z*.9);radiance=mix(radiance,sk*.92,min(1.,wcPu*1.2));iblIrradiance=mix(iblIrradiance,vec3(dot(iblIrradiance,vec3(.3,.59,.11)))*vec3(.97,1.,1.04),wcWX[1].z*.85);}
  #endif`);if(!CH.lights_fragment_end.includes('wcWX[1].z'))console.warn('wet light hook');
+  // v177: crowns, hedges and bushes are thousands of leaves in every direction: no white sheen over the whole shape at a flat angle (wet leaves still shine)
+  CH.lights_fragment_end+='\n#if defined( STANDARD ) && ( defined( WCLEAF ) || defined( WCDULL ) )\n{float wcD=mix(.22,1.,1.-smoothstep(.5,.72,material.specularRoughness));reflectedLight.directSpecular*=wcD;reflectedLight.indirectSpecular*=wcD;}\n#endif\n';
   if(!LO)CH.dithering_fragment+='\n#ifdef WCPUD\nif(wcPu>.04)gl_FragColor.a=2.02+1.9*min(wcPu,1.);\n#endif\n';
   // streets and squares: call with any MeshStandardMaterial
   const add=m=>{if(m&&m.isMeshStandardMaterial&&!m.transparent&&!(m.defines&&'WCPUD'in m.defines)&&!window.__ULTRA){m.defines=Object.assign({},m.defines,{WCPUD:''});m.needsUpdate=true}return m};

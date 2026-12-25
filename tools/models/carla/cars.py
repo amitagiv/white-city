@@ -5,7 +5,7 @@ FLAT = [('Licen[sc]e', ('#e8c21c', .5, 0)), ('Polished.*White|M_alum|M_Alum', ('
         ('OrangeMetal', ('#e07a18', .3, .1)), ('Rubber', ('#17181a', .85, 0)), ('plastiCbLACK', ('#1c1d20', .6, 0)), ('plasticgrey', ('#4a4d51', .6, 0)), ('Skyblue', ('#2b6fb3', .4, 0)), ('White', ('#e4e4e0', .5, 0)), ('Black', ('#101113', .5, 0)), ('', ('#2a2c30', .6, 0))]
 gl = lambda *a: [(x, None) for x in a]
 CARS = dict(
- mini=dict(lift=.7, blk=1, dir=C4 + 'Mini2021', sk='SK_Mini2021', st=[('SM_DoorL_Mini2021', 'Door_L'), ('SM_DoorR_Mini2021', 'Door_R')] + gl('Glasses/SM_GlassExt_1', 'Glasses/SM_DoorGlass_Ext1_F?', 'SM_Lights_Mini2021'), tex=[('BodyWork|Bodywork', 'Materials/M_Bodywork_Mini2021'), ('[Ww]heels', 'Materials/M_WheelsFixed'), ('Details|Interior', 'Materials/M_Interior_Mini2021')]),
+ mini=dict(mir=-1, lift=.7, blk=1, dir=C4 + 'Mini2021', sk='SK_Mini2021', st=[('SM_DoorL_Mini2021', 'Door_L'), ('SM_DoorR_Mini2021', 'Door_R')] + gl('Glasses/SM_GlassExt_1', 'Glasses/SM_DoorGlass_Ext1_F?', 'SM_Lights_Mini2021'), tex=[('BodyWork|Bodywork', 'Materials/M_Bodywork_Mini2021'), ('[Ww]heels', 'Materials/M_WheelsFixed'), ('Details|Interior', 'Materials/M_Interior_Mini2021')]),
  ccc=dict(dir=C4 + 'MercedesCCC', sk='SK_MercedesCCC', st=[('SM_MercedesCCC_Door_Front_L', 'Door_L'), ('SM_MercedesCCC_Door_Front_R', 'Door_R')] + gl('Glass/SM_Glass_MercedesCCC_Ext1', 'Glass/SM_Glass_Door?_MercedesCCC_Ext1', 'SM_Light_MercedesCCC'), tex=[('Interior', 'Materials/M_Interior')]),
  patrol=dict(lr=.08, lift=.62, dir=C4 + 'NissanPatrol2021', sk='SM_NissanPatrol2021', st=[('SM_DoorFL_Patrol2021', 'Door_FL'), ('SM_DoorFR_Patrol2021', 'Door_FR'), ('SM_DoorRL_Patrol2021', 'Door_RL'), ('SM_DoorRR_Patrol2021', 'Door_RR')] + gl('Glasses/SM_glassExt1', 'Glasses/SM_DoorGlassExt1_*', 'Lights/SM_*ights*'), tex=[('BodyWork|Bodywork', 'Materials/M_BodyWork_Patrol'), ('Details|Interior', 'Materials/T_Interior_NissanPatrol2021')]),
  mkz=dict(dir=C4 + 'LincolnMKZ2020', sk='SK_Lincoln_MKZ2020', st=[('SM_LincolnDoor_Front_L', 'Door_Front_Left'), ('SM_LincolnDoor_Front_R', 'Door_Front_Right'), ('SM_LincolnDoor_Back_L', 'Door_Rear_Left'), ('SM_LincolnDoor_Back_R', 'Door_Rear_Right')] + gl('Glass/SM_Glass_Lincoln_Ext1', 'Glass/SM_Glass_Door*_Ext1', 'SM_Lincolnv1_lights'), tex=[('Interior', 'Materials/M_Interior_Lincoln')]),
@@ -21,3 +21,19 @@ CARS = dict(
  cop=dict(pol=1, dir=C4 + 'DodgeCharger2020', sk='ChargerCop/SK_ChargerCop', st=[('Charger2020_door/SM_DoorFL', 'Door_FL'), ('Charger2020_door/SM_DoorFR', 'Door_FR'), ('Charger2020_door/SM_DoorRL', 'Door_RL'), ('Charger2020_door/SM_DoorRR', 'Door_RR')] + gl('ChargerCop/Glass/SM_ChargerCop_Glass?', 'Charger2020_Glass/SM_DoorGlass_Ext1_*', 'ChargerCop/SM_Lights_ChargerCop'), tex=[('Interior', 'Materials/T_Interior__DodgeCharger'), ('Props', 'ChargerCop/MaterialsCop/M_Props_ChargerCop'), ('Body[Ww]ork', 'ChargerCop/MaterialsCop/M_Bodywork_ChargerCop')]),
 )
 CARS['copsuv'] = dict(CARS['patrol'], pol=1, bar=(1.93, -.35))   # police off-roader: the big SUV in police colours
+
+# v174: the rest of the simulator's cars
+CARS.update(
+ etron=dict(dir=C4 + 'AudiETron', sk='SM_Etron', tex=[('Wheels', 'Materials/T_AudiETron_Wheels'), ('Interior', 'Materials/T_AudiETron_Details')]),
+ tt=dict(dir=C4 + 'AudiTT', sk='SM_AudiTT_v1', tex=[('Wheels', 'Texturas/T_Wheels_AudiTT')]),
+ a2=dict(rim='city', rk=.62, dir=C4 + 'AudiA2', sk='SK_Audi_A2'),
+ gt=dict(rim='suv', rk=.62, dir=C4 + 'BmwGranTourer', sk='SK_BMW_Gran_Tourer'),
+ isetta=dict(dir=C4 + 'BmwIsetta', sk='SK_BMW_Isetta'),
+ impala=dict(dir=C4 + 'Chevrolet', sk='SK_Chevrolet_Impala', tex=[('Wheels', 'texturas_nuevas/T_Wheels_AudiTT')]),
+ cyber=dict(dir=C4 + 'Cybertruck', sk='SM_Cybertruck_v2', tex=[('Interior|interior', 'Materials/M_Cybertruck_interior')]),
+ crown=dict(dir=C4 + 'Ford_Crown', sk='SK_Ford_Crown', st=[('SM_Ford_CrownDoor_Front_L', 'Door_Front_Left'), ('SM_Ford_CrownDoor_Front_R', 'Door_Front_Right'), ('SM_Ford_CrownDoor_Rear_L', 'Door_Rear_Left'), ('SM_Ford_CrownDoor_Rear_R', 'Door_Rear_Right')] + gl('Glasses/SM_Glass_FordCrown_Ext1', 'Glasses/SM_Glass_door*_ext1', 'SM_Lights_Ford_Crown'), tex=[('Details', 'Materials/T_Details_FordCrown')]),
+ coupe=dict(rim='sedan', rk=.68, dir=C4 + 'Mercedes', sk='SK_MercedesBenzCoupeC1'),
+ mustang=dict(dir=C4 + 'Mustang', sk='SM_Mustang_v2', tex=[('Details', 'Materials/T_Mustang_Details')]),
+ cooper=dict(rim='city', rk=.6, dir=C4 + 'MIni', sk='SK_Mini_CooperS'),
+ mkz0=dict(dir=C4 + 'LincolnMKZ2017', sk='SM_Lincoln_v2', tex=[('Wheels', 'Materials/T_LincolnWheels'), ('Interior_Lincoln', 'Materials/T_LincolnIntDetails'), ('Details_Lincoln', 'Materials/T_LincolnOutDetails')]),
+)

@@ -30,7 +30,10 @@ def tab(P):
     return lambda x: f(np.clip(x, lo, hi))
 def closed(P, sg):
     """closed polyline -> dense smooth curve (gaussian over arc length, sg metres)"""
-    P = np.array(P, float); Q = np.vstack([P, P[:1]]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; n = int(d[-1] / .004)
+    P = np.array(P, float); n_ = len(P); R_ = []   # centripetal Catmull-Rom through the points first: straight pieces with rounded joints made waves in the bonnet's reflections
+    for i in range(n_):
+        a, b, e, g = P[i - 1], P[i], P[(i + 1) % n_], P[(i + 2) % n_]; t0 = np.hypot(*(b - a)) ** .5; t1 = np.hypot(*(e - b)) ** .5; t2 = np.hypot(*(g - e)) ** .5; m1 = (e - b) + t1 * ((b - a) / t0 - (e - a) / (t0 + t1)); m2 = (e - b) + t1 * ((g - e) / t2 - (g - b) / (t1 + t2)); u = np.linspace(0, 1, 13)[:-1, None]; R_.append((2 * u**3 - 3 * u**2 + 1) * b + (u**3 - 2 * u**2 + u) * m1 + (3 * u**2 - 2 * u**3) * e + (u**3 - u**2) * m2)
+    P = np.vstack(R_); Q = np.vstack([P, P[:1]]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; n = int(d[-1] / .004)
     s = np.arange(n) * d[-1] / n; C = np.c_[np.interp(s, d, Q[:, 0]), np.interp(s, d, Q[:, 1])]
     return gaussian_filter1d(C, sg / .004, axis=0, mode='wrap')
 class Sdf2:
@@ -196,6 +199,17 @@ def build(c):
         x, y, z, ax = P(p); return smaxn(.08, ax - (X(z, y) - .17), z - (c['hd'] - .10), (c['rh'] + .12) - z, (c['H'] - .22) - y) if c.get('pano') else np.full(len(p), 1.)
     def flap(p):
         x, y, z, ax = P(p); return np.where(x < 0, smax(np.abs(z - zR - .10) - .085, np.abs(y - (belt(z) - .125)) - .070, .04), 1.) if kind != 'fast' else np.full(len(p), 1.)
+    if not LITE and os.environ.get('PARTS', '1') == '1':   # outlines of doors, bonnet and boot for carparts.py
+        from skimage.measure import find_contours
+        def outline(fn, u0, u1, v0, v1):
+            h_ = .006; U, V_ = np.meshgrid(np.arange(u0, u1, h_), np.arange(v0, v1, h_), indexing='ij'); g_ = np.pad(fn(U.ravel(), V_.ravel()).reshape(U.shape), 1, constant_values=1.); q_ = max(find_contours(g_, 0.), key=len)[::4] - 1; return [[round(float(u0 + a * h_), 3), round(float(v0 + b * h_), 3)] for a, b in q_]
+        def dside(i, z, y): p = np.c_[X(z, y), y, z]; a = door(p)[i]; low = np.maximum(a, y - belt(z) - .02); zl = (zB - z) if i == 0 else np.maximum(z - zB, zC - .05 - (y - belt(z)) * c['qs'] * .55 - z if kind != 'pickup' else -9.); return np.minimum(low, np.maximum(np.maximum(side(p) - .017, zl), belt(z) + .0 - y))
+        yy_ = np.linspace(c['H'] + .02, .3, 360); top_ = lambda x, z: np.max(np.where(f(np.stack([np.repeat(x[:, None], 360, 1), np.repeat(yy_[None], len(x), 0), np.repeat(z[:, None], 360, 1)], -1)) < 0, yy_, 0), 1)
+        def hd_(x, z): y = top_(x, z); p = np.c_[x, y, z]; return np.maximum(np.maximum(hood(p), cwz + .012 - zq(x, z)), (yl + .045) - y)
+        def bt_(x, y): p = np.c_[x, y, np.full(len(x), tz)]; g_ = gate(p); up_ = (np.maximum(np.abs(x) - (W2 - .30 + .10 * np.clip((rgy - y) / .3, -1, .6)), 0) if kind not in ('sedan', 'fast', 'pickup') else 0) ; return np.maximum(np.maximum(g_, y - dict(sedan=rgy - .01, fast=rgy - .012, pickup=float(belt(tz + .1)) - .01).get(kind, c['H'] - (.115 if kind != 'van' else .13))), np.maximum(np.abs(x) - (W2 - .175 - np.maximum(y - rgy, 0) * (.34 if kind != 'van' else .13)), -1))
+        J = os.environ.get('PJ') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ilparts.json'); D_ = json.load(open(J)) if os.path.exists(J) else {}
+        D_[c['name']] = dict(door=outline(lambda a, b: dside(0, a, b), zB - .1, c['dr'][0] + .5, sill, c['H']), door2=[outline(lambda a, b: dside(1, a, b), zC - .6, zB + .1, sill, c['H'])], hood=outline(hd_, -W2, W2, cwz - .1, nz), boot=outline(bt_, -W2, W2, .4, c['H']), bz=dict(sedan=rgz - .0, fast=rgz - .02, pickup=tz + .12).get(kind, c['rh'] + .02), bglass=0, **(dict(sedan=1) if kind in ('sedan', 'fast') else dict(drop=1) if kind == 'pickup' else {}))
+        json.dump(D_, open(J, 'w'), separators=(',', ':'))
     M = dict(V=V, T=T)
     def cut(g, fine=None): cutmesh(M, g, proj, fine)
     F = .030
@@ -251,7 +265,12 @@ def build(c):
     lr = lampR(cc); put(lr < .009, 'black'); put(lbar(cc) < 0, 'tailb'); put(lr < 0, 'tail'); put((lr < 0) & (np.abs(lr + .020) < .007), 'tailb')
     if bed is not None: put((z > bed[0] - .02) & (z < bed[1] + .02) & (ax < bed[2] + .02) & (y > bed[3] - .05) & (y < belt(z) - .03) & (up > -.3) & (np.maximum(np.maximum(bed[0] - z, z - bed[1]), np.maximum(ax - bed[2], bed[3] - y)) < .012), 'plast')
     put(well(cc) < 0, 'arch')
-    N = grad(V); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
+    def soft(p):   # shading normal = average over a 5 cm patch: a polished panel must not show the small waves of the maths
+        n = grad(p); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9; a = np.cross(n, [0, 0, 1.]) + 1e-6; a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(n, a); s_ = n.copy()
+        for r in (.025, .05):
+            for t in np.arange(8) * np.pi / 4 + r * 9: g = grad(p + (np.cos(t) * a + np.sin(t) * b) * r); g /= np.linalg.norm(g, axis=1)[:, None] + 1e-9; w = np.clip((g * n).sum(1) * 4 - 3, 0, 1)[:, None]; s_ += g * w
+        return s_ / (np.linalg.norm(s_, axis=1)[:, None] + 1e-9)
+    N = soft(V)
     parts = []
     names = {'paint': 'body_paint', 'glass': 'glass_win', 'black': 'body_black', 'seam': 'body_seam', 'plast': 'body_plast', 'lamp': 'body_lamp', 'lens': 'body_lens', 'drl': 'body_drl',
              'tail': 'body_tail', 'tailb': 'body_tailb', 'grille': 'body_grille', 'chrome': 'body_chrome', 'arch': 'body_arch'}
@@ -291,7 +310,9 @@ def merge(parts):
     G = {}
     for p in parts:
         nm, mk, V, N, T = p[:5]; col = p[5] if len(p) > 5 else None; uv = p[6] if len(p) > 6 else None; key = mk
-        if LITE and nm.startswith('body_') and mk not in ('paint', 'plate'):
+        if LITE and mk in ('lamp', 'lens', 'drl'): key = mk = 'lamp'; nm = 'body_lamp'   # carparts.py turns these areas into modelled lamps
+        elif LITE and mk in ('tail', 'tailb'): key = mk = 'tail'; nm = 'body_tail'
+        elif LITE and nm.startswith('body_') and mk not in ('paint', 'plate'):
             h = {'lens': '#e8edf2', 'chrome': '#7b7f83', 'tail': '#8a0a0d', 'tailb': '#ff2a26'}.get(mk, MAT[mk][0]); col = np.tile([[*[int(h[i:i + 2], 16) for i in (1, 3, 5)], 255]], (len(V), 1)); key = 'mix'; nm = 'body_mix'
         g = G.setdefault(key, [nm, 'mix' if key == 'mix' else mk, [], [], [], [], uv, 0]); g[2].append(V); g[3].append(N); g[4].append(np.asarray(T) + g[7]); g[7] += len(V)
         if col is not None: g[5].append(col)

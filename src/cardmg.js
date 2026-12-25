@@ -48,13 +48,13 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
     n.customProgramCacheKey=()=>k0+'|dent148';try{if(XENV.indexOf(m)>=0)XENV.push(n)}catch(e){}return n}
   function free(c){const D=c.dmgG;if(!D)return;for(const q of D.L){if(q.o.material===q.n)q.o.material=q.m;q.o.layers.mask=q.lay;q.n.dispose();try{const i=XENV.indexOf(q.n);if(i>=0)XENV.splice(i,1)}catch(e){}}D.L=[];D.key=''}
   const SKIP=c=>new Set([c.mL,c.mD,c.mR,c.mP,c.mLs,c.sw,c.swm,c.blob,c.beam,c.l1,c.l2,c.mI,c.bk]);
-  function apply(c){const D=c.dmgG,r=c._real,key=(r&&c._realOn?r.k+(r.io?'i':''):'p')+c.b.children.length;if(D.key===key)return;free(c);D.key=key;
-    const sk=SKIP(c);c.b.updateMatrixWorld(true);_i.copy(c.b.matrixWorld).invert();
+  function apply(c){const D=c.dmgG,r=c._real,key=(r&&c._realOn?r.k+(r.io?'i':''):'p')+c.b.children.length+(c._sp?'s'+c._sp.fil:'');if(D.key===key)return;free(c);D.key=key;
+    const sk=SKIP(c);CPART.pose(c,0);c.b.updateMatrixWorld(true);_i.copy(c.b.matrixWorld).invert();
     const walk=o=>{if(sk.has(o)||(r&&o===r.sp)||o===c.dp||o===c.dh)return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.layers.mask!==(1<<31|0)&&o.material&&!Array.isArray(o.material)&&!o.material.isShaderMaterial&&o.material.colorWrite!==false){
         const m=o.material,M=new THREE.Matrix4().multiplyMatrices(_i,o.matrixWorld),Mi=M.clone().invert();const kind=m.blending===THREE.AdditiveBlending?2:m===CM.glass||m===GLASSCRACK||(m.transparent&&!m.depthWrite)?1:0;
         const n=dentMat(m,D.U,kind,M,Mi,o.userData.p==='int'||/^int/.test(o.name)||o===c.mT?1.02:/arch/.test(o.name)?.12:1);D.L.push({o,m,n,lay:o.layers.mask});o.material=n;if(o.layers.mask===1)o.layers.set(1)}
       for(const ch of o.children)walk(ch)};
-    for(const ch of c.b.children)walk(ch)}
+    for(const ch of c.b.children)walk(ch);CPART.pose(c)}
   // v170: amt = how deep the metal goes in (m), wd = how wide the thing was (m): the dent has the size of what made it (crashCar in dmg.js)
   function hit(c,px,pz,nx,nz,amt,wd=1){if(!c||c.dead||c.gone||amt<.012)return;amt=Math.min(amt,.5);const t=c.t,s=Math.sin(c.h),k=Math.cos(c.h);if(Math.abs(nx*k-nz*s)>.7)amt=Math.min(amt,.3);const dx=px-c.x,dz=pz-c.z;
     const lx=clamp(dx*k-dz*s,-t.W/2,t.W/2),lz=clamp(dx*s+dz*k,-t.L/2,t.L/2),ux=nx*k-nz*s,uz=nx*s+nz*k;
@@ -81,5 +81,5 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
       if(c.g.visible){apply(c);for(let j=0;j<c.wF.length;j++){const w=c.wF[j],a=D.wheel[w.position.x>0?0:1];if(a){w.rotation.z=a;w.rotation.y+=a*.5}}
         if(D.hood>.26&&c.driver&&Math.random()<dt*5)smoke(c.x+Math.sin(c.h)*c.t.L*.38,c.y+1,c.z+Math.cos(c.h)*c.t.L*.38,.55,.75)}}}
   function fix(c){if(!c.dmgG)return;free(c);for(const w of c.wF)w.rotation.z=0;c.dmgG=null;const i=LIVE.indexOf(c);if(i>=0)LIVE.splice(i,1)}
-  return window.__CDMG={hit,frame,fix,LIVE,N}
+  return window.__CDMG={hit,frame,fix,reset:free,LIVE,N}
 })();

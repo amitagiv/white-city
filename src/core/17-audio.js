@@ -31,6 +31,8 @@ function sfx(n,x,z){if(window.__VIBF&&x===undefined)window.__VIBF(n);
   else if(n==='pick'){tone(520,t,.08,'triangle',.22);tone(780,t+.07,.14,'triangle',.22)}
   else if(n==='reload'){noise(t+.1,.05,.3,2600,'bandpass');noise(t+.55,.06,.35,1800,'bandpass');tone(220,t+.6,.05,'square',.08)}
   else if(n==='rifle'){noise(t,.14,.55*v,3000);tone(170,t,.1,'square',.2*v,null,48)}
+  else if(n==='copen'){noise(t,.05,.3*v,1900);tone(210,t+.01,.05,'square',.08*v,null,120);noise(t+.07,.32,.07*v,900,'bandpass')}
+  else if(n==='cwin')tone(150,t,.9,'sawtooth',.03*v,null,175);
   else if(n==='door'){noise(t,.1,.35,500);tone(140,t+.03,.08,'square',.12,null,60)}
   else if(n==='horn'){tone(392,t,.4,'sawtooth',.11*v);tone(494,t,.4,'sawtooth',.11*v)}
   else if(n==='win'){[523,659,784,1047].forEach((f,k)=>tone(f,t+k*.13,.35,'triangle',.22))}

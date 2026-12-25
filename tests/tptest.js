@@ -10,9 +10,5 @@ const out=await p.evaluate(async()=>{const W=__wc,h=()=>W.player.hum,wait=ms=>ne
   __wcTP(2350,-7000);await wait(300);T('car in town on asphalt',W.player.car===c&&(__PAVE(c.x,c.z)&1),[r1(c.x),r1(c.z)].join());W.exitCar(true);
   const L=__INT.LIVE().filter(d=>d.k==='eshop'&&!d.inp&&!d.up);__INT.enter(L[0]);await wait(900);const was=__INT.on;__wcTP(2611,-5753);await wait(1200);T('out of a shop',was&&!__INT.on&&at(2611,-5753,30),pos());
   const V=__veh.P0;__veh.enter(V);await wait(200);V.onG=false;V.p.y+=300;V.v.set(0,0,60);const y0=V.p.y;__wcTP(3000,-6000);T('in the air',W.player.veh===V&&Math.abs(V.p.x-3000)<5&&V.p.y>=y0-2,[r1(V.p.x),r1(V.p.y),r1(V.p.z)].join());__veh.exit(V,true);await wait(100);
-  __wcTP(2611,-5753);await wait(200);let far=0,stuck=0,t=0,mx=0;W.setCam(.7,-.12);for(let i=0;i<60;i++){W.setCam(i*.4,-.05-.02*(i%9));await wait(170);const a=[h().x,h().z],t0=performance.now();__TP.look();mx=Math.max(mx,performance.now()-t0);t+=performance.now()-t0;const d=Math.hypot(h().x-a[0],h().z-a[1]);far+=d;if(d<3)stuck++;if(!(h().y>-3))bad++}
-  T('60 jumps in a row with the look key',stuck===0,'total '+Math.round(far)+' m, not moved '+stuck+', ms each '+r1(t/60)+' worst '+r1(mx));
-  const a=[h().x,h().z];W.setCam(1,-.1);await wait(200);__TP.look();await wait(50);__TP.back();T('back',Math.hypot(h().x-a[0],h().z-a[1])<8,pos());
-  W.inp.k.KeyY=true;const n0=__TP.n;await wait(1600);W.inp.k.KeyY=false;T('hold the key',__TP.n-n0>1,(__TP.n-n0)+' jumps in 1.6 s');
-  const e=document.querySelector('.tb[data-k=tp]').getBoundingClientRect();const over=[...document.querySelectorAll('.tb')].filter(o=>{const q=o.getBoundingClientRect();return o.dataset.k!=='tp'&&q.width&&q.left<e.right&&q.right>e.left&&q.top<e.bottom&&q.bottom>e.top}).map(o=>o.dataset.k);T('phone button',e.width>30&&!over.length||!e.width,[e.left|0,e.top|0,e.width|0].join()+' overlaps '+over);
+  T('no teleport key or button outside the map',!document.querySelector('.tb[data-k=tp]')&&!__TP.look);
   return R.join('\n')+'\nbad '+bad});console.log(out);await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)});

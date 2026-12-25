@@ -135,7 +135,9 @@ def build(k):
         st['ext'] += (O & ~s).sum(); st['int'] += (I & ~s).sum(); st['steer'] += s.sum(); st['drop'] += (~O & ~I & ~s).sum()
     if c.get('mir'):   # one side of the source mesh is broken: use the good one twice
         def mir(p):
-            P, N, UV, T = p[2:6]; x = P[T][..., 0]; a = T[x.min(1) >= -1e-4]; b = T[(x.min(1) < -1e-4) & (x.max(1) > 1e-4)]; f = np.array([-1, 1, 1]); return (*p[:2], *compact(np.concatenate([P, P * f]), np.concatenate([N, N * f]), np.concatenate([UV, UV]), np.concatenate([a, b, a[:, ::-1] + len(P)])))
+            P, N, UV, T = p[2:6]; sg = c['mir']; x = P[T][..., 0] * sg
+            if not (x > .05).any() or not (x < -.05).any(): return p   # a part of one side only
+            a = T[x.min(1) >= -1e-4]; b = T[(x.min(1) < -1e-4) & (x.max(1) > 1e-4)]; f = np.array([-1, 1, 1]); return (*p[:2], *compact(np.concatenate([P, P * f]), np.concatenate([N, N * f]), np.concatenate([UV, UV]), np.concatenate([a, b, a[:, ::-1] + len(P)])))
         parts = [mir(p) if p[0].split('_')[0] in ('body', 'glass', 'brake') else p for p in parts]
     if c.get('emb'):   # blank round emblem over a maker's sign that is part of the nose
         y, r, tilt = c['emb']; V = np.concatenate([p[2] for p in parts if p[0].startswith('body')]); q = V[(np.abs(V[:, 0]) < .12) & (np.abs(V[:, 1] - y) < .12)]; mats['emb'] = dict(col='#9a9da0', r=.28, m=.9); parts.append(hubcap(parts, dict(c=np.array([0, y, q[:, 2].max()]), ax=[0, math.sin(tilt), math.cos(tilt)]), r, 'body', 'emb', 'body_emb'))

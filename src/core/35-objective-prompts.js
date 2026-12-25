@@ -16,6 +16,6 @@ function updatePrompt(){
   if(player.car)for(const g of SPOT.garage)if(near(g,4.5)&&Math.abs(player.car.vf)<3){
     if(mission&&mission.d.t==='הסופה האדומה'&&player.car===mission.car)continue;
     prompt={k:'E',t:'צבע ותיקון, ₪120',f:()=>{const c=player.car;if(player.money<120)return toast('','אין מספיק כסף',1.4);if(player.stars&&player.unseen<1.5)return toast('','המשטרה רואה אתכם. התרחקו קודם',2);player.money-=120;c.hp=c.t.hp;c.burn=0;c.warned=false;if(!c.cop)repaint(c,pick(carCols.filter(q=>q!==c.col)));clearStars();sfx('pick');toast('','כמו חדש',1.6);game.fadeFx=1}};return}
-  if(!player.car){const c=nearestCar(2.2);if(c&&!c.locked&&player.hum.down<=0){prompt={k:'F',t:'כניסה לרכב: '+c.t.n,car:c};return}}
+  if(!player.car){const c=nearestCar(2.2);if(c&&!c.locked&&player.hum.down<=0){prompt=CPART.prompt(c)||{k:'F',t:'כניסה לרכב: '+c.t.n,car:c};return}}
   else if(player.car.id==='taxi'&&!taxi&&!mission&&game.carT>0){prompt={k:'T',t:'התחלת משמרת מונית',f:startTaxi}}
 }

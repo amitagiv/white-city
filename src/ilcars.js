@@ -5,11 +5,11 @@
    Most civilian traffic and parked cars become one of these, in street colours (white/silver/grey/black). */
 const ILC=(()=>{
   if(window.__ULTRA)return null;   // ultra: keep the procedural cars. v137: iPhone/iPad get them too (no textures, ~1.2 MB each)
-  const L=[['car_il_city','עירונית קטנה','mini',22],['car_il_hatch','האצ׳בק משפחתית','hatch',24],['car_il_sedan','סדאן משפחתית','sedan',18],
-    ['car_il_ev','חשמלית','ev',14],['car_il_suv','קרוסאובר','suv',24],['car_il_van','מסחרית קטנה','van',7],['car_il_pickup','טנדר דאבל קבינה','pickup',5]];
+  const L=[['car_il_city','עירונית קטנה','mini',3],['car_il_hatch','האצ׳בק משפחתית','hatch',4],['car_il_sedan','סדאן משפחתית','sedan',2],
+    ['car_il_ev','חשמלית','ev',2],['car_il_suv','קרוסאובר','suv',9],['car_il_van','מסחרית קטנה','van',7],['car_il_pickup','טנדר דאבל קבינה','pickup',5]];
   // v168: real cars from the CARLA simulator (CC BY 4.0, tools/models/carla) with neutral names; the last number scales a model that is too big in the source
-  const N0=L.length;L.push(['car_c_mini','קופר','mini',7,.87],['car_c_micra','עירונית עגולה','mini',11],['car_c_c3','קטנה גבוהה','hatch',8],['car_c_leon','האצ׳בק ספורטיבית','hatch',9],['car_c_prius','היברידית','sedan',10],['car_c_tesla','חשמלית ארוכת טווח','ev',11],
-    ['car_c_mkz','סדאן מנהלים','sedan',6],['car_c_ccc','קופה יוקרתית','sedan',5],['car_c_charger','סדאן שרירים','sedan',4],['car_c_patrol','רכב שטח 7 מקומות','suv',6,.93],['car_c_pat0','ג׳יפ טיולים','suv',4],['car_c_jeep','ג׳יפ פתוח','jeep',4],['car_c_sprinter','מסחרית גדולה','van',6],['car_c_t2','קרוואן קלאסי','van',1.5],
+  L.push(['car_c_mini','קופר','mini',9,.87],['car_c_micra','עירונית עגולה','mini',15],['car_c_c3','קטנה גבוהה','hatch',15],['car_c_leon','האצ׳בק ספורטיבית','hatch',16],['car_c_prius','היברידית','sedan',5],['car_c_tesla','חשמלית ארוכת טווח','ev',15],
+    ['car_c_mkz','סדאן מנהלים','sedan',15],['car_c_ccc','קופה יוקרתית','sedan',9],['car_c_charger','סדאן שרירים','sedan',6],['car_c_patrol','רכב שטח 7 מקומות','suv',11,.93],['car_c_pat0','ג׳יפ טיולים','suv',7],['car_c_jeep','ג׳יפ פתוח','jeep',4],['car_c_sprinter','מסחרית גדולה','van',6],['car_c_t2','קרוואן קלאסי','van',1.5],
     ['car_c_amb','אמבולנס','van',2,.94],['car_c_fire','כבאית','van',1]);
   const IDS=[],W8=[],MAP={},PK=[];
   const sc=(P,zlo,zhi,Lp,k)=>P.map(([z,y])=>[zlo+(z+Lp/2)/Lp*(zhi-zlo),y*k]);
@@ -23,7 +23,7 @@ const ILC=(()=>{
     MAP[id]=[k];IDS.push(id);W8.push(w);PK.push(sv?0:1)});
   if(!IDS.length)return null;
   // v168: every other type of the game gets a real model with its own cabin too (before: the plain body with one borrowed cabin for all)
-  const TW={suv:'il_suv',wagon:'c_mkz',ev:'c_tesla',minivan:'il_van',van:'c_sprinter',pickup:'il_pickup',jeep:'c_jeep',taxi:'il_sedan',swat:'c_sprinter',police:'c_cop',police2:'c_copsuv',f_corolla:'il_sedan',f_i30:'c_leon',f_prius:'c_prius',f_cross:'il_suv',f_tucson:'il_suv',f_7seat:'c_patrol',f_mpv:'il_van',f_octavia:'c_mkz',f_city5:'c_micra',f_caddy:'il_van'};
+  const TW={suv:'c_patrol',wagon:'c_mkz',ev:'c_tesla',minivan:'il_van',van:'c_sprinter',pickup:'il_pickup',jeep:'c_jeep',taxi:'c_mkz',swat:'c_sprinter',police:'c_cop',police2:'c_copsuv',f_corolla:'c_mkz',f_i30:'c_leon',f_prius:'c_prius',f_cross:'c_pat0',f_tucson:'il_suv',f_7seat:'c_patrol',f_mpv:'il_van',f_octavia:'c_mkz',f_city5:'c_micra',f_caddy:'il_van'};
   for(const id in TW){const k='car_'+TW[id],T=CT[id];if(!T||!CAR3D[k])continue;const B=body(k,T.like||T.base||id,/patrol|copsuv/.test(k)?.93:1);if(!B)continue;Object.assign(T,B);MAP[id]=[k]}
   // only some of the kinds are on the road at a time, one is swapped every minute and a half: every kind turns up, and the memory stays that of a few (RCAR.evict)
   const NA=window.__LITE?8:15,ACT=[],draw=()=>{let t=0;const o=IDS.map((id,i)=>i).filter(i=>ACT.indexOf(i)<0);for(const i of o)t+=W8[i];let r=Math.random()*t;for(const i of o){r-=W8[i];if(r<=0)return i}return o[0]};
@@ -33,13 +33,13 @@ const ILC=(()=>{
   const COL=['#f3f4f2','#f3f4f2','#f3f4f2','#eceeec','#f6f6f3','#c3c7ca','#b2b6ba','#a5a9ad','#8c9196','#6b7075','#555a5f','#3f4448','#1b1d20','#1b1d20','#121315',
     '#24324d','#2e4a73','#7d1a1d','#a32a25','#cfc6b0','#7a8a95','#34383c'];
   let cf=0;const fixCols=()=>{if(cf)return;cf=1;try{carCols.splice(0,carCols.length,...COL)}catch(e){cf=0}};   // carCols is declared later in the page
-  const SH=window.__LITE?.8:.86;   // share of the civilian street cars that become one of these
+  const SH=window.__LITE?.94:.96;   // share of the civilian street cars that become one of these
   const NOT={police:1,police2:1,bus:1,truck:1,taxi:1,swat:1,van:0};
   const sw=t=>!NOT[t]&&!(CT[t]&&(CT[t].cop||CT[t].custom))&&(String(t).indexOf('f_')===0||String(t).indexOf('r_')===0||{sedan:1,hatch:1,mini:1,suv:1,wagon:1,ev:1,minivan:1,van:1,pickup:1,jeep:1}[t]);
   const tp=trafficPick,pp=parkPick;
   trafficPick=function(){fixCols();const t=tp();if(!sw(t))return t;const D=String(t).indexOf('r_')===0&&CT[t]&&CT[t].cls!=='s';return !D&&Math.random()<SH?rnd():t};
   parkPick=function(e){fixCols();const t=pp(e);return sw(t)&&Math.random()<SH+.08?rnd(1):t};
-  return{IDS,MAP,rnd,COL,ACT,CORE:L.slice(0,N0).map(q=>q[0])}})();
+  return{IDS,MAP,rnd,COL,ACT,CORE:['car_c_leon','car_c_micra','car_c_c3','car_c_mkz','car_c_tesla','car_il_suv']}})();
 window.__ILC=ILC;
 /* v137: every other car stands a little wider too (the real models are fitted to the track, so they widen with it) */
 for(const id in CT){const t=CT[id];if(id.indexOf('il_')===0||id.indexOf('c_')===0||t.real||(window.__ILC&&__ILC.MAP[id])||id==='bus'||id==='truck'||id==='swat'||t.custom||t.geo)continue;t.W=Math.round(t.W*1.05*1000)/1000}

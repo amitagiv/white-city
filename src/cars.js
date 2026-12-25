@@ -377,7 +377,7 @@ function newCar(id,x,z,h,o){
   scene.add(G);cars.push(c);syncCar(c,0);return c;
 }
 function burnCar(c){for(const m of[c.mB,c.mT,c.mC,c.mI])m.material=burnt;c.mL.visible=c.mR.visible=c.mG.visible=c.mLs.visible=c.mD.visible=c.mP.visible=false;for(const w of[c.wR,...c.wF.map(p=>p.m)])w.children[1].material=burnt}
-function removeCar(c){const k=cars.indexOf(c);if(k>=0)cars.splice(k,1);scene.remove(c.g);c.gone=true;if(CLU.mesh.parent===c.b)c.b.remove(CLU.mesh)}
+function removeCar(c){CPART.drop(c);const k=cars.indexOf(c);if(k>=0)cars.splice(k,1);scene.remove(c.g);c.gone=true;if(CLU.mesh.parent===c.b)c.b.remove(CLU.mesh)}
 function repaint(c,col){restoreCar(c);c.col=col;c.mB.material=bodyMat(col);if(c.dg)c.dg.material=c.mB.material}
 function syncCar(c,dt){
   const d2=(c.x-camera.position.x)**2+(c.z-camera.position.z)**2;c.g.visible=d2<230*230||c===player.car;/* v155: my own car is always placed: after a map jump in first person the camera hung where it was */

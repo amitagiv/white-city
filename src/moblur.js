@@ -38,7 +38,7 @@ const MBLUR=(()=>{
     if(P.g!==fr){// first use this picture: what was "now" becomes "before"
       P.ok=P.g===fr-1&&P.o===own;if(P.ok)P.m.set(P.c);P.c.set(e);P.g=fr;P.o=own;const p=P.m;P.mv=0;P.D=null;
       if(P.ok){const dx=e[12]-p[12],dy=e[13]-p[13],dz=e[14]-p[14],d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>Math.max(3,1300*dt))P.ok=false;else{let r=0;for(let i=0;i<11;i++)r+=Math.abs(e[i]-p[i]);P.mv=d;P.rv=r*.5}}}
-    if(!P.ok||n>=NX)return;const wx=e[0]*x+e[4]*y+e[8]*z+e[12]-cx,wy=e[1]*x+e[5]*y+e[9]*z+e[13]-cy,wz=e[2]*x+e[6]*y+e[10]*z+e[14]-cz,R=Math.max(hx,hy,hz),sp=Math.abs(spin||0),dd=Math.max(.6,Math.sqrt(wx*wx+wy*wy+wz*wz)-R);
+    if(!P.ok||n>=NX||hx<=0)return;const wx=e[0]*x+e[4]*y+e[8]*z+e[12]-cx,wy=e[1]*x+e[5]*y+e[9]*z+e[13]-cy,wz=e[2]*x+e[6]*y+e[10]*z+e[14]-cz,R=Math.max(hx,hy,hz),sp=Math.abs(spin||0),dd=Math.max(.6,Math.sqrt(wx*wx+wy*wy+wz*wz)-R);
     if((P.mv+P.rv*(R+Math.abs(x)+Math.abs(y)+Math.abs(z))+sp*R)*foc/dd*sc<MIN)return;if(CAPD&&dd>CAPD+R)return;
     if((wx*_f.x+wy*_f.y+wz*_f.z)<-R*1.8)return;// behind the camera
     if(!P.D){for(let i=0;i<16;i++)_a.elements[i]=P.m[i];_b.copy(m).invert();P.D=(P.D_||(P.D_=new M4())).multiplyMatrices(_a,_b)}let D=P.D;
@@ -57,7 +57,7 @@ const MBLUR=(()=>{
   const _bx=new THREE.Box3(),_b1=new THREE.Box3();
   function boxOf(G){let B=G._mbB;if(B&&B.t>game.time)return B;_bx.makeEmpty();_b.copy(G.matrixWorld).invert();G.traverse(o=>{if(!o.isMesh||!o.geometry||!o.visible||o.layers.mask===(1<<31)||o.material&&(o.material.transparent||o.material.isShaderMaterial))return;const q=o.geometry;if(!q.boundingBox){if(!q.attributes.position||!q.attributes.position.array)return;q.computeBoundingBox()}_c.multiplyMatrices(_b,o.matrixWorld);_bx.union(_b1.copy(q.boundingBox).applyMatrix4(_c))});
     B=G._mbB={t:game.time+4,c:new V3(),h:new V3(),e:_bx.isEmpty()};if(!B.e){_bx.min.y=Math.max(_bx.min.y,.2);_bx.getCenter(B.c);_bx.getSize(B.h).multiplyScalar(.5);B.h.addScalar(.03)}return B}
-  function air(m,own){const G=m.G;if(!G||!G.visible||!G.parent)return;const M=G.matrixWorld,e=M.elements;if(!near(e[12],e[13],e[14],PH?90:700))return;const P=G._mb;if(P&&P.g===fr-1&&P.o===own||!P){const B=boxOf(G);if(!B.e)emit(G,M,B.c.x,B.c.y,B.c.z,B.h.x,B.h.y,B.h.z,0,0,own)}else emit(G,M,0,1,0,1,1,1,0,0,own);
+  function air(m,own){const G=m.G;if(!G||!G.visible||!G.parent)return;const M=G.matrixWorld,e=M.elements;if(!near(e[12],e[13],e[14],PH?90:700))return;emit(G,M,0,0,0,0,0,0,0,0,own);if(G._mb.ok&&G._mb.mv+G._mb.rv>1e-5){/* measured only while it moves */const B=boxOf(G);if(!B.e)emit(G,M,B.c.x,B.c.y,B.c.z,B.h.x,B.h.y,B.h.z,0,0,own)}
     const S=m._mbs||(m._mbs=[0,0,0]);let i=0;for(const[r,ax]of[[m.mr,'y'],[m.tr,'x'],[m.pr,'z']]){const a=r&&r.rotation?r.rotation[ax]:0,d=a-S[i];S[i++]=a;if(!r||!d||!r.position)continue;if(i===1&&m.bl&&!m.bl.visible||i===3&&m.pm&&!m.pm.visible)continue;const p=r.position,R=i===1?5.4:i===2?1:1.05;emit(G,M,p.x,p.y+(i===1?.2:0),p.z,i===2?.12:R,i===1?.35:R,i===3?.14:R,i===1?2:i===2?1:3,d,own)}}
   function inst(im){let c=Math.min(im.count,im.instanceMatrix.count);const a=im.instanceMatrix.array,Z=im._mbL||(im._mbL=[]);if(!im.visible||!c)return;const q=im.geometry;if(!q.boundingBox)q.computeBoundingBox();const B=q.boundingBox,x=(B.min.x+B.max.x)/2,y=(B.min.y+B.max.y)/2,z=(B.min.z+B.max.z)/2,hx=(B.max.x-B.min.x)/2+.02,hy=(B.max.y-B.min.y)/2+.02,hz=(B.max.z-B.min.z)/2+.02,R=PH?16:45;
     for(let i=0;i<c;i++){const j=i*16;if(!near(a[j+12],a[j+13],a[j+14],R))continue;_m.fromArray(a,j);emit(Z[i]||(Z[i]={}),_m,x,y,z,hx,hy,hz,0,0,im)}}

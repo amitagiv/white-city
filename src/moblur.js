@@ -87,13 +87,13 @@ const MBLUR=(()=>{
     g.instanceCount=n;A.n=n;cP.copy(nP);cQ.copy(nQ);lF.copy(fP);return A.live=ok&&!(PH?n===0:A.still)};
   const _np=new V3(),_nq=new Q4();
   // PC: speed buffer, then the strongest speed per tile and of its neighbours
-  A.post=(P,pass)=>{const C=P.comp.uniforms;if(!A.frame()){C.mbK.value=0;return}const w=Math.max(2,P.rt.width>>1),h=Math.max(2,P.rt.height>>1),T=U.M.value/2,tw=Math.ceil(w/T),th=Math.ceil(h/T);
+  A.post=(P,pass)=>{const C=P.comp.uniforms;if(!A.frame()){C.mbK.value=0;if(A.w||!Q_.mb)return;const vn=n;n=0;U.sz.value.set(4,4);pass(camM,vR);const ac=renderer.autoClear;renderer.autoClear=false;renderer.render(vsc,dummy);renderer.autoClear=ac;pass(tileM,tR);pass(nbM,nR);A.w=1;n=vn;return}A.w=1;const w=Math.max(2,P.rt.width>>1),h=Math.max(2,P.rt.height>>1),T=U.M.value/2,tw=Math.ceil(w/T),th=Math.ceil(h/T);
     if(vR.width!==w||vR.height!==h||tR.width!==tw||tR.height!==th){vR.setSize(w,h);tR.setSize(tw,th);nR.setSize(tw,th);tileM.uniforms.p.value.set(1/tw,1/th);nbM.uniforms.p.value.set(1/tw,1/th)}
     U.sz.value.set(w,h);pass(camM,vR);if(n){const ac=renderer.autoClear;renderer.autoClear=false;try{renderer.render(vsc,dummy)}finally{renderer.autoClear=ac}}pass(tileM,tR);pass(nbM,nR);
     C.mbK.value=U.M.value;C.cN.value=camera.near;C.cF.value=camera.far;C.vT.value=vR.texture;C.nT.value=nR.texture;C.nS.value.set(1/tw,1/th)};
   // phones: right after the picture is on the screen
   let tex=null,m1=null,m2=null;
-  A.screen=()=>{if(!PH&&POST.on)return;if(!A.frame()||!n)return;const gl=renderer.getContext();if(A.st===undefined)A.st=!!gl.getContextAttributes().stencil;if(!A.st)return;const w=renderer.domElement.width,h=renderer.domElement.height;
+  A.screen=()=>{if(!PH&&POST.on)return;const go=A.frame()&&n;if(!go&&m1||!Q_.mb)return;/* the very first picture runs it once with nothing in it, so the shaders are ready before they are needed */const gl=renderer.getContext();if(A.st===undefined)A.st=!!gl.getContextAttributes().stencil;if(!A.st)return;const w=renderer.domElement.width,h=renderer.domElement.height;
     if(!m1){const vs=HD+ATT+'varying vec4 c1,c0;varying vec3 q;varying float kk;void main(){vec4 p=vec4(position,1.);q=position;kk=k0.x;vec4 w=vec4(dot(a0,p),dot(a1,p),dot(a2,p),1.);c1=cV*w;c0=pV*vec4(dot(d0,w),dot(d1,w),dot(d2,w),1.);gl_Position=c1;}',CUT='if(kk>.5){vec2 c=kk<1.5?q.yz:kk<2.5?q.xz:q.xy;if(dot(c,c)>1.02)discard;}';
       const st={stencilWrite:true,stencilRef:1};m1=RM(Object.assign({vertexShader:vs,fragmentShader:'void main(){gl_FragColor=vec4(0.);}',side:THREE.BackSide,depthTest:true,depthFunc:THREE.GreaterDepth,colorWrite:false,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp},st));
       m2=RM(Object.assign({vertexShader:vs,side:THREE.FrontSide,depthTest:true,depthFunc:THREE.LessEqualDepth,stencilFunc:THREE.EqualStencilFunc,fragmentShader:HD+'varying vec4 c1,c0;varying vec3 q;varying float kk;uniform sampler2D tC;uniform vec2 rp;uniform float M,s;void main(){'+CUT+

@@ -72,7 +72,7 @@ ${SEAS.FR}
 #endif
 }`,
   // photo leaves are lime; the town's ficus, oak and carob are a dustier olive
-  LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(.88,1.12,.7),.74)*1.08;}/* v146: measured on 11 street photos: real crowns are far less saturated (blue 55, the game had 7) */\n';
+  LEAFG='\nvec3 wcGr(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(.86,1.12,.62),.72)*.92;}/* v146: measured on 11 street photos: real crowns are far less saturated (blue 55, the game had 7) */\n';
 function leafMatFor(type,depth,vi,bush){
   const m=depth?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide})
     :new THREE.MeshStandardMaterial({map:LEAFT[type],alphaTest:.5,side:THREE.DoubleSide,vertexColors:true,roughness:.72,envMapIntensity:.3,color:C(vi!==undefined?VCOL[vi]:'#e2e6d0')});

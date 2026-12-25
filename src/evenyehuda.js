@@ -160,7 +160,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // fake round 'panel' for railings and slats: a double-sided quad along a line, texture height = panel height, uw = metres per texture tile
 /*@include src/eyfence3d.js*/
   // v126: railings and slat fences are real 3D modules now (FEN3); the old alpha quad stays only as the fallback when FEN3 is off
-  function panel(L,x0,z0,x1,z1,y0,h,col,uw){if(FEN3){FEN3.add(L,x0,z0,x1,z1,y0,h,col);return}const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
+  function panel(L,x0,z0,x1,z1,y0,h,col,uw,y1){if(FEN3){FEN3.add(L,x0,z0,x1,z1,y0,h,col,y1);return}const l=Math.hypot(x1-x0,z1-z0);if(l<.05)return;const nx=(z1-z0)/l,nz=-(x1-x0)/l,G=tb((x0+x1)/2,(z0+z1)/2,L),u=l/uw;G.quad([x0,y0,z0],[x1,y0,z1],[x1,y0+h,z1],[x0,y0+h,z0],nx,0,nz,col,[0,0,u,0,u,1,0,1])}
   // facade tiles: one bay (3.4 m) x one floor (3.05 m); vertex colours tint the plaster
   function facade(kind){const W=256,H=256,c=cvs(W,H),g=c.getContext('2d');
     const base=kind==='stone'?['#d9cdb3','#e3d8c0','#cfc2a6']:kind==='ind'?['#c9ccce','#d6d8d9','#bfc3c6']:['#f4f2ee','#fbfaf7','#ecebe6'];
@@ -439,22 +439,25 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     const bayAt=new Map();for(const q of PKS){const k=jk(q[4],q[5]);if(!bayAt.has(k))bayAt.set(k,[]);bayAt.get(k).push(q)}
     const nearBay=(x,z)=>{const L=bayAt.get(jk(x,z));if(L)for(const q of L)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const M=bayAt.get(jk(x+a*25,z+c*25));if(M)for(const q of M)if(Math.hypot(q[4]-x,q[5]-z)<3.2)return q}return null};
     for(const poly of SWp)for(const r of poly){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const n=Math.max(1,Math.ceil(L/1));
+        // v172: at every bend the kerb's inner edges meet on the bisector (each piece used its own normal: notches and side steps at the joints)
+        const eN=(p,q)=>{const X=q[0]-p[0],Z=q[1]-p[1],l=Math.hypot(X,Z);return l<.05?null:[Z/l,-X/l]},oN=[(b[1]-a[1])/L,-(b[0]-a[0])/L],kM=m=>{if(!m)return oN;const d=oN[0]*m[0]+oN[1]*m[1];return d<-.15?oN:[(oN[0]+m[0])/(1+d),(oN[1]+m[1])/(1+d)]},
+          mS=kM(eN(r[(i-1+r.length)%r.length],a)),mE=kM(eN(b,r[(i+2)%r.length]));
         // v146: the unpainted faces and the pale strip are merged into long pieces wherever the ground runs straight (within 6 mm); same look, a fraction of the vertices
-        let run=null;const flushR=()=>{if(!run)return;const{q,nx,nz,g,sc}=run,A=q[0],B_=q[q.length-1],G=tb((A[0]+B_[0])/2,(A[1]+B_[1])/2,'curb'),t0=g?0:.16,t1=g?.3:.38;run=null;
+        let run=null;const flushR=()=>{if(!run)return;const{q,nx,nz,g,sc,m0}=run,m1=run.m1,A=q[0],B_=q[q.length-1],G=tb((A[0]+B_[0])/2,(A[1]+B_[1])/2,'curb'),t0=g?0:.16,t1=g?.3:.38;run=null;
           if(g)G.quad([A[0],A[2]+.02,A[1]],[B_[0],B_[2]+.02,B_[1]],[B_[0],B_[2]+.19,B_[1]],[A[0],A[2]+.19,A[1]],nx,0,nz,GRY);
-          G.quad([A[0]-nx*t0,A[2]+.19,A[1]-nz*t0],[B_[0]-nx*t0,B_[2]+.19,B_[1]-nz*t0],[B_[0]-nx*t1,B_[2]+.186,B_[1]-nz*t1],[A[0]-nx*t1,A[2]+.186,A[1]-nz*t1],0,1,0,sc)};
+          G.quad([A[0]-m0[0]*t0,A[2]+.19,A[1]-m0[1]*t0],[B_[0]-m1[0]*t0,B_[2]+.19,B_[1]-m1[1]*t0],[B_[0]-m1[0]*t1,B_[2]+.186,B_[1]-m1[1]*t1],[A[0]-m0[0]*t1,A[2]+.186,A[1]-m0[1]*t1],0,1,0,sc)};
         for(let k=0;k<n;k++){const x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n,mx=(x0+x1)/2,mz=(z0+z1)/2;
           const qx=(z1-z0)*n/L,qz=-(x1-x0)*n/L,iA=paveAt(mx+qx*.12,mz+qz*.12)&2,iB=paveAt(mx-qx*.12,mz-qz*.12)&2;if(!!iA===!!iB)continue;/* v146: unit normal (it was divided by the whole edge: long straight edges probed a few cm out and got no kerb); an edge shared by two sidewalk pieces is no kerb */
           const so=iA?-1:1;if(![.25,.7,1.2].some(e=>{const p=paveAt(mx+qx*so*e,mz+qz*so*e);return(p&1)&&!(p&2)}))continue;   // only edges that face a road
           const st=Math.abs(Math.floor(mx*(x1-x0)/L*n+mz*(z1-z0)/L*n))%2,bq=nearBay(mx,mz),col=nearBS(mx,mz)?(st?RED:YEL):bq?(bq[3]?(st?BLU:WH):GRY):noPark(mx,mz)?(st?RED:WH):GRY;const G=tb(mx,mz,'curb'),y0a=meshY0(x0,z0),y0b=meshY0(x1,z1);
-          let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(nx*qx*so+nz*qz*so<0){nx=-nx;nz=-nz}
+          let nx=(z1-z0),nz=-(x1-x0);const l=Math.hypot(nx,nz);nx/=l;nz/=l;if(nx*qx*so+nz*qz*so<0){nx=-nx;nz=-nz}const uA=k===0?[mS[0]*so,mS[1]*so]:[nx,nz],uB=k===n-1?[mE[0]*so,mE[1]*so]:[nx,nz];
           if(col!==GRY)G.quad([x0,y0a+.02,z0],[x1,y0b+.02,z1],[x1,y0b+.19,z1],[x0,y0a+.19,z0],nx,0,nz,col);
           {const g=col===GRY,sc=STRIP(mx,mz);let ok=run&&run.g===g&&run.sc===sc&&run.so===so&&run.k===k-1&&run.q.length<13;
             if(ok){const A=run.q[0],m=run.q.length;for(let e=1;e<m&&ok;e++)if(Math.abs(A[2]+(y0b-A[2])*e/m-run.q[e][2])>.006)ok=false}
-            if(ok){run.q.push([x1,z1,y0b]);run.k=k}else{flushR();run={q:[[x0,z0,y0a],[x1,z1,y0b]],nx,nz,g,sc,so,k}}}
+            if(ok){run.q.push([x1,z1,y0b]);run.k=k;run.m1=uB}else{flushR();run={q:[[x0,z0,y0a],[x1,z1,y0b]],nx,nz,g,sc,so,k,m0:uA,m1:uB}}}
           if(col!==GRY){// painted kerb stones: the paint wraps over the top, with dark joints between the 1 m blocks
             const ux=(x1-x0)/L*n,uz=(z1-z0)/L*n,j=.012,ax=x0+ux*j,az=z0+uz*j,bx=x1-ux*j,bz=z1-uz*j,ti=.16;
-            G.quad([ax,y0a+.192,az],[bx,y0b+.192,bz],[bx-nx*ti,y0b+.192,bz-nz*ti],[ax-nx*ti,y0a+.192,az-nz*ti],0,1,0,col);
+            G.quad([ax,y0a+.192,az],[bx,y0b+.192,bz],[bx-uB[0]*ti,y0b+.192,bz-uB[1]*ti],[ax-uA[0]*ti,y0a+.192,az-uA[1]*ti],0,1,0,col);
             if(!window.__MOB)G.quad([x0+nx*.002,y0a+.02,z0+nz*.002],[x0+ux*j+nx*.002,y0a+.02,z0+uz*j+nz*.002],[x0+ux*j+nx*.002,y0a+.193,z0+uz*j+nz*.002],[x0+nx*.002,y0a+.193,z0+nz*.002],nx,0,nz,JNT)}}flushR()}}};
   // centre dashes on the main streets, zebra crossings at junctions
   {const W_=C('#ecebe4');
@@ -663,9 +666,7 @@ PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1
    const GWR=window.__EYGW=[];
 PACK();/*@include src/eylotw.js*/
     for(const R of ROADS){if(!SIDEW.has(R.cls))continue;const off=R.w/2+2.3+.16;
-      for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0,lastE=null;
-        // v126: a post / pillar where a fenced run ends, so railings and slats never stop in mid-air
-        const capEnd=()=>{if(!lastE)return;const[ex,ez,ey,T,c,ry,ys]=lastE;lastE=null;const top=T.h+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);if(T.slat){tb(ex,ez,'gwS').box(ex,ys-.3,ez,.4,top+.12+ey-ys+.3,.4,ry,STC[1]);tb(ex,ez,'gwS').box(ex,ey+top+.12,ez,.48,.08,.48,ry,STC[1])}else if(T.rail||T.mesh)tb(ex,ez,'det').box(ex,ey,ez,.07,top,.07,ry,c)};
+      for(const sg of[-1,1]){let run=-1,typ=0,cW=null,cR=null,cS=null,seg=0;const capEnd=flushRun;
         for(let i=0;i<R.P.length-1;i++){const a=R.P[i],c=R.P[i+1],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.5)continue;const dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L,nx=-dz*sg,nz=dx*sg;
           for(let t=STEP/2;t<L;t+=STEP){let o_=R.w/2-1;{const bx=a[0]+dx*t,bz=a[1]+dz*t;while(o_<R.w/2+7&&(mask(bx+nx*o_,bz+nz*o_)&3))o_+=.25;o_=o_>=R.w/2+7?off:o_+.18}const x=a[0]+dx*t+nx*o_,z=a[1]+dz*t+nz*o_;
             if(lotNear(x,z)||IRIN(x,z)){capEnd();run=-1;continue}// v123: this stretch belongs to a plot wall (v130: אירוס הארגמן builds its own)
@@ -673,37 +674,27 @@ PACK();/*@include src/eylotw.js*/
             const nb_=ok&&!frc?nearB(x+nx*6,z+nz*6,16):null;if(ok&&!frc&&(!nb_||nb_.k==='industrial'||nb_.k==='greenhouse'||nb_.k==='school'||nb_.k==='commercial'||EYBIZB.has(nb_.i)))ok=false;
             const gate=ok&&gateDoor(x,z,dx,dz,nx,nz);if(gate)(window.__EYGATE=window.__EYGATE||[]).push(x,z);
             if(ok&&gate){{ok=false;// v83: a gate in front of every front door, standing open into the yard (walls and fences are solid now)
-                const y=meshY(x,z)+.15,h2=STEP/2-.2,G=tb(x,z,'gwS');for(const s of[-1,1]){const px=x+dx*s*(h2+.18),pz=z+dz*s*(h2+.18);G.box(px,y-.25,pz,.36,1.75,.36,0,STC[0]);G.box(px,y+1.5,pz,.44,.08,.44,0,STC[1])}
+                flushRun();const y=meshY(x,z)+.15,h2=Math.min(.8,STEP/2-.2),G=tb(x,z,'gwS'),GT0=run>=0&&GT[typ].w&&!GT[typ].mesh&&!GT[typ].terr?GT[typ]:{w:'S',h:1.5};let hung=0;for(const s of[-1,1])if(pillar(GT0,x+dx*s*(h2+.2),z+dz*s*(h2+.2),Math.atan2(nx,nz),cW||PLC[0],cS||STC[0],cR||RLC[0],y,meshY0(x,z),1.5))hung|=s<0?1:2;
                 {const ys2=meshY0(x-nx*.35,z-nz*.35)+.02,yl2=meshY(x+nx*.6,z+nz*.6),dh=yl2-ys2;if(dh>.14&&!(mask(x+nx*.6,z+nz*.6)&3)){const n=Math.min(6,Math.ceil(dh/.17)),rs=dh/n,ry0=Math.atan2(nx,nz);for(let k=0;k<n;k++)G.box(x-nx*(k*.3-.15),ys2-.2,z-nz*(k*.3-.15),2*h2-.1,dh-k*rs+.2,.3,ry0,STC[1])}}// v108: steps up from the sidewalk into a raised garden
-                {const hx=x-dx*h2,hz=z-dz*h2,L2=2*h2,ox=dx*.34+nx*.94,oz=dz*.34+nz*.94;panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.04,1.35,run>=0&&cR?cR:RLC[0],1.2)}
+                if(hung){const e=hung&1?1:-1,hx=x-dx*h2*e,hz=z-dz*h2*e,L2=2*h2-.04,ox=dx*.34*e+nx*.94,oz=dz*.34*e+nz*.94,cl=run>=0&&cR?cR:RLC[0],D=tb(x,z,'det'),q9=Math.atan2(ox,oz);panel('rail',hx,hz,hx+ox*L2,hz+oz*L2,y+.05,1.35,cl,1.2);for(const w of[.02,L2-.02])D.box(hx+ox*w,y+.05,hz+oz*w,.045,1.36,.045,q9,cl);for(const hh of[.3,1.15])D.box(hx-dx*.03*e,y+hh,hz-dz*.03*e,.1,.05,.03,q9,cl)}
                 for(const s of[-1,1]){if(!inPv(x+dx*s*(h2+.18),z+dz*s*(h2+.18))&&!(paveAt(x+dx*s*(h2+.18),z+dz*s*(h2+.18))&1))obb(x+dx*s*(h2+.18),z+dz*s*(h2+.18),Math.atan2(dz,dx),.18,.18,y+1.6,y-1)}{const tx=gate.door[0],tz=gate.door[1],L=Math.hypot(tx-x,tz-z);if(L>1&&L<26){const ux=(tx-x)/L,uz=(tz-z)/L,px=-uz*.7,pz=ux*.7,n=Math.ceil(L/1.2),P=tb(x,z,'gpath'),pc=C(pk(['#d8d4cc','#cfc9bf','#e0dcd4','#c9c2b6']));for(let k=0;k<n;k++){const a=k/n*L,b=Math.min(L,(k+1)/n*L+.02),ax=x+ux*a,az=z+uz*a,bx=x+ux*b,bz=z+uz*b,ya=Math.max(meshY(ax,az),__EYAP(ax,az))+.1,yb=Math.max(meshY(bx,bz),__EYAP(bx,bz))+.1;P.quad([ax-px,ya,az-pz],[bx-px,yb,bz-pz],[bx+px,yb,bz+pz],[ax+px,ya,az+pz],0,1,0,pc,[0,a/1.2,0,b/1.2,1.17,b/1.2,1.17,a/1.2])}}}if(run>=0&&GT[typ].w)run=0}}
             if(ok&&(onAs(x-dx*STEP*.5,z-dz*STEP*.5,x+dx*STEP*.5,z+dz*STEP*.5)||inPv(x,z)||inPv(x-dx*STEP*.45,z-dz*STEP*.45)||inPv(x+dx*STEP*.45,z+dz*STEP*.45)))ok=false;
             const lab=ok?kvLab(x,z,dx,dz):null;if(lab==='O')ok=false;else if(lab&&run>=0&&typ!==GTC[lab]){capEnd();run=-1}
-            if(!ok){capEnd();run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
-              if(!(mask(x,z)&13)&&inTown(x,z)){const ys=meshY0(x-nx*.35,z-nz*.35)+.02,yl=meshY(x+nx*.6,z+nz*.6);if(yl-ys>.36&&!(mask(x+nx*.6,z+nz*.6)&3)){const ry0=Math.atan2(nx,nz);tb(x,z,'gwS').box(x+nx*.1,ys-.3,z+nz*.1,STEP+.05,yl-ys+.38,.3,ry0,STC[1]);obb(x+nx*.1,z+nz*.1,Math.atan2(dz,dx),STEP/2+.03,.15,yl+.08,ys-1);nRW++}}
+            if(!ok){if(RN_&&!RN_.bare)capEnd();run=-1;// v108: no wall here, but the garden terrace stands over the sidewalk: a plain stone retaining wall
+              if(!(mask(x,z)&13)&&inTown(x,z)){const ys=meshY0(x-nx*.35,z-nz*.35)+.02,yl=meshY(x+nx*.6,z+nz*.6);if(yl-ys>.36&&!(mask(x+nx*.6,z+nz*.6)&3)){const ry0=Math.atan2(nx,nz);feedRun(BARE,x+nx*.1,z+nz*.1,nx,nz,dx,dz,STC[1],STC[1],STC[1],1);nRW++}}
               continue}
             if(run<0){run=0;const hh=hs(Math.round(x/7),Math.round(z/7));typ=lab?GTC[lab]:Math.floor(hh*NGT0);if(lab)nKV++;const h2=hs(Math.round(z/9),Math.round(x/5));cW=GT[typ].col?C(GT[typ].col):PLC[Math.floor(h2*PLC.length)];cS=STC[Math.floor(h2*7)%STC.length];cR=GT[typ].rcol?C(GT[typ].rcol):GT[typ].wood?WDC[Math.floor(h2*11)%WDC.length]:GT[typ].slat?ALC[Math.floor(h2*13)%ALC.length]:RLC[Math.floor(h2*17)%RLC.length];seg=0;GWR.push([typ,Math.round(x),Math.round(z),Math.round(nx*100)/100,Math.round(nz*100)/100])}
             // v108: sidewalk level ys and garden level yl; where the garden terrace is higher the wall retains it (its foot on the sidewalk, the fence on the garden level)
             const ys=meshY0(x-nx*.35,z-nz*.35)+.15,yl=Math.max(meshY(x,z),meshY(x+nx*.7,z+nz*.7))+.15,up_=yl>ys+.1,y=up_?yl:ys,bot=Math.min(ys,yl)-.3;
             const T=GT[typ],ry=Math.atan2(nx,nz),x0=x-dx*(STEP/2+.02),z0=z-dz*(STEP/2+.02),x1=x+dx*(STEP/2+.02),z1=z+dz*(STEP/2+.02);seg++;
-            {const top=T.hedge===2?y+1.3:y+T.h+(T.up||0)+(T.cap?.07:0)+(T.rail||T.slat||T.mesh||0);bayTag(obb(x,z,Math.atan2(dz,dx),STEP/2+.03,T.hedge===2?.42:.16,top,bot-1),y+T.h+(T.up||0),ys,T,T.w==='S'?cS:cW,cR)}
-            if(T.hedge===2&&up_){tb(x,z,'gwS').box(x-nx*.3,bot,z-nz*.3,STEP+.05,yl-bot+.05,.3,ry,cS)}
+            if(!T.terr){feedRun(T,x,z,nx,nz,dx,dz,cW,cS,cR);nW++;continue}
+            {const top=y+T.h+T.rail;bayTag(obb(x,z,Math.atan2(dz,dx),STEP/2+.03,.16,top,bot-1),y+T.h,ys,T,cS,cR)}
             if(T.terr){const nt=Math.max(2,Math.min(5,Math.round((yl-ys+.9)/.48))),th=(yl-ys+.45)/nt,TG_=tb(x,z,'gwS');
               for(let k=0;k<nt;k++){const o=k*.34,yt=ys-.15+(k+1)*th;TG_.box(x+nx*(o+.2),bot,z+nz*(o+.2),STEP+.04,yt-bot,.42,ry,k%2?C('#a29d93'):cW);
                 if(k<nt-1&&HB&&hs(x+k,z)<.7)HQW.push([x+nx*(o+.45),yt+.15,z+nz*(o+.45),.38+hs(z,x+k)*.2])}
               const yt=ys-.15+nt*th,xo=x+nx*((nt-1)*.34+.3),zo=z+nz*((nt-1)*.34+.3);panel('rail',xo-dx*(STEP/2+.02),zo-dz*(STEP/2+.02),xo+dx*(STEP/2+.02),zo+dz*(STEP/2+.02),yt,T.rail,cR,1.2);
               if(seg%2)tb(x,z,'det').box(xo-dx*STEP/2,yt,zo-dz*STEP/2,.05,T.rail,.05,ry,cR);nW++;continue}
-            if(T.hedge===2){if(HB){HQW.push([x,y+.5,z,1.0+hs(x,z)*.35]);if(hs(z,x)<.6)HQW.push([x+dx*STEP*.5,y+.45,z+dz*STEP*.5,.9+hs(x+1,z)*.3])}else tb(x,z,'hedge').box(x,y-.3,z,STEP+.05,1.75,.7,ry,C('#ffffff'));nW++;continue}
-            const W=T.w==='S'?tb(x,z,'gwS'):tb(x,z,'gwP'),wc=T.col?cW:T.w==='S'?cS:cW;W.box(x,bot,z,STEP+.05,T.h+y-bot,.24,ry,wc);if(T.up)tb(x,z,'gwP').box(x,y+T.h,z,STEP+.05,T.up,.22,ry,PLC[2]);if(T.hoard&&seg%2)tb(x,z,'det').box(x-dx*STEP/2-nx*.16,y-.3,z-dz*STEP/2-nz*.16,.08,T.h+.35,.08,ry,C('#8d9193'));
-            if(T.cap)tb(x,z,'gwS').box(x,y+T.h,z,STEP+.06,.07,.32,ry,STC[1]);
-            // pillars every third bay on the masonry walls
-            if(seg%3===1&&(T.cap||T.slat)){const ph=T.h+(T.rail||T.slat||0)+.12,px=x-dx*STEP/2,pz=z-dz*STEP/2;tb(px,pz,T.w==='S'||T.slat?'gwS':'gwP').box(px,bot,pz,.4,ph+y-bot,.4,ry,T.w==='S'?cS:cW);tb(px,pz,'gwS').box(px,y+ph,pz,.48,.08,.48,ry,STC[1])}
-            if(T.rail){const yb=y+T.h+(T.cap?.07:0);panel('rail',x0,z0,x1,z1,yb,T.rail,cR,1.2);if(seg%3!==1||!T.cap)tb(x,z,'det').box(x-dx*STEP/2,yb,z-dz*STEP/2,.06,T.rail,.06,ry,cR)}
-            if(T.slat){const yb=y+T.h;panel('slat',x0,z0,x1,z1,yb,T.slat,cR,2.4)}
-            if(T.mesh){const yb=y+T.h+(T.cap?.07:0);panel('mesh',x0,z0,x1,z1,yb,T.mesh,cR,2);tb(x,z,'det').box(x0,yb-.05,z0,.06,T.mesh+.05,.06,ry,cR)}
-            if(T.rail||T.slat||T.mesh)lastE=[x1,z1,y,T,cR,ry,ys];else lastE=null;
-            if(T.hedge){if(HB)HQW.push([x+nx*.45,y+T.h+.1,z+nz*.45,.6+hs(x,z+1)*.25]);else tb(x,z,'hedge').box(x+nx*.4,y+T.h,z+nz*.4,STEP+.05,.5,.5,ry,C('#ffffff'))}
-            nW++}}capEnd()}}
+            }}capEnd()}}
     console.log('EY walls',nW,'photo runs',nKV,'retaining',nRW);PACK()}
   // ---------------------------------------------------------------- schools, parks, playgrounds, courts, pools, cemetery, forests
   const TREES=[],PALMS=[],BUSH=[],BENCH=[],LAMPS=[],ORCH=[],STONES=[],FLOW=[];
@@ -722,7 +713,7 @@ PACK();/*@include src/eylotw.js*/
     g.fillStyle='rgba(196,201,203,.9)';g.fillRect(0,0,128,3);
     const t=ctex(c,true);return new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,roughness:.45,metalness:.6,vertexColors:true})})();
   function fenceUV(P,h,mat,list){for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const n=Math.ceil(L/3),[nx,nz]=[(c[1]-a[1])/L,-(c[0]-a[0])/L];
-      for(let k=0;k<n;k++){const x0=a[0]+(c[0]-a[0])*k/n,z0=a[1]+(c[1]-a[1])*k/n,x1=a[0]+(c[0]-a[0])*(k+1)/n,z1=a[1]+(c[1]-a[1])*(k+1)/n;if(mask((x0+x1)/2,(z0+z1)/2)&1)continue;const y0=meshY(x0,z0),y1=meshY(x1,z1);if(FEN3){FEN3.add(list==='fbar'?'rail':'mesh',x0,z0,x1,z1,Math.min(y0,y1),h,list==='fbar'?FBC:FMC);tb(x0,z0,'det').box(x0,Math.min(y0,y1),z0,list==='fbar'?.07:.06,h+.04,list==='fbar'?.07:.06,0,list==='fbar'?FBC:FMC);continue}const G=tb(x0,z0,list);
+      for(let k=0;k<n;k++){const x0=a[0]+(c[0]-a[0])*k/n,z0=a[1]+(c[1]-a[1])*k/n,x1=a[0]+(c[0]-a[0])*(k+1)/n,z1=a[1]+(c[1]-a[1])*(k+1)/n;if(mask((x0+x1)/2,(z0+z1)/2)&1)continue;const y0=meshY(x0,z0),y1=meshY(x1,z1);if(FEN3){FEN3.add(list==='fbar'?'rail':'mesh',x0,z0,x1,z1,y0,h,list==='fbar'?FBC:FMC,y1);tb(x0,z0,'det').box(x0,y0-.25,z0,list==='fbar'?.07:.06,h+.29,list==='fbar'?.07:.06,Math.atan2(-(z1-z0),x1-x0),list==='fbar'?FBC:FMC);continue}const G=tb(x0,z0,list);
         const V=list==='fbar'?1:h/1.2,fc=list==='fbar'?C('#3a3f42'):WHITE;G.quad([x0,y0,z0],[x1,y1,z1],[x1,y1+h,z1],[x0,y0+h,z0],nx,0,nz,fc,[0,0,L/n/1.2,0,L/n/1.2,V,0,V]);if(k===0)tb(x0,z0,'det').box(x0,y0,z0,.09,h+.05,.09,0,C('#3d4245'))}}}
   const named=[],inPrk=P=>{const[a,b,c,d]=bbox(P),x=(a+b)/2,z=(c+d)/2;return EYPRK.S.some(q=>q.s.some(s=>s[1].some(p=>p[0]>a-6&&p[0]<b+6&&p[1]>c-6&&p[1]<d+6))||Math.hypot(q.c[0]-x,q.c[1]-z)<16)||EYPRK.C.some(q=>Math.hypot(q[1]-x,q[2]-z)<14)||[EYPRK.X.pump,EYPRK.X.skate].some(q=>pip(P,q[0][0]*.5+q[Math.floor(q.length/2)][0]*.5,q[0][1]*.5+q[Math.floor(q.length/2)][1]*.5))||Math.hypot(4647-1500-x,-1853-4800-z)<25||Math.hypot(4578-1500-x,-1896-4800-z)<12};   // v158: these are in eyparks.js (the last two: a paved school garden and a roof)
   for(const l of LU){for(const p of l.polys){const P=p[0];if(P.length<3)continue;const A=polyArea(P);
@@ -1170,7 +1161,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyr
  vec4 sn=texture2D(tS,(vSW.xz+w)*.42);float clump=texture2D(tS,vSW.zx*.021).g;
  float hh=sn.r*gr*fade*(1.-bare)*mix(.7,1.15,clump);if(uNB>0.)hh*=mix(uNB>8.?.34:.66,1.,smoothstep(uNB*.5,uNB,cd));/* the modelled blades (eyground3d) take over near the camera */if(hh<h)discard;
  vec3 lw=sRGBToLinear(texture2D(tLawn,vSW.xz*.5)).rgb,base=sRGBToLinear(vec4(gc,1.)).rgb;
- vec3 col=base*mix(vec3(1.),lw/uLM,.55)*vec3(.9,.84,1.1);col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.82);col*=mix(.62,1.4,h)*mix(.8,1.22,sn.g)*mix(.88,1.12,clump);
+ base=mix(base,vec3(.056,.098,.0155),.74);vec3 col=base*mix(vec3(1.),lw/uLM,.55)*vec3(.9,.84,1.1);col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.82);col*=mix(.62,1.4,h)*mix(.8,1.22,sn.g)*mix(.88,1.12,clump);
  col=mix(col,col*vec3(1.22,1.1,.62),h*h*sn.b*.5);diffuseColor.rgb=col;`).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};
     mat.customProgramCacheKey=()=>'eyshell';
     const IM=new THREE.InstancedMesh(geo,mat,NL);const _m=new THREE.Matrix4();for(let k=0;k<NL;k++){_m.makeTranslation(0,H*(k+1)/NL,0);IM.setMatrixAt(k,_m)}

@@ -21,7 +21,7 @@ function frame(dt){SHC.frame();
   if(game.mode==='map'&&M3D.on){try{M3D.render();return}catch(e){console.warn('M3D',e)}}
   if(game.mode==='design'){DSG.frame(dt);audioFrame(dt);return}
   const live=game.mode==='play'||game.mode==='dead'||game.mode==='menu'||game.mode==='world'&&ADM.open;ADM.frame();TP.frame(dt);
-  if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}
+  LAG.b();if(live){const n=Math.max(1,Math.ceil(dt/(1/60)-.01)),q=dt/n;for(let k=0;k<n;k++)step(q)}LAG.m('step');
   if(game.mode==='menu'){const a=performance.now()*.00005+2.2;camera.position.set(Math.cos(a)*118,40,Math.sin(a)*118);camera.lookAt(0,13,0);if(camera.fov!==58){camera.fov=58;camera.updateProjectionMatrix()}}
   else if(live)updateCamera(dt);
   if(game.mode==='dead'){game.fadeT+=dt;const f=$('fade');f.style.opacity=smooth(.7,2,game.fadeT);f.firstChild.textContent=game.deadTitle;if(game.fadeT>3.6)respawn()}
@@ -29,8 +29,8 @@ function frame(dt){SHC.frame();
   sky.position.copy(camera.position);const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z;
   updateSky(game.mode==='menu'?WX.sunset()-.75:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
-  for(const c of cars)syncCar(c,live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();drawPeople(live?dt:.0001);beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
-  if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);renderFrame();
+  for(const c of cars)syncCar(c,live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();LAG.m('scene');drawPeople(live?dt:.0001);LAG.m('ppl');beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
+  if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);LAG.m('world');renderFrame();LAG.m('draw');
 }
 let last=0;
 if(window.__SWGL)setTimeout(()=>{const d=document.createElement('div');d.id='wcsw';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:min(560px,92vw);background:#14202e;color:#fff;border-radius:14px;padding:14px 18px;font:600 15px/1.5 system-ui,sans-serif;direction:rtl;box-shadow:0 8px 30px rgba(0,0,0,.5)';
@@ -40,7 +40,7 @@ function tick(t){
   // v154: at most 60-100 pictures a second (144/240 Hz screens drew 2-3 times as many for nothing), 10 while another window is in front, so the computer stays free
   if(!window.__test){const gap=t-last,bg=!isTouch()&&!document.hasFocus();if(gap<(bg?95:Q_.fps?1000/Q_.fps-3:9.5))return;tick.nb=bg||tick.bg;tick.bg=bg}
   const real=(t-last)/1000;last=t;if(real<=0)return;const dt=Math.min(.06,real);if((tick.vc=(tick.vc||0)+1)%20===0){const[vw,vh]=vpSize();if(vw!==VPW||vh!==VPH)resize()}
-  const w0=performance.now();frame(dt);PERF.GOV.tick(real,performance.now()-w0,tick.nb);
+  if(LAG.busy){LAG.run();return}LAG.rec(real,LAG.w||0,tick.nb);const w0=performance.now();frame(dt);LAG.w=performance.now()-w0;PERF.GOV.tick(real,performance.now()-w0,tick.nb);
 }
 /*@include src/interiors.js*/
 /*@include src/followers.js*/
@@ -58,6 +58,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/admin.js*/
 /*@include src/farview.js*/
 /*@include src/perfmenu.js*/
+/*@include src/lagtest.js*/
 /*@include src/teleport.js*/
 /*@include src/cats.js*//*@include src/tex118.js*/
 

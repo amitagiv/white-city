@@ -32,7 +32,7 @@ const PERF=(()=>{
       const p=G.g<0?Math.min(MX,P0-G.g*.2):Math.max(FL,P0*q.res),r=Math.round(p*100)/100;if(Math.abs(r-pr)>.005){pr=r;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);LODI.tiles&&LODI.frame(true)};
     const save=()=>LS('wc-gov',JSON.stringify({g:G.g,c:G.c,k:G.cap,q:window.__WCQ||'',m:window.__MTIER||0,t:Date.now()}));
     const set=(g,c,why)=>{g=Math.max(-NB,Math.min(Gs.length-1,g));c=Math.max(0,Math.min(Cs.length-1,c));if(g===G.g&&c===G.c)return false;G.g=g;G.c=c;G.log.push([Math.round(clk),g,c,why]);if(G.log.length>60)G.log.shift();G.apply();save();a=[];w=[];T=0;cool=.5;good=0;return true};
-    G.set=set;
+    G.set=set;G.cfg=()=>Object.assign(cfg(),{res:pr/B0.pr});
     const BAN={},ban=(k,l)=>{const q=BAN[k+l]||(BAN[k+l]={w:12,t:0});q.w=Math.min(400,q.w*2);q.t=clk+q.w},free=(k,l)=>!(BAN[k+l]&&BAN[k+l].t>clk);
     G.tick=(real,work,skip)=>{if(!G.on||mode!=='auto'||game.mode!=='play'){a=[];w=[];T=0;return}if(skip||real>.6){a=[];w=[];T=0;cool=Math.max(cool,.5);return}clk+=real;if(cool>0){cool-=real;return}
       a.push(real*1000);w.push(work);T+=real;if(T<.8||a.length<8)return;
@@ -55,6 +55,11 @@ const PERF=(()=>{
     Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
     const p=Math.max(.35,Math.round(B0.pr*q.res*100)/100);if(Math.abs(p-pr)>.005){pr=p;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);
     LODI.tiles&&LODI.frame(true)}
+  // v172, the lag test: settings tried for a moment (null = back), never saved; use = keep them
+  let sv=null;const trial=o=>{if(!o){if(sv){mode=sv.m;v=sv.v;const p=sv.p;sv=null;apply();if(mode==='auto'&&Math.abs(pr-p)>.005&&GOV.g<=0){pr=p;resize()}}return}
+    if(!sv)sv={m:mode,v,p:pr,b:Object.assign({},mode==='auto'?GOV.cfg():v,{fps:v.fps})};mode='custom';v=Object.assign({},sv.b);for(const k in o)v[k]=k==='res'?v.res*o.res:Math.min(v[k],o[k]);apply()};
+  const can=k=>{const b=mode==='auto'?GOV.cfg():v;return k==='ao'?!!(B0.ao&&b.ao):k==='sh'?!!(B0.sh&&b.sh):k==='fx'?!!(POST&&POST.on):k==='mb'?!!(MBLUR.on&&b.mb):k==='beam'?!!(B0.beam&&b.beam):k==='grass'||k==='refl'?!!b[k]:true};
+  const use=o=>{const b=mode==='auto'?GOV.cfg():v,n=Object.assign({},b,{fps:v.fps});for(const k in o)n[k]=k==='res'?Math.round(b.res*o.res*100)/100:Math.min(b[k],o[k]);v=n;mode='custom';done()};
   const save_=()=>LS('wc-perf',JSON.stringify({mode,v}));
   // how far you see: the camera's end and the sky dome come nearer together with the mist (wet.js); in the air you always see far
   function frame(){FARV.frame(1/60,Q_.vd);const f=FARV.ON?FARV.far:Math.max(420,B0.far*(player.veh?Math.max(.85,Q_.vd):Q_.vd));if(!window.__M3DREAL&&camera.far!==f&&game.mode!=='map'){camera.far=f;camera.updateProjectionMatrix();sky.scale.setScalar(Math.min(1,f/B0.far))}
@@ -80,7 +85,7 @@ const PERF=(()=>{
     mk('p',M,{textContent:'שינוי של צללים או תאורה יכול לתקוע את התמונה לשנייה אחת, וזה בסדר.'});
     mk('h4',M,{textContent:'שליטה וקול'});{const sl=(t,a,b,st,g,s)=>{const l=mk('label',M);mk('span',l,{textContent:t});const i=mk('input',l,{type:'range',min:a,max:b,step:st});i.oninput=()=>s(+i.value);R.push(()=>{i.value=g()})};
       sl('רגישות עכבר',.4,2.2,.1,()=>window.__SENS,x=>{window.__SENS=x;LS('wc-sens',x)});sl('עוצמת קול',0,1,.05,()=>window.__VOL,x=>{window.__VOL=x;LS('wc-vol',x);if(AU.master&&AU.on)AU.master.gain.value=.6*x})}
-    const g2=mk('div',M,{className:'g'});mk('button',g2,{textContent:'🌦️ מזג אוויר ועוד',onclick:()=>{toggle(false);__EXTRA.settings(true)}});mk('button',g2,{textContent:'▶️ חזרה למשחק',onclick:()=>toggle(false)});
+    const g2=mk('div',M,{className:'g'});mk('button',g2,{textContent:'🔍 מה תוקע את המשחק?',onclick:()=>{toggle(false);LAG.start()}});mk('button',g2,{textContent:'🌦️ מזג אוויר ועוד',onclick:()=>{toggle(false);__EXTRA.settings(true)}});mk('button',g2,{textContent:'▶️ חזרה למשחק',onclick:()=>toggle(false)});
     el.addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)toggle(false)}else e.stopPropagation()});
     build.ref=()=>{for(const f of R)f();for(const k in PB)PB[k].classList.toggle('on',k===mode);PB.fps.textContent='';PB.fps.append(v.fps?'🔒 עד '+v.fps+' תמונות':'🔓 בלי הגבלה');mk('small',PB.fps,{textContent:'הגבלה = מחשב קריר ושקט'})}}
   const done=()=>{apply();save_();if(build.ref)build.ref()};
@@ -89,4 +94,4 @@ const PERF=(()=>{
     else{open_=false;el.style.display='none';if(game.mode==='world')game.mode='play';if(game.mode==='play'){canvas.focus();lock()}else el.blur()}}
   addEventListener('keydown',e=>{if(e.code!=='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;if(open_){e.preventDefault();if(!e.repeat)toggle(false)}else if(!e.repeat&&/^(play|pause|menu)$/.test(game.mode)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')){e.preventDefault();toggle(true)}});
   try{const s=JSON.parse(LS('wc-perf')||'null');if(s&&s.v&&(s.mode==='custom'||s.mode==='auto'||PRE[s.mode])){mode=s.mode;for(const k in TOP)if(typeof s.v[k]==='number'&&isFinite(s.v[k]))v[k]=s.v[k];if(mode!=='auto'||v.fps)apply()}}catch(e){}if(mode==='auto'&&(GOV.g||GOV.c))apply();
-  return window.__PERF={GOV,apply,preset,frame,open:toggle,set(k,x){mode='custom';v[k]=x;done()},get v(){return v},get mode(){return mode},get fps(){return fps}}})();
+  return window.__PERF={GOV,trial,can,use,apply,preset,frame,open:toggle,set(k,x){mode='custom';v[k]=x;done()},get v(){return v},get mode(){return mode},get fps(){return fps}}})();

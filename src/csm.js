@@ -25,18 +25,20 @@ const rnDue=()=>{if(!RN.on)return false;const x=camera.position.x+RN.lead[0],z=c
 const rnBack=()=>{for(const o of RN.hid)o.visible=true;RN.hid.length=0;if(RN.gl){delete RN.gl.enable;RN.gl=null;const s=renderer.state;s.disable(2884);s.enable(2884)}};
 // the shadow pass draws only the faces turned away from the light, which leaves out every roof that is a single sheet: in this tile both sides count
 const both=()=>{const g=renderer.getContext(),e=g.enable;renderer.state.enable(2884);g.disable(2884);g.enable=function(k){if(k!==2884)e.call(g,k)};RN.gl=g};
-{const sm=renderer.shadowMap,r0=sm.render;sm.render=function(a,b,c){r0.call(sm,a,b,c);
+{const sm=renderer.shadowMap,r0=sm.render;sm.render=function(a,b,c){try{r0.call(sm,a,b,c)}finally{for(const o of PF)o[0].geometry=o[1];PF.length=0}
   // asked for by rainMap(): three can only draw a depth map in the middle of a render call, so it is done here, in the next one of the scene
   if(RN.want&&b===scene){RN.want=false;const e=sm.enabled,n=sm.needsUpdate,u=sm.autoUpdate;RN.only=true;const sa=S.autoUpdate;S.autoUpdate=sm.enabled=sm.autoUpdate=true;try{r0.call(sm,[sun],b,c)}finally{RN.only=false;S.autoUpdate=sa;sm.enabled=e;sm.needsUpdate=n;sm.autoUpdate=u}}
   if(RN.gl)rnBack()}}
 // instanced props are never frustum-culled by three: skip the ones outside the tile being drawn
-let SC=[];const im4=new THREE.Matrix4(),iv=new THREE.Vector3();
+const PF=[];let SC=[];const im4=new THREE.Matrix4(),iv=new THREE.Vector3();
 function scan(){SC=SC.filter(q=>q.m.parent);const have=new Set(SC.map(q=>q.m));for(const m of scene.children){if(!m.isInstancedMesh||!m.castShadow||m.frustumCulled||have.has(m)||m.instanceMatrix.usage!==THREE.StaticDrawUsage||!m.count)continue;
   let s=m.userData.sph;if(!s){const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const b=new THREE.Box3(),gr=g.boundingSphere.radius+g.boundingSphere.center.length();let k=1;for(let i=0;i<m.count;i++){m.getMatrixAt(i,im4);iv.setFromMatrixPosition(im4);if(iv.y<-50)continue;b.expandByPoint(iv);k=Math.max(k,im4.getMaxScaleOnAxis())}if(b.isEmpty())continue;s=b.getBoundingSphere(new THREE.Sphere());s.radius+=gr*k}
   SC.push({m,s})}}
 S.updateMatrices=(light,vi)=>{const k=list[vi],T=S.mapSize.x;
   if(k>=2){const v=VP[k];sc_.set(v.x*T,v.y*T,v.z*T,v.w*T);const st=renderer.state;st.setScissorTest(true);st.scissor(sc_);if(S.map&&!first)renderer.clear()}
   for(const f of hooks)f(k);
+  // v172: people throw the shadow of their simple shape (same outline, a seventh of the triangles: hair strands and seams are not seen in a shadow)
+  if(!PF.length&&typeof pool!=='undefined')for(const o of pool){const m=o.m,A=o._h&&m.visible&&m.castShadow&&RBX.cache[LOOKS[(o._lk||o._h.look).g].rbn];if(A&&A.far&&m.geometry===A.geo){PF.push([m,m.geometry]);m.geometry=A.far}}
   const c=k===4?rcam:k===3?top:cams[k];S.camera=c;
   if(k===4){both();const px=2*RR/(T*.5),x=Math.round((camera.position.x+RN.lead[0])/px)*px,z=Math.round((camera.position.z+RN.lead[1])/px)*px,y=camera.position.y-60;c.position.set(x,y+HH,z);c.lookAt(x,y,z);c.updateMatrixWorld();c.updateProjectionMatrix();RN.C=[x,z];RN.t=performance.now();RN.u.set(x,z,y,1);
     const hd=o=>{if(o&&o.visible){o.visible=false;RN.hid.push(o)}};for(const q of cars)hd(q.g);for(const o of scene.children)if(o.isSkinnedMesh||o.userData&&o.userData.norain)hd(o)}
@@ -93,7 +95,7 @@ CH.shadowmap_pars_fragment=s.slice(0,i)+`
   vec2 g=u*${HN}.-.5,f=fract(g);g=floor(g);const vec4 w=vec4(1.,1./255.,1.,1./255.);
   vec4 a=wcHt(g)*w,b=wcHt(g+vec2(1.,0.))*w,c=wcHt(g+vec2(0.,1.))*w,d=wcHt(g+vec2(1.,1.))*w;
   vec4 h=mix(mix(a,b,f.x),mix(c,d,f.x),f.y);vec2 H=vec2(h.x+h.y,h.z+h.w)*${HH.toFixed(1)}+wcSU[1].z-P.y;
-  float o=max(H.y,0.)/7.*WCSK_A+max(H.x-.15,0.)/2.2*WCSK_B;return mix(max(1./(1.+o),.3),1.,smoothstep(.38,.49,k));}
+  float o=max(H.y,0.)/7.*WCSK_A+max(H.x-.15,0.)/2.2*WCSK_B;return mix(max(1./(1.+o),.44),1.,smoothstep(.38,.49,k));}
  #endif
 #endif
 `);

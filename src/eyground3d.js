@@ -21,17 +21,17 @@
 `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
 {vec3 cc=(instanceMatrix*vec4(aC.x,0.,aC.y,1.)).xyz;vec3 gc=texture2D(tG,(cc.xz-uB.xy)/uB.zw).rgb;
- float gr=smoothstep(1.04,1.2,gc.g/max(max(gc.r,gc.b),1e-3)),ye=smoothstep(.86,.66,gc.b/max(gc.g,1e-3))*(1.-gr);
- float dm=texture2D(tDM,cc.xz/23.).r*.6+texture2D(tDM,cc.zx/61.+.37).r*.4,bare=smoothstep(.6,.652,dm)*gr;gr-=bare;float wl=ye,gn=smoothstep(.0,.35,uSea.x*1.35-(texture2D(tDM,cc.zx/47.).r*.9)+.1)*step(.01,uSea.x);
+ float gr=smoothstep(1.02,1.14,gc.g/max(max(gc.r,gc.b),1e-3)),ye=smoothstep(.86,.66,gc.b/max(gc.g,1e-3))*(1.-gr);
+ float dm=texture2D(tDM,cc.xz/23.).r*.6+texture2D(tDM,cc.zx/61.+.37).r*.4,bare=smoothstep(.645,.70,dm)*gr;gr-=bare;float wl=ye,gn=smoothstep(.0,.35,uSea.x*1.75-(texture2D(tDM,cc.zx/47.).r*.9)+.1)*step(.01,uSea.x);
  float fd=1.-smoothstep(uR*.55,uR,distance(cameraPosition.xz,cc.xz)+aC.z*uR*.2);
  if(dot(uKH[0].xy,cc.xz)<uKH[0].z&&dot(uKH[1].xy,cc.xz)<uKH[1].z&&dot(uKH[2].xy,cc.xz)<uKH[2].z&&dot(uKH[3].xy,cc.xz)<uKH[3].z)fd=0.;
- vec3 b=pow(gc,vec3(2.2));float lu=dot(b,vec3(.3,.59,.11));float sc;vec3 pc=transformed-vec3(aC.x,0.,aC.y);
+ vec3 b=pow(gc,vec3(2.2));b=mix(b,vec3(.056,.098,.0155),gr*.74);float lu=dot(b,vec3(.3,.59,.11));float sc;vec3 pc=transformed-vec3(aC.x,0.,aC.y);
 `+(kind===2?` float ty=fract(aC.w*7.31),pn=texture2D(tDM,cc.xz/9.).r,part=floor(aC.z),am=aC.w>=1.?uFl.w*.16:ty<.5?uFl.x*smoothstep(.3,.62,pn):ty<.72?uFl.y*smoothstep(.62,.4,pn):uFl.z*smoothstep(.35,.7,texture2D(tDM,cc.zx/6.).r)*.9;
  sc=step(fract(aC.w*13.7),am*(wl+.35*(1.-wl)*(1.-gr)))*fd;float wv=sin(uT*1.6+cc.x*.7+cc.z*.5)*.5+.4*sin(uT*3.1+cc.z*2.);pc.xz+=vec2(wv,wv*.5)*pc.y*pc.y*.5;
  vec3 pe=aC.w>=1.?vec3(.80,.80,.74):ty<.5?vec3(.86,.60,.035):ty<.72?vec3(.80,.80,.76):vec3(.66,.022,.022);vGc=part<.5?vec3(.055,.11,.03):part<1.5?pe:ty<.72?vec3(.62,.36,.02):vec3(.02,.015,.02);vGs=1.;`:kind?` sc=step(aC.w,smoothstep(.6,0.,gr)*mix(1.,.45,ye))*smoothstep(0.,.35,fd);
  lu=max(lu,.085);b=max(b,vec3(.1,.08,.055));vec3 tint=aC.z<.6?mix(b,vec3(lu)*vec3(1.12,1.,.84),.3)*mix(.95,1.35,aC.z/.6):vec3(lu)*mix(vec3(1.25,1.15,1.),vec3(1.75,1.68,1.55),(aC.z-.6)/.4);
  vGc=tint*vec3(.84,.7,.6);vGs=mix(.8,1.05,smoothstep(-.3,.8,normal.y));`
-:` float grow=max(step(aC.w,gr*1.8),step(aC.w,ye*mix(.22,.95,gn)+bare*.06+gn*.12*(1.-gr))*step(.02,ye+bare+gn));sc=grow*fd*mix(1.,mix(.8,1.5+aC.z*.9,gn),ye);b=mix(b,clamp(lu,.05,.17)*vec3(.74,1.22,.26),gn*max(ye,.6*(1.-gr)));lu=dot(b,vec3(.3,.59,.11));
+:` float grow=max(step(aC.w,gr*1.8),step(aC.w,ye*mix(.22,.95,gn)+bare*.06+gn*.12*(1.-gr))*step(.02,ye+bare+gn));sc=grow*fd*mix(1.,mix(.8,1.5+aC.z*.9,gn),ye);b=mix(b,clamp(lu,.05,.12)*vec3(.66,1.02,.24),gn*max(ye,.6*(1.-gr)));lu=dot(b,vec3(.3,.59,.11));
  float wv=sin(uT*1.7+cc.x*.6+cc.z*.4)+.5*sin(uT*3.9+cc.z*2.1+aC.z*6.);pc.xz+=vec2(wv,wv*.6)*pc.y*pc.y*1.6;
  vec3 g0=b*mix(vec3(.85,.95,.7),vec3(1.5,1.5,1.1),aC.z);if(aC.w>.93||gr<.3&&aC.z>gn*1.05)g0=vec3(lu)*vec3(1.75,1.5,.85)*mix(.8,1.2,aC.z);
  vGc=g0*mix(vec3(.86,.8,.6),vec3(.86,.86,.95),step(.3,max(gr,gn)));vGs=mix(.45,1.5,clamp(position.y/.07,0.,1.));`)+`

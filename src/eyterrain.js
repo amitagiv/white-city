@@ -34,13 +34,15 @@ float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH
         .replace('#include <map_fragment>',`#include <map_fragment>
 {vec3 base=diffuseColor.rgb;vec2 w=vEyW.xz;float camD=distance(cameraPosition,vEyW);float near=1.-smoothstep(90.,520.,camD)*.75;
  float mx=max(max(base.r,base.g),base.b),lb=tLum(base);
- float wG=smoothstep(1.03,1.22,base.g/max(max(base.r,base.b),1e-4));
+ float wG=smoothstep(1.0,1.13,base.g/max(max(base.r,base.b),1e-4));
  float wR=smoothstep(1.45,1.95,base.r/max(base.g,1e-4))*(1.-wG);
  float wY=smoothstep(.86,.66,base.b/max(base.g,1e-4))*(1.-wG-wR);
  // winter: after the rains everything wild is green (patchy at first), dry again in May
- float wSe=0.;{float gn=smoothstep(.0,.35,uSea.x*1.35-(tN(w*.013)*.6+tN(w*.061+.2)*.4)*.9+.1)*step(.01,uSea.x),q=wY*gn;vec3 wg=min(lb,.17)*vec3(.74,1.22,.26);wg=mix(wg,vec3(.42,.34,.03),uSea.z*.42*smoothstep(.48,.72,tN(w*.031+.7))*smoothstep(.3,.7,tN(w*.21)));base=mix(base,wg,max(q,gn*.55*(1.-wG-wR-wY)));wSe=q;wG+=q;wY-=q;lb=tLum(base);}
+ float wSe=0.;{float gn=smoothstep(.0,.35,uSea.x*1.75-(tN(w*.013)*.6+tN(w*.061+.2)*.4)*.9+.1)*step(.01,uSea.x),q=wY*gn;vec3 wg=min(lb,.12)*vec3(.66,1.02,.24);wg=mix(wg,vec3(.42,.34,.03),uSea.z*.42*smoothstep(.48,.72,tN(w*.031+.7))*smoothstep(.3,.7,tN(w*.21)));base=mix(base,wg,max(q,gn*.55*(1.-wG-wR-wY)));wSe=q;wG+=q;wY-=q;lb=tLum(base);}
+ // v172: a lawn is one even deep green, not patches of yellow and brown
+ base=mix(base,vec3(.056,.098,.0155)*mix(.82,1.16,tN(w*.027+.6)),wG*.74);lb=tLum(base);
  float rest=max(0.,1.-wG-wR-wY),wS=rest*smoothstep(.16,.3,lb),wD=rest-wS;
- float dm=texture2D(tDM,w/23.).r*.6+texture2D(tDM,w.yx/61.+.37).r*.4,bare=smoothstep(.635,.665,dm)*wG,ring=smoothstep(.57,.64,dm)*wG;
+ float dm=texture2D(tDM,w/23.).r*.6+texture2D(tDM,w.yx/61.+.37).r*.4,bare=smoothstep(.675,.71,dm)*wG,ring=smoothstep(.61,.68,dm)*wG;
  wD+=bare;wG-=bare;
  gX=dFdx(w);gY=dFdy(w);kK=smoothstep(.4,.6,tN(w*.021+.13));
  float fine=1.-smoothstep(10.,34.,camD),sh=0.;vec2 w0=w;

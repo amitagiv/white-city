@@ -160,8 +160,11 @@
     for(const[,list]of GL)for(const o of list)GLASS.pane(o[0],o[1],o[2],Math.sin(o[3]),Math.cos(o[3]),o[4],o[5]);
     for(const[k,list]of GL){const tk=Math.floor(k/2);mkIM(tk,unitP,k%2?glassL:glassU,list,o=>scl(o,o[4],o[5],1),false)}
     for(const[tk,list]of SHL)mkIM(tk,unitP,shutM,list,o=>scl(o,o[4],o[5],1),false,o=>col.setHSL(.09,.08,.78+o[6]*.18));
-    for(const[tk,list]of UB)mkIM(tk,unitB,ubS,list,o=>scl(o,o[4],o[5],o[6]),true,o=>col.setRGB(o[7],o[8],o[9]));
-    for(const[tk,list]of UBM)mkIM(tk,unitB,ubM,list,o=>scl(o,o[4],o[5],o[6]),true,o=>col.setRGB(o[7],o[8],o[9]));
+    // v172: the little boxes (railing bars, trims, slabs, ~a quarter of a million) go through lodinst.js too: only those in view are drawn, their shadow only near you,
+    // and bars thinner than 6 cm stop where they are thinner than a third of a pixel. As one mesh per tile they were half of all shadow triangles on a PC.
+    for(const[mp,mat,nm]of[[UB,ubS,'ub'],[UBM,ubM,'um']])for(const thin of[0,1]){let n=0;const is=o=>{const a=[o[4],o[5],o[6]].sort((p,q)=>p-q);return(a[1]<.061?1:0)===thin};for(const[,l]of mp)for(const o of l)if(is(o))n++;if(!n)continue;
+      const M=new Float32Array(n*16),C3=new Float32Array(n*3),TK=new Int32Array(n);let j=0;for(const[tk,l]of mp)for(const o of l)if(is(o)){scl(o,o[4],o[5],o[6]);m4.toArray(M,j*16);C3[j*3]=o[7];C3[j*3+1]=o[8];C3[j*3+2]=o[9];TK[j++]=tk}
+      LODI.add({g:unitB,geos:[unitB,unitB,unitB],mat,M,C:C3,tk:i=>TK[i],cast:!LITE,depth:CDM,dist:CDD,mask:2,name:nm+(thin?'_bar':'_box'),slim:1,...(thin?{max:LITE?90:130}:{})})}
     // v142: window reveals, ridge tiles, solar panels, glass railings
     {const L=[],q=(w,h,x,y,rx,ry)=>L.push({g:new THREE.PlaneGeometry(w,h),m:TR(x,y,-.065,rx,ry,0),c:WHITE});q(.13,1,-.5,0,0,PI/2);q(.13,1,.5,0,0,-PI/2);q(1,.13,0,.5,PI/2,0);q(1,.13,0,-.5,-PI/2,0);const rg=merge(L),wcf=k=>o=>col.setRGB(o[k],o[k+1],o[k+2]);
       const revM=new THREE.MeshStandardMaterial({color:C('#e6e6e6'),roughness:.9,envMapIntensity:.7});for(const[tk,list]of REVL)mkIM(tk,rg,revM,list,o=>scl(o,o[4],o[5],1),false,wcf(6));

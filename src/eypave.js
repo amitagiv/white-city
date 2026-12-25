@@ -18,7 +18,7 @@
     for(let i=0;i<N;i++){const c=pal[Math.floor((i+.5)*pal.length/N)],s=c.clone().convertLinearToSRGB();d[i*4]=s.r*255;d[i*4+1]=s.g*255;d[i*4+2]=s.b*255;d[i*4+3]=255;mean.r+=c.r/N;mean.g+=c.g/N;mean.b+=c.b/N}
     const T=new THREE.DataTexture(d,N,1,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.NearestFilter;T.wrapS=THREE.RepeatWrapping;T.needsUpdate=true;
     const m=new THREE.MeshStandardMaterial({map:detT,roughness:.88,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});m.extensions={derivatives:true};m.color.setRGB(.66,.655,.65);/* measured against the street photos (sidewalks 185,166,153 beside asphalt 140) */
-    m.userData.tdCls=null;m.defines=Object.assign(m.defines||{},{WKP:S.p,WKDOT:S.dot?1:0});m.customProgramCacheKey=()=>'wk171';
+    m.userData.tdCls=null;m.defines=Object.assign(m.defines||{},{WKP:S.p,WKDOT:S.dot?1:0});m.customProgramCacheKey=()=>'wk172';
     m.onBeforeCompile=s=>{s.uniforms.wkT={value:T};s.uniforms.wkJ={value:C(S.j)};s.uniforms.wkA={value:mean};s.uniforms.wkU={value:S.u||1};s.uniforms.pvF=PVF;
       s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D wkT;uniform vec3 wkJ,wkA;uniform float wkU;float wkF=0.;vec2 wkN=vec2(0.);float wkR=0.;
@@ -39,10 +39,10 @@ uniform sampler2D pvF;float wkH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.
   {vec2 g=vec2(20.,14.);float gr=floor(p.y/g.y);vec2 q=vec2(p.x+mod(gr,2.)*10.,p.y),b=floor(q/g),lq=q-b*g;if(lq.x>=6.&&lq.x<10.&&lq.y>=5.&&lq.y<9.){cr=1.;o=b*g+vec2(6.-mod(gr,2.)*10.,5.);sz=vec2(4.);}}
  #endif
   l=p-o;vec2 id=o+sz*.37;float h=wkH(id),h2=wkH(id+17.3);
-  col=mix(wkA,pow(texture2D(wkT,vec2(h,.5)).rgb,vec3(2.2)),.68)*(.92+.16*h2);if(cr>.5)col=vec3(.60,.545,.44)*(.92+.14*h2);
+  col=mix(wkA,pow(texture2D(wkT,vec2(h,.5)).rgb,vec3(2.2)),.5)*(.94+.12*h2);if(cr>.5)col=vec3(.60,.545,.44)*(.92+.14*h2);
   vec2 e2=min(l,sz-l);float e=min(e2.x,e2.y),jw=.02,aa=max(px,.02);vec3 fc=texture2D(pvF,(h2>.5?p.yx:p)*.1667+vec2(h,h2)*3.).rgb;float jn=1.-smoothstep(jw,jw+aa*1.4,e);
   col*=1.+(fc.b-.5)*1.1;float q9=wkH(id+9.7),mid=smoothstep(.05,.26,e+(texture2D(map,vUv*wkU*.55+h).r-.55)*.7);
-  col*=1.-.42*mid*step(.80,q9)*(.5+.5*h2);col*=1.+.24*(1.-smoothstep(.03,.15,e))*step(q9,.34);col*=.88+.12*smoothstep(.0,.07,e);
+  col*=1.-.27*mid*step(.80,q9)*(.5+.5*h2);col*=1.+.24*(1.-smoothstep(.03,.15,e))*step(q9,.34);col*=.88+.12*smoothstep(.0,.07,e);
   col=mix(col,mix(wkA*.36,wkJ,smoothstep(.56,.72,texture2D(map,vUv*wkU*.31+.7).r)*.75)*(.8+.4*fc.b),jn*.92*smoothstep(1.2,.3,px));
   {vec2 sp=(h2>.5?p.yx:p)*vec2(.09,.5);float sf=texture2D(pvF,sp+h).b;col*=1.+smoothstep(.66,.8,sf)*.4*step(.5,q9);}// pale scuffs
   vec2 sg=vec2(e2.x<e2.y?(l.x<sz.x*.5?-1.:1.):0.,e2.x<e2.y?0.:(l.y<sz.y*.5?-1.:1.));

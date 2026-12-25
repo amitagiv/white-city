@@ -35,7 +35,7 @@ ${kind===1?`
  float jw=.0036,jt=(1.-smoothstep(jw-px,jw+px,e))*min(1.,jw*2.6/max(px,1e-4)),nk=1.-smoothstep(.004,.02,px);
  col*=mix(.9,1.08,h1)*mix(vec3(1.05,.99,.88),vec3(1.01,1.,.96),h2)*(h2>.92?vec3(1.02,.93,.83):vec3(1.));
  {float t=(f.b-.5)*.46*ro*wxA+(f2.b-.5)*.3*ro;col*=(1.+t)*mix(vec3(1.),vec3(1.06,.97,.84),clamp(-t*2.6,0.,1.));}col*=1.+(pt.b-.5)*.5*max(1.3-ro,0.)*wxA+(pt.g-.5)*.3;float ph=pt.r*mix(.45*ro*step(.55,h2),1.,pb);col*=1.-.6*ph*vec3(.88,1.,1.14);col*=1.-.13*(1.-smoothstep(.003,.02,e))*nk;col*=mix(vec3(1.),vec3(.8,.78,.68),pb*.7);
- col=mix(col,diffuseColor.rgb*vec3(.24,.21,.17),jt*.9);
+ col*=vec3(.95,.98,1.13);col=mix(col,diffuseColor.rgb*vec3(.24,.21,.17),jt*.9);
  vec4 b=1.-smoothstep(vec4(.0),vec4(.03),ed);xD=(vec2(b.y-b.x,b.w-b.z)*.75*nk+(f.rg-.5)*1.3*ro)*(1.-jt);if(${o.foot?'h1>-1.':'h1>-1.'})xR=.04-(f.b-.5)*.2;
  col*=1.+(we.r-.5)*.26+big*.22;col*=1.-we.b*.24*hood*1.6*(1.-tp);
 `:kind===0?`
@@ -61,7 +61,7 @@ ${kind===1?`
  vec3 g1=pow(texture2D(gC,u).rgb,vec3(2.2)),n1=texture2D(gN,u).rgb;${kind===6?'':'g1=mix(g1,pow(texture2D(gC,u2).rgb,vec3(2.2)),bl);vec3 n2=texture2D(gN,u2).rgb;n2.xy=(n2.xy-.5)*mat2(.8,-.6,.6,.8)+.5;n1=mix(n1,n2,bl);'}
  ${kind===5?`col=g1/vec3(.082,.08,.071)*vec3(.084,.084,.083)*mix(1.,lv,.45)*(1.+(we.r-.5)*.3+big*.5);col*=1.-.3*smoothstep(.62,.8,texture2D(wxW,q*.071+.4).r);xR=-.12*smoothstep(.6,.8,we.r);`
   :kind===6?`col=g1/vec3(.396,.343,.271)*vec3(.372,.332,.285)*mix(1.,lv,.6)*(1.+(we.r-.5)*.36+big*.35);{vec2 gc=floor(q*3.),gp=(q*3.-gc-.2-.6*vec2(wxH(gc),wxH(gc+5.)))*.333;float gr=wxH(gc+11.);col*=1.+(gr>.86?.45:gr<.05?-.35:0.)*(1.-smoothstep(.008,.014,length(gp)+(we.r-.5)*.012))*(1.-smoothstep(.004,.02,px));}/* trodden chewing gum */`
-  :kind===7?`col=g1/vec3(.123,.137,.035)*mix(vec3(.082,.10,.034),vec3(.15,.125,.062),smoothstep(.02,.28,big+(we.r-.5)*.35))*clamp(.55+lv*.8,.6,1.15);`
+  :kind===7?`col=g1/vec3(.123,.137,.035)*mix(vec3(.058,.088,.022),vec3(.115,.115,.05),smoothstep(.1,.42,big+(we.r-.5)*.35))*clamp(.55+lv*.8,.6,1.15);`
   :`float gr=smoothstep(.0,.05,col.g-col.r);vec3 sd=pow(texture2D(gS,q*.55).rgb,vec3(2.2))/vec3(.297,.216,.125);col*=mix(sd,g1/vec3(.123,.137,.035),gr)*.62*(1.+(we.r-.5)*.4+big*.4);`}
  xD=(n1.xy-.5)*${['1.5','1.3','1.6','1.2'][kind-5]}*(1.-smoothstep(.01,.08,px));}
 `:`

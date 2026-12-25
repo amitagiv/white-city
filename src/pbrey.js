@@ -30,11 +30,11 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
     const detile=(m,key,fq)=>{const ob=m.onBeforeCompile;m.customProgramCacheKey=()=>'dtl_'+key;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+DT)
       .replace('#include <map_fragment>',`vec2 dU2=dtR*vUv+vec2(.37,.71);float dB=smoothstep(.3,.7,dtN(vUv*${fq.toFixed(3)}));
- vec4 texelColor=mix(texture2D(map,vUv),texture2D(map,dU2),dB);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=mix(.9,1.07,dtN(vUv*${(fq*.27).toFixed(3)}+3.1));`)
+ vec4 texelColor=mix(texture2D(map,vUv),texture2D(map,dU2),dB);texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;diffuseColor.rgb*=${key==='asph4'?`mix(.78,1.1,dtN(vUv*.62+3.1)*.55+dtN(vUv*.17+1.7)*.45)`:`mix(.9,1.07,dtN(vUv*${(fq*.27).toFixed(3)}+3.1))`};`)
       .replace('#include <roughnessmap_fragment>',THREE.ShaderChunk.roughnessmap_fragment.replace('vec4 texelRoughness = texture2D( roughnessMap, vUv );','vec4 texelRoughness = mix(texture2D( roughnessMap, vUv ),texture2D( roughnessMap, dU2 ),dB);'))
       .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;','vec3 mapN1=texture2D( normalMap, vUv ).xyz*2.-1.,mapN2=texture2D( normalMap, dU2 ).xyz*2.-1.;mapN2.xy=mapN2.xy*dtR;vec3 mapN=normalize(mix(mapN1,mapN2,dB));'))};m.needsUpdate=true};
     const soften=(m,key,k)=>{const ob=m.onBeforeCompile,ok=m.customProgramCacheKey;m.customProgramCacheKey=()=>(ok?ok.call(m):'')+'_sft'+k;m.onBeforeCompile=(sh,r)=>{if(ob)ob(sh,r);
-      sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`{vec3 sfM=mapTexelToLinear(texture2D(map,vUv,10.)).rgb*diffuse;diffuseColor.rgb=mix(sfM,diffuseColor.rgb,${k.toFixed(2)});}
+      sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`{vec3 sfM=mapTexelToLinear(texture2D(map,vUv,10.)).rgb*diffuse;diffuseColor.rgb=max(mix(sfM,diffuseColor.rgb,${k.toFixed(2)}),sfM*.3);}
 #include <color_fragment>`)}};
     const set=(m,name,o)=>{if(!m)return;o=o||{};const L_=['diff',o.nor===false?0:'nor',o.rough===false?0:'rough',(o.relief&&window.__RELIEF&&!ULT)?'disp':0];
       const own=/4$/.test(name),sx=own&&o.big&&window.__SX171||'.jpg',KN={diff:'_c'+sx,nor:'_n'+sx,disp:'_d.jpg'};if(own)L_[2]=0;/* v171: our own set, tools/tex/own171.py */
@@ -43,7 +43,7 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
         m.map=d;if(n){m.normalMap=n;m.normalScale=new THREE.Vector2(o.ns||1,o.ns||1)}if(r){m.roughnessMap=r;m.roughness=o.rg||1}
         if(h){const RL=__RELIEF;if(RL.RU[o.relief])RL.RU[o.relief].value=h;else RL.relief(m,h,o.depth||.02,o.relief)}
         if(o.detile)detile(m,name,o.detile);if(o.soft)soften(m,name,o.soft);if(o.env!==undefined)m.envMapIntensity=o.env;if(o.then)o.then();if(o.cal)__EYCALREG(m,o.cal);m.needsUpdate=true})};
-    set(MATS.asph,'asph4',{big:1,rep:2,cal:'asph',ns:1.1,rg:.9,detile:.115,env:.45});
+    set(MATS.asph,'asph4',{big:1,rep:2,cal:'asph',ns:1.25,rg:.9,detile:.115,env:.45,soft:1.55/* v172: over 1 = the single stones stand out more */});
     set(MATS.walk,'gpav4',{cal:'walk',ns:1,rg:.88,relief:'walk',depth:.012,env:.45});
     set(MATS.paver,'paver4',{big:1,cal:'paver',ns:1,rg:.88,relief:'paver',depth:.01,env:.4});
     set(MATS.gpath,'gpav4',{cal:'gpath',ns:1,rg:.88,relief:'gpath',depth:.012,env:.4});

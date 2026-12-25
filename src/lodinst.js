@@ -2,11 +2,11 @@
    48 m cells; only the cells in view are packed into at most 3 InstancedMeshes per set (full shape near, simpler further away, simplest far), so one prop kind costs
    1-3 draw calls wherever you are, and triangles follow the size on screen. Packing happens only when the view leaves what is already packed.
    Levels come from partLOD() (from the parts given to merge()), from geometry.__lods, or stay the full shape when there is nothing to simplify. */
-function partLOD(list,l){const out=[],tS=l>1?.22:.07,t2=l>1?.03:.014,S=l>1?5:7,bb=new THREE.Box3(),b2=new THREE.Box3(),sc=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),ca=new THREE.Vector3(),cb=new THREE.Vector3();
+function partLOD(list,l){const out=[],tS=l>1?.36:.07,t2=l>1?.05:.014,S=l>1?4:7/* v172: beyond 120 m a part under 36 cm is about two pixels */,bb=new THREE.Box3(),b2=new THREE.Box3(),sc=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),ca=new THREE.Vector3(),cb=new THREE.Vector3();
   for(const it of list){const g=it.g,p=g.parameters,ty=g.type;bb.setFromBufferAttribute(g.attributes.position);bb.getSize(a);sc.set(1,1,1);if(it.m)sc.setFromMatrixScale(it.m);const s=[a.x*sc.x,a.y*sc.y,a.z*sc.z].sort((x,y)=>y-x);
     if(Math.hypot(s[0],s[1],s[2])<tS||s[1]<t2)continue;let n=null;
     if(p)try{if(/^(Cylinder|Cone)/.test(ty)&&p.radialSegments>S)n=new THREE.CylinderGeometry(ty[1]==='o'?0:p.radiusTop,ty[1]==='o'?p.radius:p.radiusBottom,p.height,S,1,p.openEnded,p.thetaStart,p.thetaLength);
-      else if(/^Sphere/.test(ty)&&p.widthSegments>S)n=new THREE.SphereGeometry(p.radius,S+1,Math.max(2,Math.min(p.heightSegments,p.thetaLength<2?2:4)),p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);
+      else if(/^Sphere/.test(ty)&&p.widthSegments>S)n=new THREE.SphereGeometry(p.radius,S+1,Math.max(2,Math.min(p.heightSegments,p.thetaLength<2||l>1?2:4)),p.phiStart,p.phiLength,p.thetaStart,p.thetaLength);
       else if(/^Torus(Buffer)?Geometry/.test(ty))n=new THREE.TorusGeometry(p.radius,p.tube,3,Math.min(p.tubularSegments,l>1?6:9),p.arc);
       else if(/^Tube/.test(ty)&&p.path)n=new THREE.TubeGeometry(p.path,Math.max(4,Math.ceil(p.tubularSegments/(l>1?3:2))),p.radius,Math.min(p.radialSegments,l>1?3:4),p.closed)}catch(e){n=null}
     if(n){b2.setFromBufferAttribute(n.attributes.position);b2.getSize(b);bb.getCenter(ca);b2.getCenter(cb);const e=.3*Math.max(a.x,a.y,a.z)+.01;// the part may have been moved or turned after it was made

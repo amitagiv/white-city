@@ -149,7 +149,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const cutMat=(c,o)=>{const t=ctex(c,true),m=new THREE.MeshStandardMaterial(Object.assign({map:t,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true,roughness:.5,metalness:.35,envMapIntensity:.5},o||{}));
     m.userData.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t,alphaTest:.45});return m};
   // v167: garden walls are the shared wall material (wallx.js)
-  const gwM=(k,c)=>WALLX.apply(new THREE.MeshStandardMaterial({color:C(c),vertexColors:true,roughness:.92,envMapIntensity:1}),k),gwPMat=gwM(0,'#e9e6df'),gwSMat=gwM(1,'#dfd2b8'),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
+  const gwM=(k,c)=>WALLX.apply(new THREE.MeshStandardMaterial({color:C(c),vertexColors:true,roughness:.92,envMapIntensity:1}),k,k===1?{row:.2}:undefined),gwPMat=gwM(0,'#e9e6df'),gwSMat=gwM(1,'#9f947e'),gwHMat=triMat(ctex(gwLfC,true),'h',1.1,{roughness:1});
   const railMat=cutMat(railC),slatMat=cutMat(slatC,{metalness:.1,roughness:.7});
   // v124: real wood grain on the slat fences (the composite-wood scan, turned so the grain runs along each slat, grey so the vertex colour tints it)
   if(!window.__ULTRA){const im=new Image();im.onload=()=>{try{const W=512,n=9,ph=W/n,o=document.createElement('canvas');o.width=o.height=W;const q=o.getContext('2d');
@@ -409,7 +409,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // blue-white = paid parking bays in the town centre, plain grey = free parking. Runs after the crosswalks so they are known.
   const XW=[],PKS=[];const CURBS=()=>{const jg=new Map(),jk=(x,z)=>Math.floor(x/25)*100000+Math.floor(z/25);for(const j of JUN){const k=jk(j[0],j[1]);if(!jg.has(k))jg.set(k,[]);jg.get(k).push(j)}
     const nearJ=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=jg.get(jk(x+a*25,z+c*25));if(L)for(const j of L)if(Math.hypot(j[0]-x,j[1]-z)<15)return true}return false};
-    const BST=INF.filter(q=>q.c==='bus_stop'),YEL=C('#e3b51c'),nearBS=(x,z)=>BST.some(q=>Math.abs(q.x-x)<16&&Math.abs(q.z-z)<16&&Math.hypot(q.x-x,q.z-z)<16);const RED=C('#c2302a'),WH=C('#eeeeea'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
+    const BST=INF.filter(q=>q.c==='bus_stop'),YEL=C('#e3b51c'),nearBS=(x,z)=>BST.some(q=>Math.abs(q.x-x)<16&&Math.abs(q.z-z)<16&&Math.hypot(q.x-x,q.z-z)<16);const RED=C('#90443c'),WH=C('#c6c2b7'),GRY=C('#a6a39b'),BLU=C('#1f56b3'),JNT=C('#5d5a55');
     const STC_=C('#c4bfb2'),STY_=C('#c9c0a9'),STRIP=(x,z)=>{const q=wkRoad(x,z);return wkStyle(x,z,q&&q[0])==='ir_wy'?STY_:STC_};
     const xg=new Map();for(const q of XW){const k=jk(q[0],q[1]);if(!xg.has(k))xg.set(k,[]);xg.get(k).push(q)}for(const q of INF)if(q.c==='bus_stop'){const k=jk(q.x,q.z);if(!xg.has(k))xg.set(k,[]);xg.get(k).push([q.x,q.z,1])}
     const nearX=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=xg.get(jk(x+a*25,z+c*25));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<(q[2]?13:11))return true}return false};

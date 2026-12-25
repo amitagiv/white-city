@@ -71,3 +71,6 @@ Written descriptions of the real shops, found by web search and used only to cho
 ## Cars (v168, 2026-12-24)
 - 17 real car shapes from the CARLA simulator content repository (https://bitbucket.org/carla-simulator/carla-content, CC BY 4.0), read with tools/models/carla; raw files in data/raw/carla (not committed). Credited in the menu and www/models/CREDITS.txt. Names in the game are neutral, maker's badges are covered or removed.
 - Cabins of the 7 il_* street cars and of the 7 simpler CARLA cars: own work (tools/models/cabin.py, cabins.py).
+
+## Own surface textures (v171, 2026-12-25)
+- www/tex/ey/{asph4,paver4,gpav4,dirt4,curb4}_*, pv_face, wx_pt, wx_pl, wx_st and hd/*: drawn in code by tools/tex/own171.py, own work. Colours, joint widths and contrast were compared with the owner's own walk videos (reference only, not in the project).

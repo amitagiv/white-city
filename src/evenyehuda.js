@@ -952,18 +952,11 @@ PACK();/*@include src/eywalk.js*/PACK();/*@include src/eyirus.js*/
     if(q.c==='bus_stop'&&r){let nx=q.x-r.x,nz=q.z-r.z;const l=Math.hypot(nx,nz)||1;if(l<.5){nx=-r.dz;nz=r.dx}const L_=Math.hypot(nx,nz);nx/=L_;nz/=L_;let o_=r.R.w/2+2.6;for(let k_=0;k_<16&&window.__KPIT&&(__KPIT(r.x+nx*(o_+1.8),r.z+nz*(o_+1.8))||__KPIT(r.x+nx*o_,r.z+nz*o_));k_++)o_-=.3;const x=r.x+nx*o_,z=r.z+nz*o_;BUS.push([x,meshY0(x,z)+.17,z,Math.atan2(-nx,-nz),q.n,r.x,r.z,nx,nz,r.R.w])}
     else if(q.c==='traffic_signals'&&r){for(const s of[-1,1]){const l=Math.hypot(r.dx,r.dz)||1,nx=-r.dz/l*s,nz=r.dx/l*s,x=r.x+nx*(r.R.w/2+.8),z=r.z+nz*(r.R.w/2+.8);SIG.push([x,meshY0(x,z)+.17,z,Math.atan2(r.dx/l*s,r.dz/l*s)])}}
     else if(q.c==='power_pole')POLE.push([q.x,meshY(q.x,q.z),q.z]);else if(q.c==='power_tower')TOWR.push([q.x,meshY(q.x,q.z),q.z])}
-PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyrails.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*//*@include src/eyparks.js*/SLD.flush();
+PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eycracks.js*//*@include src/eyrails.js*/PACK();/*@include src/eybusstop.js*//*@include src/eybins.js*//*@include src/eyparks.js*/SLD.flush();
   if(!BSTOP){const bsG=merge([{g:new THREE.BoxGeometry(4.2,.1,1.7),m:T_(0,2.6,0),c:C('#e6e6e2')},{g:new THREE.BoxGeometry(4.3,.16,.08),m:T_(0,2.6,.86),c:C('#d9572c')},{g:new THREE.BoxGeometry(4.3,.06,1.75),m:T_(0,2.68,0),c:C('#d9572c')},{g:new THREE.BoxGeometry(.12,1.9,1.4),m:T_(-2.05,1.25,-.05),c:C('#f3f1ea')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(-1.9,1.3,-.7),c:C('#4f5559')},{g:new THREE.BoxGeometry(.08,2.6,.08),m:T_(1.9,1.3,-.7),c:C('#4f5559')},
     {g:new THREE.BoxGeometry(4,1.8,.04),m:T_(0,1.5,-.75),c:C('#9fb4bf')},{g:new THREE.BoxGeometry(3,.08,.45),m:T_(0,.46,-.45),c:C('#3b6fa0')},{g:new THREE.BoxGeometry(.06,2.8,.06),m:T_(2.4,1.4,.4),c:C('#9aa0a3')},{g:new THREE.BoxGeometry(.7,.5,.04),m:T_(2.4,2.75,.4),c:C('#1f5aa0')}]);
   im(bsG,vcm({roughness:.4,metalness:.2}),BUS,o=>TR(o[0],o[1],o[2],0,o[3],0),true);for(const q of BUS)solidBox(q[0],q[2],1.2,1.2,q[1]+2.6,q[1]+.6);}
 (INAME='traffic_light',  im(merge([{g:new THREE.CylinderGeometry(.055,.06,2.6,10),m:T_(0,1.3,0),c:C('#3a3f42')},{g:new THREE.BoxGeometry(.32,.95,.24),m:T_(0,2.95,0),c:C('#24272a')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,3.25,.13),c:C('#5a1210')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,2.95,.13),c:C('#5a4a10')},{g:new THREE.SphereGeometry(.1,8,6),m:T_(0,2.65,.13),c:C('#1fd16a')}]),vcm({roughness:.4}),SIG,o=>TR(o[0],o[1],o[2],0,o[3],0),true));
-  // v89: low-voltage poles along the town streets, like the street photos (OSM maps only a few); wires() links them
-  if(window.__MT0!=='1'){let nP=0;const PG=new Map(),pk=(x,z)=>Math.floor(x/20)*100000+Math.floor(z/20),near=(x,z)=>{for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=PG.get(pk(x+a*20,z+c*20));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[2]-z)<22)return true}return false};
-    for(const q of POLE){const k=pk(q[0],q[2]);if(!PG.has(k))PG.set(k,[]);PG.get(k).push(q)}
-    ROADS.forEach((R,ri)=>{if(!DRIVE.has(R.cls)||R.cls==='service'||!R.P.some(q=>inEY(q[0],q[1])))return;const sd=ri%2?1:-1;let s=0,nx=14+(ri%5)*4;
-      for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.1)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-        while(nx<s+L){const t=nx-s;nx+=38;if(t<6||t>L-6||R.n==='הנוטר')continue;for(const o of[R.w/2+2.4,R.w/2+3.2,R.w/2+1.7]){const x=a[0]+dx*t-dz*o*sd,z=a[1]+dz*t+dx*o*sd;if(!inEY(x,z)||(mask(x,z)&1))continue;if(near(x,z))break;const p=[x,meshY0(x,z),z];POLE.push(p);const k=pk(x,z);if(!PG.has(k))PG.set(k,[]);PG.get(k).push(p);solidCirc(x,z,.22,6);nP++;break}}
-        s+=L}});console.log('EY street poles',nP)}
   // v73: wires run pole to pole (each pole joins its nearest neighbours within 75 m), poles turn to face along the line
   function wires(PL,maxd,arms,hy,sagK,col,nm){const pg=new Map(),pk_=(x,z)=>Math.floor(x/maxd)*100000+Math.floor(z/maxd);PL.forEach((p,i)=>{const k=pk_(p[0],p[2]);if(!pg.has(k))pg.set(k,[]);pg.get(k).push(i)});
     const seen=new Set(),SP=[];PL.forEach((p,i)=>{const nb=[];for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=pg.get(pk_(p[0]+a*maxd,p[2]+c*maxd));if(L)for(const j of L){if(j===i)continue;const d=Math.hypot(PL[j][0]-p[0],PL[j][2]-p[2]);if(d>8&&d<maxd)nb.push([d,j])}}
@@ -977,8 +970,6 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyr
         idx.push(o,o+1,o+2,o,o+2,o+3,o+4,o+5,o+6,o+4,o+6,o+7)}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
       const ln=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));ln.name=nm;ln.userData.ey=1;scene.add(ln)}}
-  // v73: wires run pole to pole (each pole joins its nearest neighbours), poles and pylons turn to face along the line
-  if(window.__MT0!=='1')wires(POLE,140,[[-.8,0],[0,0],[.8,0]],8.62,.012,0x26292b,'ey_wires');
   // v89: the tan block noise walls beside the eastern bypass, traced from the KartaView street photos (camera path + the asphalt edge on its right)
   try{const NW=[[4.2,[[3238.0,-6669.4],[3230.5,-6615.2],[3222.0,-6561.4],[3213.5,-6508.1],[3205.1,-6454.7],[3196.8,-6401.0]]],[4.5,[[3158.0,-6159.5],[3153.9,-6133.2],[3149.8,-6107.5],[3145.8,-6081.4],[3141.9,-6055.6],[3137.9,-6030.0]]],
       [6.2,[[2998.0,-5143.5],[2990.1,-5092.7],[2982.4,-5041.0],[2974.9,-4988.4],[2967.3,-4936.4],[2959.4,-4884.7],[2951.0,-4833.0],[2942.3,-4781.1],[2933.4,-4729.6]]]];
@@ -1003,8 +994,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyr
     for(const[hw,y]of[[6.5,23.4],[4.8,28.9]]){bar(-hw,y,0,hw,y,0,.12);bar(-hw,y,0,0,y+1.6,0,.05);bar(hw,y,0,0,y+1.6,0,.05)}bar(0,24,0,0,34,0,.1);
     for(const[x,y]of[[-6.5,23.4],[6.5,23.4],[-4.8,28.9],[4.8,28.9]])L.push({g:new THREE.CylinderGeometry(.08,.08,1.1,6),m:T_(x,y-.55,0),c:C('#c9d3d6')});
     (INAME='pylon_hv',im(merge(L),vcm({roughness:.6,metalness:.4}),TOWR,o=>TR(o[0],o[1],o[2],0,o[3],0),true))}
-  INAME='power_pole';im(merge([{g:new THREE.CylinderGeometry(.11,.2,9,8),m:T_(0,4.5,0),c:C('#9c9a93')},{g:new THREE.BoxGeometry(1.9,.14,.16),m:T_(0,8.4,0),c:C('#8e8c86')},
-    {g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(-.8,8.58,0),c:C('#7f8a8e')},{g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(0,8.58,0),c:C('#7f8a8e')},{g:new THREE.CylinderGeometry(.05,.07,.22,6),m:T_(.8,8.58,0),c:C('#7f8a8e')}]),vcm({roughness:.9}),POLE,o=>TR(o[0],o[1],o[2],0,o[3],0),true);
+/*@include src/eypoles.js*/
   // street-name signs at junctions (blue, Hebrew, with the town's name)
   {const names=[...new Set(ROADS.filter(R=>R.n&&DRIVE.has(R.cls)).map(R=>R.n))].slice(0,256),idx=new Map(names.map((n,i)=>[n,i]));const c=cvs(2048,2048),g=c.getContext('2d'),CW=256,CH=64;
     names.forEach((n,i)=>{const x=(i%8)*CW,y=Math.floor(i/8)*CH;g.fillStyle='#1f4f96';g.fillRect(x,y,CW,CH);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x+4,y+4,CW-8,CH-8);g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';let fs=30;g.font=`bold ${fs}px Arial`;while(g.measureText(n).width>CW-20&&fs>12){fs-=2;g.font=`bold ${fs}px Arial`}g.fillText(n,x+CW/2,y+34);g.font='14px Arial';g.fillText('אבן יהודה',x+CW/2,y+54)});

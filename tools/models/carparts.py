@@ -270,10 +270,11 @@ def find(G, S):
         O['boot'] = (0, M.done(S.get('bclose', 9), grow=.002))
     return O, say
 def run(k):
+    import carfix
     global SPEC_
     S = SPEC_ = SPEC.get(k, {}); O = None
     for lite in ('', '_l'):
-        f = os.path.join(DIR, 'car_%s%s.glb' % (k, lite)); G = Glb(os.path.join(SRC, 'car_%s%s.glb' % (k, lite))); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; bb = E['bb']; G.wid = max(np.percentile(np.abs(m.P[m.P[:, 1] < .8 * max(1, bb[4] / 1.5)][:, 0]), 99.5) for m in G.M if ('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any()) + .015 if any(('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any() for m in G.M) else E['span'] / 2 - .14; old = E.get('parts'); lamps(G, k, S, bool(lite)); badges(G, S)
+        f = os.path.join(DIR, 'car_%s%s.glb' % (k, lite)); G = Glb(os.path.join(SRC, 'car_%s%s.glb' % (k, lite))); carfix.fix(G, k, lite); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; bb = E['bb']; G.wid = max(np.percentile(np.abs(m.P[m.P[:, 1] < .8 * max(1, bb[4] / 1.5)][:, 0]), 99.5) for m in G.M if ('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any()) + .015 if any(('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any() for m in G.M) else E['span'] / 2 - .14; old = E.get('parts'); lamps(G, k, S, bool(lite)); badges(G, S)
         if not lite: O, say = find(G, S); K = (G.hy, G.bz); SX = skin(G, 0); SY = skin(G, 1, 1); GG = G
         else: G.L = pieces(G)
         G.hy, G.bz = K; thick = S.get('thick', .17)

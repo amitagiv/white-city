@@ -1,15 +1,12 @@
-/* ---------- v104/v137: the cars of Israeli streets (tools/models/ilcars2.py -> www/models/car_il_*.glb, CC0) ----------
-   v174: only the small van and the pickup of these are still on the streets, the rest are the real models below.
-   Seven generic modern bodies at (slightly wide) real sizes: city hatch, family hatch, sedan, electric fastback, crossover, small van,
-   double-cab pickup. Each body is one smooth surface; glass, lamps, grille, shut lines and cladding are cut out of it, so nothing
-   overlaps. Near the camera the real body is drawn; further away the procedural body of the same size (LOD).
-   Most civilian traffic and parked cars become one of these, in street colours (white/silver/grey/black). */
+/* ---------- the cars of Israeli streets ----------
+   Real models (tools/models/carla: CARLA simulator, CC BY 4.0, neutral names, maker badges removed; repairs and the pickup: tools/models/carfix.py). Near the camera
+   the real body is drawn, further away the procedural body of the same size. Most civilian traffic and parked cars become one of these, in street colours. */
 const ILC=(()=>{
   if(window.__ULTRA)return null;   // ultra: keep the procedural cars. v137: iPhone/iPad get them too (no textures, ~1.2 MB each)
-  const L=[['car_il_van','מסחרית קטנה','van',5],['car_il_pickup','טנדר דאבל קבינה','pickup',5]];
+  const L=[['car_c_dcab','טנדר דאבל קבינה','pickup',9,.93]];   // v178: double cab with an open bed, made from the big off-roader; it replaced the last two plain bodies (small van, old pickup)
   // v168: real cars from the CARLA simulator (CC BY 4.0, tools/models/carla) with neutral names; the last number scales a model that is too big in the source
   L.push(['car_c_mini','קופר','mini',9,.87],['car_c_micra','עירונית עגולה','mini',15],['car_c_c3','קטנה גבוהה','hatch',15],['car_c_leon','האצ׳בק ספורטיבית','hatch',16],['car_c_prius','היברידית','sedan',5],['car_c_tesla','חשמלית ארוכת טווח','ev',15],
-    ['car_c_mkz','סדאן מנהלים','sedan',15],['car_c_ccc','קופה יוקרתית','sedan',9],['car_c_charger','סדאן שרירים','sedan',6],['car_c_patrol','רכב שטח 7 מקומות','suv',11,.93],['car_c_pat0','ג׳יפ טיולים','suv',7],['car_c_jeep','ג׳יפ פתוח','jeep',4],['car_c_sprinter','מסחרית גדולה','van',6],['car_c_t2','קרוואן קלאסי','van',1.5],
+    ['car_c_mkz','סדאן מנהלים','sedan',15],['car_c_ccc','קופה יוקרתית','sedan',9],['car_c_charger','סדאן שרירים','sedan',6],['car_c_patrol','רכב שטח 7 מקומות','suv',11,.93],['car_c_pat0','ג׳יפ טיולים','suv',7],['car_c_jeep','ג׳יפ פתוח','jeep',4],['car_c_sprinter','מסחרית גדולה','van',9],['car_c_t2','קרוואן קלאסי','van',1.5],
     ['car_c_amb','אמבולנס','van',2,.94],['car_c_fire','כבאית','van',1]);
   // v174: nine more from the same simulator
   L.push(['car_c_etron','פנאי חשמלי','suv',11],['car_c_tt','קופה ספורט','sport',6],['car_c_a2','קומפקטית גבוהה','hatch',10],['car_c_gt','משפחתית 7 מקומות','suv',10],['car_c_impala','סדאן אמריקאית','sedan',3],['car_c_cyber','טנדר זוויתי חשמלי','pickup',2.5,.93],
@@ -26,8 +23,8 @@ const ILC=(()=>{
     MAP[id]=[k];IDS.push(id);W8.push(w);PK.push(sv?0:1)});
   if(!IDS.length)return null;
   // v168: every other type of the game gets a real model with its own cabin too (before: the plain body with one borrowed cabin for all)
-  const TW={sedan:'c_mkz',hatch:'c_leon',mini:'c_mini',sport:'c_tt',super:'c_coupe',muscle:'c_mustang',suv:'c_patrol',wagon:'c_a2',ev:'c_tesla',minivan:'c_gt',van:'c_sprinter',pickup:'il_pickup',jeep:'c_jeep',taxi:'c_crown',swat:'c_sprinter',police:'c_cop',police2:'c_copsuv',f_corolla:'c_prius',f_i30:'c_leon',f_prius:'c_prius',f_cross:'c_pat0',f_tucson:'c_etron',f_7seat:'c_patrol',f_mpv:'c_gt',f_octavia:'c_impala',f_city5:'c_micra',f_caddy:'il_van'};
-  for(const id in TW){const k='car_'+TW[id],T=CT[id];if(!T||!CAR3D[k])continue;const B=body(k,T.like||T.base||id,/patrol|copsuv/.test(k)?.93:k==='car_c_coupe'?.935:k==='car_c_mini'?.87:k==='car_c_mustang'?.97:1);if(!B)continue;Object.assign(T,B);T.tw=1;MAP[id]=[k]}
+  const TW={sedan:'c_mkz',hatch:'c_leon',mini:'c_mini',sport:'c_tt',super:'c_coupe',muscle:'c_mustang',suv:'c_patrol',wagon:'c_a2',ev:'c_tesla',minivan:'c_gt',van:'c_sprinter',pickup:'c_dcab',jeep:'c_jeep',taxi:'c_crown',swat:'c_sprinter',police:'c_cop',police2:'c_copsuv',f_corolla:'c_prius',f_i30:'c_leon',f_prius:'c_prius',f_cross:'c_pat0',f_tucson:'c_etron',f_7seat:'c_patrol',f_mpv:'c_gt',f_octavia:'c_impala',f_city5:'c_micra',f_caddy:'c_t2'};
+  for(const id in TW){const k='car_'+TW[id],T=CT[id];if(!T||!CAR3D[k])continue;const B=body(k,T.like||T.base||id,/patrol|copsuv|dcab/.test(k)?.93:k==='car_c_coupe'?.935:k==='car_c_mini'?.87:k==='car_c_mustang'?.97:1);if(!B)continue;Object.assign(T,B);T.tw=1;MAP[id]=[k]}
   // only some of the kinds are on the road at a time, one is swapped every minute and a half: every kind turns up, and the memory stays that of a few (RCAR.evict)
   const NA=window.__LITE?8:15,ACT=[],draw=()=>{let t=0;const o=IDS.map((id,i)=>i).filter(i=>ACT.indexOf(i)<0);for(const i of o)t+=W8[i];let r=Math.random()*t;for(const i of o){r-=W8[i];if(r<=0)return i}return o[0]};
   let sw_=0;const act=()=>{while(ACT.length<Math.min(NA,IDS.length))ACT.push(draw());const n=performance.now();if(n-sw_>90000){if(sw_){const i=draw();ACT.shift();ACT.push(i)}sw_=n}return ACT};

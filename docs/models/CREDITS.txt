@@ -73,6 +73,7 @@ Cars (v168): car_c_mini, car_c_ccc, car_c_patrol, car_c_mkz, car_c_charger, car_
 made from vehicle models of the CARLA simulator (CARLA Team, https://carla.org, https://bitbucket.org/carla-simulator/carla-content),
 licensed under Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Changes: converted, reduced, maker's badges removed,
 Hebrew lettering, new plates; micra, tesla, leon, c3, prius, jeep and pat0 have new cabins made for this game.
-car_il_*.glb and all modelled cabins: own work (tools/models), CC0.
+All modelled cabins: own work (tools/models), CC0.
 v173: the CARLA cars were also cut into opening parts (doors, bonnet, boot) and got new lamps; cp_*.glb (door edges, hinges, engine bays, luggage tubs) and the lamps: own work (tools/models), CC0.
 v174: nine more CARLA cars (car_c_etron, tt, a2, gt, impala, cyber, coupe, mustang, crown; CC BY 4.0): maker badges removed or covered, own rims, lamps, cabins (except cyber, mustang, crown) and wheel-arch liners added. 47 older low-detail cars were taken out of the game.
+v178: car_c_dcab (double-cab pickup) is derived from the CARLA off-roader car_c_patrol (CC BY 4.0): rear body replaced by our own cargo bed, back wall and sports bar; leon, gt, impala and patrol repaired; contact shading baked in.

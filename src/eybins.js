@@ -3,7 +3,7 @@
      glass bell, cardboard cage. Only where at least 1.1 m of sidewalk stays free. With collision; the wheelie bins are FX114 bodies. Debug __EYBINS */
   {try{const BN=[],BG_=[],RC=[],G=window.__EYGATE||[],WB=(window.__WALK&&window.__WALK.BIN)||[],LG_=new Map(),gk=(x,z)=>Math.floor(x/4)*100003+Math.floor(z/4);
     const blk=(x,z,r)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const L=LG_.get(gk(x+a*4,z+b*4));if(L)for(const q of L)if(Math.hypot(q[0]-x,q[1]-z)<r+q[2])return true}return false},mark=(x,z,r)=>{const k=gk(x,z);if(!LG_.has(k))LG_.set(k,[]);LG_.get(k).push([x,z,r])};
-    for(const l of LAMPS)mark(l[0],l[1],.2);for(const p of POLE)mark(p[0],p[2],.2);for(const q of BUS)mark(q[0],q[2],3);for(const q of WB)mark(q[0],q[1],.5);for(const q of trees)mark(q[0],q[1],.35);for(const q of palms)mark(q[0],q[1],.35);
+    for(const l of LAMPS)mark(l[0],l[1],.2);for(const p of POLE)mark(p[0],p[2],.2);for(const p of(window.__EYPOL||{PO:[]}).PO)mark(p[0],p[2],.25);for(const q of BUS)mark(q[0],q[2],3);for(const q of WB)mark(q[0],q[1],.5);for(const q of trees)mark(q[0],q[1],.35);for(const q of palms)mark(q[0],q[1],.35);
     // the sidewalk strip met when walking from (x,z) along n: [inner distance, width]
     const strip=(x,z,nx,nz,m)=>{let a=-1;for(let d=-.6;d<m;d+=.1){const s=paveAt(x+nx*d,z+nz*d);if(a<0){if(s===2)a=d;else if(s&1)return null}else if(s!==2)return s&1?[a,d-a]:null}return null};
     const ND=16;for(let i=0;i<G.length;i+=2){const x=G[i],z=G[i+1],h=hs(Math.round(x*3.1),Math.round(z*2.7));if(h>.145)continue;let bd=null;for(let k=0;k<ND;k++){const a=k/ND*Math.PI*2,nx=Math.cos(a),nz=Math.sin(a),s=strip(x,z,nx,nz,4.5);if(s&&s[1]>1.2&&(!bd||s[0]+s[1]<bd[2][0]+bd[2][1]))bd=[nx,nz,s]}

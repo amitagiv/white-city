@@ -49,7 +49,7 @@ for(const b of[...bFac,bPlain,bPave,bGrass,bMark,bSign,bLot,bFront,bRail,bGlass,
 /*@include src/chunks.js*/
 /*@include src/extras.js*//*@include src/karmgr.js*//*@include src/menu.js*/
 /*@include src/ocean.js*/
-/*@include src/realcars.js*//*@include src/carparts.js*/Object.assign(RCAR.MAP,CAR3.MAP);if(window.__ILC)Object.assign(RCAR.MAP,__ILC.MAP);
+/*@include src/carshade.js*//*@include src/realcars.js*//*@include src/carparts.js*/Object.assign(RCAR.MAP,CAR3.MAP);if(window.__ILC)Object.assign(RCAR.MAP,__ILC.MAP);
 
 /*@include src/v46.js*/
 /*@include src/extras2.js*//*@include src/fx114.js*//*@include src/crashw.js*/

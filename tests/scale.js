@@ -53,7 +53,7 @@ const LINE=fs.existsSync(path.join(__dirname,'scale_lineup.js'))?fs.readFileSync
     const kf=/\*\(sex==='f'\?\.947/.test(ph)?.947:.985;M['person.player']=[0,med(P.map(q=>q.h))*me];M['person.men']=[0,m.reduce((a,q)=>a+q.h,0)/m.length];M['person.women']=[0,f.reduce((a,q)=>a+q.h,0)/f.length*kf];M['person.hand']=[0,med(m.map(q=>q.hand))];M['person.eye']=[0,med(m.map(q=>(q.eye-.025)/q.h))];M['person.head']=[med(m.map(q=>q.head))]}
   {const ip=src('src/inplace.js'),q=ip.match(/\bTH=([\d.]+)/);M.ceil=q?st=>st-q[1]:st=>Math.min(2.76,st-.3)}
   {const t=src('src/ext/catgeo.js'),c=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),b=Buffer.from(c.hi.p,'base64'),q=new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));let sh=0,z1=-9;for(let i=0;i<q.length;i+=3){const x=Math.abs(q[i]/6e4),y=q[i+1]/6e4,z=q[i+2]/6e4;if(x<.03&&z>.03&&z<.08)sh=Math.max(sh,y);z1=Math.max(z1,z)}M['cat.shoulder']=[0,sh];M['cat.body']=[0,0,z1+.17]}
-  {const e=src('src/ext/cars3data.js').match(/"car_il_sedan":\{.*?"eye":\[([^\]]+)\]/);M['car.eye']=[0,(+e[1].split(',')[1]-.12)*.98]}
+  {const e=src('src/ext/cars3data.js').match(/"car_c_mkz":\{.*?"eye":\[([^\]]+)\]/);M['car.eye']=[0,(+e[1].split(',')[1]-.12)*.98]}
   const {chromium}=require('playwright'),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const p=await b.newPage({viewport:{width:SHOT?1500:200,height:SHOT?560:120}});p.on('pageerror',e=>console.log('PAGE ERROR',e.message.slice(0,200)));
   await p.route(SHOT?/models\/(?!car_(il|lgn)|home)|\/rb\/(?!(P[1-5]|M01|F01|M06)[_.]|hd\/P|strands)/:/models\/(?!home)|\/rb\//,r=>r.abort());

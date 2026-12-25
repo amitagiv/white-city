@@ -1,9 +1,9 @@
 /* split the huge world-spanning static batches into 120 m chunks (children of the original mesh, so visibility toggles still work):
    frustum and shadow culling then skip most of the world each frame */
-window.__CHUNKS=[];{const CS=window.__LITE?200:120;
+window.__CHUNKS=[];{const CS0=window.__LITE?200:120;/* userData.cs = bigger cells for thin things; userData.vd = how far they are drawn */
   const big=scene.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!Array.isArray(o.material)&&o.geometry.attributes.position&&o.geometry.attributes.position.count>30000&&!o.geometry.morphAttributes.position&&o.geometry.groups.length===0
     &&Object.values(o.geometry.attributes).every(a=>a.usage===THREE.StaticDrawUsage&&!a.isInterleavedBufferAttribute));
-  for(const o of big){const G=o.geometry,A=G.attributes,P=A.position.array,I=G.index?G.index.array:null,nv=A.position.count,nt=Math.floor(I?I.length/3:nv/3);const cells=new Map();
+  for(const o of big){const CS=(o.userData.cs||0)>CS0?o.userData.cs:CS0,G=o.geometry,A=G.attributes,P=A.position.array,I=G.index?G.index.array:null,nv=A.position.count,nt=Math.floor(I?I.length/3:nv/3);const cells=new Map();
     for(let t=0;t<nt;t++){const a=I?I[t*3]:t*3,b=I?I[t*3+1]:t*3+1,c=I?I[t*3+2]:t*3+2;
       const k=Math.floor((P[a*3]+P[b*3]+P[c*3])/3/CS)*100003+Math.floor((P[a*3+2]+P[b*3+2]+P[c*3+2])/3/CS);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(a,b,c)}
     if(cells.size<2)continue;const stamp=new Int32Array(nv).fill(-1),loc=new Int32Array(nv);let cid=0;
@@ -11,7 +11,7 @@ window.__CHUNKS=[];{const CS=window.__LITE?200:120;
       const g=new THREE.BufferGeometry();for(const k in A){const S=A[k],n=S.itemSize,src=S.array,arr=new src.constructor(order.length*n);for(let i=0;i<order.length;i++){const o2=order[i]*n;for(let j=0;j<n;j++)arr[i*n+j]=src[o2+j]}g.setAttribute(k,new THREE.BufferAttribute(arr,n,S.normalized))}
       g.setIndex(new THREE.BufferAttribute(order.length>65535?ni:new Uint16Array(ni),1));g.computeBoundingSphere();
       const m=new THREE.Mesh(g,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.frustumCulled=o.frustumCulled;
-      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();m._cs=o.position.lengthSq()===0&&o.quaternion.w===1&&o.scale.x===1&&o.parent===scene;o.add(m);__CHUNKS.push(m)}
+      if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;if(o.customDistanceMaterial)m.customDistanceMaterial=o.customDistanceMaterial;m.layers.mask=o.layers.mask;m.matrixAutoUpdate=false;m.updateMatrix();m._cs=o.position.lengthSq()===0&&o.quaternion.w===1&&o.scale.x===1&&o.parent===scene;o.add(m);__CHUNKS.push(m);if(o.userData.vd)m._vd=o.userData.vd}
     o.geometry=new THREE.BufferGeometry();G.dispose()}}
 /* the instanced street props (palms, lamps, bins, umbrellas, solar heaters...) were one InstancedMesh each for the whole map. v150: lodinst.js packs only the
    ones in view, with simpler shapes further away (before: up to 4000 meshes of 160 m cells, always at full detail). */
@@ -25,9 +25,11 @@ window.__CHUNKS=[];{const CS=window.__LITE?200:120;
   MPARTS=null}
 const WCCULL=(()=>{const LITE=!!window.__LITE;
   for(const m of __CHUNKS){if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()}
+  const VD=__CHUNKS.filter(m=>m._vd);
   return function(){
-    if(!LITE)return;const cx=camera.position.x,cz=camera.position.z,high=camera.position.y>80,far=!high?620:1e9;
-    if(LITE)for(const m of __CHUNKS){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<far}}})();
+    const cx=camera.position.x,cz=camera.position.z,high=camera.position.y>80,far=!high?620:1e9;
+    if(!LITE)for(const m of VD){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<m._vd}
+    else for(const m of __CHUNKS){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)-b.radius<Math.min(far,m._vd||1e9)}}})();
 /* phones: shrink every big texture (facade atlases, ground maps, avatar skins) to at most 512 px — the GPU and RAM copies of the
    2048 px canvases alone were several hundred MB, which is what made phones kill the page. Images loaded later go through wcShrink too. */
 if(window.__LITE){const seen=new Map();const users=new Map();

@@ -64,3 +64,5 @@ SPEC['c_cyber'].update(hood=sy([(.93, 2.23), (.97, 2.7), (.76, 2.93), (.3, 2.99)
 L('c_mustang', dict(mesh='LightsText', box=B(.6, .62, 2.12, .84, .84, 2.24), style=dict(n=1, drl=0, dark=0, r=.055)), dict(mesh='LightsText', box=B(.48, .58, -2.34, .72, .8, -2.2)))
 SPEC['c_cyber'].update(drop=1, boottub=-1.55); SPEC['c_impala'].update(boottub=-1.45); SPEC['c_crown'].update(boottub=-1.35); SPEC['c_mustang'].update(boottub=-1.4)
 SPEC['c_cyber'].update(bglass=0); SPEC['c_coupe'].update(bz=-1.86, boottub=-1.35)
+
+SPEC['c_dcab'] = dict(SPEC['c_patrol'], boot=None)   # v178: the pickup (carfix.py)

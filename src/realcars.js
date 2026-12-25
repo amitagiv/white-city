@@ -17,7 +17,7 @@ const RCAR=(()=>{
     const farL=[];{const by={};S.traverse(o=>{if(o.isMesh)by[o.name]=o});for(const n in by)if(n.indexOf('far_')===0){const a=by[n.slice(4)],q=by[n];if(a){FARG.set(a.geometry,q.geometry);FARG.set(q.geometry,a.geometry);farL.push(q.geometry)}q.parent.remove(q)}}
     S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0];let m=o.material;o.userData.p=p;if(p==='wheel'&&k0==='car_c_sprinter'){let q=cabM.get('w');if(!q){cabM.set('w',q=m.clone());q.color.multiplyScalar(.5)}m=o.material=q}
       if(p==='int'||p==='steer'){let q=cabM.get(m);if(!q)cabM.set(m,q=m.clone());else{o.material=q;(parts[p]).push(o);o.castShadow=p==='int'&&!LITE;o.receiveShadow=true;return}m=o.material=q}
-      if(/\|paint/.test(m.name)){parts.paint.push(o);if(E.pk)m.userData.pk=E.pk}else(parts[p]||parts.body).push(o);
+      if(/\|paint/.test(m.name)){parts.paint.push(o);if(E.pk)m.userData.pk=E.pk;if(o.geometry.attributes._ao)m.userData.ao=1}else(parts[p]||parts.body).push(o);
       if(E.lampx&&(m.name==='lens'||m.name==='lensR')&&/_xlens/.test(o.name)){m.transparent=true;m.opacity=m.name==='lens'?.1:.34;m.depthWrite=false;m.metalness=0;m.roughness=.03;m.envMapIntensity=1.7}
       else if(m.name==='lens'&&/^car_c_/.test(k0)){m.transparent=true;m.color.setRGB(.05,.055,.06);m.opacity=.13;m.depthWrite=false;m.metalness=0;m.roughness=.03;m.envMapIntensity=1.7}   // v173: clear covers, the lamp behind them was milky
       else if(m.name==='lens'||m.name==='lensR'){m.transparent=true;m.opacity=m.name==='lens'?.3:.78;m.depthWrite=false;m.metalness=.1;m.envMapIntensity=1.5}   // v168: lamp covers keep their own colour
@@ -27,6 +27,7 @@ const RCAR=(()=>{
       else if(p==='int'){m.roughness=Math.max(m.roughness,.62);m.metalness=.05;m.envMapIntensity=.35}
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
+      if(o.geometry.attributes._ao&&!/\|paint/.test(m.name)&&!ULTRA){const ty=p==='wheel'&&/ubber|[Tt]ire|[Tt]yre/.test(m.name)&&!m.map;CARSH.on(m,ty?{tyre:o.matrixWorld.clone(),k:.8}:{k:p==='wheel'?.9:1});if(ty){m.color.setRGB(.022,.0215,.021);m.roughness=.82;m.metalness=0;m.envMapIntensity=.55}}
       if(m.map)m.map.anisotropy=LITE?2:8;try{XENV.push(m)}catch(e){}
       o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
     // fit data: track, wheelbase, rim radius relative to the tyre
@@ -42,7 +43,7 @@ const RCAR=(()=>{
     let clu=null;{const o=parts.int.find(o=>o.material.name==='scr'),a=o&&CLUS[k0]&&o.geometry.attributes.position;if(a&&a.array&&a.count>=4){const v=[0,1,2].map(i=>new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld));clu={p:v[1].clone().add(v[2]).multiplyScalar(.5),w:v[0].distanceTo(v[1]),h:v[0].distanceTo(v[2]),c:CLUS[k0]}}}
     return{S,E,farL,parts,ws,clu,lp,own:/^car_(il|c)_/.test(k0),shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.tyre?1:E.rimR&&E.tireR?E.rimR/E.tireR:.66,tyre:!!E.tyre}}
   // v168: the instruments of the modelled cabins are live: accent colour and kind (1 dials, 2 number and bar) per car (tools/models/cabins.py)
-  const CLUS={car_il_van:['#7fd6a0',1],car_il_pickup:['#ffc266',1],car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1],car_c_etron:['#7fd4ff',1],car_c_tt:['#ff5a48',1],car_c_a2:['#ff8a5a',1],car_c_gt:['#ffa15a',1],car_c_impala:['#8fe0b0',1],car_c_coupe:['#c9e2ff',1]};
+  const CLUS={car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1],car_c_etron:['#7fd4ff',1],car_c_tt:['#ff5a48',1],car_c_a2:['#ff8a5a',1],car_c_gt:['#ffa15a',1],car_c_impala:['#8fe0b0',1],car_c_coupe:['#c9e2ff',1]};
   // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
   const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});SHM.shadowSide=THREE.FrontSide;/* faces are wound inwards: only the side away from the sun is drawn, so the body never shades itself in patches */
   function shProxy(P){const b=new THREE.Box3(),q=new THREE.Box3();for(const o of[...P.body,...P.paint]){q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(q)}if(b.isEmpty())return null;
@@ -53,24 +54,24 @@ const RCAR=(()=>{
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
-    const c=new THREE.Color(col).convertSRGBToLinear();
+    const c=new THREE.Color(col).convertSRGBToLinear();const SHD=q=>src.userData.ao&&!ULTRA?CARSH.on(q,{dust:.2}):q;
     {const q=c.r*.2126+c.g*.7152+c.b*.0722;if(q>.62)c.multiplyScalar(.62/q)}   // v173: white lacquer reflects about 60 % of the light; brighter burned out in the sun
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
     const mul=/\|mul/.test(src.name),pk=src.userData.pk||.5;
     if(mul){m=new THREE.MeshPhysicalMaterial({map:src.map,normalMap:src.normalMap||null,roughness:.36,metalness:.05,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});   // two-tone bodies: the picture tints the car's colour
       m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;').replace('#include <map_fragment>','vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));diffuseColor.rgb*=uPaint*min(texelColor.rgb/'+pk.toFixed(3)+',vec3(1.7));')};
-      m.customProgramCacheKey=()=>'wcpaintm'+pk.toFixed(3);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
+      m.customProgramCacheKey=()=>'wcpaintm'+pk.toFixed(3);SHD(m);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
     if(!src.map){const hs={};c.getHSL(hs);const sol=hs.l>.75||hs.s>.75&&hs.h<.04||lum<.012,fk=sol?0:1;   // white, plain red and plain black are solid paints, the rest metallic
-      m=new THREE.MeshPhysicalMaterial({color:c.clone(),roughness:sol?.42:.34,metalness:sol?.02:.5,clearcoat:1,clearcoatRoughness:.025,reflectivity:.55,envMapIntensity:sol?.95:1.15});   // v104: whole-paint body, no mask texture
+      m=new THREE.MeshPhysicalMaterial({color:c.clone().multiplyScalar(sol&&lum<.3?.72:sol?.95:.86),roughness:sol?.6:.36,metalness:sol?0:.5,clearcoat:1,clearcoatRoughness:.02,reflectivity:sol?.12:.5,envMapIntensity:sol?.95:1.15});   // v104: whole-paint body, no mask texture
       // v173: metal flakes under the lacquer (seen from close by, only the base layer sparkles) and the darker tone real paint takes at a flat angle
       if(!ULTRA){m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vFK;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFK=position*length(modelMatrix[0].xyz);');
         sh.fragmentShader='varying vec3 vFK;\nvec3 fkh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float fN=clamp(dot(normal,normalize(vViewPosition)),0.,1.);diffuseColor.rgb*='+(fk?'mix(.62,1.08,pow(fN,.7))':'mix(.86,1.02,fN)')+';'+(fk?'float fd=1.-smoothstep(.5,3.2,length(vViewPosition));if(fd>.01){vec3 fh=fkh(floor(vFK*750.)+37.);normal=normalize(normal+(fh-.5)*.085*fd);}':'')+'}')};
-        m.customProgramCacheKey=()=>'wcflk'+fk}
+        m.customProgramCacheKey=()=>'wcflk'+fk;SHD(m)}
       try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
     m=new THREE.MeshPhysicalMaterial({map:src.map,vertexColors:!!src.vertexColors,roughness:.38,metalness:lum<.05?.06:.18,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.85,side:THREE.DoubleSide});
     m.onBeforeCompile=sh=>{sh.uniforms.uPaint={value:c};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uPaint;')
       .replace('#include <map_fragment>','vec4 texelColor=texture2D(map,vUv);texelColor=mapTexelToLinear(texelColor);diffuseColor.rgb*=mix(uPaint,texelColor.rgb,texelColor.a);')};
-    m.customProgramCacheKey=()=>'wcpaint'+(src.vertexColors?1:0);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
+    m.customProgramCacheKey=()=>'wcpaint'+(src.vertexColors?1:0);SHD(m);try{XENV.push(m)}catch(e){}PAINT.set(key,m);return m}
   // brake lights: VDrift's brake layer is a copy of the body with an emissive texture (black except the lamps) -> drawn additively, only while braking
   const BRK=new Map();
   function brakeMat(src){const mp=src.map||src.emissiveMap;const k=mp?mp.uuid:'none';let m=BRK.get(k);if(m)return m;

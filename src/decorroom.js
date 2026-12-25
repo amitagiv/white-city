@@ -62,7 +62,7 @@ const rebuild=(H,k,w)=>{const D=H.dec[k];if(!D){ensure(H,k);return}for(const q o
 // v164: a home is furnished in steps, one a frame (planning each flat, walls and floors, furniture, people), instead of one long freeze at the front door
 function setup(H,now){H.spans=null;H.units=null;H.dec=[];const Q=H.todo=[()=>{H.spans=spans(H)},()=>{H.units=units(H);const us=H.units.filter(u=>u.rooms.some(r=>r.k===0)).map(u=>()=>{if(u.S||u.M)return;const g=DGEN.genG(H,u),st=()=>{let q;try{q=g.next()}catch(e){model(H,u);return}if(q.done)u.M=q.value;else Q.unshift(st)};st()});Q.unshift(...us)},...ensureQ(H,0)];if(now||window.__INPNOW)finish(H)}
 function ensureQ(H,k){let g;return[()=>{g=H.dec[k]={s:new THREE.Group(),i:new THREE.Group(),ob:[]};H.fg[k].add(g.s,g.i);surfaces(H,k,g.s)},()=>{g.ob=items(H,k,g.i)},()=>{if(!window.__NOPPL)people(H,k)}]}
-function run1(H){const Q=H.todo;if(!Q||!Q.length)return false;const f=Q.shift();try{f()}catch(e){console.error('ROOMS',e)}return true}
+function run1(H){const Q=H.todo;if(!Q||!Q.length)return false;const t=performance.now();/* v178: small steps share a frame */do{const f=Q.shift();try{f()}catch(e){console.error('ROOMS',e)}}while(Q.length&&performance.now()-t<4);return true}
 function finish(H){while(run1(H));}
 function free(H){for(const D of H.dec||[])if(D){H.remO(D.ob);for(const g of[D.s,D.i])wipe({grp:{remove(){}}},g)}DEC.evict()}
 function level(H,lv){if(H.todo&&H.todo.length){run1(H);return}for(let k=0;k<H.NF;k++)H.fg[k].visible=Math.abs(k-lv)<=1;ensure(H,lv);const n=H.ST||H.CO?[lv+1,lv-1].find(k=>k>=0&&k<H.NF&&!H.dec[k]):undefined;if(n!==undefined&&DEC.pend<3)H._nx=n}

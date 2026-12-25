@@ -41,3 +41,26 @@ SPEC['c_amb']['bz'] = -2.95; SPEC['c_fire']['nd'] = 0; SPEC['c_jeep'].update(boo
 for k in ('c_patrol', 'c_copsuv'): SPEC[k].update(trim=.32, thick=.24)
 SPEC.setdefault('il_pickup', {})['bclip'] = .09
 SPEC['c_mkz']['topaint'] = [((-.93, .82, -1.72), (-.76, 1.06, -1.32))]
+
+# v174: ten more
+SPEC.update(c_etron=dict(), c_tt=dict(nd=1), c_a2=dict(), c_gt=dict(), c_isetta=dict(hood=None, nd=1), c_impala=dict(sedan=1), c_cyber=dict(), c_coupe=dict(nd=1, sedan=1), c_mustang=dict(nd=1, sedan=1), c_crown=dict(sedan=1))
+L('c_etron', dict(mesh='glass_lens$', box=B(.44, .7, 1.9, .9, .92, 2.34), style=dict(n=3, drl=1, r=.028)), dict(mesh='glass_lensR$', box=B(.22, .95, -2.36, .85, 1.06, -1.88)))
+L('c_tt', dict(mesh='glass_lens$', box=B(.52, .6, 1.55, .92, .83, 1.98), style=dict(n=2, drl=2, r=.045)), dict(mesh='glass_lensR$', box=B(.5, .72, -2.02, .92, .9, -1.55)))
+L('c_a2', dict(mesh='glass_lens$', box=B(.45, .7, 1.48, .74, .92, 1.76), style=dict(n=2, drl=0, dark=0, r=.05)), dict(mesh='AudiA2_', box=B(.53, .7, -1.78, .78, 1.05, -1.55)))
+L('c_gt', dict(mesh='glass_lens$', box=B(.5, .6, 1.78, 1., .84, 2.2), style=dict(n=2, drl=3, r=.045)), dict(mesh='BmwGran', box=B(.4, .75, -2.22, 1., 1.03, -1.78)))
+L('c_isetta', None, dict(mesh='glass_lensR$', box=B(.33, .55, -1.1, .45, .63, -.98)))
+L('c_impala', dict(mesh='glass_lens$', box=B(.48, .5, 2.36, .9, .73, 2.62), style=dict(n=2, drl=0, dark=0, r=.05)), dict(mesh='glass_lensR$', box=B(.44, .64, -2.58, .84, .84, -2.28)))
+L('c_coupe', dict(mesh='LightsFront', box=B(.55, .55, 2.0, 1.02, .8, 2.4), style=dict(n=2, drl=2, r=.04)), dict(mesh='LightsBack', box=B(.28, .74, -2.52, 1., 1.02, -1.85)))
+L('c_crown', dict(mesh='glass_lens$', box=B(.34, .55, 2.2, .85, .76, 2.78), style=dict(n=2, drl=0, dark=0, r=.05)), dict(mesh='glass_lensR$', box=B(.2, .64, -2.42, .85, .97, -2.08)))
+SPEC['c_etron'].update(door2=[[(-.12, .40), (-.51, .40), (-.84, .56), (-.90, .59), (-1.02, .79), (-1.215, .90), (-1.26, 1.10), (-1.235, 1.185), (-1.04, 1.496), (-.33, 1.528), (-.265, 1.17), (-.145, 1.0)]],
+    boot=sy([(.53, .772), (.59, .80), (.625, .98), (.64, 1.08), (.60, 1.30), (.555, 1.50), (.3, 1.53)]))
+SPEC['c_gt'].update(door=[(-.14, .235), (.93, .23), (.962, .70), (.922, .85), (.855, .93), (.48, 1.30), (.27, 1.40), (.02, 1.444), (-.30, 1.46), (-.215, 1.026), (-.153, .864)],
+    door2=[[(-.148, .235), (-.76, .247), (-.924, .528), (-1.053, .66), (-1.32, .814), (-1.362, .89), (-1.354, 1.063), (-1.285, 1.424), (-.339, 1.469), (-.252, 1.026), (-.16, .864)]],
+    hood=sy([(.79, 1.07), (.87, 1.23), (.88, 1.5), (.82, 1.71), (.41, 1.96), (.2, 2.03)]), boot=sy([(.6, .445), (.64, .46), (.69, .58), (.706, .79), (.69, .97), (.735, 1.06), (.78, 1.12), (.63, 1.42), (.3, 1.425)]))
+SPEC['c_coupe'].update(door=[(-.456, .304), (-.344, .257), (-.06, .237), (.974, .232), (1.006, .35), (1.036, .67), (1.01, .884), (.91, .985), (.80, .99), (.55, 1.145), (.35, 1.275), (.066, 1.38), (-.23, 1.42), (-.506, 1.419), (-.494, 1.038), (-.576, .96), (-.59, .747), (-.53, .449)],
+    hood=sy([(.85, .885), (.856, 1.54), (.83, 2.14), (.735, 2.22), (.64, 2.32), (.3, 2.33)]), boot=sy([(.16, .765), (.39, .79), (.69, .886), (.70, 1.09), (.66, 1.14), (.55, 1.153)]))
+SPEC['c_mustang'].update(door=[(-.53, .397), (.668, .397), (.693, .60), (.648, .872), (-.613, .872), (-.585, .6)], hood=sy([(.68, 1.075), (.585, 2.12), (.5, 2.2), (.3, 2.22)]))
+SPEC['c_cyber'].update(hood=sy([(.93, 2.23), (.97, 2.7), (.76, 2.93), (.3, 2.99)]) + [(-.4, 2.27), (0, 2.28), (.4, 2.27)])
+L('c_mustang', dict(mesh='LightsText', box=B(.6, .62, 2.12, .84, .84, 2.24), style=dict(n=1, drl=0, dark=0, r=.055)), dict(mesh='LightsText', box=B(.48, .58, -2.34, .72, .8, -2.2)))
+SPEC['c_cyber'].update(drop=1, boottub=-1.55); SPEC['c_impala'].update(boottub=-1.45); SPEC['c_crown'].update(boottub=-1.35); SPEC['c_mustang'].update(boottub=-1.4)
+SPEC['c_cyber'].update(bglass=0); SPEC['c_coupe'].update(bz=-1.86, boottub=-1.35)

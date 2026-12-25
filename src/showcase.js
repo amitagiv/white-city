@@ -71,7 +71,7 @@ const SHOWP=(()=>{
   for(let i=0;i<5;i++)newBoat(midX+40-i*22,S.z1+9,PI/2,i);
   label('סירות מנוע','Motor boats',midX-4,S.z1-6,PI,9);
   // ---------------- cars, buses and trucks (parked entries: the city's parking system spawns them when you are near)
-  function cars(){const ids=Object.keys(CT).filter(id=>id!=='bus'&&id!=='truck'&&!CT[id].real);
+  function cars(){const ids=Object.keys(CT).filter(id=>id!=='bus'&&id!=='truck'&&!CT[id].real&&(!CT[id].tw||/^(police|police2|taxi|swat)$/.test(id)));
     {const isN=id=>/^(il|c)_/.test(id),row=(R,dz)=>{let rx=midX+(R.length-1)*7/2;for(const id of R){parked.push({x:rx,z:CZ+dz,h:PI,id,show:1});label(CT[id].n||id,'',rx,CZ+dz-5.2,PI,5);rx-=7}},A=Object.keys(CT).filter(id=>CT[id].real);row(A.filter(id=>!isN(id)),16);row(A.filter(isN),33)}
     const n=ids.length+2;let cx2=midX+(n-1)*7.5/2+4;
     for(const id of ids){parked.push({x:cx2,z:CZ,h:PI,id,show:1});label(CT[id].n||id,id,cx2,CZ-5.2,PI,5);cx2-=7.5}

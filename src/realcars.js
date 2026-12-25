@@ -4,7 +4,7 @@
    The model is fitted to the procedural car's wheelbase and track, so physics, wheels and the cockpit camera keep working. */
 const RCAR=(()=>{
   const LITE=!!window.__LITE,ULTRA=!!window.__ULTRA,HIDE=31;
-  const MAP={sedan:['car_lgn'],hatch:['car_dsn','car_tra'],mini:['car_mc'],sport:['car_350z'],super:['car_360'],muscle:['car_dch'],truck:['truck_box','truck_tip','truck_bin','truck_flat']};   // v152: four modelled trucks (tools/models/iltrucks.py); dressTruck picks one per truck (c._tk)
+  const MAP={truck:['truck_box','truck_tip','truck_bin','truck_flat']};   // v152: four modelled trucks (tools/models/iltrucks.py); dressTruck picks one per truck (c._tk)
   const NOINT={bus:1};   // other car types keep their own body but get a real interior (Logan cabin) fitted around the driver's seat
   const nearD=ULTRA?0:LITE?90:150,farD=nearD*1.15;
   const TPL={},LD={};let loader=null;
@@ -42,7 +42,7 @@ const RCAR=(()=>{
     let clu=null;{const o=parts.int.find(o=>o.material.name==='scr'),a=o&&CLUS[k0]&&o.geometry.attributes.position;if(a&&a.array&&a.count>=4){const v=[0,1,2].map(i=>new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld));clu={p:v[1].clone().add(v[2]).multiplyScalar(.5),w:v[0].distanceTo(v[1]),h:v[0].distanceTo(v[2]),c:CLUS[k0]}}}
     return{S,E,farL,parts,ws,clu,lp,own:/^car_(il|c)_/.test(k0),shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.tyre?1:E.rimR&&E.tireR?E.rimR/E.tireR:.66,tyre:!!E.tyre}}
   // v168: the instruments of the modelled cabins are live: accent colour and kind (1 dials, 2 number and bar) per car (tools/models/cabins.py)
-  const CLUS={car_il_city:['#ff9a3c',1],car_il_hatch:['#ff5148',1],car_il_sedan:['#8fd0ff',1],car_il_suv:['#ffb648',1],car_il_van:['#7fd6a0',1],car_il_pickup:['#ffc266',1],car_il_ev:['#39c0a0',2],car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1]};
+  const CLUS={car_il_van:['#7fd6a0',1],car_il_pickup:['#ffc266',1],car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1],car_c_etron:['#7fd4ff',1],car_c_tt:['#ff5a48',1],car_c_a2:['#ff8a5a',1],car_c_gt:['#ffa15a',1],car_c_impala:['#8fe0b0',1],car_c_coupe:['#c9e2ff',1]};
   // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
   const SHM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});SHM.shadowSide=THREE.FrontSide;/* faces are wound inwards: only the side away from the sun is drawn, so the body never shades itself in patches */
   function shProxy(P){const b=new THREE.Box3(),q=new THREE.Box3();for(const o of[...P.body,...P.paint]){q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(q)}if(b.isEmpty())return null;
@@ -76,14 +76,14 @@ const RCAR=(()=>{
   function brakeMat(src){const mp=src.map||src.emissiveMap;const k=mp?mp.uuid:'none';let m=BRK.get(k);if(m)return m;
     m=new THREE.MeshBasicMaterial({map:mp||null,color:new THREE.Color(mp?2.6:1.2,mp?.5:.06,mp?.4:.04),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
     BRK.set(k,m);return m}
-  function pick(c){const L=MAP[c.id];if(c._tk)return nearD?c._tk:null;if(!L)return NOINT[c.id]||c.custom?null:'car_lgn';let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
+  function pick(c){const L=MAP[c.id];if(c._tk)return nearD?c._tk:null;if(!L)return null;let h=0;const s=String(c.col)+c.id;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return L[Math.abs(h)%L.length]}
   function attachInt(c,k){const T=TPL[k],R=new THREE.Group();
     // interior only: uniform scale from the cabin width, placed so the model's driver eye sits on the game's driver eye
     const W=c.t.W||1.8,s=Math.min(1.15,Math.max(.85,(W*.82)/(T.track*2)));R.scale.setScalar(s);
     const e=T.E.eye||[.38,1.3,-.2],ey=new THREE.Vector3(W*.21,c.t.roof[1]-.24,(c.t.seat||-.05)-.07);R.position.set(ey.x-e[0]*s,ey.y-(e[1]-.12)*s,ey.z-e[2]*s);
     for(const o of T.parts.int)R.add(o.clone());
     let sp=null;if(T.parts.steer.length&&T.E.steer){sp=steerPivot(T);R.add(sp)}
-    c.b.add(R);const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};hide(c.mI);if(sp)hide(c.swm);
+    c.b.add(R);(T.use=T.use||[]).push(R);const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};hide(c.mI);if(sp)hide(c.swm);
     c._real={R,rims:[],sp,hid,k,io:1};c._realOn=true}
   function steerPivot(T){const sp=new THREE.Group();const st=T.E.steer;sp.position.set(st[0],st[1],st[2]);
     const ax=new THREE.Vector3().fromArray(T.E.steerAxis||[0,0,-1]).normalize();sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);
@@ -108,7 +108,7 @@ const RCAR=(()=>{
       for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(g.wx||.8);c.wR.add(G);rims.push(G)}}
     if(c.id==='taxi'){const m=taxiSign();m.position.set(0,(T.E.hgt||1.45)+.075,(T.E.eye?T.E.eye[2]:0)-.1);R.add(m)}
     if(T.shp)R.add(T.shp.clone());
-    c.b.add(R);
+    c.b.add(R);(T.use=T.use||[]).push(R);
     // hide the procedural body, rims and steering wheel (layer 31: not drawn, no shadow)
     const hid=[];const hide=o=>{if(o&&o.layers){hid.push([o,o.layers.mask]);o.layers.set(HIDE)}};
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm,...(c._tkO||[])])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
@@ -123,7 +123,7 @@ const RCAR=(()=>{
   // v168: a model nobody has used for a minute is thrown out again (its pictures and shapes leave the graphics card), so many kinds of cars cost no more memory than a few
   const KEEP=LITE?11:24;let evT=0;
   function evict(){const now=performance.now(),used=new Set();for(const c of cars){if(c._real)used.add(c._real.k);else if(c._rk&&Math.hypot(c.x-cp.x,c.z-cp.z)<nearD*2.2)used.add(c._rk)}
-    const L=Object.keys(TPL);for(const k of L)if(used.has(k))TPL[k].t=now;let n=L.length-KEEP;if(n<=0)return;
+    const L=Object.keys(TPL);for(const k of L){const T=TPL[k];T.use=(T.use||[]).filter(R=>{let o=R;while(o.parent)o=o.parent;return o===scene});if(T.use.length)used.add(k)}/* a body still hanging in the world (a car no list knows) keeps its model */for(const k of L)if(used.has(k))TPL[k].t=now;let n=L.length-KEEP;if(n<=0)return;
     for(const k of L.filter(k=>!used.has(k)&&now-TPL[k].t>60000).sort((a,b)=>TPL[a].t-TPL[b].t).slice(0,n)){const T=TPL[k],ms=new Set();delete TPL[k];delete LD[k];CPART.evict(k);if(T.sg)for(const n in T.sg)for(const q of T.sg[n])q[1].dispose();
       for(const q of T.farL)q.dispose();T.S.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();ms.add(o.material);for(const[key,m]of PAINT)if(key.indexOf(o.material.uuid)===0){ms.add(m);PAINT.delete(key)}const mp=o.material.map||o.material.emissiveMap;if(mp&&BRK.has(mp.uuid)){ms.add(BRK.get(mp.uuid));BRK.delete(mp.uuid)}});
       for(const m of ms){for(const q of['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'])if(m[q])m[q].dispose();const i=XENV.indexOf(m);if(i>=0)XENV.splice(i,1);m.dispose()}}}

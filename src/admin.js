@@ -84,7 +84,7 @@ body.wcshot>*:not(#game):not(#wcshotx):not(canvas),body.wcshot #game>*:not(canva
   const now=()=>{SEAS.step(0);redo()},P0={};
   const hh=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0');
   const spots=()=>{try{return JSON.parse(LS('wc-adm-sp')||'[]')}catch(e){return[]}};
-  let cc='il_hatch',pp='P1';
+  let cc='c_leon',pp='P1';
   const TABS={
     weather:['מזג אוויר',()=>{let g=grid('עכשיו');for(const k of Object.keys(WX.K))bt(g,WX.HE[k][1]+' '+WX.HE[k][0],()=>{WX.set(k);WX.sel=k;WX.jump=1;redo()},WX.sel===k);g=grid('','g2');bt(g,'↺ מזג האוויר של היום',()=>{WX.set('auto');WX.windSet=null;WX.power=1;WX.jump=1;redo()},WX.sel==='auto');bt(g,'📡 אמיתי עכשיו',()=>{WX.set('live');redo()},WX.sel==='live');
       range('עוצמת הגשם',.3,1.6,.05,WX.power,v=>Math.round(v*100)+'%',v=>WX.power=v);range('רוח',0,20,.5,WX.windSet==null?+WX.wind.toFixed(1):WX.windSet,v=>v+' m/s',v=>WX.windSet=v);bt(M,'⚡ ברק',()=>{try{RAIN.strike()}catch(e){}},false,'w')}],

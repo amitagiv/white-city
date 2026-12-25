@@ -82,13 +82,20 @@ def build(k):
     ext = np.concatenate([r[1] for r in R]); lo, hi = ext.min(0), ext.max(0); acc = {}
     TX = c.get('texsize', 1024)
     for m, P, N, UV, bo, T in R:
-        if len(T) > 3000: T = stray(P, N, T)
+        if len(T) > (20 if c.get('sta') else 3000): T = stray(P, N, T)
+        if (c.get('cut') or c.get('roof')) and not re.search('Licen', m):
+            l = np.asarray(comps(P, T)); keep = np.ones(len(T), bool)
+            for i in np.unique(l):
+                q = P[T[l == i]].reshape(-1, 3); a, b_ = q.min(0), q.max(0); m_ = (a + b_) / 2; s_ = b_ - a
+                if any(np.abs(m_ - np.array(p)).max() < .06 for p in c.get('cut', ())) and s_[0] < .33 and s_[1] < .14 or c.get('roof') and a[1] > c['roof']: keep &= l != i
+            T = T[keep]
+            if not len(T): continue
         t = next((x for x in c.get('tex', []) if re.search(x[0], m)), None); isW = np.isin(bo[T[:, 0]], wi); own = bo[T[:, 0]] == w0; key = 'tx' + re.sub(r'\W', '', os.path.basename(t[1])) if t else re.sub(r'\W', '', m)
         if re.search('Licen', m): key = 'plate'; mats[key] = dict(col='#e8c21c', r=.5)
         elif re.search('GlassInt_blue|GlassExt_S|blueGlass|glassExt_sirens', m): key = 'sirB'; mats[key] = dict(col='#1c4fd8', r=.12, em='#0a1c60')
         elif re.search('GlassInt_red|RedGlass', m): key = 'sirR'; mats[key] = dict(col='#d01a1a', r=.12, em='#500808')
         elif re.search('Glass_?Int', m): continue
-        elif re.search('[Gg]lass|Window|reflect|tint', m) and not re.search('Mustang_details', m): 
+        elif re.search('[Gg]lass|Window|reflect|tint', m) and (not re.search('Mustang_details', m) or 'CarGlass' in m): 
             C = P[T].mean(1); lens = ((C[:, 2] > hi[2] - .95) | (C[:, 2] < lo[2] + .75)) & (C[:, 1] < c.get('belt', .62) * hi[1])   # lamp covers stay clear
             mats['glass'] = dict(col='#222528', r=.05); mats['lens'] = dict(col='#e8eef0', r=.04); mats['lensR'] = dict(col='#b01216', r=.08); rl = lens & (C[:, 2] < 0); lens &= ~rl
             lens &= ~((C[:, 1] > .95) & (np.linalg.norm(P[T] - np.roll(P[T], 1, 1), axis=2).max(1) > np.where(np.abs(C[:, 0]) < .62, .1, .5)))   # strips of a windscreen painted like lamps
@@ -161,10 +168,22 @@ def build(k):
             if p[1].startswith('paint'): l = cabin.lining(p[2], p[3], p[5], E, C['box'][0] - .1, E.wz[1] + .1); I = tuple(np.concatenate([a, b + (len(I[0]) if i == 3 else 0)]) for i, (a, b) in enumerate(zip(I, l)))
         mats['txcab'] = dict(di=im, d=jp(im, 85), o=jp(orm.resize((512, 512)), 82)); mats['scr'] = dict(di=im, d=mats['txcab']['d'], r=.2, emt=.55); parts += [('int_cab', 'txcab', *I), ('int_scr', 'scr', *C['scr']), ('steer_cab', 'txcab', *C['steer'])]; eye = C['eye']; sw = dict(c=C['c'], ax=C['ax'])
     if c.get('rim'):   # flat black wheels: keep the tyre, put one of our own rims in it
-        from cabtest import read; L_, x_ = read(os.path.join(H, '../../../www/models/car_il_%s.glb' % c['rim'])); r_ = next(p for p in L_ if p[0].startswith('wheel')); rk = c.get('rk', .68); mats['rim'] = dict(col=c.get('rimc', '#b4b7ba'), r=.3, m=.7); V = r_[2] * [rk * c.get('rx', .8), rk, rk]
+        from cabtest import read; L_, x_ = read(os.path.join(H, '../../../data/raw/cars0/car_il_%s.glb' % c['rim'])); r_ = next(p for p in L_ if p[0].startswith('wheel')); rk = c.get('rk', .68); mats['rim'] = dict(col=c.get('rimc', '#b4b7ba'), r=.3, m=.7); V = r_[2] * [rk * c.get('rx', .8), rk, rk]
         for q in list(G):
-            if q[0] == 'wheel': P, N, UV, T = G[q]; rr = np.hypot(P[:, 1] - pc[1], P[:, 2] - pc[2]) / tireR; T = T[rr[T].max(1) > rk * .97]; G[q] = compact(P, N, UV, T) if len(T) else None; G = {a: b for a, b in G.items() if b is not None}; xo = max(xo, P[:, 0].max()) if 'xo' in dir() else P[:, 0].max()
+            if q[0] == 'wheel': P, N, UV, T = G[q]; rr = np.hypot(P[:, 1] - pc[1], P[:, 2] - pc[2]) / tireR; T = T[(rr[T].max(1) > rk * .97) & (rr[T].min(1) > rk * .55)]; G[q] = compact(P, N, UV, T) if len(T) else None; G = {a: b for a, b in G.items() if b is not None}; xo = max(xo, P[:, 0].max()) if 'xo' in dir() else P[:, 0].max()
         V[:, 0] += (xo - pc[0]) / tireR - V[:, 0].max() - .06; parts.append(('wheel_rim', 'rim', V, r_[3], np.zeros((len(V), 2)), r_[5]))
+    if c.get('well'):   # wheel arches the source leaves open: a dark liner (half a drum and its inner wall) round every wheel
+        rw = tireR * c['well']; a_ = np.linspace(-.18, np.pi + .18, 15); V = []; F = []; NN = []
+        for w in W.values():
+            s_ = np.sign(w[0]); xi, xe = abs(w[0]) - tireW * .5 - .12, abs(w[0]) + tireW * .5 + c.get('wo', -.05); b = len(V)
+            for a in a_:
+                for x, r1, n_ in ((xe, 1, 0), (xi, 1, 0), (xi, 1, 1), (xi, 0, 1)): V.append((s_ * x, w[1] + np.sin(a) * rw * r1, w[2] + np.cos(a) * rw * r1)); NN.append((s_, 0, 0) if n_ else (0, -np.sin(a), -np.cos(a)))
+            for i in range(len(a_) - 1):
+                for j in (0, 2):
+                    q0 = b + i * 4 + j; q = [q0, q0 + 1, q0 + 5, q0 + 4]
+                    for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                        A_ = np.array([V[m] for m in t]); F.append(t if np.dot(np.cross(A_[1] - A_[0], A_[2] - A_[0]), NN[t[0]]) >= 0 else (t[0], t[2], t[1]))
+        mats['well'] = dict(col='#0d0e0f', r=.95); parts.append(('body_well', 'well', np.array(V, float), np.array(NN, float), np.zeros((len(V), 2)), np.array(F)))
     for q in G:
         if q[0] == 'wheel': P, N, UV, T = G[q]; parts.append(('wheel_' + q[1][:14], q[1], (P - pc) / tireR, N, UV, T)); st['wheel'] = st.get('wheel', 0) + len(T)
     L = [p for p in parts if p[1] == 'lensR'] or [p for p in parts if p[1] == 'lampR']   # brake lights: a copy of the rear lamps, shown only while braking

@@ -22,18 +22,16 @@ CARS = dict(
 )
 CARS['copsuv'] = dict(CARS['patrol'], pol=1, bar=(1.93, -.35))   # police off-roader: the big SUV in police colours
 
-# v174: the rest of the simulator's cars
+# v174: the rest of the simulator's cars.  cut = [(x, y, z)] removes the small pieces round these points (makers' signs), roof = height above which small pieces go (a taxi sign)
 CARS.update(
- etron=dict(dir=C4 + 'AudiETron', sk='SM_Etron', tex=[('Wheels', 'Materials/T_AudiETron_Wheels'), ('Interior', 'Materials/T_AudiETron_Details')]),
- tt=dict(dir=C4 + 'AudiTT', sk='SM_AudiTT_v1', tex=[('Wheels', 'Texturas/T_Wheels_AudiTT')]),
- a2=dict(rim='city', rk=.62, dir=C4 + 'AudiA2', sk='SK_Audi_A2'),
- gt=dict(rim='suv', rk=.62, dir=C4 + 'BmwGranTourer', sk='SK_BMW_Gran_Tourer'),
- isetta=dict(dir=C4 + 'BmwIsetta', sk='SK_BMW_Isetta'),
- impala=dict(dir=C4 + 'Chevrolet', sk='SK_Chevrolet_Impala', tex=[('Wheels', 'texturas_nuevas/T_Wheels_AudiTT')]),
- cyber=dict(dir=C4 + 'Cybertruck', sk='SM_Cybertruck_v2', tex=[('Interior|interior', 'Materials/M_Cybertruck_interior')]),
- crown=dict(dir=C4 + 'Ford_Crown', sk='SK_Ford_Crown', st=[('SM_Ford_CrownDoor_Front_L', 'Door_Front_Left'), ('SM_Ford_CrownDoor_Front_R', 'Door_Front_Right'), ('SM_Ford_CrownDoor_Rear_L', 'Door_Rear_Left'), ('SM_Ford_CrownDoor_Rear_R', 'Door_Rear_Right')] + gl('Glasses/SM_Glass_FordCrown_Ext1', 'Glasses/SM_Glass_door*_ext1', 'SM_Lights_Ford_Crown'), tex=[('Details', 'Materials/T_Details_FordCrown')]),
- coupe=dict(rim='sedan', rk=.68, dir=C4 + 'Mercedes', sk='SK_MercedesBenzCoupeC1'),
- mustang=dict(dir=C4 + 'Mustang', sk='SM_Mustang_v2', tex=[('Details', 'Materials/T_Mustang_Details')]),
- cooper=dict(rim='city', rk=.6, dir=C4 + 'MIni', sk='SK_Mini_CooperS'),
- mkz0=dict(dir=C4 + 'LincolnMKZ2017', sk='SM_Lincoln_v2', tex=[('Wheels', 'Materials/T_LincolnWheels'), ('Interior_Lincoln', 'Materials/T_LincolnIntDetails'), ('Details_Lincoln', 'Materials/T_LincolnOutDetails')]),
+ etron=dict(cut=[(0, .738, 2.395)], rim='hatch', rk=.8, dir=C4 + 'AudiETron', sk='SM_Etron', st=gl('SM_Audi_Etron_glasses/SM_GlassExt1_etron', 'SM_Etron_Lights'), tex=[('Wheels', 'Materials/T_AudiETron_Wheels'), ('Interior', 'Materials/T_AudiETron_Details')]),
+ tt=dict(well=1.24, wo=.06, cut=[(0, .678, 1.967), (0, .854, -2.004)], rim='hatch', rk=.72, dir=C4 + 'AudiTT', sk='SM_AudiTT_v1', st=gl('SM_Glass/SM_AudiTT_v1_lights')),
+ a2=dict(cut=[(0, .798, 1.77), (0, 1.009, -1.742)], rim='city', rk=.62, dir=C4 + 'AudiA2', sk='SK_Audi_A2'),
+ gt=dict(sta=1, cut=[(0, .842, 2.1), (0, .976, -2.19)], rim='suv', rk=.62, dir=C4 + 'BmwGranTourer', sk='SK_BMW_Gran_Tourer'),
+ isetta=dict(cut=[(0, .84, .91), (0, .84, -.994)], dir=C4 + 'BmwIsetta', sk='SK_BMW_Isetta'),
+ impala=dict(cut=[(0, .618, 2.58), (0, .91, -2.53)], rim='sedan', rk=.64, dir=C4 + 'Chevrolet', sk='SK_Chevrolet_Impala', st=gl('Meshes/SM_Chevrolet_v1_lights')),
+ cyber=dict(eye=[.44, 1.5, .32], dir=C4 + 'Cybertruck', sk='SM_Cybertruck_v2', st=[('SM_CyberTruck_DoorFL*', 'Door_FL'), ('SM_CyberTruck_DoorFR*', 'Door_FR'), ('SM_CyberTruck_DoorRL*', 'Door_RL'), ('SM_CyberTruck_DoorRR*', 'Door_RR')] + gl('Cybertruck_glass/Cybertruck_door_glass/SM_Cybertruck_DoorGlass_Ext1_*', 'Cybertruck_glass/SM_Cyber_Glass_ext_1', 'SM_Cybertruck_v2_lights'), tex=[('Interior|interior', 'Materials/M_Cybertruck_interior')]),
+ crown=dict(roof=1.40, dir=C4 + 'Ford_Crown', sk='SK_Ford_Crown', st=[('SM_Ford_CrownDoor_Front_L', 'Door_Front_Left'), ('SM_Ford_CrownDoor_Front_R', 'Door_Front_Right'), ('SM_Ford_CrownDoor_Rear_L', 'Door_Rear_Left'), ('SM_Ford_CrownDoor_Rear_R', 'Door_Rear_Right')] + gl('Glasses/SM_Glass_FordCrown_Ext1', 'Glasses/SM_Glass_door*_ext1', 'SM_Lights_Ford_Crown'), tex=[('Details', 'Materials/T_Details_FordCrown')]),
+ coupe=dict(cut=[(0, 1., -2.35), (0, .86, 2.153)], emb=(.66, .105, .1), rim='sedan', rk=.68, dir=C4 + 'Mercedes', sk='SK_MercedesBenzCoupeC1'),
+ mustang=dict(cut=[(-.3, .845, 2.21), (-.1, .845, 2.23), (.1, .845, 2.23), (.3, .845, 2.21), (0, .72, 2.228), (0, .70, -2.285)], dir=C4 + 'Mustang', sk='SM_Mustang_v2', st=gl('SM_Mustang_v2_Lights'), tex=[('Details', 'Materials/T_Mustang_Details')]),
 )

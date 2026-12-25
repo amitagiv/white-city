@@ -6,6 +6,7 @@ const PI=Math.PI,SAVE='x',LOOKS=[],LK={player:[]};window.__RB_BASE='/rb/';window
 const CW=${process.env.CW||300},CH=${process.env.CH||460};const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 ${fs.readFileSync(R+'/src/rbload.js','utf8')}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a;
+const CSIM={off:true};
 ${fs.readFileSync(R+'/src/physique.js','utf8')}
 const scene=new THREE.Scene();scene.background=new THREE.Color('#8fa3b2').convertSRGBToLinear();const sun=new THREE.DirectionalLight('#fff0dc',1.35);sun.position.set(2.5,4,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.3,right:1.3,top:1.3,bottom:-1.3});sun.shadow.bias=-.0006;sun.shadow.normalBias=.01;sun.target.position.set(0,1,0);scene.add(sun,sun.target,new THREE.HemisphereLight('#cfe0f2','#8d8270',.62));{const bk=new THREE.DirectionalLight('#dfe8ff',.35);bk.position.set(-3,3,-4);scene.add(bk)}
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshStandardMaterial({color:'#9b968c'}));fl.rotation.x=-PI/2;fl.receiveShadow=true;scene.add(fl);

@@ -194,7 +194,7 @@ window.__REAL=REAL;window.__SHOWP=SHOWP;
 /*@include src/liners2.js*/
 /*@include src/runways.js*/
 /*@include src/acoll.js*/
-window.__veh={newPlane,newHeli,newBoat,MIL,LIST,enter,exit,P0,J0,BZ0,H0,MAT,LN0};
+window.__veh={newPlane,newHeli,newBoat,MIL,LIST,enter,exit,P0,J0,BZ0,H0,MAT,LN0,POLH};
 return{fpOff,blips,update,frame,control,act:vAct,camera:camera_,ghost,unghost,presence,heliModel,LIST,get near(){return nearest(3.2)}};
 })();
 

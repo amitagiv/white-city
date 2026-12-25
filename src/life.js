@@ -214,7 +214,7 @@ const LIFE=(()=>{
   const SPK=Object.keys(SP),SPD={};const MAXA=ULTRA?0:LITE?50:MOB?90:150;
   for(const k of SPK){const P=partsOf(k),cap=Math.max(1,Math.round(MAXA*(k==='sheep'?.5:k==='deer'||k==='cow'?.4:.3)));P.cap=cap;
     P.im=[new THREE.InstancedMesh(P.geos[0],aMat,cap),new THREE.InstancedMesh(P.geos[1],aMat,cap),new THREE.InstancedMesh(P.geos[2],aMat,cap*4),new THREE.InstancedMesh(P.geos[3],aMat,cap*4)];
-    for(const m of P.im){m.layers.set(1);m.customDepthMaterial=aDepth;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3).fill(1),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.count=0;m.frustumCulled=false;m.castShadow=!LITE;m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}SPD[k]=P}
+    for(const m of P.im){(window.__MBIM=window.__MBIM||[]).push(m);m.layers.set(1);m.customDepthMaterial=aDepth;m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3).fill(1),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.count=0;m.frustumCulled=false;m.castShadow=!LITE;m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}SPD[k]=P}
   const HERDS=[];
   const okA=(x,z,F)=>{if(F)return x>F.x0+1.5&&x<F.x1-1.5&&z>F.z0+1.5&&z<F.z1-1.5;const R=regAt(x,z);if(!R)return false;const k=R.cell(x,z),h=R.H[k];
     return h>.6&&R.out(x,z)<-8&&R.LV[k]!==R.LV[k]&&!(R.RD[k]<R.RW[k]+3)&&!R.VM[k]&&R.TD[k]>3&&(!R.FM[k]||R.FM[k]===7||R.FM[k]===6)&&hwyY(x,z)===null&&!(R.LK&&Math.hypot(x-R.LK.x,z-R.LK.z)<R.RL(Math.atan2(z-R.LK.z,x-R.LK.x))+3)};
@@ -269,6 +269,7 @@ const LIFE=(()=>{
   const smallIM=new THREE.InstancedMesh(birdGeo(.36,.2,C('#2a2826'),C('#3a3633'),C('#1e1c1a')),birdMat(26,false,'s'),Math.max(1,NB));
   const bigIM=new THREE.InstancedMesh(birdGeo(2.2,1,C('#ffffff'),C('#ffffff'),C('#111111')),birdMat(7,true,'b'),Math.max(1,Math.round(NB/4)));
   for(const m of[smallIM,bigIM]){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3).fill(1),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage)}for(const m of[smallIM,bigIM]){m.layers.set(1);m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.castShadow=false;scene.add(m)}
+  (window.__MBIM=window.__MBIM||[]).push(smallIM,bigIM);
   const FLOCKS=[],BIG=[];
   if(NB){for(let i=0;i<16;i++){const R=REG[i%3],x=rr(R.X0+100,R.X1-100),z=rr(R.Z0+100,R.Z1-100);if(!regAt(x,z))continue;FLOCKS.push({x,z,r:rr(70,200),w:rr(.08,.2)*(rnd()<.5?-1:1),alt:rr(22,55),n:8+Math.floor(rnd()*12),ph:rnd()*9})}
     for(const R of REG)for(const P of R.PL)for(let k=0;k<3;k++)BIG.push({x:P.x+rr(-60,60),z:P.z+rr(-60,60),r:rr(40,90),w:rr(.12,.22)*(rnd()<.5?-1:1),alt:P.h+rr(30,80),ph:rnd()*9,col:C(pk(['#5b3d22','#6e4a2a','#4a3520']))});

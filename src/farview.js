@@ -7,6 +7,8 @@
 const FARV=(()=>{
   const LT_=!!(window.__LITE||window.__MOB),ON=!window.__MIN&&!/[?&]nofar\b/.test(location.search),VF=10000,X0=-2700,X1=5600,Z0=-9800,Z1=1300;
   const A={ON,VF,R:1100,far:1100,k:0,n:{},on:true,meshes:[]},U={uC:{value:new THREE.Vector3(1100,1e9,0)},uT:{value:500},uN:{value:0}};
+  /* v175: the mirror pictures of the cars look only d metres far, the light copy of the land stands behind that; returns what puts it back */
+  A.env=d=>{if(!A.lim||A.R<=d)return()=>{};const r=A.R,c=U.uC.value,x=c.x,y=c.y,t=U.uT.value;A.R=d;c.x=1e9;c.y=d;U.uT.value=d;return()=>{A.R=r;c.x=x;c.y=y;U.uT.value=t}};
   if(!ON)return window.__FARV=A;
   /* three's view test: everything of the real world ends at A.R although the camera sees further */
   {const F=THREE.Frustum.prototype,o=F.setFromProjectionMatrix;F.setFromProjectionMatrix=function(m){o.call(this,m);const e=m.elements;

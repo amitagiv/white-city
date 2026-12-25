@@ -1,0 +1,28 @@
+// v174: the simulated clothes, without the game: node tools/chars/clothview.cjs out.jpg P1,M03 stand,wind,run,turn,stop,bend,arms [lite]    env DIR=www/rb CW CH
+const{chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path'),R=path.resolve(__dirname,'../..'),dir=process.env.DIR||R+'/www/rb';
+const[out,names,views='stand,wind,run,turn,stop,bend',lite='']=process.argv.slice(2),src=fs.readFileSync(__dirname+'/viewer.js','utf8'),h0=src.indexOf('const html=`')+12,rd=f=>fs.readFileSync(R+'/src/'+f,'utf8');
+const html=`<body style="margin:0"><script src="/three"></script><script>
+const PI=Math.PI,SAVE='x',LOOKS=[],LK={player:[]};window.__RB_BASE='/rb/';window.__LITE=${lite?'true':'false'};const INTON=false,WX={wind:0,wx:1,wz:0},game={time:5};
+const CW=${process.env.CW||330},CH=${process.env.CH||520};const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+${rd('rbload.js')}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>a,player={hum:null};
+${rd('clothsim.js')}
+${rd('physique.js')}
+const scene=new THREE.Scene();scene.background=new THREE.Color('#8fa3b2').convertSRGBToLinear();const sun=new THREE.DirectionalLight('#fff0dc',1.5);sun.position.set(3.5,3.5,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5});sun.shadow.bias=-.0006;sun.shadow.normalBias=.012;scene.add(sun,sun.target,new THREE.HemisphereLight('#cfe0f2','#8d8270',.5));
+window.go=async(names,views)=>{renderer.setSize(CW*views.length,CH*names.length);document.body.appendChild(renderer.domElement);renderer.setScissorTest(true);const info=[];
+ for(let r=0;r<names.length;r++){const A=RBX.load(names[r]);while(!A.ready||A.pend>0){if(A.fail)throw names[r]+' failed';await new Promise(q=>setTimeout(q,50))}
+  const b=RBX.BN.map((n,i)=>{const o=new THREE.Bone();o.position.copy(A.sk.pos[i]);return o});RBX.PARI.forEach((p,i)=>{if(p>=0)b[p].add(b[i])});const o={b};const mm=PHY.mats(o,A);for(const q of mm){const U=q.userData.U;if(U&&A.mh)U.uMH.value.set(A.mh[0],A.mh[1],A.mh[2],1)}const m=o.m=new THREE.SkinnedMesh(A.geo,mm);m.add(b[0]);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.bind(new THREE.Skeleton(b,A.sk.inv));scene.add(m);
+  const t0=performance.now(),N=CSIM.net(A);const t1=performance.now()-t0;const B={};RBX.BN.forEach((n,i)=>B[n]=b[i]);let ms=0,mn=0,mx=0;
+  for(let c=0;c<views.length;c++){const v=views[c],h={sd:r+.3,h:0},hip=A.sk.pos[0].y;m.position.set(0,0,0);m.rotation.set(0,0,0);let x=0,z=0,hd=0;CSIM.K=/^off/.test(v)?0:1;WX.wind=/wind/.test(v)?9:/run|turn|stop/.test(v)?1.5:0;const M=v.replace('off','').replace(/[0-9]+$/,'')||'stand',NF=+(v.match(/[0-9]+$/)||[150])[0];
+   for(let f=0;f<NF;f++){const dt=1/60,T=f*dt;for(const q of b)q.rotation.set(0,0,0);b[0].position.y=hip;const run=M==='run'||M==='turn'||M==='stop'&&f<128||M==='jump';
+     if(run){const w=T*2*PI*1.45,k=M==='jump'?.3:1;z+=(M==='jump'?0:5)*dt*Math.cos(hd);x+=5*dt*Math.sin(hd)*(M==='jump'?0:1);if(M==='turn'&&f>100)hd+=dt*2.6;B.tL.rotation.x=-.2-Math.sin(w)*.75*k;B.tR.rotation.x=-.2+Math.sin(w)*.75*k;B.sL.rotation.x=.75+Math.cos(w)*.6*k;B.sR.rotation.x=.75-Math.cos(w)*.6*k;B.uL.rotation.x=Math.sin(w)*.7;B.uR.rotation.x=-Math.sin(w)*.7;B.fL.rotation.x=B.fR.rotation.x=-1.4;B.spine.rotation.x=.14;b[0].position.y=hip+Math.abs(Math.sin(w))*.07}
+     if(M==='bend'){const k=Math.min(1,T*2);B.hips.rotation.x=.55*k;B.spine.rotation.x=.45*k;B.chest.rotation.x=.3*k;B.tL.rotation.x=B.tR.rotation.x=-.55*k}
+     if(M==='arms'){const k=Math.min(1,T*2);B.uL.rotation.z=1.5*k;B.uR.rotation.z=-1.5*k}
+     m.position.set(x,0,z);m.rotation.y=hd;game.time+=dt;const a=performance.now();CSIM.begin();PHY.sway(o,h,dt,x,0,z,hd,false);CSIM.step(o,h,A,dt,4,null);CSIM.end();ms+=performance.now()-a;mn++}
+   const s=CSIM.slots.find(q=>q.h===h);if(s)for(let i=0;i<s.x.length;i++)mx=Math.max(mx,Math.abs(s.x[i]-s.q[i]));
+   const cam=new THREE.PerspectiveCamera(24,CW/CH,.05,50),fr=/bend/.test(M)?[4.6,1.1,.6]:[3.6,1.2,3.0],ca=Math.cos(hd),sa=Math.sin(hd);cam.position.set(x+fr[0]*ca+fr[2]*sa,fr[1],z-fr[0]*sa+fr[2]*ca);cam.lookAt(x,.93,z);sun.position.set(x+3.5,3.5,z+2.2);sun.target.position.set(x,1,z);cam.updateMatrixWorld();const y=CH*(names.length-1-r);renderer.setViewport(c*CW,y,CW,CH);renderer.setScissor(c*CW,y,CW,CH);renderer.render(scene,cam)}
+  info.push([names[r],N?'tubes '+N.used+' skirt '+N.SK+' '+N.dbg.map(v=>v.toFixed(3)):'no net','net ms '+t1.toFixed(0),'step ms '+(ms/mn).toFixed(3),'max '+mx.toFixed(3)].join('  '));scene.remove(m)}return info.join('\\n')}
+</script>`;
+const S=http.createServer((q,s)=>{const u=q.url.split('?')[0];if(u==='/')return s.setHeader('content-type','text/html'),s.end(html);const f=u==='/three'?R+'/www/three.min.js':u.startsWith('/rb/')?path.join(dir,u.slice(4)):'';fs.readFile(f,(e,d)=>{if(e){s.statusCode=404;return s.end()}s.end(d)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('console',m=>/error|warn/.test(m.type())&&!/GPU stall/.test(m.text())&&console.log(m.text().slice(0,900)));p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));
+ await p.goto('http://localhost:'+S.address().port+'/');console.log(await p.evaluate(([n,v])=>go(n,v),[names.split(','),views.split(',')]));await p.locator('canvas').screenshot({path:out,type:'jpeg',quality:92});await b.close();process.exit()});

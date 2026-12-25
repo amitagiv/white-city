@@ -295,7 +295,7 @@ const trimMat=vc({roughness:.42,metalness:.35,envMapIntensity:.9}); // also used
 const CM={
   trim:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.08,envMapIntensity:1,side:THREE.DoubleSide}),
   chrome:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.1,metalness:1,envMapIntensity:1.5}),
-  glass:new THREE.MeshStandardMaterial({color:C('#0b1216'),roughness:0,metalness:.15,transparent:true,opacity:.66,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:2.4}),
+  glass:new THREE.MeshStandardMaterial({color:C('#0b1216'),roughness:0,metalness:.15,transparent:true,opacity:.66,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:2.4,name:'glass'}),
   lens:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0,metalness:.1,transparent:true,opacity:.22,depthWrite:false,envMapIntensity:2.2}),
   intr:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,envMapIntensity:.25}),
   tire:new THREE.MeshStandardMaterial({map:tireTex,roughness:.9,metalness:0,envMapIntensity:.35}),
@@ -320,21 +320,22 @@ const barG=rbox(.5,.1,.24,.04),barR=new THREE.MeshBasicMaterial({color:C('#ff2a2
 const barOffB=new THREE.MeshStandardMaterial({color:C('#141c3a'),roughness:.05,metalness:.2,transparent:true,opacity:.85});
 
 /* --- live reflections: a cube map of the city around you, refreshed every second --- */
-const CENV={rt:null,cam:null,pm:null,tex:null,prev:null,t:.5,ok:true};
+const CENV={rt:null,cam:null,pm:null,tex:null,prev:null,t:.5,ok:true};window.__CENV=CENV;
 function carEnvMats(){const l=[CM.trim,CM.chrome,CM.glass,CM.lens,CM.rim,CM.headOff,CM.drlOff,CM.tire,tailOff,barOff,barOffB,...XENV];for(const k in bodyMats)l.push(bodyMats[k]);return l}
 let ENVH=null,envN=0;function envHide(){if(!ENVH||++envN>90){envN=0;ENVH=scene.children.filter(o=>o.isInstancedMesh&&(/^ey_(gnd3|lawn|fen3)/.test(o.name)||o.userData.ey3==='s'))}const r=[];for(const o of ENVH)if(o.visible){o.visible=false;r.push(o)}return r}
 function carEnvFrame(dt){
   // v131: the six cube faces are drawn one per frame (then one PMREM), instead of six full scene renders in a single frame every 0.5 s (a hitch twice a second)
-  if(!CENV.ok||game.mode==='menu'||!Q_.refl&&CENV.tex)return;if(CENV.f==null)CENV.f=-1;if(CENV.f<0){CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:window.__LITE&&!player.car&&!player.veh?1.2:.5;/* v150: standing still in the same light = the same reflection */const L=CENV.at,fx=focus.x,fz=focus.z;if(L&&Math.hypot(fx-L[0],fz-L[1])<.8&&Math.abs(focus.y-L[2])<.8&&Math.abs(game.hour-L[3])<.12)return;CENV.at=[fx,fz,focus.y,game.hour];CENV.f=0}
+  if(!CENV.ok||game.mode==='menu'||!Q_.refl&&CENV.tex)return;if(CENV.f==null)CENV.f=-1;if(CENV.f<0){CENV.t-=dt;if(CENV.t>0)return;CENV.t=window.__MAC?1.5:window.__LITE&&!player.car&&!player.veh?1.2:.5;/* v150: standing still in the same light = the same reflection *//* v175: beside a car the surroundings are drawn from the middle of that car, without it, so it mirrors its own street and you standing next to it */let q=player.car||null;if(!q&&!player.veh&&!INTON){let b=REFL.LO?4.5:7;for(const c of cars){const d=Math.hypot(c.x-focus.x,c.z-focus.z)-(c===CENV.q?.8:0);if(d<b&&!c.gone&&c.g&&hyp(c.vx||0,c.vz||0)<2){b=d;q=c}}}
+    const L=CENV.at,fx=focus.x,fz=focus.z;if(L&&q===CENV.q&&Math.hypot(fx-L[0],fz-L[1])<(q&&!player.car&&!REFL.LO?.35:.8)&&Math.abs(focus.y-L[2])<.8&&Math.abs(game.hour-L[3])<.12)return;CENV.q=q;CENV.at=[fx,fz,focus.y,game.hour];CENV.f=0}
   try{
-    if(!CENV.cam){CENV.rt=new THREE.WebGLCubeRenderTarget(window.__LITE?128:256,{format:THREE.RGBAFormat,type:window.__LITE?THREE.UnsignedByteType:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});CENV.cam=new THREE.CubeCamera(.5,700,CENV.rt);CENV.pm=new THREE.PMREMGenerator(renderer);scene.add(CENV.cam)}
-    const pc=player.car,pv=player.veh;
-    if(CENV.f<6){if(CENV.f===0){CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z);CENV.cam.updateMatrixWorld(true)}
-      if(pc)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
-      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();for(const o of pool)if(o._h===player.hum&&o.m.visible){o.m.visible=false;hd.push(o.m)}LODI.hide(true);scene.autoUpdate=false;try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true;renderer.setRenderTarget(prev);renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pc)pc.g.visible=true;if(pv)pv.m.G.visible=true}
+    if(!CENV.cam){CENV.rt=new THREE.WebGLCubeRenderTarget(REFL.SZ||(window.__LITE?128:256),{format:THREE.RGBAFormat,type:(REFL.OFF?window.__LITE:REFL.LO)?THREE.UnsignedByteType:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});CENV.cam=new THREE.CubeCamera(.5,700,CENV.rt);CENV.pm=new THREE.PMREMGenerator(renderer);scene.add(CENV.cam)}
+    const pc=CENV.q,pv=player.veh;
+    if(CENV.f<6){if(CENV.f===0){{const q=CENV.q;if(q&&!pv)CENV.cam.position.set(q.x,q.y+.95,q.z);else CENV.cam.position.set(focus.x,focus.y+(pv?3.5:1.3),focus.z)}CENV.cam.updateMatrixWorld(true)}
+      const pcv=pc&&pc.g&&pc.g.visible;if(pcv)pc.g.visible=false;if(pv)pv.m.G.visible=false;const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;const sk=sky.position.clone();sky.position.copy(CENV.cam.position);
+      const prev=renderer.getRenderTarget();renderer.setRenderTarget(CENV.rt,CENV.f);/* v150: no grass blades, fences or window frames in a 128-256 px mirror */const hd=envHide();if(!pc||pc===player.car)for(const o of pool)if(o._h===player.hum&&o.m.visible){o.m.visible=false;hd.push(o.m)}LODI.hide(true);scene.autoUpdate=false;const fe=pv||!window.__FARV||!__FARV.env?null:__FARV.env(window.__LITE?260:450);try{renderer.render(scene,CENV.cam.children[CENV.f])}finally{if(fe)fe();scene.autoUpdate=true;LODI.hide(false);for(const o of hd)o.visible=true;renderer.setRenderTarget(prev);renderer.shadowMap.autoUpdate=au;sky.position.copy(sk);if(pcv)pc.g.visible=true;if(pv)pv.m.G.visible=true}
       CENV.f++;return}
-    CENV.f=-1;const r=CENV.pm.fromCubemap(CENV.rt.texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
-    for(const m of carEnvMats()){m.envMap=CENV.tex;if(first)m.needsUpdate=true}
+    CENV.f=-1;if(!REFL.OFF){const p=CENV.cam.position;REFL.swap(CENV.rt,p,groundY(p.x,p.z)+.02)}const r=CENV.pm.fromCubemap((REFL.OFF?CENV.rt:REFL.cube).texture);const first=!CENV.tex;if(CENV.prev)CENV.prev.dispose();CENV.prev=r;CENV.tex=r.texture;
+    for(const m of carEnvMats()){m.envMap=CENV.tex;REFL.on(m);if(first)m.needsUpdate=true}
   }catch(e){CENV.ok=false;CENV.f=-1;console.warn('car env',e)}
 }
 const headSpot=new THREE.SpotLight(0xfff1d8,0,60,.5,.55,1.3);headSpot.target=new THREE.Object3D();scene.add(headSpot,headSpot.target);

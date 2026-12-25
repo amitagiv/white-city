@@ -1,0 +1,16 @@
+// v175: simulated clothes in the real game: node tests/clothtest.js <prefix> [page]   env Q=query WHO=F10,M05 (people beside the player) MB=1 (phone)
+// prints problems, how many people have simulated clothes and what one frame of it costs. One browser at a time.
+const{chromium}=require('playwright'),fs=require('fs');const[,,pre='shots/ct',page='index.html']=process.argv,E=process.env,WHO=(E.WHO||'F10,M05').split(',');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']}),p=await b.newPage({viewport:{width:640,height:480}});const er=new Set();
+p.on('pageerror',e=>er.add('ERR '+e.message.slice(0,300)));p.on('console',m=>/warn|error/.test(m.type())&&!/tracker|ERR_|GPU stall|WebSocket|404/.test(m.text())&&er.add(m.text().slice(0,500)));
+await p.addInitScript(()=>{window.__NOGOV=1;window.__ND=1;const G=WebGL2RenderingContext.prototype;for(const n of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const o=G[n];G[n]=function(...a){if(!window.__ND)return o.apply(this,a)}}Element.prototype.requestPointerLock=function(){}});
+await p.route(/models\/|rb\/[MFC]\d/,r=>WHO.some(w=>r.request().url().includes('/'+w))?r.continue():r.abort());
+await p.goto('http://localhost:8080/'+page+(E.Q||'?ey&pp&lite&nogov&noclouds&nosha')+'#test',{waitUntil:'domcontentloaded',timeout:300000});await p.waitForFunction(()=>window.__go,null,{timeout:300000});console.log('page');
+const r=await p.evaluate(async who=>{const W=__wc,wait=ms=>new Promise(r=>setTimeout(r,ms));__go(9);window.requestAnimationFrame=()=>0;W.game.hour=15;__WX.sel='clear';__WX.windSet=7;const h=W.player.hum;W.cars.length=0;W.humans.length=0;W.humans.push(h);window.__fr=[];
+ for(const w of who){const n=W.newHuman(h.x+(window.__fr.length?-1.1:1.1),h.z,{state:'stand',h:h.h,keep:true});n.look.g=W.LOOKS.findIndex(l=>l.rbn===w);__fr.push(n)}
+ for(let i=0;i<90;i++){W.step(1/30);W.cars.length=0;W.humans.length=0;W.humans.push(h,...__fr);W.frame(1/30);await wait(120)}return{n:__CSIM.n,wind:__WX.wind,g:__fr.map(f=>f.look.g)}},WHO);console.log(JSON.stringify(r));let k=0;
+for(const[m,N]of[['stand',14],['run',36],['run',4],['stop',5]]){const d=await p.evaluate(async([m,N])=>{const W=__wc,h=W.player.hum,wait=ms=>new Promise(r=>setTimeout(r,ms));W.inp.k.KeyW=W.inp.k.ShiftLeft=m==='run';
+  window.__cam=T=>{const c=Math.cos(h.h),s=Math.sin(h.h);return[new T.Vector3(h.x+3.4*c+2.2*s,h.y+1.3,h.z-3.4*s+2.2*c),new T.Vector3(h.x,h.y+.9,h.z),36]};let t=0;
+  for(let i=0;i<N;i++){window.__ND=i<N-3;W.step(1/30);W.cars.length=0;W.humans.length=0;W.humans.push(h,...__fr);const c=Math.cos(h.h),s=Math.sin(h.h);__fr.forEach((f,j)=>{const q=j?-1.05:1.05,x=h.x+q*c-(j?.5:-.1)*s,z=h.z-q*s-(j?.5:-.1)*c;f.speed=h.speed;f.asp=(h.asp||0)+j*.3;f.x=x;f.z=z;f.y=h.y;f.h=h.h});W.frame(1/30);W.renderer.getContext().finish();await wait(5)}
+  W.frame(1/90);window.__ND=1;return[W.renderer.domElement.toDataURL('image/jpeg',.9),h.speed,__CSIM.n]},[m,N]);const f=pre+'_'+(++k)+'.jpg';fs.writeFileSync(f,Buffer.from(d[0].split(',')[1],'base64'));console.log(f,m,d[1],d[2])}
+console.log('END',[...er].slice(0,8).join('\n'));await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)});

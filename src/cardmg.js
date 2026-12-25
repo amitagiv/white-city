@@ -55,20 +55,21 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
         const n=dentMat(m,D.U,kind,M,Mi,o.userData.p==='int'||/^int/.test(o.name)||o===c.mT?1.02:/arch/.test(o.name)?.12:1);D.L.push({o,m,n,lay:o.layers.mask});o.material=n;if(o.layers.mask===1)o.layers.set(1)}
       for(const ch of o.children)walk(ch)};
     for(const ch of c.b.children)walk(ch)}
-  function hit(c,px,pz,nx,nz,amt){if(!c||c.dead||c.gone||amt<.012)return;amt=Math.min(amt*1.25,.52);const t=c.t,s=Math.sin(c.h),k=Math.cos(c.h);if(Math.abs(nx*k-nz*s)>.7)amt=Math.min(amt,.36);const dx=px-c.x,dz=pz-c.z;
+  // v170: amt = how deep the metal goes in (m), wd = how wide the thing was (m): the dent has the size of what made it (crashCar in dmg.js)
+  function hit(c,px,pz,nx,nz,amt,wd=1){if(!c||c.dead||c.gone||amt<.012)return;amt=Math.min(amt,.5);const t=c.t,s=Math.sin(c.h),k=Math.cos(c.h);if(Math.abs(nx*k-nz*s)>.7)amt=Math.min(amt,.3);const dx=px-c.x,dz=pz-c.z;
     const lx=clamp(dx*k-dz*s,-t.W/2,t.W/2),lz=clamp(dx*s+dz*k,-t.L/2,t.L/2),ux=nx*k-nz*s,uz=nx*s+nz*k;
     let D=c.dmgG;if(!D){const Z=()=>Array.from({length:N},()=>new V4());D=c.dmgG={d:[],L:[],key:'',hood:0,crack:0,total:0,U:{uDa:{value:Z()},uDb:{value:Z()},uDc:{value:new V4()},uDd:{value:new V4()},uDe:{value:new V4()},uDg:{value:new V4(0,1,0,0)}},wheel:[0,0]};LIVE.push(c);
       while(LIVE.length>MAXC){let b=-1,bd=0;LIVE.forEach((o,i)=>{if(o===c||o.driver===player)return;const q=hyp(o.x-focus.x,o.z-focus.z);if(q>=bd){bd=q;b=i}});if(b<0)break;const o=LIVE.splice(b,1)[0];free(o);o.dmgG=null}}
     const ly=.5+Math.random()*.22,front=uz<-.5&&lz>t.L*.22,back=uz>.5&&lz<-t.L*.22;
-    let e=D.d.find(q=>Math.hypot(q.x-lx,q.z-lz)<.55);
-    if(e){const a=Math.min(.55,Math.hypot(e.ux,e.uz)*1+amt*.6),vx=e.ux+ux*amt,vz=e.uz+uz*amt,l=Math.hypot(vx,vz)||1;e.ux=vx/l*a;e.uz=vz/l*a;e.r=Math.min(1.7,e.r+amt*.7)}
-    else{e={x:lx,y:ly,z:lz,r:.5+amt*1.7,ux:ux*amt,uz:uz*amt,sag:(front||back)&&amt>.1?amt*(.2+Math.random()*.35):0};if(D.d.length<N)D.d.push(e);else{let w=0;D.d.forEach((q,i)=>{if(Math.hypot(q.ux,q.uz)<Math.hypot(D.d[w].ux,D.d[w].uz))w=i});D.d[w]=e}}
-    D.total+=amt;if(front&&amt>.12&&!c.custom)D.hood=Math.min(.42,D.hood+amt*.75);
-    const cr=clamp((amt-.09)*2.6+(D.total>.45?.25:0),0,1);if(cr>.02){D.crack=Math.min(1,D.crack+cr);const G=D.U.uDg.value;if(!D.cs){D.cs=1;const h=t.roof?t.roof[1]:1.3;
+    const R0=clamp(wd*.42,.17,.95)*(.62+.38*Math.min(1,amt/.12))+amt*.9;let e=D.d.find(q=>Math.hypot(q.x-lx,q.z-lz)<.55);
+    if(e){const a=Math.min(.5,Math.hypot(e.ux,e.uz,amt))/* energies add up, not depths: ten taps are not one big crash */,vx=e.ux+ux*amt,vz=e.uz+uz*amt,l=Math.hypot(vx,vz)||1;e.ux=vx/l*a;e.uz=vz/l*a;e.r=Math.min(1.5,Math.max(e.r,R0))}
+    else{e={x:lx,y:ly,z:lz,r:R0,ux:ux*amt,uz:uz*amt,sag:(front||back)&&amt>.17?amt*(.2+Math.random()*.35):0};if(D.d.length<N)D.d.push(e);else{let w=0;D.d.forEach((q,i)=>{if(Math.hypot(q.ux,q.uz)<Math.hypot(D.d[w].ux,D.d[w].uz))w=i});D.d[w]=e}}
+    D.total+=amt;if(front&&amt>.15&&!c.custom)D.hood=Math.min(.4,Math.hypot(D.hood,(amt-.11)*1.05*Math.min(1,.45+wd*.35)));
+    const cr=clamp((amt-.24)*3.4,0,1);if(cr>.02){D.crack=Math.min(1,D.crack+cr);const G=D.U.uDg.value;if(!D.cs){D.cs=1;const h=t.roof?t.roof[1]:1.3;
         if(Math.abs(ux)>.7)G.set(Math.sign(lx)*t.W*.44,h-.28,clamp(lz,-t.L*.18,t.L*.12),1);else G.set(clamp(lx,-t.W*.3,t.W*.3)*.7,h-.26,lz>0?t.L*.16:-t.L*.36,0)}
-      if(!c.glassBroken&&amt>.12){c.glassBroken=true;for(let i=0;i<14;i++)puff(px+rnd(-.4,.4),c.y+1,pz+rnd(-.4,.4),{vy:rnd(1,2.8),g:9,l:.7,s:.05,ds:0,r:.85,gr:.9,b:.95,a:.9})}}
-    if(front&&amt>.09&&!c.headBroken){c.headBroken=true;spark(px,c.y+.6,pz,6)}
-    if(amt>.17){const i=lx>0?0:1;if(front||Math.abs(ux)>.6&&lz>0)D.wheel[i]=clamp(D.wheel[i]+(ux>0?-1:1)*(amt*.75),-.32,.32)}
+      if(!c.glassBroken&&amt>.26){c.glassBroken=true;for(let i=0;i<14;i++)puff(px+rnd(-.4,.4),c.y+1,pz+rnd(-.4,.4),{vy:rnd(1,2.8),g:9,l:.7,s:.05,ds:0,r:.85,gr:.9,b:.95,a:.9})}}
+    if(front&&amt>.09&&Math.abs(lx)+R0*.6>t.W*.36&&!c.headBroken){c.headBroken=true;spark(px,c.y+.6,pz,6)}
+    if(amt>.24){const i=lx>0?0:1;if(front||Math.abs(ux)>.6&&lz>0)D.wheel[i]=clamp(D.wheel[i]+(ux>0?-1:1)*((amt-.18)*.9),-.3,.3)}
     if(amt>.1)for(let i=0;i<Math.round(amt*26);i++)puff(px+rnd(-.3,.3),c.y+rnd(.3,.9),pz+rnd(-.3,.3),{vx:rnd(-2,2)+nx*2,vz:rnd(-2,2)+nz*2,vy:rnd(1,3.5),g:10,l:rnd(.6,1.2),s:rnd(.04,.1),ds:0,r:.1,gr:.1,b:.11,a:1});
     const A=D.U.uDa.value,B=D.U.uDb.value;D.d.forEach((q,i)=>{A[i].set(q.x,q.y,q.z,q.r);B[i].set(q.ux,0,q.uz,q.sag)});
     const cab=t.cab,z0=cab&&cab.length?Math.max(...cab.map(q=>q[0]))+.0:t.L*.18;D.U.uDc.value.set(D.hood,Math.min(z0,t.L*.3),t.L/2-.05,D.crack);D.U.uDd.value.set(t.W/2,D.hy||(D.hy=hoodY(c)),0,0);{const w=c.wF[0],g=t.geo&&t.geo.wz||(w?w.position.z:1.3);D.U.uDe.value.set(w?w.position.z:g,-g,t.wr||.33,0)}
@@ -78,7 +79,7 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
   let tk=0;
   function frame(dt){tk+=dt;for(let i=LIVE.length-1;i>=0;i--){const c=LIVE[i],D=c.dmgG;if(!D){LIVE.splice(i,1);continue}if(c.gone||c.dead){free(c);if(c.gone){LIVE.splice(i,1);c.dmgG=null}continue}
       if(c.g.visible){apply(c);for(let j=0;j<c.wF.length;j++){const w=c.wF[j],a=D.wheel[w.position.x>0?0:1];if(a){w.rotation.z=a;w.rotation.y+=a*.5}}
-        if(D.hood>.3&&c.driver&&Math.random()<dt*5)smoke(c.x+Math.sin(c.h)*c.t.L*.38,c.y+1,c.z+Math.cos(c.h)*c.t.L*.38,.55,.75)}}}
+        if(D.hood>.26&&c.driver&&Math.random()<dt*5)smoke(c.x+Math.sin(c.h)*c.t.L*.38,c.y+1,c.z+Math.cos(c.h)*c.t.L*.38,.55,.75)}}}
   function fix(c){if(!c.dmgG)return;free(c);for(const w of c.wF)w.rotation.z=0;c.dmgG=null;const i=LIVE.indexOf(c);if(i>=0)LIVE.splice(i,1)}
   return window.__CDMG={hit,frame,fix,LIVE,N}
 })();

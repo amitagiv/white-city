@@ -1,16 +1,16 @@
 /* v145: sun light with depth. One shadow atlas (2x2 tiles) instead of one map over 150 m:
-   tile 0 = 56 m around you (fine, sharp contact shadows), tile 1 = 224 m, tile 2 = 896 m (houses, trees and hills far away throw shadows too; redrawn
+   tile 0 = 28 m in front of you (v170: 1.4 cm fine on PC, 4 cm on phones), tile 1 = 140 m (phones 192 m), tile 2 = 700 m (houses, trees and hills far away throw shadows too; redrawn
    every few frames), tile 3 = "sky map": how high everything stands around each spot, seen from above and blurred, which darkens the sky light
    under trees, beside walls and between houses. All built-in lit materials read it through getShadow() / lights_fragment_end, no extra texture units. */
 const CSM=(()=>{
-const S=sun.shadow,R0=28,RAT=4,DS=700,FAR=1500,HR=112,HH=300,LO_=!!(window.__LITE||window.__MOB),U=new Float32Array(16);
+const LO_=!!(window.__LITE||window.__MOB),S=sun.shadow,R0=LO_?16:14,RAT=LO_?6:5/* whole numbers: the tiles share one texel grid */,DS=700,FAR=1500,HR=112,HH=300,U=new Float32Array(16);
 // phones: no 896 m tile (it would push the whole town's geometry to the GPU at once)
 const FARC=!LO_||/[?&]csmfar\b/.test(location.search);const EV1=LO_?4:3,EV2=60,EVH=240;let fr=0,list=[0,1],first=true,C=[0,0,0],C1=null,C2=null,HC=null,hNew=null;const Z=[0,0,0],hooks=[];
 const HN=LO_?256:512;// one camera object per tile: three only re-sends camera uniforms when the camera object changes
 const cams=[0,1,2].map(k=>{const R=R0*Math.pow(RAT,k),c=new THREE.OrthographicCamera(-R,R,R,-R,1,FAR);return c});S.camera=cams[0];
 const top=new THREE.OrthographicCamera(-HR,HR,HR,-HR,0,HH);top.up.set(0,0,-1);
 const V4=THREE.Vector4,VP=[new V4(0,0,1,1),new V4(1,0,1,1),new V4(0,1,1,1),new V4(1,1,.5,.5),new V4(1,1.5,.5,.5)],EXT=new THREE.Vector2(2,2),sc_=new V4(),pm=new THREE.Matrix4(),tv=new THREE.Vector3();
-S.getFrameExtents=()=>{fr++;list=[0];if(first||!S.map||fr%EV1===0||(C1&&Math.hypot(C[0]-C1[0],C[1]-C1[1])>8))list.push(1);
+S.getFrameExtents=()=>{fr++;list=[0];if(first||!S.map||fr%EV1===0||(C1&&Math.hypot(C[0]-C1[0],C[1]-C1[1])>(LO_?20:14)))list.push(1);
   if(fr%300===1)scan();
   if(FARC&&(first||!S.map||fr%EV2===0||(C2&&Math.hypot(C[0]-C2[0],C[1]-C2[1])>40)))list.push(2);
   if(first||!S.map||fr%EVH===30||(HC&&Math.hypot(HX-HC[0],HZ-HC[1])>25&&!hNew))list.push(3);
@@ -65,17 +65,23 @@ function blurSky(){if(!hNew||!S.map)return;if(!ra){ra=new THREE.WebGLRenderTarge
   renderer.setRenderTarget(pt);renderer.autoClear=ac;renderer.toneMapping=tm;renderer.shadowMap.autoUpdate=au;HC=hNew;hNew=null}
 // ---- shaders
 {const CH=THREE.ShaderChunk,s=CH.shadowmap_pars_fragment,i=s.indexOf('float getShadow('),j=s.indexOf('vec2 cubeToUV(');
-const taps=LO_?[[0,0],[-1,-.3],[.3,-1],[1,.3],[-.3,1],[-.55,.5],[-.5,-.55],[.55,-.5],[.5,.55]]:[[0,0],[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1],[-.5,-.5],[0,-.5],[.5,-.5],[-.5,0],[.5,0],[-.5,.5],[0,.5],[.5,.5]];
+// v170: real sun shadows. Every tile is read with a filter that weighs each texel by how much of it the 2-texel window covers, so edges are straight lines
+// instead of stairs. Close up on PC the softness is that of the real sun (its disc is half a degree wide): sharp where a thing touches the ground,
+// softer the further the light had to travel past it. Phones: the 9-sample filter only.
+const ring=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]],disk=[...Array(16)].map((_,i)=>{const a=i*2.39996,q=Math.sqrt((i+.5)/16);return[Math.cos(a)*q,Math.sin(a)*q]}),v2=t=>`vec2(${t[0].toFixed(3)},${t[1].toFixed(3)})`,TXM=2*R0/2048;
 CH.shadowmap_pars_fragment=s.slice(0,i)+`
  float wcT(sampler2D m,vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(m,u)));}
- float wcC(sampler2D m,vec2 org,vec2 c,float z,vec2 r){vec2 u=(org+c)*.5;return (${taps.map(t=>`wcT(m,u+r*vec2(${t[0].toFixed(2)},${t[1].toFixed(2)}),z)`).join('+')})/${taps.length}.;}
+ float wcC(sampler2D m,vec2 org,vec2 c,float z,float t){vec2 x=(org+c)*.5/t-1.,j=floor(x),f=x-j;j=(j+.5)*t;vec3 a=vec3(1.-f.x,1.,f.x);
+  return ((1.-f.y)*dot(a,vec3(wcT(m,j,z),wcT(m,j+vec2(t,0.),z),wcT(m,j+vec2(2.*t,0.),z)))+dot(a,vec3(wcT(m,j+vec2(0.,t),z),wcT(m,j+vec2(t),z),wcT(m,j+vec2(2.*t,t),z)))+f.y*dot(a,vec3(wcT(m,j+vec2(0.,2.*t),z),wcT(m,j+vec2(t,2.*t),z),wcT(m,j+vec2(2.*t),z))))*.25;}
+ ${LO_?'':`float wcN(sampler2D m,vec2 u,float z,float t){u*=.5;float n=0.,s=0.,d,o;${ring.map(q=>`d=unpackRGBAToDepth(texture2D(m,u+t*7.*${v2(q)}));o=step(d,z-.00001);n+=o;s+=o*d;`).join('')}
+  if(n<.5)return 1.;float r=clamp((z-s/n)*${(FAR*.0072/TXM/4096).toFixed(5)},.95*t,7.*t);return (${disk.map(q=>`wcT(m,u+r*${v2(q)},z)`).join('+')})/16.;}`}
  float wcS2(sampler2D m,vec2 p,float z,float t){${FARC?'':'return 1.;'}vec2 c=p/${(RAT*RAT).toFixed(1)}+.5+wcSU[0].xy;vec2 e=abs(c-.5);float k=max(e.x,e.y);if(k>.49)return 1.;
-  return mix(wcC(m,vec2(0.,1.),c,z+wcSU[0].z-.00075,vec2(t*1.3)),1.,smoothstep(.4,.49,k));}
+  return mix(wcC(m,vec2(0.,1.),c,z+wcSU[0].z-.0006,t),1.,smoothstep(.4,.49,k));}
  float wcS1(sampler2D m,vec2 p,float z,float t){vec2 c=p/${RAT.toFixed(1)}+.5+wcSU[2].xy;z+=wcSU[2].z;vec2 e=abs(c-.5);float k=max(e.x,e.y);if(k>.485)return wcS2(m,p,z-wcSU[2].z,t);
-  float s=wcC(m,vec2(1.,0.),c,z-.00018,vec2(t*1.35));if(k>.43)s=mix(s,wcS2(m,p,z-wcSU[2].z,t),smoothstep(.43,.485,k));return s;}
+  float s=wcC(m,vec2(1.,0.),c,z-${LO_?'.00016':'.00008'},t);if(k>.43)s=mix(s,wcS2(m,p,z-wcSU[2].z,t),smoothstep(.43,.485,k));return s;}
  float wcGS(sampler2D m,vec2 sz,float bias,float rad,vec4 q){
   vec2 p=q.xy/q.w-.5;float z=q.z/q.w;if(z>1.)return 1.;float t=.5/sz.x;vec2 e=abs(p);float k=max(e.x,e.y);
-  if(k>.485)return wcS1(m,p,z,t);float s=wcC(m,vec2(0.),p+.5,z-.00005,vec2(t*rad));if(k>.41)s=mix(s,wcS1(m,p,z,t),smoothstep(.41,.485,k));return s;}
+  if(k>.485)return wcS1(m,p,z,t);float s=${LO_?'wcC(m,vec2(0.),p+.5,z-.00004,t)':'wcN(m,p+.5,z-.000025,t)'};if(k>.41)s=mix(s,wcS1(m,p,z,t),smoothstep(.41,.485,k));return s;}
  float getShadow(sampler2D m,vec2 sz,float bias,float rad,vec4 q){return wcLS=wcGS(m,sz,bias,rad,q);}
 `+s.slice(j).replace(/#endif\s*$/,`
  #if NUM_DIR_LIGHT_SHADOWS > 0
@@ -119,7 +125,7 @@ return window.__CSM={U,hooks,RN,RR,HH,
   mute(b){if(S.autoUpdate===!b)return;S.autoUpdate=!b;if(!b){first=true;C1=C2=null;return}
     const T=S.mapSize.x,M=S.map,R=renderer,pt=R.getRenderTarget(),cc=R.getClearColor(new THREE.Color()).clone(),ca=R.getClearAlpha(),st=M.scissorTest,sc=M.scissor.clone();R.setClearColor(0xffffff,1);M.scissorTest=true;
     for(const q of[[0,0,2*T,T],[0,T,T,T]]){M.scissor.set(...q);R.setRenderTarget(M);R.clear()}M.scissorTest=st;M.scissor.copy(sc);R.setClearColor(cc,ca);R.setRenderTarget(pt)},
-  R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
+  R1:R0*RAT,RAT,R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   // called from updateSky with the shadow centre in light space
   set(u,w,d){C=[u,w,d]},
   frame(px,pz,on){HX=px;HZ=pz;HY=groundY(px,pz);blurSky();if(HC){U[4]=HC[0];U[5]=HC[1];U[6]=HC[2]}U[7]=HC&&on?1:0}}

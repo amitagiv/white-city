@@ -1,11 +1,19 @@
 /* ---------- visible car damage: crumple panels where the car is hit, crack the glass, smash the headlights ---------- */
 const GLASSCRACK=new THREE.MeshStandardMaterial({color:C('#b9c4c9'),roughness:.42,metalness:.05,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:1.2});
 /*@include src/cardmg.js*/
-function dentCar(c,px,pz,nx,nz,amt){CDMG.hit(c,px,pz,nx,nz,amt)}
+function dentCar(c,px,pz,nx,nz,amt,w){CDMG.hit(c,px,pz,nx,nz,amt,w)}
+// v170: one rule for every crash. dv = how much speed this car lost in the hit (m/s), w = how wide the contact was (m).
+// Metal bends about in proportion to the speed lost, and only above ~12 km/h; a pole takes the same force on a small spot, so it goes deeper but narrow, a wall spreads it.
+// The car's health goes down with the energy (speed squared), so taps cost nothing and only really hard hits matter.
+// What the solid behind PO looks like from the side it was hit: its width, never more than the car itself shows
+function hitWidth(c,nx,nz,q){const t=c.t,s=Math.abs(nx*Math.cos(c.h)-nz*Math.sin(c.h)),face=s>.7?Math.min(t.L*.6,2.6):t.W;if(!q)return face;let w=face;
+  if(q.r!==undefined)w=q.r*2;else if(q.ca!==undefined){const a=Math.abs(nx*q.ca+nz*q.sa);w=2*(a>.7?q.hd:q.hw)}else if(q.x0!==undefined)w=Math.abs(nx)>.7?q.z1-q.z0:q.x1-q.x0;return clamp(w,.15,face)}
+function crashCar(c,px,pz,nx,nz,dv,w,by,k=1){if(!(dv>1.4))return 0;w=w||c.t.W;const heavy=Math.pow(1.2/Math.max(.8,c.t.m),.35),dep=Math.max(dv>2?.014:0,(dv-3.3)*.0175)*Math.pow(clamp(1.7/w,1,6),.28)*heavy;
+  if(dep>0)dentCar(c,px,pz,nx,nz,dep,w);const e=Math.max(0,dv-5),d=e*e*.038*heavy*k;if(d>0)hurtCar(c,d,by);return dep}
 function restoreCar(c){CDMG.fix(c);c.headBroken=false;c.glassBroken=false}
 /* ---------- police: roadblocks ahead of a fleeing car (3+ stars) ---------- */
 const BLOCKS=[];
-window.__BLOCKS=BLOCKS;window.__dent=dentCar;window.__nodeP=(i,j)=>nodeP(i,j);function updateRoadblocks(dt){
+window.__BLOCKS=BLOCKS;window.__dent=dentCar;window.__crash=crashCar;window.__nodeP=(i,j)=>nodeP(i,j);function updateRoadblocks(dt){
   for(let i=BLOCKS.length-1;i>=0;i--){const b=BLOCKS[i];const far=b.cars.every(c=>c.gone||c.dead||hyp(c.x-focus.x,c.z-focus.z)>220);if(far||!player.stars){for(const c of b.cars)if(!c.gone&&!c.driver&&!onScreen(c.x,c.z))removeCar(c);if(b.cars.every(c=>c.gone||c.driver||c.dead))BLOCKS.splice(i,1)}
     else for(const c of b.cars)if(!c.gone&&!c.dead&&c.ai&&c.ai.mode==='block'){c.inT=0;c.inS=0;c.inH=true;c.siren=true}}
   if(player.stars<3||!player.car||BLOCKS.length>1)return;const pc=player.car;

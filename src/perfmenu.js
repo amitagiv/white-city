@@ -28,7 +28,7 @@ const PERF=(()=>{
   const GOV=(()=>{const P0=pr,MX=(TCH||window.__MAC)?Math.max(P0,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2)):P0,FL=Math.min(P0,window.__MOB?.6:.7),NB=Math.ceil((MX-P0)/.2-.01);
     const G={g:0,c:0,cap:0,med:0,work:0,on:true,log:[]};let a=[],w=[],T=0,cool=0,good=0,late=0,lastUp=-99,lastDn=-99,upK='',clk=0,top0=null,capT=0;const wait=5,nocap=false;
     const cfg=()=>{const q=Object.assign({},TOP,Gs[Math.max(0,G.g)],{});const c=Cs[G.c];for(const k in c)q[k]=Math.min(q[k],c[k]);return q};
-    G.apply=()=>{const Q=Q_,q=cfg();Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;
+    G.apply=()=>{const Q=Q_,q=cfg();Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
       const p=G.g<0?Math.min(MX,P0-G.g*.2):Math.max(FL,P0*q.res),r=Math.round(p*100)/100;if(Math.abs(r-pr)>.005){pr=r;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);LODI.tiles&&LODI.frame(true)};
     const save=()=>LS('wc-gov',JSON.stringify({g:G.g,c:G.c,k:G.cap,q:window.__WCQ||'',m:window.__MTIER||0,t:Date.now()}));
     const set=(g,c,why)=>{g=Math.max(-NB,Math.min(Gs.length-1,g));c=Math.max(0,Math.min(Cs.length-1,c));if(g===G.g&&c===G.c)return false;G.g=g;G.c=c;G.log.push([Math.round(clk),g,c,why]);if(G.log.length>60)G.log.shift();G.apply();save();a=[];w=[];T=0;cool=.5;good=0;return true};
@@ -52,7 +52,7 @@ const PERF=(()=>{
     try{const s=JSON.parse(LS('wc-gov')||'null');if(!window.__NOGOV&&!window.__test&&s&&s.q===(window.__WCQ||'')&&s.m===(window.__MTIER||0)&&Date.now()-s.t<3*864e5){G.g=Math.max(-NB,Math.min(Gs.length-1,s.g|0));G.c=Math.max(0,Math.min(Cs.length-1,s.c|0));G.cap=+s.k||0}}catch(e){}
     if(window.__NOGOV)G.on=false;return window.__GOV=G})();
   function apply(){const Q=Q_,a=mode==='auto';Q.man=a?0:1;Q.fps=v.fps;if(a){GOV.apply();return}const q=v;
-    Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;
+    Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
     const p=Math.max(.35,Math.round(B0.pr*q.res*100)/100);if(Math.abs(p-pr)>.005){pr=p;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);
     LODI.tiles&&LODI.frame(true)}
   const save_=()=>LS('wc-perf',JSON.stringify({mode,v}));
@@ -76,7 +76,7 @@ const PERF=(()=>{
     mk('h4',M,{textContent:'הכי משפיע על המהירות'});range('res','חדות התמונה',.35,1,.05);range('vd','מרחק ראייה',.35,1,.05);
     if(B0.sh){const l=mk('label',M);mk('span',l,{textContent:'צללים'});const s=mk('select',l);for(const[a,t]of[[3,'גבוה'],[2,'בינוני'],[1,'נמוך'],[0,'בלי צללים']])mk('option',s,{value:a,textContent:t});s.onchange=()=>ch('sh',+s.value);R.push(()=>{s.value=v.sh})}
     range('tree','פירוט עצים',.3,1,.05);range('det','פירוט חפצים',.4,1,.05);range('traf','מכוניות',0,1.5,.05);range('peds','הולכי רגל',0,1.5,.05);
-    mk('h4',M,{textContent:'אפקטים'});box('grass','דשא תלת־ממדי');box('refl','השתקפויות ברכב ובחלונות');box('ao','הצללה בפינות',B0.ao);box('post','תאורת קולנוע (זוהר, עומק)',B0.post);box('mb','טשטוש תנועה',MBLUR.on);box('beam','קרני אור',B0.beam);range('rain','כמות טיפות גשם',.2,1,.1);
+    mk('h4',M,{textContent:'אפקטים'});box('grass','דשא תלת־ממדי');box('refl','השתקפויות ברכב ובחלונות');box('ao','הצללה בפינות',B0.ao);box('post','תאורת קולנוע (זוהר, עומק)',B0.post);box('mb','טשטוש תנועה',MBLUR.on);box('beam','קרני שמש',!window.__ULTRA);range('rain','כמות טיפות גשם',.2,1,.1);
     mk('p',M,{textContent:'שינוי של צללים או תאורה יכול לתקוע את התמונה לשנייה אחת, וזה בסדר.'});
     mk('h4',M,{textContent:'שליטה וקול'});{const sl=(t,a,b,st,g,s)=>{const l=mk('label',M);mk('span',l,{textContent:t});const i=mk('input',l,{type:'range',min:a,max:b,step:st});i.oninput=()=>s(+i.value);R.push(()=>{i.value=g()})};
       sl('רגישות עכבר',.4,2.2,.1,()=>window.__SENS,x=>{window.__SENS=x;LS('wc-sens',x)});sl('עוצמת קול',0,1,.05,()=>window.__VOL,x=>{window.__VOL=x;LS('wc-vol',x);if(AU.master&&AU.on)AU.master.gain.value=.6*x})}

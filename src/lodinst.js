@@ -35,7 +35,7 @@ function room(S,l,n){let m=S.im[l];if(m&&m.instanceMatrix.count>=n)return m;cons
   if(m){scene.remove(m);m.dispose()}m=S.im[l]=new THREE.InstancedMesh(S.geos[l],o.mat,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(S.C){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
   m.frustumCulled=false;m.receiveShadow=o.receive!==false;m.castShadow=!!o.cast;if(o.depth)m.customDepthMaterial=o.depth;if(o.dist)m.customDistanceMaterial=o.dist;if(o.mask)m.layers.mask=o.mask;m.renderOrder=o.order||0;m.matrixAutoUpdate=false;m.name='lod'+l+'_'+(o.name||tri(S.geos[0]));m.userData.lodi=l+1;scene.add(m);return m}
 // code of a cell: 0 not drawn, 1..3 = level + 1
-function frame(force){if(!CELLS.length)return;const E=camera.matrixWorld.elements,cx=E[12],cy=E[13],cz=E[14];PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
+function frame(force){if(!CELLS.length)return;if(PSH)nearSh();const E=camera.matrixWorld.elements,cx=E[12],cy=E[13],cz=E[14];PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
   const high=cy>80,mx=(LO?(high?900:330):(high?2500:900))*Q_.vd,q=Math.max(.7,Math.min(1.7,(VPH||800)*renderer.getPixelRatio()/1080*.5/Math.tan(camera.fov*Math.PI/360))),d1=D[0]*q*Q_.det,d2=D[1]*q*Q_.det,now=performance.now();let need=dirty||force||now-last>1200;
   for(const c of CELLS){let w=0,lo=0;if(c.t<0||TILES&&TILES.has(c.t)){const dx=c.x-cx,dz=c.z-cz,h2=dx*dx+dz*dz,R=c.t<0?mx:1200;if(h2<(R+c.r)*(R+c.r)){const h=Math.sqrt(h2)-c.r,d=Math.sqrt(h2+(c.y-cy)*(c.y-cy))-c.r;SP.center.set(c.x,c.y,c.z);SP.radius=c.r+2;
       const l=d<d1?1:d<d2?2:3;if(h<NEAR||F.intersectsSphere(SP))w=lo=l;else{SP.radius=c.r+10+Math.max(0,d)*.35;if(F.intersectsSphere(SP))lo=l}c.h=h}}
@@ -48,9 +48,17 @@ function frame(force){if(!CELLS.length)return;const E=camera.matrixWorld.element
     for(let l=0;l<3;l++){const m=S.im[l];if(!m)continue;m.count=S.cnt[l];m.visible=m.count>0&&!hid;if(m.count){up(m.instanceMatrix,m.count);if(S.C)up(m.instanceColor,m.count)}}}
   for(const S of SETS)S.R=null}
 // shadows: the fine tile only needs the near level, the wide one the first two, the far one tall things (palms, poles)
-CSM.hooks.push(k=>{for(const S of SETS)if(S.o.cast)for(let l=0;l<3;l++){const m=S.im[l];if(m)m.castShadow=k===0?l===0:k===2?S.tall&&l>0:k===3?l<2:l<2||S.tall}});
+CSM.hooks.push(k=>{for(const S of SETS)if(S.o.cast)for(let l=0;l<3;l++){const m=S.im[l];if(m)m.castShadow=!(nightF>.6&&(S.lp===undefined?S.lp=/^lamp_/.test(S.o.name||''):S.lp)/* no moon shadow of a lamp under its own light */)&&(k===0?l===0:k===2?S.tall&&l>0:k===3?l<2:l<2||S.tall)}});
+// v170, phones: props do not cast (every copy would be drawn twice); instead the ones within 24 m of you get a shadow-only twin that exists for the fine tile alone
+const PSH=window.__LITE&&!window.__ULTRA?[]:null,PRE_=/^(ey_fen3_(rail|slat)|lamp_|sign_(pole|yield|stop)|crossing_pole|traffic_light|bench|hydrant|elec_cabinet|trash|recycl|bush|solar|ac_unit|tombstone|kit_gset|kar_(table|chair|rattan|stool|sun|bart|pot|lf))/;let pX=1e9,pZ=0,pN=-1,pV=0;
+function nearSh(){for(const q of PSH)q.m.visible=false;if(!SETS.length)return;const x=focus.x,z=focus.z;if(pN===SETS.length&&Math.abs(x-pX)<5&&Math.abs(z-pZ)<5&&pV===dirtyN)return;
+  if(pN!==SETS.length){pN=SETS.length;const have=new Set(PSH.map(q=>q.S));for(const S of SETS)if(!have.has(S)&&!S.o.cast&&PRE_.test(S.o.name||'')){const g=/fen3/.test(S.o.name)?S.geos[0]:S.geos[1],m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:S.o.mat.side}),48);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;m.visible=false;m.count=0;m.matrixAutoUpdate=false;m.name='nsh_'+S.o.name;scene.add(m);PSH.push({S,m})}}
+  pX=x;pZ=z;pV=dirtyN;for(const q of PSH)q.m.count=0;const by=new Map(PSH.map(q=>[q.S,q.m]));
+  for(const c of CELLS){if(Math.hypot(c.x-x,c.z-z)>c.r+24)continue;for(const I of c.I){const m=by.get(I[0]);if(!m)continue;const M=I[0].M;for(let i=I[1];i<I[1]+I[2]&&m.count<48;i++){const a=M[i*16+12]-x,b=M[i*16+14]-z;if(a*a+b*b<576){m.instanceMatrix.array.set(M.subarray(i*16,i*16+16),m.count*16);m.count++}}}}
+  for(const q of PSH)if(q.m.count)up(q.m.instanceMatrix,q.m.count)}let dirtyN=0;
+if(PSH)CSM.hooks.push(k=>{for(const q of PSH)q.m.visible=k===0&&q.m.count>0&&!(nightF>.6&&/^lamp_/.test(q.S.o.name))});
 // for passes that cannot show them (reflection cube; ambient occlusion ends at 150 m)
 function hide(on,from){hid=false;for(const S of SETS)for(let l=from||0;l<3;l++){const m=S.im[l];if(m)m.visible=!on&&m.count>0}}
 // v161: move one copy (index i of the sorted list S.M); the set is packed again on the next frame
-function put(S,i,m){const M=S.M,a=m.elements;for(let j=0;j<16;j++)M[i*16+j]=a[j];S.sig='';dirty=true}
+function put(S,i,m){const M=S.M,a=m.elements;for(let j=0;j<16;j++)M[i*16+j]=a[j];S.sig='';dirty=true;dirtyN++}
 return{add,put,frame,RULE,rule,reach(S,r){if(S&&S.o.max!==r){S.o.max=r;dirty=true}},hide,lodsOf,SETS,CELLS,D,tiles(s){let ch=!TILES||TILES.size!==s.size;if(!ch)for(const k of s)if(!TILES.has(k)){ch=true;break}if(ch){TILES=s;dirty=true}}}})();window.__LODI=LODI;

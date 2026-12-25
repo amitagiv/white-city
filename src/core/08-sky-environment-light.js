@@ -72,9 +72,9 @@ function updateSky(hour,px,pz){
   sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.9,2.4,smooth(0,.4,e))*lerp(1,LT.sun,smooth(0,.3,e)));
   hemi.color.copy(pal3('hem',e));hemi.groundColor.copy(pal3('gr',e));hemi.intensity=lerp(.42*LT.hemi,.6,nightF)*(INTON&&window.__intDim?.3:1);
   // v112: snap the shadow camera to whole shadow texels in light space (the 3 m world grid made edges crawl)
-  {const l=Math.hypot(dx,dy,dz)||1,zx=dx/l,zy=dy/l,zz=dz/l;let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
+  {const HX_=px,HZ_=pz;if(game.mode!=='menu'){/* v170: the fine tile lies in front of the camera, not half behind it */const m=camera.matrixWorld.elements,q=hyp(m[8],m[10])||1,f=CSM.R1/CSM.RAT*.5*Math.min(1,q*1.5);px-=m[8]/q*f;pz-=m[10]/q*f}const l=Math.hypot(dx,dy,dz)||1,zx=dx/l,zy=dy/l,zz=dz/l;let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
     const T=CSM.snap(),u=Math.round((px*xx+pz*xz)/T)*T,py=game.mode==='menu'?groundY(px,pz):focus.y,wy=Math.round((px*yx+py*yy+pz*yz)/T)*T,dd=px*zx+py*zy+pz*zz;
-    const tx=xx*u+yx*wy+zx*dd,ty=yy*wy+zy*dd,tz=xz*u+yz*wy+zz*dd;sun.target.position.set(tx,ty,tz);sun.position.set(tx+zx*CSM.D,ty+zy*CSM.D,tz+zz*CSM.D);CSM.set(u,wy,dd);CSM.frame(px,pz,!INTON)}
+    const tx=xx*u+yx*wy+zx*dd,ty=yy*wy+zy*dd,tz=xz*u+yz*wy+zz*dd;sun.target.position.set(tx,ty,tz);sun.position.set(tx+zx*CSM.D,ty+zy*CSM.D,tz+zz*CSM.D);CSM.set(u,wy,dd);CSM.frame(HX_,HZ_,!INTON);px=HX_;pz=HZ_}
   WET.light(e);WET.upd();
   for(const f of FAC)f.emissiveIntensity=nightF*1.15;signMat.emissiveIntensity=.08+nightF*1.1;shopSignMat.emissiveIntensity=.12+nightF*1.5;frontMat.emissiveIntensity=nightF*.8;
   UG.value=lerp(.26,.4,nightF);for(const r of roomLights)r.intensity=lerp(.5,1.1,nightF);

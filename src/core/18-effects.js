@@ -236,18 +236,18 @@ function stepCar(c,dt){
   let gy=carFloor(c.x,c.z,c.y);
   // a wall of ground is a rise steeper than 45 degrees plus a kerb, measured from the ground the car left (c.y lags behind on hills)
   if(gy-c.y>.75){const g0=groundY(ox,oz),wall=(x,z)=>groundY(x,z)-g0>.6+hyp(x-ox,z-oz);
-    if(wall(c.x,c.z)){const im=hyp(c.vx,c.vz);if(!wall(c.x,oz)){c.z=oz;c.vz*=-.1}else if(!wall(ox,c.z)){c.x=ox;c.vx*=-.1}else{c.x=ox;c.z=oz;c.vx*=-.3;c.vz*=-.3;if(im>5){hurtCar(c,im*.6);sfx('crash',c.x,c.z)}}gy=carFloor(c.x,c.z,c.y)}}
+    if(wall(c.x,c.z)){const im=hyp(c.vx,c.vz);if(!wall(c.x,oz)){c.z=oz;c.vz*=-.1}else if(!wall(ox,c.z)){c.x=ox;c.vx*=-.1}else{c.x=ox;c.z=oz;c.vx*=-.3;c.vz*=-.3;if(im>5){hurtCar(c,(im-5)*(im-5)*.03);sfx('crash',c.x,c.z)}}gy=carFloor(c.x,c.z,c.y)}}
   if(c.onG){const was=c.y;if(gy>=c.y-.12-Math.abs(vf)*.012||c.y-gy<.2){c.y=lerp(c.y,gy,Math.min(1,dt*22));const rise=(gy-was);c.vy=rise>.01&&rampH(c.x,c.z)>0?rampSlope(c.x,c.z,c.vx,c.vz):0;if(c.vy)c.y=gy}
     else{c.onG=false;c.air=0}}
   if(!c.onG){c.vy-=19*dt;c.y+=c.vy*dt;c.air+=dt;if(c.y<=gy){c.y=gy;c.onG=true;const imp=-c.vy;c.vy=0;if(imp>9)hurtCar(c,(imp-9)*1.6);if(imp>4){sfx('bump',c.x,c.z);dust(c.x,c.y+.2,c.z,6)}if(c.driver===player&&c.air>.75)stunt(c.air);c.air=0}}
   const k=1.2,gf=carFloor(c.x+f[0]*k,c.z+f[1]*k,c.y),gb=carFloor(c.x-f[0]*k,c.z-f[1]*k,c.y);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
   // walls
   for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y+CLIMB);
-    if(r.hit){const v0=-(c.vx*r.nx+c.vz*r.nz),k0=v0>2.2?CRW.hit(c,c.x+fx,c.z+fz,r,v0):-1;if(k0>=0){// v161: it gave way: the car drives on, slower and dented
-        dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,Math.max(0,v0-3)*.035*Math.min(1,k0*4));hurtCar(c,Math.max(0,v0-4)*1.2*Math.min(1,k0*3));c.vx*=1-k0;c.vz*=1-k0;if(c.driver===player)shake=Math.max(shake,Math.min(.45,.08+k0*v0*.03));continue}
-      CRW.rub(c,c.x+fx,c.z+fz,r);const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.07,-2.4,2.4);if(vn<-4.5){GLASS.bump(c.x+fx-r.nx*t.W/2,c.y,c.z+fz-r.nz*t.W/2,-vn);hurtCar(c,(-vn-4)*1.5);dentCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,(-vn-4)*.04);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
+    if(r.hit){const v0=-(c.vx*r.nx+c.vz*r.nz),PQ=PO.q,k0=v0>2.2?CRW.hit(c,c.x+fx,c.z+fz,r,v0):-1;if(k0>=0){// v161: it gave way: the car drives on, slower and dented
+        crashCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,Math.max(v0*k0,Math.min(v0,6)*Math.min(1,k0*4)),hitWidth(c,r.nx,r.nz,PQ));c.vx*=1-k0;c.vz*=1-k0;if(c.driver===player)shake=Math.max(shake,Math.min(.3,.04+k0*v0*.02));continue}
+      CRW.rub(c,c.x+fx,c.z+fz,r);const px=r.x-c.x-fx,pz=r.z-c.z-fz;c.x+=px;c.z+=pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.22;c.vz-=r.nz*vn*1.22;c.vx*=.985;c.vz*=.985;c.spin+=clamp((fz*r.nx-fx*r.nz)*-vn*.045,-1.6,1.6);if(vn<-2)crashCar(c,c.x+fx-r.nx*t.W/2,c.z+fz-r.nz*t.W/2,r.nx,r.nz,-vn,hitWidth(c,r.nx,r.nz,PQ));if(vn<-4.5){GLASS.bump(c.x+fx-r.nx*t.W/2,c.y,c.z+fz-r.nz*t.W/2,-vn);sfx(vn<-9?'crash':'bump',c.x,c.z);spark(c.x+fx,c.y+.6,c.z+fz,6)}}}}
   // lamps
-  if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;hurtCar(c,3);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}
+  if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;crashCar(c,c.x+Math.sin(c.h)*t.L*.49,c.z+Math.cos(c.h)*t.L*.49,-Math.sin(c.h),-Math.cos(c.h),Math.abs(vf)*.3,.2);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}
   c.vf=c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);c.slip=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));
   c.wr=(c.wr+c.vf/t.wr*dt)%(2*PI);c.roll=lerp(c.roll,clamp(c.yaw*c.vf*.0055,-.09,.09),Math.min(1,dt*6));c.dive=lerp(c.dive||0,clamp(-c.throttle*.025,-.03,.03),Math.min(1,dt*5));
   if(c.onG&&c.slip>4.5){c.skT-=dt;if(c.skT<=0){c.skT=.035;for(const s of[-1,1]){const wx=c.x-Math.sin(c.h)*t.wb/2+Math.cos(c.h)*s*t.W*.42,wz=c.z-Math.cos(c.h)*t.wb/2-Math.sin(c.h)*s*t.W*.42;skid(wx,c.y,wz,Math.atan2(c.vx,c.vz),Math.max(.5,hyp(c.vx,c.vz)*.05))}if(Math.random()<.4)puff(c.x-Math.sin(c.h)*1.6,c.y+.2,c.z-Math.cos(c.h)*1.6,{vy:.6,l:.7,s:.5,ds:1.2,r:.85,gr:.85,b:.85,a:.28})}}
@@ -277,9 +277,9 @@ function collideCars(){
       const d=Math.sqrt(d2)||.01,nx=ex/d,nz=ez/d,p=R-d,ma=A.t.m,mb=B.t.m,tot=ma+mb;
       A.x-=nx*p*mb/tot;A.z-=nz*p*mb/tot;B.x+=nx*p*ma/tot;B.z+=nz*p*ma/tot;
       const vn=(B.vx-A.vx)*nx+(B.vz-A.vz)*nz;if(vn<0){const j=-1.25*vn/(1/ma+1/mb);A.vx-=nx*j/ma;A.vz-=nz*j/ma;B.vx+=nx*j/mb;B.vz+=nz*j/mb;
-        A.spin=clamp(A.spin-(az*nx-ax*nz)*j*.045/ma,-3,3);B.spin=clamp(B.spin+(bz*nx-bx*nz)*j*.045/mb,-3,3);A.sleep=B.sleep=false;
-        if(vn<-3.5){dentCar(A,A.x+ax+nx*A.t.W/2,A.z+az+nz*A.t.W/2,-nx,-nz,(-vn-3)*.055*mb/tot);dentCar(B,B.x+bx-nx*B.t.W/2,B.z+bz-nz*B.t.W/2,nx,nz,(-vn-3)*.055*ma/tot);const dm=(-vn-3)*1.35,pa=A.driver===player,pb=B.driver===player;hurtCar(A,dm*(pa?.6:1),pb?'player':null);hurtCar(B,dm*(pb?.6:1),pa?'player':null);sfx(vn<-9?'crash':'bump',A.x,A.z);spark(A.x+ax+nx*.9,A.y+.6,A.z+az+nz*.9,5);
-          if((pa||pb)&&vn<-5){const o=pa?B:A;if(o.cop&&o.ai)crime(.7,o.x,o.z,true);shake=Math.max(shake,clamp(-vn/40,0,.5))}}}
+        A.spin=clamp(A.spin-(az*nx-ax*nz)*j*.034/ma,-2.2,2.2);B.spin=clamp(B.spin+(bz*nx-bx*nz)*j*.034/mb,-2.2,2.2);A.sleep=B.sleep=false;
+        if(vn<-2.5){const pa=A.driver===player,pb=B.driver===player,w=.7+.9*Math.abs(Math.cos(A.h-B.h));/* two cars: each takes the speed the other one's weight gives it */crashCar(A,A.x+ax+nx*A.t.W/2,A.z+az+nz*A.t.W/2,-nx,-nz,-vn*mb/tot*1.25,w,pb?'player':null,pa?.7:1);crashCar(B,B.x+bx-nx*B.t.W/2,B.z+bz-nz*B.t.W/2,nx,nz,-vn*ma/tot*1.25,w,pa?'player':null,pb?.7:1);sfx(vn<-9?'crash':'bump',A.x,A.z);spark(A.x+ax+nx*.9,A.y+.6,A.z+az+nz*.9,5);
+          if((pa||pb)&&vn<-5){const o=pa?B:A;if(o.cop&&o.ai)crime(.7,o.x,o.z,true);shake=Math.max(shake,clamp(-vn/60,0,.35))}}}
     }}}
 }
 

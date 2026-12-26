@@ -1,22 +1,43 @@
 /* ---------- v170: shadows from street lamps ----------
    The sun map cannot do this (the lamps are not real lights), so people and cars near a lamp get one drawn on the ground: it points away from the lamp, grows
-   longer the further they stand from it and blurs toward the head. Up to two lamps each, all in one draw call. Debug __LSH */
-const LSH=(()=>{const NX=window.__MOB||window.__LITE?20:44;let m=null,aK=null,n=0,L=[],t=0;const M=new THREE.Matrix4(),e=M.elements;
-  function make(){const g=new THREE.PlaneGeometry(1,1,1,1);g.rotateX(-PI/2);g.translate(0,0,.5);aK=new THREE.InstancedBufferAttribute(new Float32Array(NX*2),2);aK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',aK);
+   longer the further they stand from it and blurs toward the head. Up to two lamps each, all in one draw call. Debug __LSH
+   v182: the people nearest to you throw their own outline: each one is photographed from the lamp into a small picture, and the ground under it asks that picture
+   whether the lamp sees it. So arms, legs, a skirt and a walking step all show in the shadow. The others keep the drawn shape. */
+const LSH=(()=>{const NX=window.__MOB||window.__LITE?20:44;const LO=!!(window.__MOB||window.__LITE)&&!/[?&]pp\b/.test(location.search),NS=LO?3:8,TS=LO?128:256,VP=Array.from({length:NS},()=>new THREE.Matrix4()),TV={value:null};let SL=[],ms=null;let m=null,aK=null,n=0,L=[],t=0;const M=new THREE.Matrix4(),e=M.elements;
+  function make(){const g=new THREE.PlaneGeometry(1,1,1,1);g.rotateX(-PI/2);g.translate(0,0,.5);aK=new THREE.InstancedBufferAttribute(new Float32Array(NX*3),3);aK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',aK);
     m=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,side:THREE.DoubleSide,
-      vertexShader:'attribute vec2 aK;varying vec2 q,k;void main(){q=vec2(position.x*2.,position.z);k=aK;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
-      fragmentShader:`varying vec2 q,k;float b(vec2 p,vec2 c,vec2 r,float s){vec2 d=abs(p-c)-r;return 1.-smoothstep(-s,s,max(d.x,d.y));}
+      uniforms:{t:TV,VP:{value:VP}},vertexShader:`attribute vec3 aK;varying vec2 q;varying vec3 k;varying vec4 c;uniform mat4 VP[${NS}];void main(){q=vec2(position.x*2.,position.z);k=aK;vec4 w=instanceMatrix*vec4(position,1.);int s=int(aK.z+.5);c=s>0?VP[s-1]*w:vec4(0.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`varying vec2 q;varying vec3 k;varying vec4 c;uniform sampler2D t;float S(vec2 u,float s){u=clamp(u,.01,.99);return texture2D(t,vec2((mod(s,${LO?'4.':'4.'})+u.x)*.25,(floor(s*.25)+u.y)*${LO?'1.':'.5'})).r;}float b(vec2 p,vec2 c,vec2 r,float s){vec2 d=abs(p-c)-r;return 1.-smoothstep(-s,s,max(d.x,d.y));}
 void main(){float x=q.x,y=q.y,a,s=.06+.16*y;
- if(k.y<.5){a=max(b(vec2(abs(x),y),vec2(.26,.24),vec2(.13,.27),s*.8),b(vec2(x,y),vec2(0.,.64),vec2(mix(.5,.62,y),.18),s));vec2 h=(vec2(x,y)-vec2(0.,.92))/vec2(.26,.075);a=max(a,1.-smoothstep(.55,1.3,length(h)));}
+ if(k.z>.5){vec2 u=c.xy/c.w*.5+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.5)discard;float r=.004+.03*y*y,sl=floor(k.z+.5)-1.;a=S(u,sl)*.2;for(int i=0;i<8;i++){float g=float(i)*.7854;a+=S(u+vec2(cos(g),sin(g))*r*(mod(float(i),2.)*.5+.5),sl)*.1;}y*=.7;}
+ else if(k.y<.5){a=max(b(vec2(abs(x),y),vec2(.26,.24),vec2(.13,.27),s*.8),b(vec2(x,y),vec2(0.,.64),vec2(mix(.5,.62,y),.18),s));vec2 h=(vec2(x,y)-vec2(0.,.92))/vec2(.26,.075);a=max(a,1.-smoothstep(.55,1.3,length(h)));}
  else a=b(vec2(x,y),vec2(0.,.46),vec2(.8,.46),.16);
  a*=k.x*(1.-.55*y)*smoothstep(1.02,.9,y);if(a<.004)discard;gl_FragColor=vec4(0.,0.,0.,a);}`}),NX);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.renderOrder=1;m.userData.norain=1;m.name='lamp_shadow';scene.add(m)}
-  function put(x,y,z,w,h,kind){let a=null,b=null,da=1e9,db=1e9;for(const l of L){const d=hyp(l[0]-x,l[2]-z);if(d<da){b=a;db=da;a=l;da=d}else if(d<db){b=l;db=d}}
-    for(const[l,d]of[[a,da],[b,db]]){if(!l||d>12||d<.25||n>=NX)continue;const H=l[1]-y;if(H<h+.6)continue;const ux=(x-l[0])/d,uz=(z-l[2])/d,len=Math.min(7,(kind?w*.55:.12)+(d+(kind?w*.3:0))*h/(H-h)),K=nightF*.62*(1-smooth(5,12,d));if(K<.02)continue;
-      const bk=kind?w*.3:.08,x0=x-ux*bk,z0=z-uz*bk,x1=x0+ux*(len+bk),z1=z0+uz*(len+bk),y0=groundY(x0,z0),y1=groundY(x1,z1);if(Math.abs(y0-y)>.6)continue;const yy=Math.abs(y1-y0)>1.2?y0:y1,W=w*(kind?1:1+.12*len);
-      e[0]=uz*W;e[1]=0;e[2]=-ux*W;e[4]=0;e[5]=1;e[6]=0;e[8]=x1-x0;e[9]=yy-y0;e[10]=z1-z0;e[12]=x0;e[13]=y0+.035;e[14]=z0;m.setMatrixAt(n,M);aK.array[n*2]=K;aK.array[n*2+1]=kind;n++}}
-  function frame(){const on=nightF>.25&&!INTON&&!window.__INPIN&&!window.__ULTRA&&game.mode!=='map';if(!on){if(m)m.visible=false;return}if(!m)make();if(t--<=0){t=10;L=BEAM.lamps(14,48)}n=0;
-    if(L.length){const cx=camera.position.x,cz=camera.position.z;for(const o of pool){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||Math.abs(h.x-cx)>32||Math.abs(h.z-cz)>32||n>=NX-10)continue;put(h.x,h.y,h.z,.62,1.72,0)}
+  function put(x,y,z,w,h,kind,o){let a=null,b=null,da=1e9,db=1e9;for(const l of L){const d=hyp(l[0]-x,l[2]-z);if(d<da){b=a;db=da;a=l;da=d}else if(d<db){b=l;db=d}}
+    for(const[l,d]of[[a,da],[b,db]]){if(!l||d>12||d<.25||n>=NX)continue;const H=l[1]-y;if(H<h+.6)continue;const ux=(x-l[0])/d,uz=(z-l[2])/d,len0=Math.min(7,(kind?w*.55:.12)+(d+(kind?w*.3:0))*h/(H-h)),K=nightF*.74*(1-smooth(5,12,d));if(K<.02)continue;
+      const sl=o&&l===a&&SL.length<NS&&SL.push([o,l,x,y,z])?SL.length:0,bk=kind?w*.3:sl?.55:.08,x0=x-ux*bk,z0=z-uz*bk,len=sl?len0*1.06+.7:len0,x1=x0+ux*(len+bk),z1=z0+uz*(len+bk),y0=groundY(x0,z0),y1=groundY(x1,z1);if(Math.abs(y0-y)>.6)continue;const yy=Math.abs(y1-y0)>1.2?y0:y1,W=sl?2.2+.35*len:w*(kind?1:1+.12*len);
+      e[0]=uz*W;e[1]=0;e[2]=-ux*W;e[4]=0;e[5]=1;e[6]=0;e[8]=x1-x0;e[9]=yy-y0;e[10]=z1-z0;e[12]=x0;e[13]=y0+.035;e[14]=z0;m.setMatrixAt(n,M);aK.array[n*3]=K;aK.array[n*3+1]=kind;aK.array[n*3+2]=sl;n++}}
+  const dc=o=>{const h=o._h;return h&&o.m.visible?(h.x-camera.position.x)**2+(h.z-camera.position.z)**2:1e9};
+  function masks(){const R=renderer;if(!ms){ms={rt:new THREE.WebGLRenderTarget(TS*4,TS*(LO?1:2),{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false}),sc:new THREE.Scene(),
+      c:new THREE.PerspectiveCamera(30,1,.1,30),v:new THREE.Vector3(),cc:new THREE.Color()};ms.sc.autoUpdate=false;ms.sc.overrideMaterial=new THREE.MeshBasicMaterial({color:0xffffff,skinning:true,side:THREE.DoubleSide,fog:false,depthTest:false,depthWrite:false});ms.sc.overrideMaterial.toneMapped=false;ms.c.layers.enableAll();TV.value=ms.rt.texture}
+    const pt=R.getRenderTarget(),ac=R.autoClear,au=R.shadowMap.autoUpdate,ca=R.getClearAlpha(),c=ms.c,rt=ms.rt;R.getClearColor(ms.cc);R.autoClear=false;R.shadowMap.autoUpdate=false;R.setClearColor(0,1);rt.viewport.set(0,0,rt.width,rt.height);R.setRenderTarget(rt);R.clear();
+    try{SL.forEach(([o,l,x,y,z],i)=>{c.position.set(l[0],l[1],l[2]);ms.v.set(x,y+.9,z);const D=c.position.distanceTo(ms.v);c.fov=2*Math.atan(1.2/D)*180/PI;c.near=Math.max(.05,D-2);c.far=D+2.5;c.updateProjectionMatrix();c.lookAt(ms.v);c.updateMatrixWorld();VP[i].multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+      const q=o.m,g=q.geometry,A=RBX.cache[LOOKS[(o._lk||o._h.look).g].rbn];if(A&&A.far&&g===A.geo)q.geometry=A.far;ms.sc.children=[q];rt.viewport.set(i%4*TS,(i>>2)*TS,TS,TS);R.setRenderTarget(rt);try{R.render(ms.sc,c)}finally{q.geometry=g}})}
+    finally{ms.sc.children=[];R.setRenderTarget(pt);R.autoClear=ac;R.shadowMap.autoUpdate=au;R.setClearColor(ms.cc,ca)}}
+  function frame(){const on=nightF>.25&&!INTON&&!window.__INPIN&&!window.__ULTRA&&game.mode!=='map';if(!on){if(m)m.visible=false;return}if(!m)make();if(t--<=0){t=10;L=BEAM.lamps(14,48)}n=0;SL.length=0;
+    if(L.length){const cx=camera.position.x,cz=camera.position.z;for(const o of pool.slice().sort((p,q)=>dc(p)-dc(q))){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||Math.abs(h.x-cx)>32||Math.abs(h.z-cz)>32||n>=NX-10)continue;put(h.x,h.y,h.z,.62,1.72,0,o)}
       for(const c of cars){if(!c.g.visible||!c.onG||Math.abs(c.x-cx)>38||Math.abs(c.z-cz)>38||n>=NX)continue;put(c.x,c.y,c.z,c.t.W*1.25,Math.min(1.5,c.t.roof?c.t.roof[1]:1.45),1)}}
-    m.count=n;m.visible=n>0;if(n){m.instanceMatrix.updateRange.count=n*16;m.instanceMatrix.needsUpdate=true;aK.updateRange.count=n*2;aK.needsUpdate=true}}
-  return window.__LSH={frame,get n(){return n},get m(){return m},get L(){return L}}})();
+    if(SL.length)masks();m.count=n;m.visible=n>0;if(n){m.instanceMatrix.updateRange.count=n*16;m.instanceMatrix.needsUpdate=true;aK.updateRange.count=n*3;aK.needsUpdate=true}}
+  // v182: devices without the corner shading of aoenv.js (phones, medium quality): the dark touch under each sole and the soft shade round the feet, also where the sun
+  // does not reach (before, people in the shade stood on nothing). One draw call.
+  const NC=48;let ct=null,cK=null;
+  function touch(){const no=AO&&AO.on&&POST&&POST.on||window.__ULTRA||game.mode==='map';if(no){if(ct)ct.visible=false;return}
+    if(!ct){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-PI/2);cK=new THREE.InstancedBufferAttribute(new Float32Array(NC),1);cK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',cK);
+      ct=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,vertexShader:'attribute float aK;varying vec2 q;varying float k;void main(){q=position.xz*2.;k=aK;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
+        fragmentShader:'varying vec2 q;varying float k;void main(){float d=1.-min(1.,dot(q,q));gl_FragColor=vec4(0.,0.,0.,k*d*d);}'}),NC);ct.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ct.frustumCulled=false;ct.castShadow=ct.receiveShadow=false;ct.renderOrder=1;ct.userData.norain=1;ct.name='foot_touch';scene.add(ct)}
+    let k=0;const cx=camera.position.x,cz=camera.position.z,R=window.__MOB?18:30,add=(x,y,z,a,w,l,f)=>{const s=Math.sin(a),c=Math.cos(a);e[0]=c*w;e[1]=0;e[2]=-s*w;e[4]=0;e[5]=1;e[6]=0;e[8]=s*l;e[9]=0;e[10]=c*l;e[12]=x;e[13]=y+.014;e[14]=z;ct.setMatrixAt(k,M);cK.array[k++]=f};
+    for(const o of pool){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||h.swim||h.sit||k>NC-3||Math.abs(h.x-cx)>R||Math.abs(h.z-cz)>R)continue;const A=o.b[12].matrixWorld.elements,B=o.b[15].matrixWorld.elements;if(Math.abs(A[12]-h.x)>1.5||Math.abs(A[14]-h.z)>1.5)continue;
+      add((A[12]+B[12])/2,h.y,(A[14]+B[14])/2,h.h,.95,1.05,.34*(1-smooth(.2,1,Math.min(A[13],B[13])-h.y)));const s=Math.sin(h.h),c=Math.cos(h.h);for(const q of[A,B]){const u=1-smooth(.1,.3,q[13]-h.y);if(u>.02)add(q[12]+s*.06,h.y,q[14]+c*.06,h.h,.24,.42,.8*u)}}
+    ct.count=k;ct.visible=k>0;if(k){ct.instanceMatrix.updateRange.count=k*16;ct.instanceMatrix.needsUpdate=true;cK.updateRange.count=k;cK.needsUpdate=true}}
+  return window.__LSH={touch,get c(){return ct},frame,get n(){return n},get m(){return m},get L(){return L},get SL(){return SL},get ms(){return ms}}})();

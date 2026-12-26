@@ -844,14 +844,14 @@ const frontUV=k=>[k/4+.004,.01,(k+1)/4-.004,.99];
 
 /* ---------- sky, environment, light ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.DirectionalLight(0xffffff,1);
-sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:window.__LITE||window.__MOB?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(location.search)?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.006;
 scene.add(hemi,sun,sun.target);
 /* v145: sun light with depth. One shadow atlas (2x2 tiles) instead of one map over 150 m:
    tile 0 = 28 m in front of you (v170: 1.4 cm fine on PC, 4 cm on phones), tile 1 = 140 m (phones 192 m), tile 2 = 700 m (houses, trees and hills far away throw shadows too; redrawn
    every few frames), tile 3 = "sky map": how high everything stands around each spot, seen from above and blurred, which darkens the sky light
    under trees, beside walls and between houses. All built-in lit materials read it through getShadow() / lights_fragment_end, no extra texture units. */
 const CSM=(()=>{
-const LO_=!!(window.__LITE||window.__MOB),S=sun.shadow,R0=LO_?16:14,RAT=LO_?6:5/* whole numbers: the tiles share one texel grid */,DS=700,FAR=1500,HR=112,HH=300,U=new Float32Array(16);
+const LO_=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(location.search)/* ?lite&pp = PC picture (tests) */,S=sun.shadow,R0=LO_?16:14,RAT=LO_?6:5/* whole numbers: the tiles share one texel grid */,DS=700,FAR=1500,HR=112,HH=300,U=new Float32Array(16);
 // phones: no 896 m tile (it would push the whole town's geometry to the GPU at once)
 const FARC=!LO_||/[?&]csmfar\b/.test(location.search);const EV1=LO_?4:3,EV2=60,EVH=240;let fr=0,list=[0,1],first=true,C=[0,0,0],C1=null,C2=null,HC=null,hNew=null;const Z=[0,0,0],hooks=[];
 const HN=LO_?256:512;// one camera object per tile: three only re-sends camera uniforms when the camera object changes
@@ -923,18 +923,25 @@ function blurSky(){if(!hNew||!S.map)return;if(!ra){ra=new THREE.WebGLRenderTarge
 const ring=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]],disk=[...Array(16)].map((_,i)=>{const a=i*2.39996,q=Math.sqrt((i+.5)/16);return[Math.cos(a)*q,Math.sin(a)*q]}),v2=t=>`vec2(${t[0].toFixed(3)},${t[1].toFixed(3)})`,TXM=2*R0/2048;
 CH.shadowmap_pars_fragment=s.slice(0,i)+`
  float wcT(sampler2D m,vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(m,u)));}
- float wcC(sampler2D m,vec2 org,vec2 c,float z,float t){vec2 x=(org+c)*.5/t-1.,j=floor(x),f=x-j;j=(j+.5)*t;vec3 a=vec3(1.-f.x,1.,f.x);
-  return ((1.-f.y)*dot(a,vec3(wcT(m,j,z),wcT(m,j+vec2(t,0.),z),wcT(m,j+vec2(2.*t,0.),z)))+dot(a,vec3(wcT(m,j+vec2(0.,t),z),wcT(m,j+vec2(t),z),wcT(m,j+vec2(2.*t,t),z)))+f.y*dot(a,vec3(wcT(m,j+vec2(0.,2.*t),z),wcT(m,j+vec2(t,2.*t),z),wcT(m,j+vec2(2.*t),z))))*.25;}
- ${LO_?'':`float wcN(sampler2D m,vec2 u,float z,float t){u*=.5;float n=0.,s=0.,d,o;${ring.map(q=>`d=unpackRGBAToDepth(texture2D(m,u+t*7.*${v2(q)}));o=step(d,z-.00001);n+=o;s+=o*d;`).join('')}
-  if(n<.5)return 1.;float r=clamp((z-s/n)*${(FAR*.0072/TXM/4096).toFixed(5)},.95*t,7.*t);return (${disk.map(q=>`wcT(m,u+r*${v2(q)},z)`).join('+')})/16.;}`}
+ // v182: G = how the depth of this surface changes across the map. Every sample is compared with the surface's own depth at that spot, so the safety distance
+ // (it used to push shadows 4-6 cm away: a gap of light under every shoe and tyre) is down to half a centimetre
+ vec2 wcG;float wcSl=0.;float wcC(sampler2D m,vec2 org,vec2 c,float z,float t,float k){vec2 u0=(org+c)*.5,x=u0/t-1.,j=floor(x),f=x-j,g=wcG*2.*k;j=(j+.5)*t;vec3 a=vec3(1.-f.x,1.,f.x);z+=dot(g,j-u0);float X=g.x*t,Y=g.y*t;
+  return ((1.-f.y)*dot(a,vec3(wcT(m,j,z),wcT(m,j+vec2(t,0.),z+X),wcT(m,j+vec2(2.*t,0.),z+2.*X)))+dot(a,vec3(wcT(m,j+vec2(0.,t),z+Y),wcT(m,j+vec2(t),z+X+Y),wcT(m,j+vec2(2.*t,t),z+2.*X+Y)))+f.y*dot(a,vec3(wcT(m,j+vec2(0.,2.*t),z+2.*Y),wcT(m,j+vec2(t,2.*t),z+X+2.*Y),wcT(m,j+vec2(2.*t),z+2.*X+2.*Y))))*.25;}
+ ${LO_?'':`float wcN(sampler2D m,vec2 u,float z,float t){vec2 g=wcG*2.;u*=.5;float n=0.,s=0.,d,o;${ring.map(q=>`d=unpackRGBAToDepth(texture2D(m,u+t*7.*${v2(q)}));o=step(d,z+dot(g,t*7.*${v2(q)})-.00001);n+=o;s+=o*d;`).join('')}
+  if(n<.5)return wcC(m,vec2(0.),u*2.,z,t,1.);float r=clamp((z-s/n)*${(FAR*.0072/TXM/4096).toFixed(5)},.95*t,7.*t);return (${disk.map(q=>`wcT(m,u+r*${v2(q)},z+dot(g,r*${v2(q)}))`).join('+')})/16.;}`}
  float wcS2(sampler2D m,vec2 p,float z,float t){${FARC?'':'return 1.;'}vec2 c=p/${(RAT*RAT).toFixed(1)}+.5+wcSU[0].xy;vec2 e=abs(c-.5);float k=max(e.x,e.y);if(k>.49)return 1.;
-  return mix(wcC(m,vec2(0.,1.),c,z+wcSU[0].z-.0006,t),1.,smoothstep(.4,.49,k));}
+  return mix(wcC(m,vec2(0.,1.),c,z+wcSU[0].z-.00025,t,${(RAT*RAT).toFixed(1)}),1.,smoothstep(.4,.49,k));}
  float wcS1(sampler2D m,vec2 p,float z,float t){vec2 c=p/${RAT.toFixed(1)}+.5+wcSU[2].xy;z+=wcSU[2].z;vec2 e=abs(c-.5);float k=max(e.x,e.y);if(k>.485)return wcS2(m,p,z-wcSU[2].z,t);
-  float s=wcC(m,vec2(1.,0.),c,z-${LO_?'.00016':'.00008'},t);if(k>.43)s=mix(s,wcS2(m,p,z-wcSU[2].z,t),smoothstep(.43,.485,k));return s;}
+  float s=wcC(m,vec2(1.,0.),c,z-${LO_?'.00005':'.00002'},t,${RAT.toFixed(1)});if(k>.43)s=mix(s,wcS2(m,p,z-wcSU[2].z,t),smoothstep(.43,.485,k));return s;}
  float wcGS(sampler2D m,vec2 sz,float bias,float rad,vec4 q){
-  vec2 p=q.xy/q.w-.5;float z=q.z/q.w;if(z>1.)return 1.;float t=.5/sz.x;vec2 e=abs(p);float k=max(e.x,e.y);
-  if(k>.485)return wcS1(m,p,z,t);float s=${LO_?'wcC(m,vec2(0.),p+.5,z-.00004,t)':'wcN(m,p+.5,z-.000025,t)'};if(k>.41)s=mix(s,wcS1(m,p,z,t),smoothstep(.41,.485,k));return s;}
- float getShadow(sampler2D m,vec2 sz,float bias,float rad,vec4 q){return wcLS=wcGS(m,sz,bias,rad,q);}
+  vec2 p=q.xy/q.w-.5;float z=q.z/q.w;vec3 dx=dFdx(q.xyz),dy=dFdy(q.xyz);float dt=dx.x*dy.y-dx.y*dy.x;wcG=abs(dt)<1e-14?vec2(0.):vec2(dy.y*dx.z-dx.y*dy.z,dx.x*dy.z-dy.x*dx.z)/dt;float wl=max(length(wcG),1e-6);wcSl=wl*${(FAR/2/R0).toFixed(3)};wcG*=min(1.,${(9*2*R0/FAR).toFixed(5)}/wl);
+  if(z>1.)return 1.;float t=.5/sz.x;vec2 e=abs(p);float k=max(e.x,e.y);
+  if(k>.485)return wcS1(m,p,z,t);float s=${LO_?'wcC(m,vec2(0.),p+.5,z-.000008,t,1.);':'0.;{/* steep to the light: the 16 soft samples would show as blocks stretched along the surface, the area filter does not */float kS=smoothstep(1.3,2.4,wcSl);if(kS<1.)s=wcN(m,p+.5,z-.0000035,t);if(kS>0.)s=mix(s,wcC(m,vec2(0.),p+.5,z-.0000035,t,1.),kS);}'}if(k>.41)s=mix(s,wcS1(m,p,z,t),smoothstep(.41,.485,k));return s;}
+ float getShadow(sampler2D m,vec2 sz,float bias,float rad,vec4 q){float l=wcGS(m,sz,bias,rad,q);
+  #ifdef CLEARCOAT
+  l*=1.-smoothstep(4.5,9.,wcSl);/* a car side the sun only grazes: no map can say which bit is lit */
+  #endif
+  return wcLS=mix(l,1.,wcSU[2].w);}
 `+s.slice(j).replace(/#endif\s*$/,`
  #if NUM_DIR_LIGHT_SHADOWS > 0
  vec4 wcHt(vec2 g){return texture2D(directionalShadowMap[0],vec2(.75,.5)+(clamp(g,0.,${HN-1}.)+.5)/${HN*4}.);}
@@ -980,7 +987,7 @@ return window.__CSM={U,hooks,RN,RR,HH,
   R1:R0*RAT,RAT,R:R0*RAT*RAT,snap:()=>R0*RAT*RAT*2/S.mapSize.x,D:DS,
   // called from updateSky with the shadow centre in light space
   set(u,w,d){C=[u,w,d]},
-  frame(px,pz,on){HX=px;HZ=pz;HY=groundY(px,pz);blurSky();if(HC){U[4]=HC[0];U[5]=HC[1];U[6]=HC[2]}U[7]=HC&&on?1:0}}
+  frame(px,pz,on){HX=px;HZ=pz;HY=groundY(px,pz);blurSky();if(HC){U[4]=HC[0];U[5]=HC[1];U[6]=HC[2]}U[7]=HC&&on?1:0;U[11]=.5*nightF/* under street lamps the moon's shadow is faint */}}
 })();
 
 /* ---------- v155: wet surfaces ----------
@@ -1172,9 +1179,9 @@ void main(){vec3 n=normalize(d),L=normalize(sd);float y=max(n.y,0.);
 }
 `}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
-const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#cfdfee',sun:'#fff7ec',hem:'#c6d6ee',gr:'#a89f92',cl:'#ffffff'}};
+const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#cfdfee',sun:'#fff7ec',hem:'#d3d9e0',gr:'#b0a494',cl:'#ffffff'}};
 // v129: live light knobs (calibrated against KartaView street photos of Even Yehuda; tests change them at runtime)
-const LT=window.__LIGHT={sun:1.06,hemi:3.1,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
+const LT=window.__LIGHT={sun:1.06,hemi:3,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
 const pal3=(k,e)=>{const a=C(PAL.n[k]),b=C(PAL.d[k]),c=C(PAL.y[k]);return e<.04?a.lerp(b,smooth(-.22,.04,e)):b.lerp(c,smooth(.04,.34,e))};
 const ENV={};let envNow='';
 (function(){
@@ -1402,7 +1409,7 @@ function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window
     const M=(fs,u)=>new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false});
     const bright=M('varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=min(texture2D(t,v+vec2(x,y)*p*.6).rgb,vec3(8.));c/=9.;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.35,2.6,l),1.);}',{t:{value:null},p:{value:px}});
     const blur=M('varying vec2 v;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*.196;c+=(texture2D(t,v+p*1.41).rgb+texture2D(t,v-p*1.41).rgb)*.297;c+=(texture2D(t,v+p*3.29).rgb+texture2D(t,v-p*3.29).rgb)*.094;c+=(texture2D(t,v+p*5.2).rgb+texture2D(t,v-p*5.2).rgb)*.0103;gl_FragColor=vec4(c,1.);}',{t:{value:null},p:{value:new THREE.Vector2()}});
-    const comp=M('varying vec2 v;uniform sampler2D t,b,ao,vb,sr;uniform float vbK,srK;uniform float e,n,ti,aoK,gSh;uniform vec3 gH,gS;uniform vec2 rp,sp;uniform float sI,mbK,as;uniform sampler2D ryT;uniform vec3 sC;uniform sampler2D vT,nT,dT,eyT,eyX;uniform vec2 nS;uniform float cN,cF,eyK,eR;uniform vec4 eA,eB;'+'float R(float a){vec2 d=(v-sp)*vec2(as,1.);float s=sin(a),q=cos(a);d=vec2(d.x*q-d.y*s,d.x*s+d.y*q);vec2 u=sp+d/vec2(as,1.);return texture2D(ryT,clamp(u,.003,.997)).r;}float X(){float r=R(0.),m=(R(.05)+R(-.05)+R(.13)+R(-.13)+R(.24)+R(-.24))/6.,x=max(0.,r*.12+(r-m)*5.5);return x/(1.+x*.7);}'+'float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c0=texture2D(t,v).rgb;if(mbK>.001){'+MBG+'}vec3 nb=texture2D(t,v+vec2(rp.x,0.)).rgb+texture2D(t,v-vec2(rp.x,0.)).rgb+texture2D(t,v+vec2(0.,rp.y)).rgb+texture2D(t,v-vec2(0.,rp.y)).rgb;if(srK>.5){vec4 q=texture2D(sr,v)*.4+(texture2D(sr,v+rp*2.)+texture2D(sr,v-rp*2.)+texture2D(sr,v+vec2(rp.x,-rp.y)*2.)+texture2D(sr,v-vec2(rp.x,-rp.y)*2.))*.15;if(q.a>.001)c0=mix(c0,q.rgb,q.a*step(2.,texture2D(t,v).a+.0));}vec3 c=max(c0+(c0-nb*.25)*gSh,0.);{float lu=dot(c,vec3(.2126,.7152,.0722));c*=mix(1.,texture2D(ao,v).r,aoK*(1.-smoothstep(.3,1.1,lu)));}c+=texture2D(b,v).rgb*.36;if(vbK>.5)c+=texture2D(vb,v).rgb;if(sI>.001){c+=sI*X()*sC;}c*=1.+n*mix(.35,.2,eyK);if(eyK>.5){float l0=max(dot(c,vec3(.2126,.7152,.0722)),1e-4),L=log2(l0);vec2 ab=texture2D(eyT,v).xy;float B=ab.x*L+ab.y,D=L-B,x=B+clamp((eA.x-texture2D(eyX,vec2(.5)).x)*eA.y,-1.2,1.)*(1.-.75*n);float g=(x-eA.z)*(1.-(x<eA.z?eA.w*(1.-.55*n):eB.x))+eA.z;g=mix(x,g,smoothstep(-9.,-5.5,x));c*=exp2(g+D*eB.y)/l0;}{vec3 x=c*.93;c=mix(x*.98,aces(x),smoothstep(vec3(0.),vec3(.18),x));}c=c*1.12/(1.+.12*c*c);float l=dot(c,vec3(.2126,.7152,.0722)),d=(1.-n)*(1.-eyK),rk=0.;if(eyK>.5){float mx=max(c.r,max(c.g,c.b)),s=(mx-min(c.r,min(c.g,c.b)))/max(mx,.001);c=mix(vec3(l),c,1.+eB.z*(1.-s)*smoothstep(.04,.3,s)*(1.-.5*n)+eB.w);/* an eye sees grey in the shade as grey, not blue */c.b-=max(0.,c.b-.5*(c.r+c.g))*.45*(1.-smoothstep(.24,.46,s))*(1.-smoothstep(.3,.55,l))*(1.-n);rk=(1.-smoothstep(.006,.05,l))*n*eR;c=mix(c,l*vec3(.78,.98,1.35),rk);}else c=mix(vec3(l),c,1.04);c=mix(c,c*gH,smoothstep(.35,.95,l)*d);c=mix(c,c*gS,(1.-smoothstep(0.,.32,l))*d);c=c*1.055-.022*smoothstep(vec3(0.),vec3(.16),c);c*=mix(vec3(1.),mix(vec3(1.08,1.,.82),vec3(1.05,1.,.9),eyK),n*(1.-rk));vec2 q=v-.5;c*=1.-dot(q,q)*.22*(1.-eyK);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h(v+ti)-.5)/255.;gl_FragColor=vec4(c,1.);}',{t:{value:rt.texture},b:{value:b1.texture},ao:{value:null},sr:{value:null},srK:{value:0},vb:{value:null},vbK:{value:0},aoK:{value:0},e:{value:1},n:{value:0},ti:{value:0},rp:{value:new THREE.Vector2(1/1024,1/768)},sp:{value:new THREE.Vector2(.5,.5)},as:{value:1},ryT:{value:null},sC:{value:new THREE.Color()},sI:{value:0},mbK:{value:0},dT:{value:rt.depthTexture},cN:{value:.25},cF:{value:1000},vT:{value:null},nT:{value:null},nS:{value:new THREE.Vector2()},eyT:{value:null},eyX:{value:null},eyK:{value:0},eR:{value:0},eA:{value:new THREE.Vector4()},eB:{value:new THREE.Vector4()},gSh:{value:0},gH:{value:new THREE.Vector3(1.02,1.,.97)},gS:{value:new THREE.Vector3(.96,1.,1.05)}});window.__COMPU=comp.uniforms;
+    const comp=M('varying vec2 v;uniform sampler2D t,b,ao,vb,sr;uniform float vbK,srK;uniform float e,n,ti,aoK,gSh;uniform vec3 gH,gS;uniform vec2 rp,sp;uniform float sI,mbK,as;uniform sampler2D ryT;uniform vec3 sC;uniform sampler2D vT,nT,dT,eyT,eyX;uniform vec2 nS;uniform float cN,cF,eyK,eR;uniform vec4 eA,eB;'+'float R(float a){vec2 d=(v-sp)*vec2(as,1.);float s=sin(a),q=cos(a);d=vec2(d.x*q-d.y*s,d.x*s+d.y*q);vec2 u=sp+d/vec2(as,1.);return texture2D(ryT,clamp(u,.003,.997)).r;}float X(){float r=R(0.),m=(R(.05)+R(-.05)+R(.13)+R(-.13)+R(.24)+R(-.24))/6.,x=max(0.,r*.12+(r-m)*5.5);return x/(1.+x*.7);}'+'uniform vec3 shR;float lz(vec2 u){float d=texture2D(dT,u).x*2.-1.;return 2.*cN*cF/(cF+cN-d*(cF-cN));}/* half-size shading -> full size without halos: of the four values round a point the ones at its own depth count */vec3 AOu(){vec2 s=rp*2.,g=v/s-.5,f=fract(g);g=(floor(g)+.5)*s;float z=lz(v),W=0.;vec3 a=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(mod(float(i),2.),floor(float(i)*.5)),u=g+o*s;vec2 q=mix(1.-f,f,o);float w=(q.x*q.y+.02)*exp(-abs(lz(u)-z)/(z*.01+.015))+1e-5;a+=texture2D(ao,u).rgb*w;W+=w;}return a/W;}'+'float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c0=texture2D(t,v).rgb;if(mbK>.001){'+MBG+'}vec3 nb=texture2D(t,v+vec2(rp.x,0.)).rgb+texture2D(t,v-vec2(rp.x,0.)).rgb+texture2D(t,v+vec2(0.,rp.y)).rgb+texture2D(t,v-vec2(0.,rp.y)).rgb;if(srK>.5){vec4 q=texture2D(sr,v)*.4+(texture2D(sr,v+rp*2.)+texture2D(sr,v-rp*2.)+texture2D(sr,v+vec2(rp.x,-rp.y)*2.)+texture2D(sr,v-vec2(rp.x,-rp.y)*2.))*.15;if(q.a>.001)c0=mix(c0,q.rgb,q.a*step(2.,texture2D(t,v).a+.0));}vec3 c=max(c0+(c0-nb*.25)*gSh,0.);if(aoK>.001){vec3 A=AOu();c*=mix(vec3(1.),mix(vec3(1.),shR,A.b),1.-A.g);/* in the sun only the part of the light that comes from the sky can be taken away */c*=1.-(1.-A.r)*aoK*mix(1.,.45,A.b*A.g);}c+=texture2D(b,v).rgb*.36;if(vbK>.5)c+=texture2D(vb,v).rgb;if(sI>.001){c+=sI*X()*sC;}c*=1.+n*mix(.35,.2,eyK);if(eyK>.5){float l0=max(dot(c,vec3(.2126,.7152,.0722)),1e-4),L=log2(l0);vec2 ab=texture2D(eyT,v).xy;float B=ab.x*L+ab.y,D=L-B,x=B+clamp((eA.x-texture2D(eyX,vec2(.5)).x)*eA.y,-1.2,1.)*(1.-.75*n);float g=(x-eA.z)*(1.-(x<eA.z?eA.w*(1.-.55*n):eB.x))+eA.z;g=mix(x,g,smoothstep(-9.,-5.5,x));c*=exp2(g+D*eB.y)/l0;}{vec3 x=c*.93;c=mix(x*.98,aces(x),smoothstep(vec3(0.),vec3(.18),x));}c=c*1.12/(1.+.12*c*c);float l=dot(c,vec3(.2126,.7152,.0722)),d=(1.-n)*(1.-eyK),rk=0.;if(eyK>.5){float mx=max(c.r,max(c.g,c.b)),s=(mx-min(c.r,min(c.g,c.b)))/max(mx,.001);c=mix(vec3(l),c,1.+eB.z*(1.-s)*smoothstep(.04,.3,s)*(1.-.5*n)+eB.w);/* an eye sees grey in the shade as grey, not blue */c.b-=max(0.,c.b-.5*(c.r+c.g))*.45*(1.-smoothstep(.24,.46,s))*(1.-smoothstep(.3,.55,l))*(1.-n);rk=(1.-smoothstep(.006,.05,l))*n*eR;c=mix(c,l*vec3(.78,.98,1.35),rk);}else c=mix(vec3(l),c,1.04);c=mix(c,c*gH,smoothstep(.35,.95,l)*d);c=mix(c,c*gS,(1.-smoothstep(0.,.32,l))*d);c=c*1.055-.022*smoothstep(vec3(0.),vec3(.16),c);c*=mix(vec3(1.),mix(vec3(1.08,1.,.82),vec3(1.05,1.,.9),eyK),n*(1.-rk));vec2 q=v-.5;c*=1.-dot(q,q)*.22*(1.-eyK);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h(v+ti)-.5)/255.;gl_FragColor=vec4(c,1.);}',{t:{value:rt.texture},b:{value:b1.texture},ao:{value:null},sr:{value:null},srK:{value:0},vb:{value:null},vbK:{value:0},aoK:{value:0},shR:{value:new THREE.Vector3(.26,.3,.36)},e:{value:1},n:{value:0},ti:{value:0},rp:{value:new THREE.Vector2(1/1024,1/768)},sp:{value:new THREE.Vector2(.5,.5)},as:{value:1},ryT:{value:null},sC:{value:new THREE.Color()},sI:{value:0},mbK:{value:0},dT:{value:rt.depthTexture},cN:{value:.25},cF:{value:1000},vT:{value:null},nT:{value:null},nS:{value:new THREE.Vector2()},eyT:{value:null},eyX:{value:null},eyK:{value:0},eR:{value:0},eA:{value:new THREE.Vector4()},eB:{value:new THREE.Vector4()},gSh:{value:0},gH:{value:new THREE.Vector3(1.02,1.,.97)},gS:{value:new THREE.Vector3(.96,1.,1.05)}});window.__COMPU=comp.uniforms;
     // v112: light FXAA after the grade (the 4x MSAA misses shader aliasing and alpha edges)
     const fx=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false});
     const fxaa=M(`varying vec2 v;uniform sampler2D t;uniform vec2 rp;uniform float sh;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
@@ -1426,53 +1433,52 @@ function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window
   }catch(e){console.warn('hdr env',e)}};im.src=url};
   load('env/bloem_olive_house_env.png','y',window.__ENVMUL||.85);/* v129: sunny suburban midday (Poly Haven CC0, sun rolled to the game's afternoon sun) */load('env/venice_sunset_env.png','d',.8);load('env/dikhololo_night_env.png','n',1.6);
 })();
+// v182: what stands on the ground belongs to it. Worked out from the depth of the finished picture (before: the whole town was drawn a second time just for this, and
+// people, leaves and grass were left out). At half size: r = how much of the sky a point sees (two reaches: .9 m and .22 m), g = thin contact shadows: a short march
+// from the point toward the sun finds what the shadow map is too coarse for (soles, pebbles, blades, seams, kerbs), b = whether the sun reaches it by the shadow map.
+// The comp shader takes sky light away only where sky light is what lights the point, so sunny ground stays clean and shade gets its depth.
 const AO=(()=>{
   if(!POST||window.__WCQ==='med')return null;
   try{
-    const dt=new THREE.DepthTexture(4,4);dt.type=THREE.UnsignedIntType;
-    const drt=new THREE.WebGLRenderTarget(4,4,{depthTexture:dt,depthBuffer:true,stencilBuffer:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
     const o={type:THREE.UnsignedByteType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false};
-    const a1=new THREE.WebGLRenderTarget(4,4,o),a2=new THREE.WebGLRenderTarget(4,4,o),om=new THREE.MeshBasicMaterial({colorWrite:false});
+    const a1=new THREE.WebGLRenderTarget(4,4,o),a2=new THREE.WebGLRenderTarget(4,4,o);
     const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    const U=()=>({dT:{value:dt},cn:{value:.25},cf:{value:1100},pr:{value:new THREE.Vector2(1,1)},px:{value:new THREE.Vector2(1,1)}});
+    const U=()=>({dT:{value:null},cn:{value:.25},cf:{value:1100},pr:{value:new THREE.Vector2(1,1)},px:{value:new THREE.Vector2(1,1)}});
     const com=`uniform sampler2D dT;uniform float cn,cf;uniform vec2 pr,px;
       float vz(vec2 uv){float d=texture2D(dT,uv).x;float z=d*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn));}
       vec3 vp(vec2 uv){float z=vz(uv);return vec3((uv*2.-1.)/pr*z,-z);}`;
-    const aoM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{R:{value:.85}}),
-      fragmentShader:`varying vec2 v;${com}uniform float R;
-      float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    const aoM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{sm:{value:null},vS:{value:new THREE.Matrix4()},su:{value:CSM.U},sV:{value:new THREE.Vector3(0,1,0)},sK:{value:0}}),
+      fragmentShader:`#include <packing>
+      varying vec2 v;${com}uniform sampler2D sm;uniform mat4 vS;uniform vec4 su[4];uniform vec3 sV;uniform float sK;
+      float T(vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(sm,u)));}
+      float S(vec3 P){vec4 q=vS*vec4(P,1.);vec2 p=q.xy-.5;float z=q.z;vec2 e=abs(p);if(max(e.x,e.y)<.48)return T((p+.5)*.5,z-.00003);
+        vec2 c=p/${CSM.RAT}.+.5+su[2].xy;e=abs(c-.5);if(max(e.x,e.y)<.485)return T((vec2(1.,0.)+c)*.5,z+su[2].z-.0001);return 1.;}
       void main(){float d=texture2D(dT,v).x;if(d>.99999){gl_FragColor=vec4(1.);return;}
         vec3 C=vp(v);float z=-C.z;if(z>150.){gl_FragColor=vec4(1.);return;}
         vec3 l=vp(v-vec2(px.x,0.)),r=vp(v+vec2(px.x,0.)),b=vp(v-vec2(0.,px.y)),t=vp(v+vec2(0.,px.y));
         vec3 dx=abs(r.z-C.z)<abs(C.z-l.z)?r-C:C-l,dy=abs(t.z-C.z)<abs(C.z-b.z)?t-C:C-b;vec3 N=normalize(cross(dx,dy));
-        float rad=min(R*pr.y*.5/z,.12),asp=px.y/px.x,ang=(mod(floor(gl_FragCoord.x),4.)*4.+mod(floor(gl_FragCoord.y),4.)+h(floor(gl_FragCoord.xy/4.))*.5)*.3927,a=0.;
-        for(int i=0;i<16;i++){float f=(float(i)+.5)/16.;float an=ang+f*43.98;vec2 off=vec2(cos(an)/asp,sin(an))*rad*f;
-          vec3 w=vp(v+off)-C;float vv=dot(w,w);float vn=dot(w,N);a+=max(0.,vn-.004*z-.3*sqrt(vv))/(vv+.01)/* v124: horizon-angle bias (~17 deg): gentle ground undulations no longer darken into wavy bands, corners still do */*max(0.,1.-vv/(R*R*2.25));}
-        a=clamp(1.-a*.5/16.*R*6.,0.,1.);float fade=smoothstep(150.,90.,z);gl_FragColor=vec4(vec3(mix(1.,a,fade)),1.);}`});
+        float jn=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),asp=px.y/px.x,a=0.,a_=0.;
+        float r1=min(.9*pr.y*.5/z,.16),r2=max(.22*pr.y*.5/z,px.y*4.);
+        for(int i=0;i<18;i++){float f=(float(i)+jn)/18.,an=(float(i)+jn)*2.39996;vec2 of=vec2(cos(an)/asp,sin(an));bool nr=mod(float(i),3.)>1.5;float R=nr?max(.22,px.y*8.*z/pr.y):.9;
+          vec3 w=vp(v+of*(nr?r2:r1)*sqrt(f))-C;float vv=dot(w,w),vn=dot(w,N),q=max(0.,vn/sqrt(vv+1e-6)-.22-.0025*z/sqrt(vv+1e-4))*max(0.,1.-vv/(R*R*1.6));if(nr)a_+=q;else a+=q;}
+        a=clamp(1.-a/12.*2.6,0.,1.)*clamp(1.-a_/6.*1.5,0.,1.);a=mix(1.,a,smoothstep(150.,90.,z));
+        float c=1.,lit=0.,sf=dot(N,sV);if(sK>.01&&sf>-.1){lit=S(C+N*(.012+.0015*z)+sV*.01);
+          if(lit>.5&&z<70.){float L=.16+.028*z,h=.012+.0022*z;vec3 P=C+N*(.004+.0012*z);for(int i=0;i<14;i++){float f=(float(i)+jn)/14.;vec3 q=P+sV*(L*f*f+.004);vec2 u=q.xy*pr/-q.z*.5+.5;if(abs(u.x-.5)>.5||abs(u.y-.5)>.5)break;
+            float g=-q.z-vz(u);if(g>h*(.25+f)&&g<.10+.02*z){c=min(c,smoothstep(.5,1.,f)*.75);}}c=mix(1.,c,smoothstep(70.,40.,z)*smoothstep(-.02,.12,sf));}}
+        gl_FragColor=vec4(a,c,lit*sK,1.);}`});
     const blM=new THREE.ShaderMaterial({vertexShader:vs,depthTest:false,depthWrite:false,uniforms:Object.assign(U(),{aT:{value:null},dir:{value:new THREE.Vector2()}}),
       fragmentShader:`varying vec2 v;${com}uniform sampler2D aT;uniform vec2 dir;
-      void main(){float z0=vz(v),s=0.,w=0.;for(int i=-4;i<=4;i++){vec2 u=v+dir*float(i);float zz=vz(u);float ww=exp(-abs(zz-z0)/(z0*.04+.05))*(1.-abs(float(i))/5.);s+=texture2D(aT,u).r*ww;w+=ww;}gl_FragColor=vec4(vec3(s/max(w,1e-4)),1.);}`});
-    let W=0,H=0,sweepT=0;
-    camera.layers.enable(1);sun.shadow.camera.layers.enable(1);
-    function sweep(){ // things the depth pre-pass can't represent (skinned people, alpha-cut foliage, particles, glass) stay out of the AO
-      scene.traverse(o=>{if(o===sky||!o.layers||o.layers.mask===2||o.layers.mask===(1<<31))return;/* v151: layer 31 = hidden on purpose (the old headlight lens came back as a white patch on real cars) */const m=o.material;if(!m&&!o.isPoints&&!o.isLine&&!o.isSprite)return;
-        const bad=x=>x&&(x.alphaTest>0||x.transparent||x.isShaderMaterial||x.isPointsMaterial||x.isSpriteMaterial||x.isLineBasicMaterial);
-        if(o.isPoints||o.isLine||o.isSprite||o.isSkinnedMesh||/^(int_|wheel_rim|ey_lawn)/.test(o.name)/* v172: cabins behind glass, rims in their tyres */||(Array.isArray(m)?m.some(bad):bad(m)))o.layers.set(1)});
-      try{if(typeof CENV!=='undefined'&&CENV.cam)CENV.cam.children.forEach(c=>c.layers.enable(1))}catch(e){}
-    }
-    const A={on:true,k:.48,a1,render(){
-      const s=renderer.getDrawingBufferSize(new THREE.Vector2()),w=Math.max(2,s.x>>1),h=Math.max(2,s.y>>1);
-      if(w!==W||h!==H){W=w;H=h;drt.setSize(w,h);a1.setSize(w,h);a2.setSize(w,h)}
-      if(performance.now()>sweepT){sweepT=performance.now()+1500;sweep()}
-      const mask=camera.layers.mask;camera.layers.set(0);scene.overrideMaterial=om;const bg=scene.background;scene.background=null;
-      const sau=renderer.shadowMap.autoUpdate,snu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;/* v131: the depth/normal pass does not need the sun's shadow map; it used to draw it a second time every frame */
-      const cf0=camera.far;camera.far=Math.min(cf0,156);camera.updateProjectionMatrix();LODI.hide(true,2);/* v150: the effect fades out at 150 m, so nothing further is drawn here */
-      renderer.setRenderTarget(drt);renderer.clear();try{renderer.render(scene,camera)}finally{LODI.hide(false);renderer.shadowMap.autoUpdate=sau;renderer.shadowMap.needsUpdate=snu;scene.overrideMaterial=null;scene.background=bg;camera.layers.mask=mask}
-      const e=camera.projectionMatrix.elements;
-      for(const m of[aoM,blM]){m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;/* 156 here */m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
-      camera.far=cf0;camera.updateProjectionMatrix();
-      const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
-      pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1.5/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1.5/h);pass(blM,a1);
+      void main(){float z0=vz(v),w=0.,k=0.;vec3 s=vec3(0.);for(int i=-3;i<=3;i++){vec2 u=v+dir*float(i);float zz=vz(u),e=exp(-abs(zz-z0)/(z0*.012+.02)),ww=e*(1.-abs(float(i))/4.),wc=e*max(0.,1.-abs(float(i))/2.);vec3 q=texture2D(aT,u).rgb;s+=vec3(q.r*ww,q.gb*wc);w+=ww;k+=wc;}gl_FragColor=vec4(s.r/max(w,1e-4),s.gb/max(k,1e-4),1.);}`});
+    let W=0,H=0;const m4=new THREE.Matrix4();
+    camera.layers.enable(1);sun.shadow.camera.layers.enable(1);let cl=false;
+    const A={on:true,k:.85,a1,aoM,render(){
+      if(!cl&&CENV.cam){cl=true;CENV.cam.children.forEach(c=>c.layers.enable(1))}const P=POST,w=Math.max(2,P.rt.width>>1),h=Math.max(2,P.rt.height>>1);if(w!==W||h!==H){W=w;H=h;a1.setSize(w,h);a2.setSize(w,h)}
+      const e=camera.projectionMatrix.elements,S=sun.shadow,u=aoM.uniforms;
+      for(const m of[aoM,blM]){m.uniforms.dT.value=P.rt.depthTexture;m.uniforms.cn.value=camera.near;m.uniforms.cf.value=camera.far;m.uniforms.pr.value.set(e[0],e[5]);m.uniforms.px.value.set(1/w,1/h)}
+      const on=S.map&&S.autoUpdate&&sun.castShadow&&!INTON&&!window.__INPIN;u.sK.value=on?(1-smooth(.45,.85,WX.cov)*.85)*(1-nightF*.85):0;
+      if(on){u.sm.value=S.map.texture;u.vS.value.multiplyMatrices(S.matrix,camera.matrixWorld);u.sV.value.copy(sun.position).sub(sun.target.position).normalize().transformDirection(camera.matrixWorldInverse)}
+      const pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
+      pass(aoM,a1);blM.uniforms.aT.value=a1.texture;blM.uniforms.dir.value.set(1.4/w,0);pass(blM,a2);blM.uniforms.aT.value=a2.texture;blM.uniforms.dir.value.set(0,1.4/h);pass(blM,a1);
     }};
     window.__AO=A;return A;
   }catch(e){console.warn('ao',e);return null}
@@ -1546,26 +1552,47 @@ float X(){float r=R(0.),m=(R(.05)+R(-.05)+R(.13)+R(-.13)+R(.24)+R(-.24))/6.,x=ma
 
 /* ---------- v170: shadows from street lamps ----------
    The sun map cannot do this (the lamps are not real lights), so people and cars near a lamp get one drawn on the ground: it points away from the lamp, grows
-   longer the further they stand from it and blurs toward the head. Up to two lamps each, all in one draw call. Debug __LSH */
-const LSH=(()=>{const NX=window.__MOB||window.__LITE?20:44;let m=null,aK=null,n=0,L=[],t=0;const M=new THREE.Matrix4(),e=M.elements;
-  function make(){const g=new THREE.PlaneGeometry(1,1,1,1);g.rotateX(-PI/2);g.translate(0,0,.5);aK=new THREE.InstancedBufferAttribute(new Float32Array(NX*2),2);aK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',aK);
+   longer the further they stand from it and blurs toward the head. Up to two lamps each, all in one draw call. Debug __LSH
+   v182: the people nearest to you throw their own outline: each one is photographed from the lamp into a small picture, and the ground under it asks that picture
+   whether the lamp sees it. So arms, legs, a skirt and a walking step all show in the shadow. The others keep the drawn shape. */
+const LSH=(()=>{const NX=window.__MOB||window.__LITE?20:44;const LO=!!(window.__MOB||window.__LITE)&&!/[?&]pp\b/.test(location.search),NS=LO?3:8,TS=LO?128:256,VP=Array.from({length:NS},()=>new THREE.Matrix4()),TV={value:null};let SL=[],ms=null;let m=null,aK=null,n=0,L=[],t=0;const M=new THREE.Matrix4(),e=M.elements;
+  function make(){const g=new THREE.PlaneGeometry(1,1,1,1);g.rotateX(-PI/2);g.translate(0,0,.5);aK=new THREE.InstancedBufferAttribute(new Float32Array(NX*3),3);aK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',aK);
     m=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,side:THREE.DoubleSide,
-      vertexShader:'attribute vec2 aK;varying vec2 q,k;void main(){q=vec2(position.x*2.,position.z);k=aK;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
-      fragmentShader:`varying vec2 q,k;float b(vec2 p,vec2 c,vec2 r,float s){vec2 d=abs(p-c)-r;return 1.-smoothstep(-s,s,max(d.x,d.y));}
+      uniforms:{t:TV,VP:{value:VP}},vertexShader:`attribute vec3 aK;varying vec2 q;varying vec3 k;varying vec4 c;uniform mat4 VP[${NS}];void main(){q=vec2(position.x*2.,position.z);k=aK;vec4 w=instanceMatrix*vec4(position,1.);int s=int(aK.z+.5);c=s>0?VP[s-1]*w:vec4(0.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`varying vec2 q;varying vec3 k;varying vec4 c;uniform sampler2D t;float S(vec2 u,float s){u=clamp(u,.01,.99);return texture2D(t,vec2((mod(s,${LO?'4.':'4.'})+u.x)*.25,(floor(s*.25)+u.y)*${LO?'1.':'.5'})).r;}float b(vec2 p,vec2 c,vec2 r,float s){vec2 d=abs(p-c)-r;return 1.-smoothstep(-s,s,max(d.x,d.y));}
 void main(){float x=q.x,y=q.y,a,s=.06+.16*y;
- if(k.y<.5){a=max(b(vec2(abs(x),y),vec2(.26,.24),vec2(.13,.27),s*.8),b(vec2(x,y),vec2(0.,.64),vec2(mix(.5,.62,y),.18),s));vec2 h=(vec2(x,y)-vec2(0.,.92))/vec2(.26,.075);a=max(a,1.-smoothstep(.55,1.3,length(h)));}
+ if(k.z>.5){vec2 u=c.xy/c.w*.5+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.5)discard;float r=.004+.03*y*y,sl=floor(k.z+.5)-1.;a=S(u,sl)*.2;for(int i=0;i<8;i++){float g=float(i)*.7854;a+=S(u+vec2(cos(g),sin(g))*r*(mod(float(i),2.)*.5+.5),sl)*.1;}y*=.7;}
+ else if(k.y<.5){a=max(b(vec2(abs(x),y),vec2(.26,.24),vec2(.13,.27),s*.8),b(vec2(x,y),vec2(0.,.64),vec2(mix(.5,.62,y),.18),s));vec2 h=(vec2(x,y)-vec2(0.,.92))/vec2(.26,.075);a=max(a,1.-smoothstep(.55,1.3,length(h)));}
  else a=b(vec2(x,y),vec2(0.,.46),vec2(.8,.46),.16);
  a*=k.x*(1.-.55*y)*smoothstep(1.02,.9,y);if(a<.004)discard;gl_FragColor=vec4(0.,0.,0.,a);}`}),NX);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.renderOrder=1;m.userData.norain=1;m.name='lamp_shadow';scene.add(m)}
-  function put(x,y,z,w,h,kind){let a=null,b=null,da=1e9,db=1e9;for(const l of L){const d=hyp(l[0]-x,l[2]-z);if(d<da){b=a;db=da;a=l;da=d}else if(d<db){b=l;db=d}}
-    for(const[l,d]of[[a,da],[b,db]]){if(!l||d>12||d<.25||n>=NX)continue;const H=l[1]-y;if(H<h+.6)continue;const ux=(x-l[0])/d,uz=(z-l[2])/d,len=Math.min(7,(kind?w*.55:.12)+(d+(kind?w*.3:0))*h/(H-h)),K=nightF*.62*(1-smooth(5,12,d));if(K<.02)continue;
-      const bk=kind?w*.3:.08,x0=x-ux*bk,z0=z-uz*bk,x1=x0+ux*(len+bk),z1=z0+uz*(len+bk),y0=groundY(x0,z0),y1=groundY(x1,z1);if(Math.abs(y0-y)>.6)continue;const yy=Math.abs(y1-y0)>1.2?y0:y1,W=w*(kind?1:1+.12*len);
-      e[0]=uz*W;e[1]=0;e[2]=-ux*W;e[4]=0;e[5]=1;e[6]=0;e[8]=x1-x0;e[9]=yy-y0;e[10]=z1-z0;e[12]=x0;e[13]=y0+.035;e[14]=z0;m.setMatrixAt(n,M);aK.array[n*2]=K;aK.array[n*2+1]=kind;n++}}
-  function frame(){const on=nightF>.25&&!INTON&&!window.__INPIN&&!window.__ULTRA&&game.mode!=='map';if(!on){if(m)m.visible=false;return}if(!m)make();if(t--<=0){t=10;L=BEAM.lamps(14,48)}n=0;
-    if(L.length){const cx=camera.position.x,cz=camera.position.z;for(const o of pool){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||Math.abs(h.x-cx)>32||Math.abs(h.z-cz)>32||n>=NX-10)continue;put(h.x,h.y,h.z,.62,1.72,0)}
+  function put(x,y,z,w,h,kind,o){let a=null,b=null,da=1e9,db=1e9;for(const l of L){const d=hyp(l[0]-x,l[2]-z);if(d<da){b=a;db=da;a=l;da=d}else if(d<db){b=l;db=d}}
+    for(const[l,d]of[[a,da],[b,db]]){if(!l||d>12||d<.25||n>=NX)continue;const H=l[1]-y;if(H<h+.6)continue;const ux=(x-l[0])/d,uz=(z-l[2])/d,len0=Math.min(7,(kind?w*.55:.12)+(d+(kind?w*.3:0))*h/(H-h)),K=nightF*.74*(1-smooth(5,12,d));if(K<.02)continue;
+      const sl=o&&l===a&&SL.length<NS&&SL.push([o,l,x,y,z])?SL.length:0,bk=kind?w*.3:sl?.55:.08,x0=x-ux*bk,z0=z-uz*bk,len=sl?len0*1.06+.7:len0,x1=x0+ux*(len+bk),z1=z0+uz*(len+bk),y0=groundY(x0,z0),y1=groundY(x1,z1);if(Math.abs(y0-y)>.6)continue;const yy=Math.abs(y1-y0)>1.2?y0:y1,W=sl?2.2+.35*len:w*(kind?1:1+.12*len);
+      e[0]=uz*W;e[1]=0;e[2]=-ux*W;e[4]=0;e[5]=1;e[6]=0;e[8]=x1-x0;e[9]=yy-y0;e[10]=z1-z0;e[12]=x0;e[13]=y0+.035;e[14]=z0;m.setMatrixAt(n,M);aK.array[n*3]=K;aK.array[n*3+1]=kind;aK.array[n*3+2]=sl;n++}}
+  const dc=o=>{const h=o._h;return h&&o.m.visible?(h.x-camera.position.x)**2+(h.z-camera.position.z)**2:1e9};
+  function masks(){const R=renderer;if(!ms){ms={rt:new THREE.WebGLRenderTarget(TS*4,TS*(LO?1:2),{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false}),sc:new THREE.Scene(),
+      c:new THREE.PerspectiveCamera(30,1,.1,30),v:new THREE.Vector3(),cc:new THREE.Color()};ms.sc.autoUpdate=false;ms.sc.overrideMaterial=new THREE.MeshBasicMaterial({color:0xffffff,skinning:true,side:THREE.DoubleSide,fog:false,depthTest:false,depthWrite:false});ms.sc.overrideMaterial.toneMapped=false;ms.c.layers.enableAll();TV.value=ms.rt.texture}
+    const pt=R.getRenderTarget(),ac=R.autoClear,au=R.shadowMap.autoUpdate,ca=R.getClearAlpha(),c=ms.c,rt=ms.rt;R.getClearColor(ms.cc);R.autoClear=false;R.shadowMap.autoUpdate=false;R.setClearColor(0,1);rt.viewport.set(0,0,rt.width,rt.height);R.setRenderTarget(rt);R.clear();
+    try{SL.forEach(([o,l,x,y,z],i)=>{c.position.set(l[0],l[1],l[2]);ms.v.set(x,y+.9,z);const D=c.position.distanceTo(ms.v);c.fov=2*Math.atan(1.2/D)*180/PI;c.near=Math.max(.05,D-2);c.far=D+2.5;c.updateProjectionMatrix();c.lookAt(ms.v);c.updateMatrixWorld();VP[i].multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+      const q=o.m,g=q.geometry,A=RBX.cache[LOOKS[(o._lk||o._h.look).g].rbn];if(A&&A.far&&g===A.geo)q.geometry=A.far;ms.sc.children=[q];rt.viewport.set(i%4*TS,(i>>2)*TS,TS,TS);R.setRenderTarget(rt);try{R.render(ms.sc,c)}finally{q.geometry=g}})}
+    finally{ms.sc.children=[];R.setRenderTarget(pt);R.autoClear=ac;R.shadowMap.autoUpdate=au;R.setClearColor(ms.cc,ca)}}
+  function frame(){const on=nightF>.25&&!INTON&&!window.__INPIN&&!window.__ULTRA&&game.mode!=='map';if(!on){if(m)m.visible=false;return}if(!m)make();if(t--<=0){t=10;L=BEAM.lamps(14,48)}n=0;SL.length=0;
+    if(L.length){const cx=camera.position.x,cz=camera.position.z;for(const o of pool.slice().sort((p,q)=>dc(p)-dc(q))){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||Math.abs(h.x-cx)>32||Math.abs(h.z-cz)>32||n>=NX-10)continue;put(h.x,h.y,h.z,.62,1.72,0,o)}
       for(const c of cars){if(!c.g.visible||!c.onG||Math.abs(c.x-cx)>38||Math.abs(c.z-cz)>38||n>=NX)continue;put(c.x,c.y,c.z,c.t.W*1.25,Math.min(1.5,c.t.roof?c.t.roof[1]:1.45),1)}}
-    m.count=n;m.visible=n>0;if(n){m.instanceMatrix.updateRange.count=n*16;m.instanceMatrix.needsUpdate=true;aK.updateRange.count=n*2;aK.needsUpdate=true}}
-  return window.__LSH={frame,get n(){return n},get m(){return m},get L(){return L}}})();
+    if(SL.length)masks();m.count=n;m.visible=n>0;if(n){m.instanceMatrix.updateRange.count=n*16;m.instanceMatrix.needsUpdate=true;aK.updateRange.count=n*3;aK.needsUpdate=true}}
+  // v182: devices without the corner shading of aoenv.js (phones, medium quality): the dark touch under each sole and the soft shade round the feet, also where the sun
+  // does not reach (before, people in the shade stood on nothing). One draw call.
+  const NC=48;let ct=null,cK=null;
+  function touch(){const no=AO&&AO.on&&POST&&POST.on||window.__ULTRA||game.mode==='map';if(no){if(ct)ct.visible=false;return}
+    if(!ct){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-PI/2);cK=new THREE.InstancedBufferAttribute(new Float32Array(NC),1);cK.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aK',cK);
+      ct=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,vertexShader:'attribute float aK;varying vec2 q;varying float k;void main(){q=position.xz*2.;k=aK;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',
+        fragmentShader:'varying vec2 q;varying float k;void main(){float d=1.-min(1.,dot(q,q));gl_FragColor=vec4(0.,0.,0.,k*d*d);}'}),NC);ct.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ct.frustumCulled=false;ct.castShadow=ct.receiveShadow=false;ct.renderOrder=1;ct.userData.norain=1;ct.name='foot_touch';scene.add(ct)}
+    let k=0;const cx=camera.position.x,cz=camera.position.z,R=window.__MOB?18:30,add=(x,y,z,a,w,l,f)=>{const s=Math.sin(a),c=Math.cos(a);e[0]=c*w;e[1]=0;e[2]=-s*w;e[4]=0;e[5]=1;e[6]=0;e[8]=s*l;e[9]=0;e[10]=c*l;e[12]=x;e[13]=y+.014;e[14]=z;ct.setMatrixAt(k,M);cK.array[k++]=f};
+    for(const o of pool){const h=o._h;if(!o.m.visible||!h||h.hide||h.car||h.veh||h.swim||h.sit||k>NC-3||Math.abs(h.x-cx)>R||Math.abs(h.z-cz)>R)continue;const A=o.b[12].matrixWorld.elements,B=o.b[15].matrixWorld.elements;if(Math.abs(A[12]-h.x)>1.5||Math.abs(A[14]-h.z)>1.5)continue;
+      add((A[12]+B[12])/2,h.y,(A[14]+B[14])/2,h.h,.95,1.05,.34*(1-smooth(.2,1,Math.min(A[13],B[13])-h.y)));const s=Math.sin(h.h),c=Math.cos(h.h);for(const q of[A,B]){const u=1-smooth(.1,.3,q[13]-h.y);if(u>.02)add(q[12]+s*.06,h.y,q[14]+c*.06,h.h,.24,.42,.8*u)}}
+    ct.count=k;ct.visible=k>0;if(k){ct.instanceMatrix.updateRange.count=k*16;ct.instanceMatrix.needsUpdate=true;cK.updateRange.count=k;cK.needsUpdate=true}}
+  return window.__LSH={touch,get c(){return ct},frame,get n(){return n},get m(){return m},get L(){return L},get SL(){return SL},get ms(){return ms}}})();
 
 /* ---------- v175: reflections of what is really there (REFL, window.__REFL). One change in three's own lighting code, used by every material with the define WCREF:
    car paint, car glass, chrome, lamps, shop fronts, house windows. A mirrored ray R leaves the real point P of the surface and is answered by the best source:
@@ -1889,8 +1916,8 @@ const _gv=new THREE.Vector3(),_gv2=new THREE.Vector3();function renderFrame(){
   PERF.frame();LODI.frame();GLASS.mirror();
   if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);BEAM.sun();MBLUR.screen();return}
   const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
-  if(AO&&AO.on&&!INTON&&!window.__INPIN){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k;scene.autoUpdate=false/* the AO pass has just updated every position */}else P.comp.uniforms.aoK.value=0;
-  renderer.setRenderTarget(P.rt);try{renderer.render(scene,camera)}finally{scene.autoUpdate=true}
+  renderer.setRenderTarget(P.rt);renderer.render(scene,camera);
+  if(AO&&AO.on&&!LAG.no.fx){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k*(INTON||window.__INPIN?.7:1);P.comp.uniforms.cN.value=camera.near;P.comp.uniforms.cF.value=camera.far}else P.comp.uniforms.aoK.value=0;
   if(LAG.no.fx){P.comp.uniforms.ryT.value=null;pass(P.comp,null);return}/* the lag test */P.bright.uniforms.t.value=P.rt.texture;pass(P.bright,P.b1);
   for(let k=0;k<3;k++){const s=1+k*1.1;P.blur.uniforms.t.value=P.b1.texture;P.blur.uniforms.p.value.set(P.px.x*s,0);pass(P.blur,P.b2);P.blur.uniforms.t.value=P.b2.texture;P.blur.uniforms.p.value.set(0,P.px.y*s);pass(P.blur,P.b1)}
   REFL.grab(P,pass);MBLUR.post(P,pass);GLASS.ssr(P,pass);BEAM.render(P,pass);EYE.run(P,pass);
@@ -18791,7 +18818,7 @@ function frame(dt){SHC.frame();
   sky.position.copy(camera.position);const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z;
   updateSky(game.mode==='menu'?WX.sunset()-.75:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
-  for(const c of cars)syncCar(c,live?dt:0);CPART.frame(live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();LAG.m('scene');drawPeople(live?dt:.0001);LAG.m('ppl');beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
+  for(const c of cars)syncCar(c,live?dt:0);CPART.frame(live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();LAG.m('scene');drawPeople(live?dt:.0001);LAG.m('ppl');beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();LSH.touch();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
   if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);LAG.m('world');renderFrame();LAG.m('draw');
 }
 let last=0;
@@ -22395,7 +22422,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 181 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 182 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -22940,7 +22967,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0) · חלק מהמכוניות: CARLA (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 181';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 182';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -23969,4 +23996,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 181 · בגדים אמיתיים לכל 36 הדמויות: ג'ינס עם כיסים, תפרים כפולים, דהייה וחריצי שטיפה · קפלים שיורדים מבית השחי, מאחורי הברך ועל הנעל · אריג אמיתי מקרוב (סריג, דנים, פשתן, פוטר) · מכפלות נקיות שמקופלות פנימה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 182 · צללים אמיתיים: הצל מתחיל בדיוק מתחת לנעל ולגלגל, בלי רווח של אור · הצללה רכה בפינות, מתחת לאנשים, לאורך המדרכות ולרגלי הקירות, גם בצל · צללים דקים של אבנים, דשא וקפלים · צבע צל טבעי במקום כחול כהה · בלילה הפנס מטיל צל בצורה האמיתית של האדם</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

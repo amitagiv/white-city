@@ -81,3 +81,6 @@ Written descriptions of the real shops, found by web search and used only to cho
 ## Real-looking clothes (v181, 2026-12-26)
 - All folds, fabrics, seams and weaves are drawn in code (tools/chars/drape.py, prints.py, cloth.py): own work. Garment base shapes: MakeHuman community, CC0, as before.
 - Looked at for reference only (nothing copied or shipped): studio photos of worn clothes in the example folder of github.com/levihsu/OOTDiffusion; fold types https://www.pluralsight.com/blog/creative-professional/the-6-fold-types-every-illustrator-should-know-for-drawing-clothing ; how jeans are made https://www.levi.com/US/en_US/blog/article/our-complete-guide-to-denim-terminology , https://denimhunters.com/how-jeans-are-made-cut-and-sew/ , https://en.wikipedia.org/wiki/Felled_seam .
+
+## Shadows (v182, 2026-12-26)
+- Contact shading, contact shadows, lamp shadows: own work, no external assets.

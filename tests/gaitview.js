@@ -9,6 +9,7 @@ const PI=Math.PI,SAVE='x',LOOKS=[],LK={player:[],cop:[]};window.__RB_BASE='/rb/'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a},smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const game={time:0},player={hum:null},inp={},BP={hips:[0,0,.93]};
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(1);
+const CSIM={off:true,tex:{value:null},GLV:''};
 ${inc('src/rbload.js')}
 ${inc('src/physique.js')}
 ${inc('src/ext/mocap.js')}

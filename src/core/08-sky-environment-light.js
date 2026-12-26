@@ -1,6 +1,6 @@
 /* ---------- sky, environment, light ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x888888,.6),sun=new THREE.DirectionalLight(0xffffff,1);
-sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:window.__LITE||window.__MOB?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(location.search)?[1024,1024]:window.__MAC||window.__WCQ==='med'?[1536,1536]:[2048,2048]));sun.shadow.radius=1.9;sun.shadow.bias=-.0004;sun.shadow.normalBias=.006;
 scene.add(hemi,sun,sun.target);
 /*@include src/csm.js*/
 /*@include src/wet.js*/
@@ -45,9 +45,9 @@ void main(){vec3 n=normalize(d),L=normalize(sd);float y=max(n.y,0.);
 }
 `}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
-const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#cfdfee',sun:'#fff7ec',hem:'#c6d6ee',gr:'#a89f92',cl:'#ffffff'}};
+const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#cfdfee',sun:'#fff7ec',hem:'#d3d9e0',gr:'#b0a494',cl:'#ffffff'}};
 // v129: live light knobs (calibrated against KartaView street photos of Even Yehuda; tests change them at runtime)
-const LT=window.__LIGHT={sun:1.06,hemi:3.1,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
+const LT=window.__LIGHT={sun:1.06,hemi:3,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
 const pal3=(k,e)=>{const a=C(PAL.n[k]),b=C(PAL.d[k]),c=C(PAL.y[k]);return e<.04?a.lerp(b,smooth(-.22,.04,e)):b.lerp(c,smooth(.04,.34,e))};
 const ENV={};let envNow='';
 (function(){

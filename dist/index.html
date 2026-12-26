@@ -10275,16 +10275,18 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
       for(let it=0;it<12;it++){let miss=0;for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c;if(acc[k*8+7]>.02)continue;miss++;const L=[(T[2]+r)*16+T[0]+(c+1)%T[1],(T[2]+r)*16+T[0]+(c+T[1]-1)%T[1]];if(r)L.push(k-16);if(r<T[3]-1)L.push(k+16);
           let s=0;const b=new Float32Array(8),bb=new Float32Array(16);for(const q of L){const w=acc[q*8+7];if(w<=.02)continue;s++;for(let e=0;e<7;e++)b[e]+=acc[q*8+e]/w;for(let e=0;e<16;e++)bb[e]+=bw[q*16+e]/w}if(s){for(let e=0;e<7;e++)acc[k*8+e]=b[e]/s*.03;acc[k*8+7]=.03;for(let e=0;e<16;e++)bw[k*16+e]=bb[e]/s*.03}}if(!miss)break}}
     if(!used.length)return null;
-    const p=new Float32Array(NN*3),n=new Float32Array(NN*3),w=new Float32Array(NN),bi=new Uint8Array(NN*4),bv=new Float32Array(NN*4);
+    const p=new Float32Array(NN*3),n=new Float32Array(NN*3),w=new Float32Array(NN),bi=new Uint8Array(NN*4),bv=new Float64Array(NN*4);
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,m=1/(acc[k*8+7]||1);for(let e=0;e<3;e++){p[k*3+e]=acc[k*8+e]*m;n[k*3+e]=acc[k*8+3+e]}const l=1/(Math.hypot(n[k*3],n[k*3+1],n[k*3+2])||1);n[k*3]*=l;n[k*3+1]*=l;n[k*3+2]*=l;w[k]=r?Math.max(acc[k*8+6]*m,lsn(t,r/(T[3]-1))):0;
-      const o=[...Array(16).keys()].sort((a,b)=>bw[k*16+b]-bw[k*16+a]).slice(0,4);let s=0;for(const b of o)s+=bw[k*16+b];for(let e=0;e<4;e++){bi[k*4+e]=o[e];bv[k*4+e]=bw[k*16+o[e]]/(s||1)}}}
+      const o=[...Array(16).keys()].sort((a,b)=>bw[k*16+b]-bw[k*16+a]).slice(0,4);let s=0;for(const b of o)s+=bw[k*16+b];const lm=s*.005;s=0;for(const b of o)if(bw[k*16+b]>=lm)s+=bw[k*16+b];   // the weights must add up to exactly 1: leaving out tiny ones moved a point by centimetres 6 km from the origin and tore every shirt in town (v175-v180)
+      for(let e=0;e<4;e++){const W=bw[k*16+o[e]];bi[k*4+e]=o[e];bv[k*4+e]=W>=lm?W/(s||1):0}}}
     const dr=lo[1]<JT[0][1]-.28;   // a dress: long, swings wide
     // threads: along the garment and round it, and one bending thread over two rows
     const E=[];const th=(a,b,s,ease)=>{E.push(a,b,Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])*(ease||1.015),s)}/* ease: clothes are cut wider than the body, so the wind can fill them */;
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c;if(r)th(k-16,k,1);if(r>1)th(k-32,k,.25);if(r)th(k,(T[2]+r)*16+T[0]+(c+1)%T[1],.8,1+(t===6||dr?.3:t===1?.2:.1)*r/(T[3]-1))}}
     g.setAttribute('aCL',new THREE.BufferAttribute(cl,4));   // [round, down, tube, looseness], whole numbers
     R={p,n,w,bi,bv,E:new Float32Array(E),used,SK,dr,dbg:[skirt/legs,inn/skirt]};cache.set(g,R);return R}
-  const slots=[];for(let i=0;i<S;i++)slots.push({h:null,f:0,R:null,x:new Float32Array(NN*3),v:new Float32Array(NN*3),q:new Float32Array(NN*3),q0:new Float32Array(NN*3),nq:new Float32Array(NN*3),gd:new Float32Array(NN*3),dirty:0});
+  const slots=[];   // places in the world need 64 bits: the town lies 6 km from the origin, where 32 bits count in half millimetres
+  for(let i=0;i<S;i++)slots.push({h:null,f:0,R:null,x:new Float64Array(NN*3),v:new Float64Array(NN*3),q:new Float64Array(NN*3),q0:new Float64Array(NN*3),nq:new Float32Array(NN*3),gd:new Float32Array(NN*3),dirty:0});
   let frame=0,cnt=0,did=false;const BM=[...Array(16)].map(()=>new THREE.Matrix4()),_i=new THREE.Matrix4();
   const wob=(x,y)=>Math.sin(x*1.7+Math.sin(y*2.3))*.6+Math.sin(x*3.9-y*1.3)*.4;
   function begin(){frame++;cnt=0;did=false}
@@ -10299,7 +10301,7 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
     const m=o.m;m.updateMatrixWorld(true);const inv=A.sk.inv;for(let i=0;i<16;i++)BM[i].multiplyMatrices(o.b[i].matrixWorld,inv[i]);
     const{p,n,w,bi,bv,E,used}=R,{x,v,q,q0,nq,gd}=s,sc=m.scale.x||1;let far=0;
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,a=k*3,px=p[a],py=p[a+1],pz=p[a+2],nx=n[a],ny=n[a+1],nz=n[a+2];let X=0,Y=0,Z=0,NX=0,NY=0,NZ=0,GX=0,GY=0,GZ=0;
-        for(let e=0;e<4;e++){const W=bv[k*4+e];if(W<.004)continue;const M=BM[bi[k*4+e]].elements;X+=W*(M[0]*px+M[4]*py+M[8]*pz+M[12]);Y+=W*(M[1]*px+M[5]*py+M[9]*pz+M[13]);Z+=W*(M[2]*px+M[6]*py+M[10]*pz+M[14]);NX+=W*(M[0]*nx+M[4]*ny+M[8]*nz);NY+=W*(M[1]*nx+M[5]*ny+M[9]*nz);NZ+=W*(M[2]*nx+M[6]*ny+M[10]*nz);GX-=W*M[4];GY-=W*M[5];GZ-=W*M[6]}
+        for(let e=0;e<4;e++){const W=bv[k*4+e];if(!W)continue;const M=BM[bi[k*4+e]].elements;X+=W*(M[0]*px+M[4]*py+M[8]*pz+M[12]);Y+=W*(M[1]*px+M[5]*py+M[9]*pz+M[13]);Z+=W*(M[2]*px+M[6]*py+M[10]*pz+M[14]);NX+=W*(M[0]*nx+M[4]*ny+M[8]*nz);NY+=W*(M[1]*nx+M[5]*ny+M[9]*nz);NZ+=W*(M[2]*nx+M[6]*ny+M[10]*nz);GX-=W*M[4];GY-=W*M[5];GZ-=W*M[6]}
         const l=1/(Math.hypot(NX,NY,NZ)||1),gl=1/(Math.hypot(GX,GY,GZ)||1);nq[a]=NX*l;nq[a+1]=NY*l;nq[a+2]=NZ*l;gd[a]=-GX*gl;gd[a+1]=-1-GY*gl;gd[a+2]=-GZ*gl;q0[a]=q[a];q0[a+1]=q[a+1];q0[a+2]=q[a+2];q[a]=X;q[a+1]=Y;q[a+2]=Z;far=Math.max(far,Math.abs(X-q0[a])+Math.abs(Z-q0[a+2]))}}
     if(fresh||far>1.1){x.set(q);q0.set(q);v.fill(0)}
     // the arms: a shirt blown sideways stops at them
@@ -10315,7 +10317,8 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
     for(let z=1;z<=ns;z++){const f=z/ns;
       for(const t of used){const T=TB[t],soft=t===6||t===1&&R.dr?4.5:t===1?12:20;for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,a=k*3,W=w[k],X=q0[a]+(q[a]-q0[a])*f,Y=q0[a+1]+(q[a+1]-q0[a+1])*f,Z=q0[a+2]+(q[a+2]-q0[a+2])*f;if(W<.03){x[a]=X;x[a+1]=Y;x[a+2]=Z;continue}
           let vx=v[a]*damp,vy=v[a+1]*damp,vz=v[a+2]*damp;const nx=nq[a],ny=nq[a+1],nz=nq[a+2],fl=1+.7*wob(tm*5.1+c*1.9+r*.8+h.sd,r*1.7+tm*2.2);
-          const ax=gust*wx*fl-vx,ay=-vy*.6,az=gust*wz*fl-vz,pr=ax*nx+ay*ny+az*nz,ap=clamp(pr*Math.abs(pr)*.55+pr*1.2,-60,60);   // wind and air resistance push square on the cloth
+          const ax=gust*wx*fl-vx,ay=-vy*.6,az=gust*wz*fl-vz,pr=ax*nx+ay*ny+az*nz,ap=clamp(pr*Math.abs(pr)*.55+pr*1.2,-60,60)*(pr>0?.42:1);   // the side away from the wind is sheltered by the body
+            // wind and air resistance push square on the cloth
           vx+=(nx*ap+gd[a]*gr+(X-x[a])*soft)*hs;vy+=(ny*ap+gd[a+1]*gr+(Y-x[a+1])*soft)*hs;vz+=(nz*ap+gd[a+2]*gr+(Z-x[a+2])*soft)*hs;
           v[a]=x[a];v[a+1]=x[a+1];v[a+2]=x[a+2];x[a]+=vx*hs;x[a+1]+=vy*hs;x[a+2]+=vz*hs}}
       for(let i=0;i<it;i++){for(let e=0;e<E.length;e+=4){const a=E[e]*3,b=E[e+1]*3,wa=w[E[e]]<.03?0:1,wb=w[E[e+1]]<.03?0:1;if(!wa&&!wb||(e&0)!==0)continue;const dx=x[b]-x[a],dy=x[b+1]-x[a+1],dz=x[b+2]-x[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,L=E[e+2]*sc;let g=(l-L)/l/(wa+wb)*E[e+3];if(g<0)g*=.18;   // cloth does not stretch, but it folds
@@ -10333,7 +10336,7 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
         for(let g=0;g<2;g++){const z=g?q:x,sg=g?-1:1,ax=z[Rr]-z[L],ay=z[Rr+1]-z[L+1],az=z[Rr+2]-z[L+2],bx=z[B]-z[U],by=z[B+1]-z[U+1],bz=z[B+2]-z[U+2];const cx=by*az-bz*ay,cy=bz*ax-bx*az,cz=bx*ay-by*ax,l=sg/(Math.sqrt(cx*cx+cy*cy+cz*cz)||1);nx+=cx*l;ny+=cy*l;nz+=cz*l}
         const E1=D+64;data[E1]=(M[0]*nx+M[1]*ny+M[2]*nz)*i1;data[E1+1]=(M[4]*nx+M[5]*ny+M[6]*nz)*i1;data[E1+2]=(M[8]*nx+M[9]*ny+M[10]*nz)*i1}}
     mat(o,row,R.dr)}
-  const api={begin,end,step,GLV,tex,slots,net,K:1,max:S,arm:new Float32Array(18),leg:new Float32Array(18),off:OFF,get n(){return cnt}};window.__CSIM=api;return api})();
+  const api={begin,end,step,GLV,tex,slots,net,K:1,max:S,arm:new Float64Array(18),leg:new Float64Array(18),off:OFF,get n(){return cnt}};window.__CSIM=api;return api})();
 
 /* ---------- v110: every character is a different person (PHY).
    Each human gets its own physique and appearance, made once from a seed and kept on the human object:

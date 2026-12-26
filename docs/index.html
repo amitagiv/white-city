@@ -10275,16 +10275,18 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
       for(let it=0;it<12;it++){let miss=0;for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c;if(acc[k*8+7]>.02)continue;miss++;const L=[(T[2]+r)*16+T[0]+(c+1)%T[1],(T[2]+r)*16+T[0]+(c+T[1]-1)%T[1]];if(r)L.push(k-16);if(r<T[3]-1)L.push(k+16);
           let s=0;const b=new Float32Array(8),bb=new Float32Array(16);for(const q of L){const w=acc[q*8+7];if(w<=.02)continue;s++;for(let e=0;e<7;e++)b[e]+=acc[q*8+e]/w;for(let e=0;e<16;e++)bb[e]+=bw[q*16+e]/w}if(s){for(let e=0;e<7;e++)acc[k*8+e]=b[e]/s*.03;acc[k*8+7]=.03;for(let e=0;e<16;e++)bw[k*16+e]=bb[e]/s*.03}}if(!miss)break}}
     if(!used.length)return null;
-    const p=new Float32Array(NN*3),n=new Float32Array(NN*3),w=new Float32Array(NN),bi=new Uint8Array(NN*4),bv=new Float32Array(NN*4);
+    const p=new Float32Array(NN*3),n=new Float32Array(NN*3),w=new Float32Array(NN),bi=new Uint8Array(NN*4),bv=new Float64Array(NN*4);
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,m=1/(acc[k*8+7]||1);for(let e=0;e<3;e++){p[k*3+e]=acc[k*8+e]*m;n[k*3+e]=acc[k*8+3+e]}const l=1/(Math.hypot(n[k*3],n[k*3+1],n[k*3+2])||1);n[k*3]*=l;n[k*3+1]*=l;n[k*3+2]*=l;w[k]=r?Math.max(acc[k*8+6]*m,lsn(t,r/(T[3]-1))):0;
-      const o=[...Array(16).keys()].sort((a,b)=>bw[k*16+b]-bw[k*16+a]).slice(0,4);let s=0;for(const b of o)s+=bw[k*16+b];for(let e=0;e<4;e++){bi[k*4+e]=o[e];bv[k*4+e]=bw[k*16+o[e]]/(s||1)}}}
+      const o=[...Array(16).keys()].sort((a,b)=>bw[k*16+b]-bw[k*16+a]).slice(0,4);let s=0;for(const b of o)s+=bw[k*16+b];const lm=s*.005;s=0;for(const b of o)if(bw[k*16+b]>=lm)s+=bw[k*16+b];   // the weights must add up to exactly 1: leaving out tiny ones moved a point by centimetres 6 km from the origin and tore every shirt in town (v175-v180)
+      for(let e=0;e<4;e++){const W=bw[k*16+o[e]];bi[k*4+e]=o[e];bv[k*4+e]=W>=lm?W/(s||1):0}}}
     const dr=lo[1]<JT[0][1]-.28;   // a dress: long, swings wide
     // threads: along the garment and round it, and one bending thread over two rows
     const E=[];const th=(a,b,s,ease)=>{E.push(a,b,Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])*(ease||1.015),s)}/* ease: clothes are cut wider than the body, so the wind can fill them */;
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c;if(r)th(k-16,k,1);if(r>1)th(k-32,k,.25);if(r)th(k,(T[2]+r)*16+T[0]+(c+1)%T[1],.8,1+(t===6||dr?.3:t===1?.2:.1)*r/(T[3]-1))}}
     g.setAttribute('aCL',new THREE.BufferAttribute(cl,4));   // [round, down, tube, looseness], whole numbers
     R={p,n,w,bi,bv,E:new Float32Array(E),used,SK,dr,dbg:[skirt/legs,inn/skirt]};cache.set(g,R);return R}
-  const slots=[];for(let i=0;i<S;i++)slots.push({h:null,f:0,R:null,x:new Float32Array(NN*3),v:new Float32Array(NN*3),q:new Float32Array(NN*3),q0:new Float32Array(NN*3),nq:new Float32Array(NN*3),gd:new Float32Array(NN*3),dirty:0});
+  const slots=[];   // places in the world need 64 bits: the town lies 6 km from the origin, where 32 bits count in half millimetres
+  for(let i=0;i<S;i++)slots.push({h:null,f:0,R:null,x:new Float64Array(NN*3),v:new Float64Array(NN*3),q:new Float64Array(NN*3),q0:new Float64Array(NN*3),nq:new Float32Array(NN*3),gd:new Float32Array(NN*3),dirty:0});
   let frame=0,cnt=0,did=false;const BM=[...Array(16)].map(()=>new THREE.Matrix4()),_i=new THREE.Matrix4();
   const wob=(x,y)=>Math.sin(x*1.7+Math.sin(y*2.3))*.6+Math.sin(x*3.9-y*1.3)*.4;
   function begin(){frame++;cnt=0;did=false}
@@ -10299,7 +10301,7 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
     const m=o.m;m.updateMatrixWorld(true);const inv=A.sk.inv;for(let i=0;i<16;i++)BM[i].multiplyMatrices(o.b[i].matrixWorld,inv[i]);
     const{p,n,w,bi,bv,E,used}=R,{x,v,q,q0,nq,gd}=s,sc=m.scale.x||1;let far=0;
     for(const t of used){const T=TB[t];for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,a=k*3,px=p[a],py=p[a+1],pz=p[a+2],nx=n[a],ny=n[a+1],nz=n[a+2];let X=0,Y=0,Z=0,NX=0,NY=0,NZ=0,GX=0,GY=0,GZ=0;
-        for(let e=0;e<4;e++){const W=bv[k*4+e];if(W<.004)continue;const M=BM[bi[k*4+e]].elements;X+=W*(M[0]*px+M[4]*py+M[8]*pz+M[12]);Y+=W*(M[1]*px+M[5]*py+M[9]*pz+M[13]);Z+=W*(M[2]*px+M[6]*py+M[10]*pz+M[14]);NX+=W*(M[0]*nx+M[4]*ny+M[8]*nz);NY+=W*(M[1]*nx+M[5]*ny+M[9]*nz);NZ+=W*(M[2]*nx+M[6]*ny+M[10]*nz);GX-=W*M[4];GY-=W*M[5];GZ-=W*M[6]}
+        for(let e=0;e<4;e++){const W=bv[k*4+e];if(!W)continue;const M=BM[bi[k*4+e]].elements;X+=W*(M[0]*px+M[4]*py+M[8]*pz+M[12]);Y+=W*(M[1]*px+M[5]*py+M[9]*pz+M[13]);Z+=W*(M[2]*px+M[6]*py+M[10]*pz+M[14]);NX+=W*(M[0]*nx+M[4]*ny+M[8]*nz);NY+=W*(M[1]*nx+M[5]*ny+M[9]*nz);NZ+=W*(M[2]*nx+M[6]*ny+M[10]*nz);GX-=W*M[4];GY-=W*M[5];GZ-=W*M[6]}
         const l=1/(Math.hypot(NX,NY,NZ)||1),gl=1/(Math.hypot(GX,GY,GZ)||1);nq[a]=NX*l;nq[a+1]=NY*l;nq[a+2]=NZ*l;gd[a]=-GX*gl;gd[a+1]=-1-GY*gl;gd[a+2]=-GZ*gl;q0[a]=q[a];q0[a+1]=q[a+1];q0[a+2]=q[a+2];q[a]=X;q[a+1]=Y;q[a+2]=Z;far=Math.max(far,Math.abs(X-q0[a])+Math.abs(Z-q0[a+2]))}}
     if(fresh||far>1.1){x.set(q);q0.set(q);v.fill(0)}
     // the arms: a shirt blown sideways stops at them
@@ -10315,7 +10317,8 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
     for(let z=1;z<=ns;z++){const f=z/ns;
       for(const t of used){const T=TB[t],soft=t===6||t===1&&R.dr?4.5:t===1?12:20;for(let r=0;r<T[3];r++)for(let c=0;c<T[1];c++){const k=(T[2]+r)*16+T[0]+c,a=k*3,W=w[k],X=q0[a]+(q[a]-q0[a])*f,Y=q0[a+1]+(q[a+1]-q0[a+1])*f,Z=q0[a+2]+(q[a+2]-q0[a+2])*f;if(W<.03){x[a]=X;x[a+1]=Y;x[a+2]=Z;continue}
           let vx=v[a]*damp,vy=v[a+1]*damp,vz=v[a+2]*damp;const nx=nq[a],ny=nq[a+1],nz=nq[a+2],fl=1+.7*wob(tm*5.1+c*1.9+r*.8+h.sd,r*1.7+tm*2.2);
-          const ax=gust*wx*fl-vx,ay=-vy*.6,az=gust*wz*fl-vz,pr=ax*nx+ay*ny+az*nz,ap=clamp(pr*Math.abs(pr)*.55+pr*1.2,-60,60);   // wind and air resistance push square on the cloth
+          const ax=gust*wx*fl-vx,ay=-vy*.6,az=gust*wz*fl-vz,pr=ax*nx+ay*ny+az*nz,ap=clamp(pr*Math.abs(pr)*.55+pr*1.2,-60,60)*(pr>0?.42:1);   // the side away from the wind is sheltered by the body
+            // wind and air resistance push square on the cloth
           vx+=(nx*ap+gd[a]*gr+(X-x[a])*soft)*hs;vy+=(ny*ap+gd[a+1]*gr+(Y-x[a+1])*soft)*hs;vz+=(nz*ap+gd[a+2]*gr+(Z-x[a+2])*soft)*hs;
           v[a]=x[a];v[a+1]=x[a+1];v[a+2]=x[a+2];x[a]+=vx*hs;x[a+1]+=vy*hs;x[a+2]+=vz*hs}}
       for(let i=0;i<it;i++){for(let e=0;e<E.length;e+=4){const a=E[e]*3,b=E[e+1]*3,wa=w[E[e]]<.03?0:1,wb=w[E[e+1]]<.03?0:1;if(!wa&&!wb||(e&0)!==0)continue;const dx=x[b]-x[a],dy=x[b+1]-x[a+1],dz=x[b+2]-x[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6,L=E[e+2]*sc;let g=(l-L)/l/(wa+wb)*E[e+3];if(g<0)g*=.18;   // cloth does not stretch, but it folds
@@ -10333,7 +10336,7 @@ void clS(out vec3 D,out vec3 N){D=vec3(0.);N=vec3(0.);if(uCL.x<0.||aCL.z<.5)retu
         for(let g=0;g<2;g++){const z=g?q:x,sg=g?-1:1,ax=z[Rr]-z[L],ay=z[Rr+1]-z[L+1],az=z[Rr+2]-z[L+2],bx=z[B]-z[U],by=z[B+1]-z[U+1],bz=z[B+2]-z[U+2];const cx=by*az-bz*ay,cy=bz*ax-bx*az,cz=bx*ay-by*ax,l=sg/(Math.sqrt(cx*cx+cy*cy+cz*cz)||1);nx+=cx*l;ny+=cy*l;nz+=cz*l}
         const E1=D+64;data[E1]=(M[0]*nx+M[1]*ny+M[2]*nz)*i1;data[E1+1]=(M[4]*nx+M[5]*ny+M[6]*nz)*i1;data[E1+2]=(M[8]*nx+M[9]*ny+M[10]*nz)*i1}}
     mat(o,row,R.dr)}
-  const api={begin,end,step,GLV,tex,slots,net,K:1,max:S,arm:new Float32Array(18),leg:new Float32Array(18),off:OFF,get n(){return cnt}};window.__CSIM=api;return api})();
+  const api={begin,end,step,GLV,tex,slots,net,K:1,max:S,arm:new Float64Array(18),leg:new Float64Array(18),off:OFF,get n(){return cnt}};window.__CSIM=api;return api})();
 
 /* ---------- v110: every character is a different person (PHY).
    Each human gets its own physique and appearance, made once from a seed and kept on the human object:
@@ -10390,11 +10393,22 @@ vec3 phyHSV(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),
   const HAIRF=`{float l=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));vec3 cz=clamp(uHair.rgb*mix(clamp(.35+.65*pow(l/.12,.75),0.,1.8),clamp(pow(l/uMH.z,.75),0.,2.2),uMH.w),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,cz,uHair.a);}`;
 
   // v115: clothes read as real fabric instead of paint: a fine knit/twill bump from the uv (fades out where it would alias), cloth roughness and a soft sheen at grazing angles
+  // v181: the weave in real millimetres, laid out on the body itself (vBP), by the kind of fabric of each garment (uFab: 1 jersey 2 fleece/knit 3 twill, denim 4 plain weave 5 linen 6 pique); fades out before it could shimmer
   const FABN=`#ifdef PHYCLOTH
-{float fq=520.;vec2 fu=vUv*fq;float tw=sin(fu.x*6.2832+fu.y*3.1416)*.5+.5,kn=sin(fu.y*6.2832)*.5+.5;float h=mix(tw,kn,step(1.02,vBY))*.6+.4*sin(fu.x*2.1+fu.y*1.3);
- float fw=fwidth(fu.x)+fwidth(fu.y);vec2 dH=vec2(dFdx(h),dFdy(h))*(phCl*(1.-smoothstep(.10,.34,fw))*.00045);
- vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}
+if(phCl>.02){float wvk=floor(vUv.x+.0005)>1.5?uFab.y:uFab.x;vec3 wvn=abs(cross(dFdx(vBP),dFdy(vBP)));wvn/=wvn.x+wvn.y+wvn.z+1e-12;float wvp=wvk>1.5&&wvk<2.5?2.6:wvk>4.5?1.9:wvk<1.5?1.15:1.45,wvf=1.-smoothstep(.16,.50,length(fwidth(vBP))*1000./wvp);
+ if(wvk>.5&&wvf>.01){vec3 wvq=vBP*1000./wvp;float wvh=mix(mix(wvH(wvq.zy,wvk),wvH(wvq.xy,wvk),smoothstep(.38,.62,wvn.z/(wvn.x+wvn.z+1e-5))),wvH(wvq.xz,wvk),smoothstep(.5,.75,wvn.y));
+ diffuseColor.rgb*=1.+(wvh-.55)*wvf*phCl*(wvk>2.5&&wvk<3.5?.24:.12);vec2 dH=vec2(dFdx(wvh),dFdy(wvh))*(phCl*wvf*wvp*(wvk>2.5&&wvk<3.5?.00016:.00011));
+ vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float fD=dot(sX,R1);normal=normalize(abs(fD)*normal-sign(fD)*(dH.x*R1+dH.y*R2));}}
 #endif`;
+  const FABH=`uniform vec2 uFab;
+#ifdef PHYCLOTH
+float wvH(vec2 p,float k){vec2 i=floor(p),f=fract(p);float r=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5);
+ if(k<2.5){float c=abs(f.x-.5);float v=fract(p.y+c*1.1);return smoothstep(.0,.28,v)*smoothstep(1.,.72,v)*(1.-.75*smoothstep(.34,.5,c))*(.8+.35*r);}   // knit: columns of little V's
+ if(k<3.5){float d=fract((p.x+p.y*.62)*.5+0.);return smoothstep(0.,.25,d)*smoothstep(1.,.55,d)*(.75+.45*fract(sin(floor(p.x*2.)*91.7)*437.5));}   // twill: diagonal ribs of uneven warp threads
+ if(k>5.5){vec2 g=abs(fract(p*.5+vec2(.5*step(.5,fract(i.y*.25)),0.))-.5);return smoothstep(.10,.38,max(g.x,g.y));}   // pique: small waffles
+ float o=mod(i.x+i.y,2.);vec2 a=mix(f,f.yx,o);return (1.-pow(abs(a.x-.5)*2.,2.))*(.62+.38*sin(a.y*3.1416))*(k>4.5?.55+.7*fract(sin(mix(i.x,i.y,o)*57.3)*917.):.85+.25*r);}   // one thread over, one under
+#endif
+`;
   // v152: creases that come and go with the joints. uWr = how far knees and elbows are bent (L,R,L,R), uWh = the hips; uWj = heights of knee, hip, elbow in the rest pose
   const FABW=`#ifdef PHYCLOTH
 if(phCl>.02&&uWr.x+uWr.y+uWr.z+uWr.w+uWh.x+uWh.y>.12){vec3 q=vBP;float L=step(0.,q.x),ax=abs(q.x),wd=.35+.65*sin(q.x*31.+q.y*23.+sin(q.z*41.)*1.7)*sin(q.y*17.-q.z*29.),h=0.;
@@ -10423,21 +10437,21 @@ roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),phCl);
     s.f+=(clamp(.10+sp*.17+Math.abs(dy)/Math.max(dt,.004)*.12,0,1)-s.f)*q;s.ph=(s.ph+t*(1.6+sp*2.3))%628.318;
     if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(U){U.uSw.value.set(s.ox,s.oz,s.f,s.ph);U.uSy.value=s.a;if(U.uWr&&o.b){const q=i=>{const w=Math.abs(o.b[i].quaternion.w);return w>=1?0:clamp((2*Math.acos(w)-.12)/1.1,0,1)};U.uWr.value.set(q(11),q(14),q(5),q(8));U.uWh.value.set(q(10),q(13))}}}}
   function cloneMat(m0,kind){const c=m0.clone(),ob=m0.onBeforeCompile,key=m0.customProgramCacheKey?m0.customProgramCacheKey():'';
-    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)},uSw:{value:new THREE.Vector4(0,0,0,0)},uSy:{value:0},tCL:{value:CSIM.tex},uCL:{value:new THREE.Vector4(-1,0,0,0)},uWr:{value:new THREE.Vector4(0,0,0,0)},uWh:{value:new THREE.Vector2(0,0)},uWj:{value:new THREE.Vector3(.496,.895,1.143)}};c.userData.U=U;c.userData.phy=kind;
+    const U={uSkin:{value:new THREE.Vector3(1,1,1)},uTop:{value:new THREE.Vector4(0,0,0,0)},uBot:{value:new THREE.Vector4(0,0,0,0)},uHair:{value:new THREE.Vector4(0,0,0,0)},uMH:{value:new THREE.Vector4(.1,.1,.1,0)},uSw:{value:new THREE.Vector4(0,0,0,0)},uSy:{value:0},tCL:{value:CSIM.tex},uCL:{value:new THREE.Vector4(-1,0,0,0)},uWr:{value:new THREE.Vector4(0,0,0,0)},uWh:{value:new THREE.Vector2(0,0)},uFab:{value:new THREE.Vector2(0,0)},uWj:{value:new THREE.Vector3(.496,.895,1.143)}};c.userData.U=U;c.userData.phy=kind;
     c.onBeforeCompile=(sh,r)=>{if(ob)ob.call(m0,sh,r);Object.assign(sh.uniforms,U);
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vBY;varying vec3 vBP;'+(kind==='head'?'':'uniform vec4 uSw;uniform float uSy;'+(sh.vertexShader.includes('attribute vec4 aHT')?'':'attribute vec4 aHT;'))).replace('#include <begin_vertex>','#include <begin_vertex>\nvBY=position.y;vBP=position;'+(kind==='head'?'':kind==='hair'?SWH:SWC));
       if(kind==='body'&&!CSIM.off&&sh.vertexShader.includes('#include <skinnormal_vertex>'))sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+CSIM.GLV).replace('#include <skinnormal_vertex>','vec3 clD,clN;clS(clD,clN);\n#include <skinnormal_vertex>\nobjectNormal=normalize(objectNormal+clN);').replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=clD;').replace('#include <project_vertex>','#include <project_vertex>\nif(uCL.x>=0.&&aCL.z>.5&&aCL.z<3.5){vec4 clq=projectionMatrix*vec4(mvPosition.xyz*(1.-(.024*smoothstep(4.,40.,aCL.w)+uCL.y*.075*smoothstep(150.,205.,aCL.y))/max(.3,length(mvPosition.xyz))),1.);gl_Position.z=clq.z/clq.w*gl_Position.w;}');   // v174: simulated cloth
-      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;uniform vec4 uWr;uniform vec2 uWh;uniform vec3 uWj;\n'+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
+      sh.fragmentShader=(kind==='body'?'#define PHYCLOTH\n':'')+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;uniform vec4 uWr;uniform vec2 uWh;uniform vec3 uWj;\n'+FABH+GL_COMMON).replace('#include <map_fragment>','#include <map_fragment>\n'+(kind==='hair'?HAIRF:SKINF));
       if(kind==='body'&&window.__MT0!=='1'&&!window.__ULTRA&&/vViewPosition/.test(sh.fragmentShader)&&sh.fragmentShader.includes('#include <normal_fragment_maps>')){sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+FABN+'\n'+FABW).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+FABR).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+FABS)}};
     if(kind==='body')c.extensions=Object.assign({},c.extensions||{},{derivatives:true});
-    c.customProgramCacheKey=()=>key+'|phy'+kind+'|sway174';return c}
+    c.customProgramCacheKey=()=>key+'|phy'+kind+'|sway181';return c}
   const kindOf=m=>{const k=m.customProgramCacheKey?m.customProgramCacheKey():'';return k==='rbskinh'?'head':k==='rbskin2'?'body':k==='rbhair'||k==='rbstrand'?'hair':null};
   function mats(o,A){const M=o._pm||(o._pm=new Map());let a=M.get(A);if(!a){a=A.mats.map(m=>{const k=kindOf(m);return k?cloneMat(m,k):m});M.set(A,a)}o._pa=a;return a}
   function apply(o,h,look,A){const b=o.b;
     if(!A){b[0].scale.set(1,1,1);b[1].scale.set(1,1,1);b[2].scale.set(1,1,1);return 1}
     const P=of(h,look),mh=A.mh,q=v=>mh?1+(v-1)*.45:v,Pw=q(P.w),Pg=q(P.g),Ps=q(P.s),Pd=q(P.d);b[0].scale.set(Pw,1,Pw);b[1].scale.set(Pg/Pw,1,Pg/Pw);b[2].scale.set(Ps/Pg,1,Pd/Pg);
     const hs=b[3].scale.x;b[3].scale.set(hs*P.hx/Ps,hs*P.hy,hs*P.hz/Pd);
-    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;if(A.sk&&A.sk.pos&&!U.wj){U.wj=1;const y=i=>-A.sk.inv[i].elements[13];U.uWj.value.set(y(11),y(0),y(5))}U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C|M03|M06|M10|M14|F05/.test(A.n)||(h!==player.hum&&P.hair.x>.2&&P.hair.x-P.hair.z<.06))U.uHair.value.w=0}else U.uMH.value.w=0}
+    if(o._pa)for(const m of o._pa){const U=m.userData&&m.userData.U;if(!U)continue;if(A.sk&&A.sk.pos&&!U.wj){U.wj=1;const y=i=>-A.sk.inv[i].elements[13];U.uWj.value.set(y(11),y(0),y(5))}U.uSkin.value.copy(mh?P.skin2:P.skin);U.uTop.value.copy(P.top);U.uBot.value.copy(P.bot);U.uHair.value.copy(P.hair);if(mh){U.uMH.value.set(mh[0],mh[1],mh[2],1);U.uFab.value.set(mh[3]>>2&7,mh[3]>>5&7);if(!P.dye)U.uTop.value.w=U.uBot.value.w=0;if(mh[3]&&h!==player.hum){if(mh[3]&1)U.uTop.value.w=0;if(mh[3]&2)U.uBot.value.w=0}if(!P.dyeH||/^C|M03|M06|M10|M14|F05/.test(A.n)||(h!==player.hum&&P.hair.x>.2&&P.hair.x-P.hair.z<.06))U.uHair.value.w=0}else U.uMH.value.w=0}
     return P.hgt}
   const api={of,mats,apply,sway,BUILD,SKIN,HAIR,TOPS,BOTS};window.__PHY=api;return api})();
 
@@ -22381,7 +22395,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 180 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 181 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -22926,7 +22940,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0) · חלק מהמכוניות: CARLA (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 180';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 181';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -23955,7 +23969,7 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 180 · גינות אמיתיות: 18 מיני שיחים, לכל אחד עלים ופרחים משלו: הרדוף, היביסקוס, לנטנה, עופרית, לבנדר, רוזמרין, ורדים ובוגונוויליה בחמישה צבעים · אגבות, אלוורה, יוקות, ציקסים, ציפורי גן עדן, צברים ועציצים ליד הדלתות · ערוגות פרחים בכיכרות · כל צמח פורח בעונה שלו</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 181 · בגדים אמיתיים לכל 36 הדמויות: ג'ינס עם כיסים, תפרים כפולים, דהייה וחריצי שטיפה · קפלים שיורדים מבית השחי, מאחורי הברך ועל הנעל · אריג אמיתי מקרוב (סריג, דנים, פשתן, פוטר) · מכפלות נקיות שמקופלות פנימה</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script><script>
 (function(){
   // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
   // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,

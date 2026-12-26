@@ -237,8 +237,8 @@ def garment(t,apose,q,W,parts,col,spec,shoes_y=.0):
         base_[vs]=X2;Nb_=normals(X2,F);sl_=part==1 and any(X2[l][:,1].mean()<spec['J']['fL'][1]-.08 and tt[l].mean()>.45 for l in Ls);stf=bool(spec.get('stiff'))
         S_=strk[part]=drape.plan(X2,Nb_,part,spec['J'],tt,spec.get('cloth',{}).get(part,'jersey'),part==1 and X2[:,1].min()<.80 or part==2 and sum(1 for i,l in enumerate(Ls) if X2[l][:,1].mean()<X2[:,1].max()-.1)<2,sl_,spec.get('seed',1)+part,(.45 if stf else spec.get('fold',1.)))
         if not stf:
-            hh=drape.run(S_,X2)[0];hh=lap(hh[:,None],F,1,0*pin)[:,0]*(1-.85*pin);X2=X2+Nb_*hh[:,None]
-            X2=even(X2,F)
+            hh=drape.run(S_,X2)[0];hh=lap(hh[:,None],F,1,0*pin)[:,0]*(1-.85*pin);X2=even(X2+Nb_*hh[:,None],F)
+            for _ in range(2):col.push(X2,rg[vs],.0048,X2.copy(),0)   # never through the skin, whatever was smoothed
         out[vs]=X2;loose[vs]=lo*(spec.get('swing',1.))
         for i,l in enumerate(Ls):
             d=D[i][0];c=d<dist[vs];sset=D[i][1]
@@ -283,7 +283,7 @@ def fit152(x,X,F,part,pin,tt,Ls,D,free,hem,sp,rg,col,w):
             g=ndimage.gaussian_filter(g,(3,2.6),mode=('nearest','wrap'));v=x[on];th=np.arctan2(v[:,0]-cx,v[:,2]-cz);r=np.hypot(v[:,0]-cx,v[:,2]-cz);R=ndimage.map_coordinates(g,[(v[:,1]-Y[0])/.006,(th/(2*np.pi)*NT)%NT],order=1,mode='grid-wrap')+.0075;dr=np.clip(R-r,0,.045);x[on]+=np.c_[np.sin(th)*dr,0*dr,np.cos(th)*dr]
     if part==2:x=flatn(x,F,10,np.maximum(pin,crt if sp.get('fold',1.)>0 else 0))
     col.push(x,rg,.0055,x.copy(),0);x=flatn(x,F,3,.6+.4*pin);col.push(x,rg,.0035,x.copy(),0)
-    if part==2:# where the legs meet the cloth is one smooth saddle
+    if part==2 and yh<J['hips'][1]-.17:# where the legs meet the cloth is one smooth saddle
         k=np.exp(-(x[:,0]/.045)**4-((x[:,1]-J['hips'][1]+.095)/.055)**4);x=x+(lap(x,F,60,1-np.clip(k*1.6,0,1))-x)*np.clip(k*1.6,0,1)[:,None]
     return x
 def hems(g,idx,th=.0032,deep=.028):
@@ -306,6 +306,7 @@ def hems(g,idx,th=.0032,deep=.028):
         c_=ca[cKDTree(g.q[ca]).query(p0[iv])[1]];tg=g.q[c_]-g.N[c_]*th*1.25
         for _ in range(4):# even along the edge
             a=np.zeros((n,3));m_=np.zeros(n);a[v[iv]]=tg;m_[v[iv]]=1;s_=np.zeros((n,3));cn_=np.zeros(n);E0,E1=S[e[:,0]],S[e[:,1]];np.add.at(s_,E0,a[E1]);np.add.at(s_,E1,a[E0]);np.add.at(cn_,E0,m_[E1]);np.add.at(cn_,E1,m_[E0]);k_=cn_[v[iv]]>0;tg[k_]=tg[k_]*.6+.4*s_[v[iv]][k_]/cn_[v[iv]][k_][:,None]
+        ok=np.linalg.norm(tg-p0[iv],axis=1)<dp*1.7;iv=iv[ok];tg=tg[ok]   # coarse patterns have no point that near: they keep the plain fold
         r3[iv]=tg;r2[iv]=p0[iv]*.86+tg*.14-Nn[iv]*th*1.0;r1[iv]=p0[iv]-Nn[iv]*th*.6+(p0[iv]-tg)/(np.linalg.norm(p0[iv]-tg,axis=1,keepdims=True)+1e-9)*th*.45
     q=np.r_[g.q,r1,r2,r3];W=np.r_[g.W,g.W[v],g.W[v],g.W[v]];L=np.r_[g.loose,g.loose[v],g.loose[v],g.loose[v]];NN=np.r_[g.N,-inn*.8+Nn*.2,-Nn*.8-inn*.3,-Nn]
     # uv: the uv vertices of the edge, duplicated per ring

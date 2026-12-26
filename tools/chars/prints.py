@@ -19,6 +19,14 @@ def weft(kind,cu,y,w,s):
     if kind=='linen':a=nz(cu,y,420,18,s)-.5;b=nz(cu,y,18,420,s+1)-.5;c=nz(cu,y,560,560,s+2)-.5;return a*.8+b*.8+c*.5,(a+b)*.00018
     if kind=='knit':a=nz(cu,y,380,120,s)-.5;b=nz(cu,y,160,60,s+1)-.5;c=nz(cu,y,620,420,s+2)-.5;return a*.62+b*.06+c*.75,(a*.7+b*.6)*.00016
     a=nz(cu,y,600,170,s)-.5;c=nz(cu,y,520,520,s+2)-.5;return a*.4+c*.4,(a+c)*.00007
+def scatter(P,w,N,r,n,gap):
+    """motif centres spread evenly on the cloth itself (not on a flat sheet laid round the body): nothing stretches on shoulders or sleeves"""
+    k=(np.minimum(w,np.median(w)*2)**2).astype(np.float64);i=r.choice(len(P),n*3,p=k/k.sum());G=P[i];keep=[];kt=cKDTree(G);dead=np.zeros(len(G),bool)
+    for a in range(len(G)):
+        if dead[a]:continue
+        keep.append(a);dead[kt.query_ball_point(G[a],gap)]=True
+        if len(keep)>=n:break
+    return G[keep],N[i][keep]
 def tube(p,J,part,arm,part_):
     """angle round the leg / arm / body (0 front, +90 deg outside) and the way round it in metres"""
     x,y,z=p[...,0],p[...,1],p[...,2];sd=np.where(x>0,1.,-1.)
@@ -67,12 +75,12 @@ def paint(a,bk,fx,seed=1):
             if f.get('pocket',1):ins=np.minimum(np.minimum(.052-np.abs(x-.095),y-1.215),1.335-y);H+=front*ss(ins)*.0009;c=c*(1-.24*front*ln(ins+.0008,.0009))[...,None]
         if K=='check':
             P_=f.get('pitch',.062);u=np.where(arm,z,x);q=.5*(ss(np.cos(u*2*np.pi/P_)*.01-.002)+ss(np.cos(y*2*np.pi/P_)*.01-.002));c=mix(c,c2,q*.85);q=ln(np.mod(u+P_*.25,P_)-P_/2,.0011)+ln(np.mod(y+P_*.25,P_)-P_/2,.0011);c=mix(c,f.get('col3','#e9d9b0'),np.clip(q,0,1)*.6)
-        if K=='dots':yy=np.mod(y,.034)-.017;xx=np.mod(cu+.017*(np.floor(y/.034)%2),.034)-.017;c=mix(c,c2,ss(.0052-np.hypot(xx,yy)))
+        if K=='dots':G,GN=scatter(p[m],w[m],N[m],r,3000,.0285);dd,ix=cKDTree(G).query(p[m],2);c[m]=c[m]*(1-np.clip((.0052-dd[:,0])/(w[m]*1.2)+.5,0,1)[:,None])+hexl(f['c2'] if 'c2' in f else '#e9e4d8')*np.clip((.0052-dd[:,0])/(w[m]*1.2)+.5,0,1)[:,None]
         if K=='floral':
-            n=f.get('n',520);G=np.c_[r.uniform(-.56,.56,n),r.uniform(yb-.02,1.5,n)];kt=cKDTree(G);q=np.stack([cu,y],-1)[m];R=r.uniform(.011,.022,n);A=r.uniform(0,6.28,n);dd,ix=kt.query(q,3);cm=c[m]
+            G,GN=scatter(p[m],w[m],N[m],r,int(f.get('n',520)*.78),.012);n=len(G);kt=cKDTree(G);q=p[m];T1=np.cross([0,1.,.02],GN);T1/=np.linalg.norm(T1,axis=1,keepdims=True)+1e-9;T2=np.cross(GN,T1);R=r.uniform(.011,.022,n);A=r.uniform(0,6.28,n);dd,ix=kt.query(q,3);cm=c[m]
             pal=f.get('pal',['#e9b9b4','#f4ead6','#d98a5b'])
             for j in(2,1,0):
-                e=q-G[ix[:,j]];rr=dd[:,j];an=np.arctan2(e[:,1],e[:,0])+A[ix[:,j]];Rk=R[ix[:,j]];pe=Rk*(.62+.38*np.abs(np.cos(an*2.5)));ww=w[m];lf=np.abs(e[:,0]*np.cos(A[ix[:,j]])+e[:,1]*np.sin(A[ix[:,j]]));l2=e[:,0]*-np.sin(A[ix[:,j]])+e[:,1]*np.cos(A[ix[:,j]]);le=np.clip((Rk*.30*(1-(l2/(Rk*1.7))**2)-lf)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-le)+hexl(f.get('leaf','#5f7a52'))*le;P_=np.array([hexl(v) for v in pal])[ix[:,j]%len(pal)];kk=np.clip((pe-rr)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-kk)+P_*(1-.30*np.clip(1-rr/Rk,0,1)[:,None])*kk;cc=np.clip((Rk*.22-rr)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-cc)+hexl('#c9912e')*cc
+                e3=q-G[ix[:,j]];e=np.stack([(e3*T1[ix[:,j]]).sum(1),(e3*T2[ix[:,j]]).sum(1)],1);rr=dd[:,j];an=np.arctan2(e[:,1],e[:,0])+A[ix[:,j]];Rk=R[ix[:,j]];pe=Rk*(.62+.38*np.abs(np.cos(an*2.5)));ww=w[m];lf=np.abs(e[:,0]*np.cos(A[ix[:,j]])+e[:,1]*np.sin(A[ix[:,j]]));l2=e[:,0]*-np.sin(A[ix[:,j]])+e[:,1]*np.cos(A[ix[:,j]]);le=np.clip((Rk*.30*(1-(l2/(Rk*1.7))**2)-lf)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-le)+hexl(f.get('leaf','#5f7a52'))*le;P_=np.array([hexl(v) for v in pal])[ix[:,j]%len(pal)];kk=np.clip((pe-rr)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-kk)+P_*(1-.30*np.clip(1-rr/Rk,0,1)[:,None])*kk;cc=np.clip((Rk*.22-rr)/(ww*1.2)+.5,0,1)[:,None];cm=cm*(1-cc)+hexl('#c9912e')*cc
             c[m]=cm
         if K=='tiedye':q=fbm(p,14,seed+6)+.35*np.sin(np.hypot(x,y-1.2)*60+fbm(p,20,seed+7)*6);c=mix(c,c2,smooth(q,.35,.75))
         if K=='camo':
@@ -86,7 +94,7 @@ def paint(a,bk,fx,seed=1):
             # indigo warp over white weft: rubbed places show more white. Light: front of thigh and knee, ridges of the folds, edges of seams; dark: sides, seams, behind the fly
             thg=np.exp(-((ph-.10)/.75)**2)*smooth(y,kn+.03,kn+.17)*smooth(y,hy-.02,hy-.14);kne=np.exp(-((ph)/.70)**2)*np.exp(-((y-kn+.01)/.085)**2);seat=np.exp(-((pf-2.7)/.7)**2)*np.exp(-((y-(hy-.10))/.085)**2);clf=np.exp(-((pf-3.0)/.7)**2)*np.exp(-((y-kn+.17)/.12)**2)
             wear=.62*thg+.45*kne+.40*seat+.16*clf+.42*hs*(fr*smooth(y,kn-.1,kn+.1)+.55)-.22*V-.20*np.exp(-((pf-np.pi/2)/.32)**2)+.30*(fbm(p,16,seed+9)-.5);yb_=J['oL'][1]
-            t_=np.clip(.16+wa*(.30+.75*wear)+g_*(.20+.22*wa),0,1);ind=hexl(col)*.62;pale=ind*.25+np.array([.60,.66,.70])*.75;c=ind*(1-t_[...,None])+pale*t_[...,None]*np.clip(.40+lum_*3.2,.35,1.)
+            t_=np.clip(.16+wa*(.30+.75*wear)+g_*(.20+.22*wa),0,1);ind=hexl(col)*.62;pale=ind*.25+np.array([.50,.62,.74])*.75;c=ind*(1-t_[...,None])+pale*t_[...,None]*np.clip(.40+lum_*3.2,.35,1.)
             thr_='#b07a3a' if lum_>.03 else '#8b8f96'
             seam=np.zeros((S,S));st=np.zeros((S,S));along=y
             def line(d_,wd,dep,mask):# a seam: groove, dark shadow, worn white edge beside it, puckers across it

@@ -1074,6 +1074,105 @@ const WET=(()=>{const LO=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(locat
     skyU.uSt.value=Math.max(0,1-Math.max(W.cov*1.25-.25,R*4,F*2));skyU.uFg.value=Math.max(F*.97,S*.72,Math.min(.55,R*.5));if(!CLD.on)skyU.cvU.value=lerp(.86,.3,W.cov)};const _n=new THREE.Color();
   return window.__WETU=A})();
 
+/* ---------- v183: nothing is one flat colour any more (SURFX, window.__SURFX) ----------
+   Most small things (car paint, trim, rims, poles, bins, frames, boxes, handles) had a colour and no picture. One shared picture (tools/tex/wear183.py: moulded
+   grain, dust blotches, scratches, dried drops) is laid over them in the object's own metres, so it needs no uv, never stretches and moves with the object.
+   Every built-in lit material understands the define WCSX:
+     1 = anything plain (metal, plastic, paint: decided by its metalness and roughness)   2 = car paint   3 = car trim, rubber, rims   4 = car glass   5 = cabin
+   SURFX.on(material, kind, {d: dirt 0-1, s: size}). scan() finds plain materials by itself and leaves alone what already has a picture or its own surface shader. */
+const SURFX=(()=>{const OFF=/[?&]nosx\b/.test(location.search)||!!window.__ULTRA&&!/[?&]sx\b/.test(location.search),LO=!!(window.__LITE||window.__MOB)&&!/[?&]pp\b/.test(location.search),CH=THREE.ShaderChunk;
+  // one picture for all of them, known to every standard material as a built-in uniform (clone() hands back the same one); only materials with the define read it
+  const c0=document.createElement('canvas');c0.width=c0.height=4;{const g=c0.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,4,4)}
+  const T=new THREE.Texture(c0);T.clone=function(){return this};T.wrapS=T.wrapT=THREE.RepeatWrapping;T.minFilter=THREE.LinearMipmapLinearFilter;T.anisotropy=LO?2:8;T.needsUpdate=true;
+  for(const k of['standard','physical'])THREE.ShaderLib[k].uniforms.wcSX={value:T};
+  if(!OFF){const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{T.image=i;T.needsUpdate=true};i.src=(window.__MODEL_BASE||'')+'tex/ey/wear.webp'}
+  for(const K of['MeshStandardMaterial','MeshPhysicalMaterial']){const p=THREE[K].prototype,c=p.copy;p.copy=function(s){c.call(this,s);const d=s.defines;if(d&&d.WCSX)Object.assign(this.defines,{WCSX:d.WCSX,SXS:d.SXS});return this}}
+  // o.off = where the mesh sits in the car (its node's own shift), so that height above the road is right
+  const on=(m,k,o)=>{if(OFF||!m||!m.isMeshStandardMaterial||m.defines&&m.defines.WCSX)return m;o=o||{};m.defines=Object.assign(m.defines||{},{WCSX:k,SXS:(+(o.s||1)).toFixed(2)});if(k>1){const v={value:new THREE.Vector4(o.off?o.off.x:0,o.off?o.off.y:0,o.off?o.off.z:0,o.d===undefined?.5:+o.d)/* w = how dirty: a number and not a define, or every car colour would be a shader of its own */},ob=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey'),ok=m.customProgramCacheKey,has=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');
+      m.onBeforeCompile=function(sh,r){if(has)ob.call(this,sh,r);sh.uniforms.uSXo=v};m.customProgramCacheKey=function(){return(own?ok.call(this):has?ob.toString():'')+'|sx'+k}}
+    m.needsUpdate=true;return m};
+  // the object's own metres: scale kept, copies of one prop start at another place of the picture
+  CH.common+='\n#ifdef WCSX\nvarying vec3 vSX;\n#if WCSX > 1\nuniform vec4 uSXo;\n#define SXD uSXo.w\n#else\n#define SXD .5\n#endif\n#endif\n';
+  CH.begin_vertex+=`
+#ifdef WCSX
+ vSX=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+ #if WCSX > 1
+ vSX+=uSXo.xyz;
+ #endif
+ #ifdef USE_INSTANCING
+ vSX*=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vSX.xz+=fract(instanceMatrix[3].xz*.137)*9.;
+ #endif
+#endif`;
+  CH.map_pars_fragment+=`
+#ifdef WCSX
+#if WCSX > 1 || ( ! defined( USE_MAP ) && ! defined( USE_NORMALMAP ) && ! defined( USE_BUMPMAP ) )
+#define SXON
+uniform sampler2D wcSX;
+float sxF=0.,sxR=0.,sxH=0.,sxM=0.,sxDu=0.;vec3 sxN;
+vec4 sxT(vec3 p){${LO?'return texture2D(wcSX,abs(sxN.y)>.6?p.xz:abs(sxN.x)>abs(sxN.z)?p.zy:p.xy);':'vec3 w=pow(abs(sxN),vec3(5.));w/=w.x+w.y+w.z;return texture2D(wcSX,p.zy)*w.x+texture2D(wcSX,p.xz)*w.y+texture2D(wcSX,p.xy)*w.z;'}}
+#endif
+#endif`;
+  CH.color_fragment+=`
+#ifdef SXON
+{float sd=length(vViewPosition);sxF=1.-smoothstep(${LO?'14.,34.':'26.,70.'},sd);
+ if(sxF>.002){vec3 q0=cross(dFdx(vSX),dFdy(vSX));sxN=q0/max(length(q0),1e-12);float up=abs(sxN.y),nr=1.-smoothstep(${LO?'2.,7.':'4.,14.'},sd);
+ vec3 P=vSX/SXS;vec4 a=sxT(P*.9);float b=a.g-.5,wet=0.;
+ #if WCSX == 2
+  // paint: road dust low down and behind the wheels, a film on roof and bonnet, dried drops, hairlines that show in the light
+  float y=vSX.y,hi=smoothstep(.55,.9,up)*step(.5,y),lo=1.-smoothstep(.14,.74,y+b*.12);vec4 c=sxT(P*2.3+.37);
+  float st=texture2D(wcSX,vec2((vSX.x+vSX.z)*1.7,y*.16)).g-.5;
+  float fine=sxT(P*3.1+.6).g-.5;
+  sxDu=SXD*clamp(lo*lo*(.50+b*.35+fine*.35)+lo*smoothstep(.62,.95,c.a)*.55+hi*(.07+b*.07+fine*.09)+(1.-hi)*max(0.,st)*.10+max(0.,c.a-.5)*(hi*.42+.10),0.,.7);
+  diffuseColor.rgb=mix(diffuseColor.rgb*(1.+b*.05),vec3(.34,.30,.245),sxDu*sxF);
+  sxR=sxDu*.5+(c.b-.5)*.08+b*.03;sxH=(c.b-.5)*.00011+(c.r-.5)*.00004+max(0.,c.a-.5)*.00012*hi;
+ #elif WCSX == 4
+  float y=vSX.y,e=texture2D(wcSX,vec2((vSX.x+vSX.z)*1.3,y*.2)).g-.5;vec4 c=sxT(P*2.1+.21);
+  sxDu=SXD*clamp(.10+b*.22+max(0.,e)*.25+max(0.,c.a-.5)*.55,0.,.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.34,.30),sxDu*sxF);diffuseColor.a=clamp(diffuseColor.a+sxDu*.5*sxF,0.,1.);sxR=sxDu*.5;
+ #elif WCSX == 5
+  vec4 c=sxT(P*4.);diffuseColor.rgb*=1.+((c.r-.5)*.34*nr+b*.18)*sxF;sxH=(c.r-.5)*.0006;sxR=(c.r-.5)*-.2+b*.15;
+ #else
+  bool me=metalness>.35;vec4 c=sxT(P*(me?1.9:4.6)+.13);
+  float st=(texture2D(wcSX,vec2((vSX.x+vSX.z)*1.45,vSX.y*.13)).g-.5)*(1.-up);
+  if(me){diffuseColor.rgb*=1.+(b*.28+st*.32+(c.b-.5)*.36*nr)*sxF;sxR=b*.26+(c.b-.5)*.22;sxH=(c.b-.5)*.00016+(c.g-.5)*.0002;}
+  else{vec4 h=sxT(P*2.3+.4);float ch=0.;
+  #if WCSX == 1
+  ch=smoothstep(.80,.93,h.g)*smoothstep(.45,.7,c.g);
+  #endif
+  diffuseColor.rgb*=1.+(b*.30+st*.42+(h.g-.5)*.16+(c.r-.5)*.30*nr+(h.b-.5)*.30*nr)*sxF;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.035,.026,.018),ch*.75*sxF);sxR=b*.22-(c.r-.5)*.12+ch*.25;sxH=(c.r-.5)*.00055-ch*.0005+(h.b-.5)*-.0002;}
+  #if WCSX == 3
+  float lo=1.-smoothstep(.1,.72,vSX.y+b*.12);sxDu=SXD*clamp(lo*lo*(.42+b*.4)+max(0.,b)*.12*up,0.,.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.262,.21),sxDu*sxF);sxR+=sxDu*.4;
+  #else
+  // dust settles on flat tops, dirt gathers in patches
+  float du=smoothstep(.75,.95,up)*clamp(.12+b*.5,0.,.4)*SXD*2.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.333)))*.5+vec3(.17,.155,.13),du*sxF);
+  #endif
+ #endif
+ sxH*=nr;}
+}
+#endif`;
+  CH.roughnessmap_fragment+=`
+#ifdef SXON
+ roughnessFactor=clamp(roughnessFactor+sxR*sxF,.03,1.);
+#endif`;
+  const BUMP=(n,k)=>`{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1x=cross(py,${n}),r2x=cross(${n},px);float dt=dot(px,r1x),hx=dFdx(sxH),hy=dFdy(sxH);if(abs(dt)>1e-12){vec3 g=(r1x*hx+r2x*hy)*sign(dt)*${k};${n}=normalize(abs(dt)*${n}-g);}}`;
+  CH.normal_fragment_maps+=`
+#ifdef SXON
+ if(sxF>.002)${BUMP('normal','1.')}
+#endif`;
+  CH.clearcoat_normal_fragment_maps+=`
+#if defined( SXON ) && defined( CLEARCOAT )
+ if(sxF>.002)${BUMP('clearcoatNormal','.6')}
+#endif`;
+  CH.lights_physical_fragment+=`
+#if defined( SXON ) && defined( CLEARCOAT )
+ material.clearcoat*=1.-min(.85,sxDu*1.25)*sxF;material.clearcoatRoughness=clamp(material.clearcoatRoughness+(sxDu*.35+max(0.,sxR)*.12)*sxF,.02,.7);
+#endif`;
+  // plain materials of the whole game: no picture, no own shader, not see-through, not glowing
+  let n=0;const seen=new WeakSet();const plain=m=>m&&m.isMeshStandardMaterial&&!m.map&&!m.normalMap&&!m.bumpMap&&!m.roughnessMap&&!m.alphaMap&&!m.transparent&&!m.skinning&&!m.userData.noTD&&!m.userData.nosx&&!m.userData.wcAO&&
+    !Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')&&!(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05&&m.emissiveIntensity>.05);
+  const look=o=>{const L=o.material;if(!L)return;for(const m of Array.isArray(L)?L:[L]){if(seen.has(m))continue;seen.add(m);if(plain(m)){on(m,1);n++}}};
+  let t=0,q=null,i=0;const frame=dt=>{if(OFF)return;if(q){const e=Math.min(q.length,i+400);for(;i<e;i++)if(q[i].isMesh)look(q[i]);if(i>=q.length)q=null;return}t-=dt;if(t>0)return;t=1.5;q=[];i=0;scene.traverse(o=>{if(o.isMesh)q.push(o)})};
+  const R={on,look,frame,scan:()=>{if(!OFF)scene.traverse(o=>{if(o.isMesh)look(o)})},T,get n(){return n},OFF};window.__SURFX=R;return R})();
+
 /* v150: LODI = many copies of one prop, drawn cheaply. Every set (window kits, water heaters, lamps, bushes, doors, palms...) keeps its matrices on the CPU sorted by
    48 m cells; only the cells in view are packed into at most 3 InstancedMeshes per set (full shape near, simpler further away, simplest far), so one prop kind costs
    1-3 draw calls wherever you are, and triangles follow the size on screen. Packing happens only when the view leaves what is already packed.
@@ -1098,7 +1197,7 @@ function lodsOf(g){if(g.__lods)return[g,...g.__lods];const L=typeof MPARTS!=='un
 // o: {g|geos, mat, M:Float32Array(16n), C:Float32Array(3n)?, tk:(i)=>tile key?, cast, receive, depth, dist, order, mask, name, max}
 /* v159: draw distance by name. Props are registered by chunks.js after everything is built, so the builders leave a rule here (setting reach() at build time found no sets) */
 const rule=n=>{if(n)for(const f of RULE){const r=f(n);if(r)return r}return 0};
-function add(o){const n=o.M.length/16|0;if(!n)return null;if(o.max===undefined){const r=rule(o.name);if(r)o.max=LO?r*.7:r}const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
+function add(o){const n=o.M.length/16|0;if(!n)return null;SURFX.look({material:o.mat});if(o.max===undefined){const r=rule(o.name);if(r)o.max=LO?r*.7:r}const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
   const sm=LO&&!o.cast,l1=sm&&geos[1]===geos[0]?0:1,S={o,n,geos,lv:[0,l1,sm&&geos[2]===geos[1]?l1:2]/* v180: phones: levels with the same shape share one draw call. Not on PC: the shadow and AO passes leave out the far levels by their mesh */,im:[null,null,null],cnt:[0,0,0],sig:'',tall,M:new Float32Array(16*n),C:o.C?new Float32Array(3*n):null},B=new Map(),e=o.M;
   for(let i=0;i<n;i++){const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14];if(y<-50)continue;let cx=Math.floor(x/CS),cz=Math.floor(z/CS);const t=o.tk?o.tk(i):-1,k=t<0?cx*100003+cz:'t'+t+'_'+cx+'_'+cz;let c=B.get(k);if(!c)B.set(k,c={t,L:[]});c.L.push(i)}
   let at=0;for(const[k,c]of B){let q=MAP.get(k);if(!q){MAP.set(k,q={t:c.t,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9,r:0,I:[],x:0,y:0,z:0,code:0});CELLS.push(q)}const s0=at;
@@ -4388,16 +4487,16 @@ if(typeof EYSHP!=='undefined'){const r=EYSHP.X.find(q=>q[10]===1220);if(r){H78O.
   //  even-odd per polygon over the rings whose bbox holds the point (32 m grid, built on first use)
   // v152: exact pavement test (bit 1 asphalt, 2 sidewalk). Every 8 m cell keeps the edges that touch it and whether its corner is inside; a question counts
   // the few edges between that corner and the point (it walked rings of 10,000 points before: most of the loading time once the streets were rounded)
-  let PVG=null,PVB=null,PVE=null;const paveAt=(x,z)=>{const S=8,OF=.03719;/* no corner of the data lies on a cell corner */if(!PVG){PVG=new Map();PVB=[1e9,-1e9,1e9,-1e9];const key=(i,j)=>i*100003+j;
+  let PVG=null,PVB=null,PVE=null;const paveAt=(x,z)=>paveAll(x,z)&3,paveAll=(x,z)=>{/* 1 asphalt, 2 sidewalk, 4 paved square, 8 dirt track */const S=8,OF=.03719;/* no corner of the data lies on a cell corner */if(!PVG){PVG=new Map();PVB=[1e9,-1e9,1e9,-1e9];const key=(i,j)=>i*100003+j;
       const addP=(polys,bit)=>{for(const P of polys){const loc=new Map(),get=(i,j)=>{const k=key(i,j);let o=loc.get(k);if(!o)loc.set(k,o={bit,p:0,e:[]});return o},rows=new Map();
         for(const r of P)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),z0=Math.min(a[1],b[1]),z1=Math.max(a[1],b[1]);if(x0<PVB[0])PVB[0]=x0;if(x1>PVB[1])PVB[1]=x1;if(z0<PVB[2])PVB[2]=z0;if(z1>PVB[3])PVB[3]=z1;
           for(let q=Math.floor((z0-OF)/S);q<=Math.floor((z1-OF)/S);q++){const zr=q*S+OF;if((a[1]>zr)!==(b[1]>zr)){let R=rows.get(q);if(!R)rows.set(q,R=[]);R.push((b[0]-a[0])*(zr-a[1])/(b[1]-a[1])+a[0])}
             let u0=x0,u1=x1;if(z1-z0>S){const f=v=>a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(v-a[1])/(b[1]-a[1]))),c=f(zr),d=f(zr+S);u0=Math.min(c,d)-.01;u1=Math.max(c,d)+.01}
             for(let i2=Math.floor((u0-OF)/S);i2<=Math.floor((u1-OF)/S);i2++)get(i2,q).e.push(a[0],a[1],b[0],b[1])}}
         for(const[q,R]of rows){R.sort((m,n)=>m-n);for(let k=0;k+1<R.length;k+=2)for(let i=Math.ceil((R[k]-OF)/S);i*S+OF<R[k+1];i++)get(i,q).p=1}
-        for(const[k,o]of loc){let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}};addP(RA,1);addP(SWp,2);
+        for(const[k,o]of loc){let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}};addP(RA,1);addP(SWp,2);addP(RPp,4);addP(RDp,8);
       // packed: all edges in one typed array, cells that lie wholly inside share one entry
-      let n=0;for(const L of PVG.values())for(const o of L)n+=o.e.length;PVE=new Float64Array(n);n=0;const IN=[0,1,2].map(bit=>[{bit,p:1,s:0,n:0}]);for(const[k,L]of PVG){if(L.length===1&&!L[0].e.length){PVG.set(k,IN[L[0].bit]);continue}PVG.set(k,L.map(o=>{const s=n;PVE.set(o.e,n);n+=o.e.length;return{bit:o.bit,p:o.p,s,n}}))}}
+      let n=0;for(const L of PVG.values())for(const o of L)n+=o.e.length;PVE=new Float64Array(n);n=0;const IN=[0,1,2,3,4,5,6,7,8].map(bit=>[{bit,p:1,s:0,n:0}]);for(const[k,L]of PVG){if(L.length===1&&!L[0].e.length){PVG.set(k,IN[L[0].bit]);continue}PVG.set(k,L.map(o=>{const s=n;PVE.set(o.e,n);n+=o.e.length;return{bit:o.bit,p:o.p,s,n}}))}}
     const i=Math.floor((x-OF)/S),j=Math.floor((z-OF)/S),L=PVG.get(i*100003+j);if(!L)return x<PVB[0]||x>PVB[1]||z<PVB[2]||z>PVB[3]?mask(x,z)&3:0;const rx=i*S+OF,rz=j*S+OF;let m=0;
     for(const o of L){if(m&o.bit)continue;let c=o.p;const e=PVE;for(let k=o.s;k<o.n;k+=4){const ax=e[k],az=e[k+1],bx=e[k+2],bz=e[k+3];if((ax>=rx)!==(bx>=rx)){const v=az+(bz-az)*(rx-ax)/(bx-ax);if(v>rz&&v<=z)c^=1}if((az>z)!==(bz>z)){const v=ax+(bx-ax)*(z-az)/(bz-az);if(v>rx&&v<=x)c^=1}}if(c)m|=o.bit}return m};
   // v135: a wall/fence/pillar whose middle stands on asphalt or sidewalk (both sides of its line too) is not built: it blocked roads and sidewalks
@@ -8920,7 +9019,7 @@ const mat2 dtR=mat2(.8,-.6,.6,.8);`;
   // v112: groundY inside the town = the rendered terrain (meshY0, linear on the mesh grid), the asphalt (+.07) / sidewalk (+.17) lift, the garden
   //  terraces (__EYAP) and the roundabout islands. EYG.y (a smooth curve over the 20 m DEM) left people and cars 5-15 cm off the drawn ground.
   {const gx0=TX0,gx1=TX0+(TNX-1)*ST,gz0=TZ0,gz1=TZ0+(TNZ-1)*ST;
-    window.__EYGY=(x,z)=>{if(x<=B[0]||x>=B[1]||z<=B[2]||z>=B[3]||x<=gx0||x>=gx1||z<=gz0||z>=gz1)return null;const h0=meshY0(x,z),m=mask(x,z);let h=h0+(m&1?.07:m&2?.17:0);
+    window.__EYGY=(x,z)=>{if(x<=B[0]||x>=B[1]||z<=B[2]||z>=B[3]||x<=gx0||x>=gx1||z<=gz0||z>=gz1)return null;/* v183: the exact outlines (the 2 m picture used before let shoes and tyres sink 10-17 cm near every edge) */const h0=meshY0(x,z),m=paveAll(x,z);let h=h0+(m===0?0:m&2?.17:m&4?.11:m&1?.07:.05);
       const a=window.__EYAP?window.__EYAP(x,z):-1e9;if(a>h)h=a;const L=RBGY.get(Math.floor(x/32)*100003+Math.floor(z/32));
       if(L)for(const o of L){const dx=x-o.cx,dz=z-o.cz;if(dx*dx+dz*dz>=o.R*o.R)continue;const r=o.f(x,z,Math.sqrt(dx*dx+dz*dz),h0);if(r!==null&&r>h)h=r}if(window.__HADGY&&HADIN(x,z)){const r=window.__HADGY(x,z);if(r>h)h=r}return h}}
   // ---------------------------------------------------------------- v114: speed bumps and outdoor stairs in Even Yehuda.
@@ -10099,6 +10198,7 @@ function applyPose(b,p){
 const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_sph=new THREE.Sphere(new THREE.Vector3(),1.3);
 function updateActs(dt){for(const h of humans){if(h.act){h.act.t+=dt;if(h.act.t>=h.act.d){const f=h.act.done;h.act=null;if(f)f()}}h.flinch=Math.max(0,h.flinch-dt*2.6);h.recoil=Math.max(0,h.recoil-dt*8);if(h.land>0)h.land=Math.max(0,h.land-dt*3.4)}}
 function drawPeople(dt){
+  if(window.__cam){const q=window.__cam(THREE);camera.position.copy(q[0]);camera.fov=q[2]||50;camera.updateProjectionMatrix();camera.lookAt(q[1]);camera.updateMatrixWorld()}
   if(window.SEAT)SEAT.frame(dt);if(window.__EYPK)__EYPK.frame(dt);if(window.__KAR3)__KAR3.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
   for(const h of humans){if(h.hide)continue;const d=(h.x-cp.x)**2+(h.z-cp.z)**2+(h.y-cp.y)**2;if(d<130*130)list.push([d,h,null])}
   for(const c of cars){const p=c.driver===player;if(p&&(carZoom===3||FPON))continue;if(c.dead||!(p||c.remote||c.ai&&c.ai.crew!==0)||c.hideDrv)continue;const d=(c.x-cp.x)**2+(c.z-cp.z)**2;if(d<(p?1e9:48*48)){const v=c.drv||(c.drv={look:c.cop?COPLOOK():newLook(),sd:Math.random()*100,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0});list.push([d,v,c])}}
@@ -10111,6 +10211,7 @@ function drawPeople(dt){
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);if(h.swg!==undefined)m.rotation.set(h.swg,h.h,0,'YXZ');else m.rotation.set(h.tilt,h.h,0,'XYZ')}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
     applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(!c&&WX.rain>.04&&h!==player.hum){if(h.umb===undefined)h.umb=((h.sd||0)*3.7)%1<.62;LIFEWX.pose(o,h,d)}if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
+    if(!c)LOCO.step(h,o,dt,d);
     if(!c&&d<40*40)FIGHT.reach(o,h);
     if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);if(A)CSIM.step(o,h,A,dt,d,c);
     if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+(c.hv||0)+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
@@ -10972,6 +11073,56 @@ const FIGHT=(()=>{
   const bat=(h,o)=>land(h,o,{d:42/1.25,b:45,a:Math.random()<.5?'h':'r',s:1,v:1,kd:.6},'hookR');
   return{fallF,press,dodge,player:player_,npc,pose,reach,remote,pres,ui,rouse,calm,brave,hitMe,strike:(h,k,T,o)=>strike(h,k,T,o),play,land,bat,get,MV:MV_,SET,pickTarget,down,daze}})();
 window.__FIGHT=FIGHT;
+/* ---------- v183: LOCO = what happens between the recorded steps (window.__LOCO) ----------
+   The walks and runs are recorded from real people on a flat floor. This layer, on the finished pose of everyone near the camera, adds what was missing:
+   - every foot stands on the ground that is really under it (kerbs, slopes, stairs, kerb stones), the pelvis gives way, the sole follows the slope;
+   - a kerb is climbed by the legs: the body rises over a few tenths of a second instead of jumping up;
+   - standing still, the feet stay where they are: turning on the spot is done with small steps, and the last step of a walk is really finished;
+   - the head turns first, then the chest, then the body; a sprint starts with the body forward and stops leaning back. */
+const LOCO=(()=>{const OFF=/[?&]noloco\b/.test(location.search)||!!window.__ULTRA,LO=!!(window.__LITE||window.__MOB),R=LO?16:32,MAX=LO?4:12;
+  const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion(),T=V(),K=V(),F=V(),A=V(),n=V(),X=V(),a=V(),b_=V(),q=Q(),q1=Q(),q2=Q(),qf=Q(),e=new THREE.Euler();let used=0,fr=-1;
+  const gnd=(h,x,z)=>{let g=groundY(x,z);if(h===player.hum){const t=topAt(x,z,h.y);if(t>g)g=t}if(window.__INPF)g=Math.max(g,__INPF(x,z,h.y));if(window.__KARF)g=Math.max(g,__KARF(x,z,h.y));if(INTON&&window.__INTF)g=Math.max(g,__INTF(x,z,h.y));return g};
+  // turn bone B by the world rotation w
+  const turn=(B,w)=>{B.parent.getWorldQuaternion(q1);q2.copy(q1).invert().multiply(w).multiply(q1);B.quaternion.premultiply(q2)};
+  function step(h,o,dt,d){const b=o.b,m=o.m,f=game.time;if(f!==fr){fr=f;used=0}
+    const ok=!OFF&&dt>0&&h.onG&&!h.swim&&!h.sit&&!h.dead&&!(h.down>0)&&!h.fallS&&!h.crouch&&!(h.fw>.3)&&!(h.mv&&h.mv.w>.2)&&!(Math.abs(h.tilt||0)>.05)&&h.swg===undefined&&d<R*R&&used<MAX;
+    let S=h._lo;if(!ok){if(S){S.w=0;S.vy=undefined}return}used++;if(!S)S=h._lo={w:0,p:0,o:[0,0],L:[null,null],hy:0,cy:0,ph:h.h};
+    const as=h.asp||0,k=r=>1-Math.exp(-dt*r);S.w+=(1-S.w)*k(8);
+    // 1. head and chest lead a turn; the player's head follows the view while standing or strolling
+    {const dh=wrap(h.h-S.ph)/dt;S.ph=h.h;let hy=clamp(dh*.11,-.55,.55),cy=clamp(dh*.045,-.2,.2);
+      if(h===player.hum&&!FPON&&!(h.aim>.05)&&!h.emote){const v=wrap(camYaw-h.h),w=1-smooth(2.4,4,as);if(Math.abs(v)<1.9){hy+=clamp(v,-1.05,1.05)*.55*w;cy+=clamp(v,-1.05,1.05)*.16*w*(1-smooth(.3,1.2,as)*.6)}}
+      S.hy+=(clamp(hy,-.85,.85)-S.hy)*k(6);S.cy+=(cy-S.cy)*k(4.5);
+      if(Math.abs(S.cy)>.004)b[2].quaternion.premultiply(q.setFromEuler(e.set(0,S.cy*S.w,0)));if(Math.abs(S.hy-S.cy)>.004)b[3].quaternion.premultiply(q.setFromEuler(e.set(0,(S.hy-S.cy)*S.w,0)))}
+    // 2. the body glides over steps in the ground
+    if(S.vy===undefined||Math.abs(S.vy-h.y)>.6)S.vy=h.y;S.vy+=(h.y-S.vy)*k(as>3?13:9);const lift=clamp(S.vy-h.y,-.24,.24);
+    m.position.y+=lift*S.w;m.updateMatrixWorld(true);
+    const s=Math.sin(h.h),c=Math.cos(h.h),idle=1-smooth(.12,.5,as),ft=[];
+    X.set(1,0,0).applyQuaternion(m.quaternion);
+    // 3. where each foot wants to be
+    for(let i=0;i<2;i++){const B=b[12+i*3];F.setFromMatrixPosition(B.matrixWorld);const up=F.y-lift*S.w-h.y;let x=F.x,z=F.z,rise=0,L=S.L[i];
+      if(L&&(Math.abs(L.x-x)>.9||Math.abs(L.z-z)>.9))L=null;
+      if(idle<=.02||!L){if(!L)L=S.L[i]={};L.x=x;L.z=z;L.h=h.h;L.t=-1}
+      else{const od=S.L[1-i],busy=od&&od.t>=0,off=Math.hypot(x-L.x,z-L.z),dy=wrap(h.h-L.h);
+        if(L.t<0&&!busy&&(off>.12||Math.abs(dy)>.42)&&(!od||off+Math.abs(dy)*.2>=Math.hypot((od.wx||0)-od.x,(od.wz||0)-od.z)*.8)){L.t=0;L.x0=L.x;L.z0=L.z;L.h0=L.h;L.sp=1/clamp(.20+off*.35,.2,.36)}
+        if(L.t>=0){L.t+=dt*L.sp;const u=Math.min(1,L.t),v=u*u*(3-2*u);L.x=lerp(L.x0,x,v);L.z=lerp(L.z0,z,v);L.h=L.h0+wrap(h.h-L.h0)*v;rise=Math.sin(PI*u)*(.035+Math.min(.05,off*.2));if(L.t>=1)L.t=-1}
+        L.wx=F.x;L.wz=F.z;x=lerp(x,L.x,idle*S.w);z=lerp(z,L.z,idle*S.w)}
+      // sole centre is ahead of the ankle
+      const g0=gnd(h,x+s*.05,z+c*.05);let g=g0-h.y;if(Math.abs(g)>.48)g=0;const air=up>.17;S.o[i]+=(g-S.o[i])*k(air?17:26);
+      let pit=0;if(!air){const g1=gnd(h,x+s*.17,z+c*.17),g2=gnd(h,x-s*.07,z-c*.07),dg=g1-g2;if(Math.abs(dg)<.11)pit=-Math.atan2(dg,.24)}
+      ft.push({x,z,y:F.y-lift*S.w+S.o[i]*S.w+rise*S.w,pit,yaw:L.t!==undefined&&idle>.02?wrap(L.h-h.h)*idle:0,B})}
+    // 4. the pelvis comes down as far as the lower foot needs
+    const pw=clamp(Math.min(S.o[0],S.o[1])-lift,-.3,.12);S.p+=(pw-S.p)*k(10);m.position.y+=S.p*S.w;m.updateMatrixWorld(true);
+    // 5. two-bone legs: knee angle from the distance, then the thigh aims the foot, then the sole
+    for(let i=0;i<2;i++){const t=ft[i],th=b[10+i*3],sh=b[11+i*3],B=t.B;T.setFromMatrixPosition(th.matrixWorld);K.setFromMatrixPosition(sh.matrixWorld);F.setFromMatrixPosition(B.matrixWorld);A.set(t.x,t.y,t.z);
+      if(A.distanceToSquared(F)<4e-6&&Math.abs(t.pit)<.01&&Math.abs(t.yaw)<.01)continue;B.getWorldQuaternion(qf);
+      const l1=a.subVectors(K,T).length(),l2=b_.subVectors(F,K).length();if(l1<.05||l2<.05)continue;n.crossVectors(a,b_).multiplyScalar(1/(l1*l2)).addScaledVector(X,.05).normalize();
+      const ph=Math.acos(clamp(a.dot(b_)/(l1*l2),-1,1))*(n.dot(X)<0?-1:1),D=clamp(T.distanceTo(A),(l1+l2)*.35,(l1+l2)*.998),p1=Math.acos(clamp((D*D-l1*l1-l2*l2)/(2*l1*l2),-1,1));
+      q.setFromAxisAngle(n,p1-ph);turn(sh,q);b_.applyQuaternion(q);F.copy(K).add(b_);
+      a.subVectors(F,T).normalize();b_.subVectors(A,T).normalize();q.setFromUnitVectors(a,b_);turn(th,q);
+      th.updateMatrixWorld(true);// the foot keeps the direction it had, plus the slope and the planted turn
+      q.setFromAxisAngle(X,t.pit*S.w);q2.setFromAxisAngle(n.set(0,1,0),t.yaw*S.w);qf.premultiply(q).premultiply(q2);B.parent.getWorldQuaternion(q1);B.quaternion.copy(q1.invert().multiply(qf))}
+  }
+  const api={step,OFF,get used(){return used}};window.__LOCO=api;return api})();
 
 
 /* ================= AIR & SEA: a light single-engine high-wing plane, a runway, and motorboats ================= */
@@ -16841,7 +16992,7 @@ const tailOff=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.06,me
 const burnt=new THREE.MeshStandardMaterial({color:C('#1b1917'),roughness:.95});
 const holeMat=new THREE.MeshBasicMaterial({color:C('#0a0b0c')});
 const bodyMats={};
-const bodyMat=c=>{if(bodyMats[c])return bodyMats[c];const met=!SOLID[c];const m=new THREE.MeshPhysicalMaterial({color:C(c),metalness:met?.6:.02,roughness:met?.32:.26,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:met?1.4:1.15,reflectivity:.6});if(met){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vFP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFP=position;');s.fragmentShader='varying vec3 vFP;\nfloat fh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 qFl=floor(vFP*900.);vec3 nFl=vec3(fh(qFl),fh(qFl+7.1),fh(qFl+3.7));float fwF=1.-smoothstep(.0006,.0025,length(fwidth(vFP)));normal=normalize(normal+(nFl-.5)*.06*fwF);}')};m.customProgramCacheKey=()=>'flake'}if(CENV.tex){m.envMap=CENV.tex}return bodyMats[c]=m};
+const bodyMat=c=>{if(bodyMats[c])return bodyMats[c];const met=!SOLID[c];const m=new THREE.MeshPhysicalMaterial({color:C(c),metalness:met?.6:.02,roughness:met?.32:.26,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:met?1.4:1.15,reflectivity:.6});if(met){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vFP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFP=position;');s.fragmentShader='varying vec3 vFP;\nfloat fh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 qFl=floor(vFP*900.);vec3 nFl=vec3(fh(qFl),fh(qFl+7.1),fh(qFl+3.7));float fwF=1.-smoothstep(.0006,.0025,length(fwidth(vFP)));normal=normalize(normal+(nFl-.5)*.06*fwF);}')};m.customProgramCacheKey=()=>'flake'}SURFX.on(m,2,{d:.45});if(CENV.tex){m.envMap=CENV.tex}return bodyMats[c]=m};
 const beamMat=new THREE.MeshBasicMaterial({map:softTex,color:C('#ffe9b5'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
 const beamG=new THREE.PlaneGeometry(7,15);beamG.rotateX(-PI/2);beamG.translate(0,.12,8.5);
 const carShadowTex=tex(128,128,(g,w,h)=>{g.filter='blur(9px)';g.fillStyle='rgba(0,0,0,1)';g.beginPath();g.roundRect?g.roundRect(22,14,84,100,26):g.rect(22,14,84,100);g.fill();g.filter='none'});
@@ -18818,7 +18969,7 @@ function frame(dt){SHC.frame();
   sky.position.copy(camera.position);const fx=game.mode==='menu'?MENU.t.x:focus.x,fz=game.mode==='menu'?MENU.t.z:focus.z;
   updateSky(game.mode==='menu'?WX.sunset()-.75:game.hour,fx,fz);beamMat.opacity=nightF*.34;
   waterTex.offset.x+=dt*.02;waterTex.offset.y+=dt*.013;carLightsFrame(dt);game.boat.position.y=-.9+Math.sin(game.time*1.2)*.12;
-  for(const c of cars)syncCar(c,live?dt:0);CPART.frame(live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();LAG.m('scene');drawPeople(live?dt:.0001);LAG.m('ppl');beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();LSH.touch();FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
+  for(const c of cars)syncCar(c,live?dt:0);CPART.frame(live?dt:0);CDMG.frame(dt);cockpitFrame(dt);carEnvFrame(dt);camera.updateMatrixWorld();LAG.m('scene');drawPeople(live?dt:.0001);LAG.m('ppl');beaconsFrame();CLD.frame(live?dt:0);BEAM.frame();LSH.frame();LSH.touch();SURFX.frame(1/60);FX.pts.material.uniforms.s.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));
   if(game.mode!=='menu'&&live)updateHUD(dt);NAT.frame(live?dt:0);if(window.__BUSH3)__BUSH3.frame();MP.send(dt);MP.frame();VEH.frame(live?dt:0);audioFrame(dt);LAG.m('world');renderFrame();LAG.m('draw');
 }
 let last=0;
@@ -22422,7 +22573,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 182 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 183 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -22652,6 +22803,7 @@ const RCAR=(()=>{
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
       if(o.geometry.attributes._ao&&!/\|paint/.test(m.name)&&!ULTRA){const ty=p==='wheel'&&/ubber|[Tt]ire|[Tt]yre/.test(m.name)&&!m.map;CARSH.on(m,ty?{tyre:o.matrixWorld.clone(),k:.8}:{k:p==='wheel'?.9:1});if(ty){m.color.setRGB(.022,.0215,.021);m.roughness=.82;m.metalness=0;m.envMapIntensity=.55}}
+      const off=m.userData.sxo||(m.userData.sxo=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld));if(p==='glass'&&!/^lens/.test(m.name))SURFX.on(m,4,{d:.5,off});else if(!m.map&&!m.transparent&&!/^(brk|lamp|plate|drl|tail|mirror|sir|scr)/.test(m.name)&&!/\|paint/.test(m.name))SURFX.on(m,p==='int'||p==='steer'?5:3,{d:p==='wheel'?.35:.45,off});
       if(m.map)m.map.anisotropy=LITE?2:8;try{XENV.push(m)}catch(e){}
       o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
     // fit data: track, wheelbase, rim radius relative to the tyre
@@ -22678,7 +22830,7 @@ const RCAR=(()=>{
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
-    const c=new THREE.Color(col).convertSRGBToLinear();const SHD=q=>src.userData.ao&&!ULTRA?CARSH.on(q,{dust:.2}):q;
+    const c=new THREE.Color(col).convertSRGBToLinear();let hs_=7;for(const ch of key)hs_=(hs_*33+ch.charCodeAt(0))%9973;const SHD=q=>{SURFX.on(q,2,{d:.2+.42*Math.pow(hs_/9973,1.7),off:src.userData.sxo});return src.userData.ao&&!ULTRA?CARSH.on(q,{dust:.2}):q};
     {const q=c.r*.2126+c.g*.7152+c.b*.0722;if(q>.62)c.multiplyScalar(.62/q)}   // v173: white lacquer reflects about 60 % of the light; brighter burned out in the sun
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
     const mul=/\|mul/.test(src.name),pk=src.userData.pk||.5;
@@ -22967,7 +23119,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0) · חלק מהמכוניות: CARLA (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 182';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 183';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -24033,4 +24185,4 @@ setTimeout(()=>{try{W.startGame(null);const X=W.roadC(3)+1.6,Z0=W.roadC(4)+14,h=
   (function L(){const c=W.player.car;if(c){W.inp.lastMouse=W.game.time;c.inT=0;c.inS=0;W.setCam(c.h+yawOff,pit)}E.firstChild?0:0;E.dataset.l=lab;E.textContent=E.textContent.split('\n').filter(l=>l.startsWith('ERR')).join('\n')+'\n['+sc+'] '+lab+'  fps '+(W.renderer.info.render.calls)+' calls';requestAnimationFrame(L)})();
  }catch(e){E.textContent+='X '+e.stack}},900);
 })();
-</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 182 · צללים אמיתיים: הצל מתחיל בדיוק מתחת לנעל ולגלגל, בלי רווח של אור · הצללה רכה בפינות, מתחת לאנשים, לאורך המדרכות ולרגלי הקירות, גם בצל · צללים דקים של אבנים, דשא וקפלים · צבע צל טבעי במקום כחול כהה · בלילה הפנס מטיל צל בצורה האמיתית של האדם</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+</script><div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 183 · לכל דבר יש טקסטורה: צבע של מכוניות עם אבק דרכים, טיפות שהתייבשו ושריטות דקות · פלסטיק מחוספס, מתכת מוברשת, עמודים, מסגרות וארגזים עם בלאי אמיתי · תנועה חדשה: כף הרגל דורכת באמת על המדרכה, המדרגה והשיפוע · מסתובבים במקום בצעדים קטנים · הראש פונה ראשון והגוף אחריו</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

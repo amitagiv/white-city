@@ -28,6 +28,7 @@ const RCAR=(()=>{
       else{m.envMapIntensity=.8}
       if(p!=='glass')m.side=THREE.DoubleSide;
       if(o.geometry.attributes._ao&&!/\|paint/.test(m.name)&&!ULTRA){const ty=p==='wheel'&&/ubber|[Tt]ire|[Tt]yre/.test(m.name)&&!m.map;CARSH.on(m,ty?{tyre:o.matrixWorld.clone(),k:.8}:{k:p==='wheel'?.9:1});if(ty){m.color.setRGB(.022,.0215,.021);m.roughness=.82;m.metalness=0;m.envMapIntensity=.55}}
+      const off=m.userData.sxo||(m.userData.sxo=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld));if(p==='glass'&&!/^lens/.test(m.name))SURFX.on(m,4,{d:.5,off});else if(!m.map&&!m.transparent&&!/^(brk|lamp|plate|drl|tail|mirror|sir|scr)/.test(m.name)&&!/\|paint/.test(m.name))SURFX.on(m,p==='int'||p==='steer'?5:3,{d:p==='wheel'?.35:.45,off});
       if(m.map)m.map.anisotropy=LITE?2:8;try{XENV.push(m)}catch(e){}
       o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
     // fit data: track, wheelbase, rim radius relative to the tyre
@@ -54,7 +55,7 @@ const RCAR=(()=>{
   // paint: texture alpha = paint mask (0 -> car colour, 1 -> the texture), metallic clearcoat like the game's own cars
   const PAINT=new Map();
   function paintMat(src,col){const key=src.uuid+col;let m=PAINT.get(key);if(m)return m;
-    const c=new THREE.Color(col).convertSRGBToLinear();const SHD=q=>src.userData.ao&&!ULTRA?CARSH.on(q,{dust:.2}):q;
+    const c=new THREE.Color(col).convertSRGBToLinear();let hs_=7;for(const ch of key)hs_=(hs_*33+ch.charCodeAt(0))%9973;const SHD=q=>{SURFX.on(q,2,{d:.2+.42*Math.pow(hs_/9973,1.7),off:src.userData.sxo});return src.userData.ao&&!ULTRA?CARSH.on(q,{dust:.2}):q};
     {const q=c.r*.2126+c.g*.7152+c.b*.0722;if(q>.62)c.multiplyScalar(.62/q)}   // v173: white lacquer reflects about 60 % of the light; brighter burned out in the sun
     const lum=c.r*.2126+c.g*.7152+c.b*.0722;   // dark paints get less metal flake, or the clearcoat makes them read as chrome
     const mul=/\|mul/.test(src.name),pk=src.userData.pk||.5;

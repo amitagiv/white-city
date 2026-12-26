@@ -4,6 +4,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(...(window.__MT0==='1'?[768,768]:(win
 scene.add(hemi,sun,sun.target);
 /*@include src/csm.js*/
 /*@include src/wet.js*/
+/*@include src/surfx.js*/
 /*@include src/lodinst.js*/
 const roomLights=[0,1].map(()=>{const l=new THREE.PointLight(0xffe9c8,0,15,1.6);l.position.set(0,-50,0);scene.add(l);return l});
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sd:{value:new THREE.Vector3(0,1,0)},sc:{value:new THREE.Color()},nt:{value:0},ti:UT,cl:{value:new THREE.Color()},cvU:{value:.72},uFg:{value:0},uSt:{value:1},uC0:{value:null},uC1:{value:null},uCk:{value:1},uCo:{value:0},uCy:{value:0},uCp0:{value:new THREE.Vector3()},uCp1:{value:new THREE.Vector3()}};

@@ -80,16 +80,16 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   //  even-odd per polygon over the rings whose bbox holds the point (32 m grid, built on first use)
   // v152: exact pavement test (bit 1 asphalt, 2 sidewalk). Every 8 m cell keeps the edges that touch it and whether its corner is inside; a question counts
   // the few edges between that corner and the point (it walked rings of 10,000 points before: most of the loading time once the streets were rounded)
-  let PVG=null,PVB=null,PVE=null;const paveAt=(x,z)=>{const S=8,OF=.03719;/* no corner of the data lies on a cell corner */if(!PVG){PVG=new Map();PVB=[1e9,-1e9,1e9,-1e9];const key=(i,j)=>i*100003+j;
+  let PVG=null,PVB=null,PVE=null;const paveAt=(x,z)=>paveAll(x,z)&3,paveAll=(x,z)=>{/* 1 asphalt, 2 sidewalk, 4 paved square, 8 dirt track */const S=8,OF=.03719;/* no corner of the data lies on a cell corner */if(!PVG){PVG=new Map();PVB=[1e9,-1e9,1e9,-1e9];const key=(i,j)=>i*100003+j;
       const addP=(polys,bit)=>{for(const P of polys){const loc=new Map(),get=(i,j)=>{const k=key(i,j);let o=loc.get(k);if(!o)loc.set(k,o={bit,p:0,e:[]});return o},rows=new Map();
         for(const r of P)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[j],b=r[i],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),z0=Math.min(a[1],b[1]),z1=Math.max(a[1],b[1]);if(x0<PVB[0])PVB[0]=x0;if(x1>PVB[1])PVB[1]=x1;if(z0<PVB[2])PVB[2]=z0;if(z1>PVB[3])PVB[3]=z1;
           for(let q=Math.floor((z0-OF)/S);q<=Math.floor((z1-OF)/S);q++){const zr=q*S+OF;if((a[1]>zr)!==(b[1]>zr)){let R=rows.get(q);if(!R)rows.set(q,R=[]);R.push((b[0]-a[0])*(zr-a[1])/(b[1]-a[1])+a[0])}
             let u0=x0,u1=x1;if(z1-z0>S){const f=v=>a[0]+(b[0]-a[0])*Math.max(0,Math.min(1,(v-a[1])/(b[1]-a[1]))),c=f(zr),d=f(zr+S);u0=Math.min(c,d)-.01;u1=Math.max(c,d)+.01}
             for(let i2=Math.floor((u0-OF)/S);i2<=Math.floor((u1-OF)/S);i2++)get(i2,q).e.push(a[0],a[1],b[0],b[1])}}
         for(const[q,R]of rows){R.sort((m,n)=>m-n);for(let k=0;k+1<R.length;k+=2)for(let i=Math.ceil((R[k]-OF)/S);i*S+OF<R[k+1];i++)get(i,q).p=1}
-        for(const[k,o]of loc){let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}};addP(RA,1);addP(SWp,2);
+        for(const[k,o]of loc){let L=PVG.get(k);if(!L)PVG.set(k,L=[]);L.push(o)}}};addP(RA,1);addP(SWp,2);addP(RPp,4);addP(RDp,8);
       // packed: all edges in one typed array, cells that lie wholly inside share one entry
-      let n=0;for(const L of PVG.values())for(const o of L)n+=o.e.length;PVE=new Float64Array(n);n=0;const IN=[0,1,2].map(bit=>[{bit,p:1,s:0,n:0}]);for(const[k,L]of PVG){if(L.length===1&&!L[0].e.length){PVG.set(k,IN[L[0].bit]);continue}PVG.set(k,L.map(o=>{const s=n;PVE.set(o.e,n);n+=o.e.length;return{bit:o.bit,p:o.p,s,n}}))}}
+      let n=0;for(const L of PVG.values())for(const o of L)n+=o.e.length;PVE=new Float64Array(n);n=0;const IN=[0,1,2,3,4,5,6,7,8].map(bit=>[{bit,p:1,s:0,n:0}]);for(const[k,L]of PVG){if(L.length===1&&!L[0].e.length){PVG.set(k,IN[L[0].bit]);continue}PVG.set(k,L.map(o=>{const s=n;PVE.set(o.e,n);n+=o.e.length;return{bit:o.bit,p:o.p,s,n}}))}}
     const i=Math.floor((x-OF)/S),j=Math.floor((z-OF)/S),L=PVG.get(i*100003+j);if(!L)return x<PVB[0]||x>PVB[1]||z<PVB[2]||z>PVB[3]?mask(x,z)&3:0;const rx=i*S+OF,rz=j*S+OF;let m=0;
     for(const o of L){if(m&o.bit)continue;let c=o.p;const e=PVE;for(let k=o.s;k<o.n;k+=4){const ax=e[k],az=e[k+1],bx=e[k+2],bz=e[k+3];if((ax>=rx)!==(bx>=rx)){const v=az+(bz-az)*(rx-ax)/(bx-ax);if(v>rz&&v<=z)c^=1}if((az>z)!==(bz>z)){const v=ax+(bx-ax)*(z-az)/(bz-az);if(v>rx&&v<=x)c^=1}}if(c)m|=o.bit}return m};
   // v135: a wall/fence/pillar whose middle stands on asphalt or sidewalk (both sides of its line too) is not built: it blocked roads and sidewalks
@@ -1039,7 +1039,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyc
   // v112: groundY inside the town = the rendered terrain (meshY0, linear on the mesh grid), the asphalt (+.07) / sidewalk (+.17) lift, the garden
   //  terraces (__EYAP) and the roundabout islands. EYG.y (a smooth curve over the 20 m DEM) left people and cars 5-15 cm off the drawn ground.
   {const gx0=TX0,gx1=TX0+(TNX-1)*ST,gz0=TZ0,gz1=TZ0+(TNZ-1)*ST;
-    window.__EYGY=(x,z)=>{if(x<=B[0]||x>=B[1]||z<=B[2]||z>=B[3]||x<=gx0||x>=gx1||z<=gz0||z>=gz1)return null;const h0=meshY0(x,z),m=mask(x,z);let h=h0+(m&1?.07:m&2?.17:0);
+    window.__EYGY=(x,z)=>{if(x<=B[0]||x>=B[1]||z<=B[2]||z>=B[3]||x<=gx0||x>=gx1||z<=gz0||z>=gz1)return null;/* v183: the exact outlines (the 2 m picture used before let shoes and tyres sink 10-17 cm near every edge) */const h0=meshY0(x,z),m=paveAll(x,z);let h=h0+(m===0?0:m&2?.17:m&4?.11:m&1?.07:.05);
       const a=window.__EYAP?window.__EYAP(x,z):-1e9;if(a>h)h=a;const L=RBGY.get(Math.floor(x/32)*100003+Math.floor(z/32));
       if(L)for(const o of L){const dx=x-o.cx,dz=z-o.cz;if(dx*dx+dz*dz>=o.R*o.R)continue;const r=o.f(x,z,Math.sqrt(dx*dx+dz*dz),h0);if(r!==null&&r>h)h=r}if(window.__HADGY&&HADIN(x,z)){const r=window.__HADGY(x,z);if(r>h)h=r}return h}}
 /*@include src/eybumps.js*/

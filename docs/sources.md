@@ -84,3 +84,6 @@ Written descriptions of the real shops, found by web search and used only to cho
 
 ## Shadows (v182, 2026-12-26)
 - Contact shading, contact shadows, lamp shadows: own work, no external assets.
+
+## Surface wear and foot placement (v183, 2026-12-26)
+- www/tex/ey/wear.webp: drawn in code by tools/tex/wear183.py, own work. Foot placement: own code.

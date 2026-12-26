@@ -17,6 +17,7 @@ const SHC=(()=>{
   const keep=q=>{if(q&&!q.__k&&renderer.info.programs.length<(window.__MOB?360:700)){q.__k=1;q.usedTimes++}};
   const draw=(a,b,g,m,o,r)=>{const k=made+fin;tS=0;act=true;try{ob.call(renderer,a,b,g,m,o,r)}finally{act=false;if(made+fin!==k&&tS)ms+=performance.now()-tS}};
   renderer.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){
+    if(mat._gr<0&&props.get(mat).currentProgram)mat._gr=1;
     if(!S.on||hold||sc!==scene&&sc!==null){return ob.call(renderer,cam,sc,geo,mat,obj,grp)}
     const p=props.get(mat),had=p.currentProgram;
     if(!had){if(p.__n?!ready(p.__n):made>=MAXN){S.sk++;return}}

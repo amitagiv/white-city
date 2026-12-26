@@ -26,4 +26,4 @@ const srr=(a,b)=>a+sr()*(b-a), spick=a=>a[Math.floor(sr()*a.length)];
   else for(let i=0,n=c.length;i<n;i++)c[i].updateMatrixWorld(force);
   if(this._st===undefined){const u=this.userData,p=this.position;this._st=!!(this.isMesh&&(u.ey||u.ey3||u.fk)&&this.parent&&this.parent.isScene&&p.x===0&&p.y===0&&p.z===0&&this.quaternion._w===1)}}}
 // v150: meshes that stand at the origin (the whole town) need no transform before the view test
-{const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)}return o0.call(this,o)}}
+{const P=THREE.Frustum.prototype,o0=P.intersectsObject;P.intersectsObject=function(o){if(o._rg)return RGN.vis(o,this);if(o._pp)return RGN.one(o,this);if(o._st||o._cs){const s=o.geometry.boundingSphere;if(s)return this.intersectsSphere(s)&&(!this._oc||RGN.one(o,this))}return o0.call(this,o)&&(!this._oc||RGN.one(o,this))}}

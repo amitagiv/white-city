@@ -23,7 +23,8 @@ const FARV=(()=>{
       // lit windows at night
       if(win)s.fragmentShader='varying vec4 vFW;uniform float uN;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uN>.01&&vFW.w<.5){vec2 wq=vec2((vFW.x+vFW.z)*.34,vFW.y*.33);float wf=clamp(max(fwidth(wq.x),fwidth(wq.y))*1.4-.3,0.,1.);vec2 wc=fract(wq);float wh=step(.7,fract(sin(dot(floor(wq),vec2(12.99,78.23)))*4375.5))*step(.25,wc.x)*step(wc.x,.8)*step(.25,wc.y)*step(wc.y,.8);totalEmissiveRadiance+=vec3(1.,.72,.38)*uN*mix(wh,.09,wf)*.9;}')};
     m.customProgramCacheKey=()=>'farv'+(pts?1:win?2:0);return m}
-  const add=(o,name)=>{o.name=name;o.frustumCulled=false;o.matrixAutoUpdate=false;o.castShadow=o.receiveShadow=false;o.layers.set(1);o.visible=false;o.userData.farv=1;scene.add(o);A.meshes.push(o)};
+  const nearC=()=>Math.min(U.uC.value.x,U.uC.value.y);
+  const add=(o,name,cutD)=>{o.name=name;o.matrixAutoUpdate=false;o.castShadow=o.receiveShadow=false;o.layers.set(1);o.visible=false;o.userData.farv=1;scene.add(o);RGN.far_(o,420,cutD);A.meshes.push(o)};
   const drop=function(){this.array=null};
   function geo(at,ix){const G=new THREE.BufferGeometry();for(const k in at){const[a,n,nm]=at[k],b=new THREE.BufferAttribute(a,n,!!nm);b.onUpload(drop);G.setAttribute(k,b)}if(ix){const b=new THREE.BufferAttribute(ix,1);b.onUpload(drop);G.setIndex(b)}G.boundingSphere=new THREE.Sphere(new THREE.Vector3(1450,0,-4250),9000);G.boundingBox=new THREE.Box3(new THREE.Vector3(X0,-20,Z0),new THREE.Vector3(X1,250,Z1));return G}
   /* the steps: a generator that gives way every few milliseconds */
@@ -46,7 +47,7 @@ const FARV=(()=>{
     const I=[];for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const k=j*nx+i,x=X0+i*S,z=Z0+j*S,y=Y[k],a=Y[k-(i>0?1:0)],b=Y[k+(i<nx-1?1:0)],d=Y[k-(j>0?nx:0)],e=Y[k+(j<nz-1?nx:0)];V[k*3]=x;V[k*3+1]=Math.min(y,(a+b+d+e)/4+2)-1.4;V[k*3+2]=z;UV[k*2]=(x-X0)/(X1-X0);UV[k*2+1]=1-(z-Z0)/(H*R);
         const q=Math.hypot(a-b,2*S,d-e);N[k*4]=(a-b)/q*127;N[k*4+1]=2*S/q*127;N[k*4+2]=(d-e)/q*127;
         if(i&&j){const p=k-nx-1,t=k-nx,l=k-1;if(Math.max(Y[p],Y[t],Y[l],y)>.05)I.push(p,l,t,t,l,k)}}if(!(j&15))yield}
-    add(new THREE.Mesh(geo({position:[V,3],normal:[N,4,1],uv:[UV,2]},new Uint32Array(I)),cut(new THREE.MeshLambertMaterial({map:tx}))),'far_land');yield 1;
+    add(new THREE.Mesh(geo({position:[V,3],normal:[N,4,1],uv:[UV,2]},new Uint32Array(I)),cut(new THREE.MeshLambertMaterial({map:tx}))),'far_land',nearC);yield 1;
     // 3 the buildings: one box each, turned like the longest wall
     const B=[],wh=[lin('#e6dfd2'),lin('#d8d0c2'),lin('#ece8e0'),lin('#cfc6b6')],rf=lin('#b9b3a8'),tile=lin('#a4694e'),C=new THREE.Color();
     try{let n=0;for(const b of __EYC.BL){if(++n%200===0)yield;const F=b.P;if(!F||F.length<3||b.cust&&b.i!==1115&&b.i!==1267&&b.i!==1104)continue;let m=0,ax=1,az=0;for(let i=0;i<F.length;i++){const p=F[i],q=F[(i+1)%F.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l>m){m=l;ax=(q[0]-p[0])/l;az=(q[1]-p[1])/l}}
@@ -58,13 +59,13 @@ const FARV=(()=>{
       const FC=[[1,0,[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]]],[-1,0,[[-1,0,-1],[-1,0,1],[-1,1,1],[-1,1,-1]]],[0,1,[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]]],[0,-1,[[1,0,-1],[-1,0,-1],[-1,1,-1],[1,1,-1]]],[0,0,[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]]];
       for(let i=0;i<n;i++){if(i%400===399)yield;const q=B[i],ax=q[6],az=q[7];for(const f of FC){const top=!f[0]&&!f[1],co=top?q[9]:q[8];for(const e of f[2]){const a=e[0]*q[3],b=e[2]*q[4];p[v*3]=q[0]+a*ax-b*az;p[v*3+1]=e[1]?q[1]+q[5]:q[1]-3;p[v*3+2]=q[2]+a*az+b*ax;nn[v*4]=(f[0]*ax-f[1]*az)*127;nn[v*4+1]=top?127:0;nn[v*4+2]=(f[0]*az+f[1]*ax)*127;cc[v*4]=b8(co.r);cc[v*4+1]=b8(co.g);cc[v*4+2]=b8(co.b);cc[v*4+3]=255;v++}
           ix[t++]=v-4;ix[t++]=v-3;ix[t++]=v-2;ix[t++]=v-4;ix[t++]=v-2;ix[t++]=v-1}}
-      A.n.houses=n;add(new THREE.Mesh(geo({position:[p,3],normal:[nn,4,1],color:[cc,4,1]},ix),cut(new THREE.MeshLambertMaterial({vertexColors:true}),0,1)),'far_houses');yield 1}
+      A.n.houses=n;add(new THREE.Mesh(geo({position:[p,3],normal:[nn,4,1],color:[cc,4,1]},ix),cut(new THREE.MeshLambertMaterial({vertexColors:true}),0,1)),'far_houses',nearC);yield 1}
     // 4 the trees: a round card each, always turned to the eye
     const T=window.__TRS||[],n=T.length;if(n){const p=new Float32Array(n*12),s=new Float32Array(n*8),cc=new Uint8Array(n*16),ix=new Uint32Array(n*6);
       for(let i=0;i<n;i++){if(i%600===599)yield;const t=T[i],r=Math.max(2.2,Math.min(6.5,(t.s||1)*2.9)),h=(i*7919%100)/100,y=groundY(t.x,t.z)+r*.9;
         for(let c=0;c<4;c++){const v=i*4+c;p[v*3]=t.x;p[v*3+1]=y;p[v*3+2]=t.z;s[v*2]=c&1?r:-r;s[v*2+1]=(c&2?r:-r)*.95;cc[v*4]=(13+h*9)|0;cc[v*4+1]=(22+h*11)|0;cc[v*4+2]=(5+h*4)|0;cc[v*4+3]=255}
         ix.set([i*4,i*4+1,i*4+3,i*4,i*4+3,i*4+2],i*6)}
-      const G=geo({position:[p,3],aS:[s,2],color:[cc,4,1]},ix),m=cut(new THREE.MeshBasicMaterial({vertexColors:true}),1);A.tm=m;add(new THREE.Mesh(G,m),'far_trees');A.n.trees=n}
+      const G=geo({position:[p,3],aS:[s,2],color:[cc,4,1]},ix),m=cut(new THREE.MeshBasicMaterial({vertexColors:true}),1);A.tm=m;add(new THREE.Mesh(G,m),'far_trees',()=>U.uT.value);A.n.trees=n}
     A.n.land=I.length/3;A.done=true}
   let it=null,t0=0;
   A.frame=(dt,vd)=>{const real=window.__M3DREAL,veh=player.veh&&player.veh.type!=='boat',alt=veh?Math.max(0,player.veh.p.y):0;

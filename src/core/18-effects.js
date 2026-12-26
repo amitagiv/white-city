@@ -86,7 +86,7 @@ const PM=(()=>{const skin=new THREE.MeshStandardMaterial({vertexColors:true,roug
 const bodyMat3=PM;
 for(let k=0;k<MAXB;k++){
   const bones=BN.map(()=>new THREE.Bone());BN.forEach((n,q)=>{const d=BP[n],p=d[0]>=0?BP[BN[d[0]]]:null;bones[q].position.set(d[1]-(p?p[1]:0),d[2]-(p?p[2]:0),d[3]-(p?p[3]:0));bones[q].rotation.order='YXZ';if(p)bones[d[0]].add(bones[q])});
-  const m=new THREE.SkinnedMesh(LOOKS[0].lo,PM);m.add(bones[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones));m.frustumCulled=false;m.visible=false;m.receiveShadow=true;m.rotation.order='YXZ';
+  const m=new THREE.SkinnedMesh(LOOKS[0].lo,PM);m.add(bones[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones));m._pp=true;/* v187: always in view, but not behind a house (RGN.one) */m.visible=false;m.receiveShadow=true;m.rotation.order='YXZ';
   const pr_=new THREE.Mesh(PROP.pistol,propMat);pr_.visible=false;bones[9].add(pr_);scene.add(m);pool.push({m,b:bones,p:pr_});
 }
 /* pose: index map */

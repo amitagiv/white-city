@@ -40,5 +40,6 @@ if(hoG>.005){float ho=smoothstep(.01,.3,hoG);gl_FragColor.rgb=mix(gl_FragColor.r
   if(!LO)for(const k of['depth']){const s=SL[k];s.vertexShader='#define WCHOLE\n'+VD+s.vertexShader.replace('vec4 mvPosition',VI+'vec4 mvPosition');s.fragmentShader='#define WCHOLE\n'+FD+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+FI);uni(s)}
   const tag=(...L)=>{for(const m of L)if(m&&!window.__ULTRA&&!window.__MIN&&!(m.defines&&m.defines.WCHOLE!==undefined)){m.defines=Object.assign({},m.defines||{},{WCHOLE:''});m.needsUpdate=true}};
   // small sets that a car can move must be drawn by LODI too (it only takes sets of 48 and more unless they have a draw distance)
+  LODI.RULE.push(n=>n==='ac_unit'?280:n==='solar_heater'?420:n==='pylon_hv'?1e5:0);// v187: an air conditioner 280 m away is two pixels
   LODI.RULE.push(n=>/^(hydrant|trash_bag|bench_green)$/.test(n)?170:/^(elec_cabinet|recycling_point|crossing_|sign_|hoop_rail|traffic_light)/.test(n)?260:n==='guard_rail'?420:/^lamp_(led|walk|median)$/.test(n)?700:0);
   return{H,B,S,N,NH,NB,NS,tag,LO}})();window.__CRH=CRH;

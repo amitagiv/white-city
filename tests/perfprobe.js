@@ -11,6 +11,7 @@ await p.addInitScript(()=>{window.__NOGOV=1;const S=window.__PF={on:0,skip:1,c:0
   const P=WebGL2RenderingContext.prototype,w=(n,f)=>{const o=P[n];P[n]=function(...a){return f.call(this,o,a)}};
   const dr=(n,tri)=>w(n,function(o,a){const k=tri(a);S.c++;S.t+=k;const q=S.cur;if(S.on&&q){q.c++;q.t+=k;const z=S.ps[q.ps]||(S.ps[q.ps]={c:0,t:0});z.c++;z.t+=k}if(!S.skip)return o.apply(this,a)});
   const n3=(m,n)=>m===4?n/3:0;dr('drawElements',a=>n3(a[0],a[1]));dr('drawArrays',a=>n3(a[0],a[2]));dr('drawElementsInstanced',a=>n3(a[0],a[1])*a[4]);dr('drawArraysInstanced',a=>n3(a[0],a[2])*a[3]);
+  window.__MD=1;w('getExtension',function(o,a){const e=o.apply(this,a);if(!e||a[0]!=='WEBGL_multi_draw')return e;return{multiDrawElementsWEBGL(m,c,ci,t,f,fi,n){let k=0;for(let i=0;i<n;i++)k+=c[i]/3;S.c++;S.t+=k;const q=S.cur;if(S.on&&q){q.c++;q.t+=k;const z=S.ps[q.ps]||(S.ps[q.ps]={c:0,t:0});z.c++;z.t+=k}if(!S.skip)e.multiDrawElementsWEBGL(m,c,ci,t,f,fi,n)}}});
   w('bufferData',function(o,a){const x=a[1];S.up+=typeof x==='number'?x:x?x.byteLength:0;S.upn++;return o.apply(this,a)});
   w('bufferSubData',function(o,a){S.up+=a[4]?a[4]*a[2].BYTES_PER_ELEMENT:a[2].byteLength;S.upn++;return o.apply(this,a)});
   for(const n of['texImage2D','texSubImage2D'])w(n,function(o,a){S.tex++;return o.apply(this,a)});w('linkProgram',function(o,a){S.link++;return o.apply(this,a)});

@@ -29,20 +29,23 @@ function add(o){const n=o.M.length/16|0;if(!n)return null;SURFX.look({material:o
     for(const i of c.L){for(let j=0;j<16;j++)S.M[at*16+j]=e[i*16+j];if(S.C)for(let j=0;j<3;j++)S.C[at*3+j]=o.C[i*3+j];at++;
       const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14],s=gr*Math.max(Math.hypot(e[i*16],e[i*16+1],e[i*16+2]),Math.hypot(e[i*16+4],e[i*16+5],e[i*16+6]),Math.hypot(e[i*16+8],e[i*16+9],e[i*16+10]));
       q.x0=Math.min(q.x0,x-s);q.x1=Math.max(q.x1,x+s);q.y0=Math.min(q.y0,y-s);q.y1=Math.max(q.y1,y+s);q.z0=Math.min(q.z0,z-s);q.z1=Math.max(q.z1,z+s)}
-    q.x=(q.x0+q.x1)/2;q.y=(q.y0+q.y1)/2;q.z=(q.z0+q.z1)/2;q.r=Math.hypot(q.x1-q.x0,q.y1-q.y0,q.z1-q.z0)/2;q.I.push([S,s0,at-s0])}
+    q.x=(q.x0+q.x1)/2;q.y=(q.y0+q.y1)/2;q.z=(q.z0+q.z1)/2;q.r=Math.hypot(q.x1-q.x0,q.y1-q.y0,q.z1-q.z0)/2;let ty=-1e9,g1=gr;for(let i=s0;i<at;i++){const a=S.M,s=gr*Math.max(Math.hypot(a[i*16],a[i*16+1],a[i*16+2]),Math.hypot(a[i*16+4],a[i*16+5],a[i*16+6]),Math.hypot(a[i*16+8],a[i*16+9],a[i*16+10]));ty=Math.max(ty,a[i*16+13]+s)}q.I.push([S,s0,at-s0,ty]);q.T=null}
   delete o.M;delete o.C;SETS.push(S);dirty=true;return S}
 function room(S,l,n){let m=S.im[l];if(m&&m.instanceMatrix.count>=n)return m;const cap=Math.min(S.n,Math.max(16,Math.ceil(n*1.4))),o=S.o;
   if(m){scene.remove(m);m.dispose()}m=S.im[l]=new THREE.InstancedMesh(S.geos[l],o.mat,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(S.C){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
   m.frustumCulled=false;m.receiveShadow=o.receive!==false;m.castShadow=!!o.cast;if(o.depth)m.customDepthMaterial=o.depth;if(o.dist)m.customDistanceMaterial=o.dist;if(o.mask)m.layers.mask=o.mask;m.renderOrder=o.order||0;m.matrixAutoUpdate=false;m.name='lod'+l+'_'+(o.name||tri(S.geos[0]));m.userData.lodi=l+1;scene.add(m);return m}
+const hidT=(c,g)=>{let k=-1;for(let i=0;i<c.T.length;i++){if(!OCC.hid(c.x0,c.y0,c.z0,c.x1,c.T[i],c.z1,g))break;k=i}return k};
 // code of a cell: 0 not drawn, 1..3 = level + 1
 function frame(force){if(!CELLS.length)return;if(PSH)nearSh();const E=camera.matrixWorld.elements,cx=E[12],cy=E[13],cz=E[14];PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);F.setFromProjectionMatrix(PM);
   const high=cy>80,mx=(LO?(high?900:330):(high?2500:900))*Q_.vd,q=Math.max(.7,Math.min(1.7,(VPH||800)*renderer.getPixelRatio()/1080*.5/Math.tan(camera.fov*Math.PI/360))),d1=D[0]*q*Q_.det,d2=D[1]*q*Q_.det,now=performance.now();let need=dirty||force||now-last>1200;
   for(const c of CELLS){let w=0,lo=0;if(c.t<0||TILES&&TILES.has(c.t)){const dx=c.x-cx,dz=c.z-cz,h2=dx*dx+dz*dz,R=c.t<0?mx:1200;if(h2<(R+c.r)*(R+c.r)){const h=Math.sqrt(h2)-c.r,d=Math.sqrt(h2+(c.y-cy)*(c.y-cy))-c.r;SP.center.set(c.x,c.y,c.z);SP.radius=c.r+2;
-      const l=d<d1?1:d<d2?2:3;if(h<NEAR||F.intersectsSphere(SP))w=lo=l;else{SP.radius=c.r+10+Math.max(0,d)*.35;if(F.intersectsSphere(SP))lo=l}c.h=h}}
-    c.w=lo;if(w&&(!c.code||c.code>w))need=true}
+      const l=d<d1?1:d<d2?2:3;if(h<NEAR||F.intersectsSphere(SP))w=lo=l;else{SP.radius=c.r+10+Math.max(0,d)*.35;if(F.intersectsSphere(SP))lo=l}c.h=h;
+      // v187: what stands behind houses is not packed. HT = up to which height (index into the cell's tops) everything is hidden; packed with a margin of 5 pixels
+      c.s=-1;if(OCC.on&&lo&&h>10){if(!c.T){c.T=[...new Set(c.I.map(I=>Math.ceil(I[3])))].sort((a,b)=>a-b);for(const I of c.I)I[4]=c.T.indexOf(Math.ceil(I[3]))}if(w)c.s=hidT(c,0)}}}
+    c.w=lo;if(w&&(!c.code||c.code>w||c.s<c.hb))need=true}
   if(!need)return;dirty=false;last=now;
   for(const S of SETS){S.cnt[0]=S.cnt[1]=S.cnt[2]=0;S.R=[]}
-  for(const c of CELLS){c.code=c.w;if(c.w)for(const I of c.I){const S=I[0];if(S.o.max!==undefined&&c.h>S.o.max)continue;const lv=S.lv[c.w-1];S.cnt[lv]+=I[2];S.R.push(lv,I[1],I[2])}}
+  for(const c of CELLS){c.code=c.w;c.hb=-1;if(!c.w)continue;if(c.s>=0||OCC.on&&c.T&&c.h>10)c.hb=hidT(c,5);for(const I of c.I){if(I[4]<=c.hb&&c.hb>=0)continue;const S=I[0];if(S.o.max!==undefined&&c.h>S.o.max)continue;const lv=S.lv[c.w-1];S.cnt[lv]+=I[2];S.R.push(lv,I[1],I[2])}}
   for(const S of SETS){const s=S.R.join();if(s===S.sig)continue;S.sig=s;const w=[0,0,0];for(let l=0;l<3;l++)if(S.cnt[l])room(S,l,S.cnt[l]);
     const R=S.R;for(let i=0;i<R.length;i+=3){const l=R[i],a=R[i+1],n=R[i+2],m=S.im[l];m.instanceMatrix.array.set(S.M.subarray(a*16,(a+n)*16),w[l]*16);if(S.C)m.instanceColor.array.set(S.C.subarray(a*3,(a+n)*3),w[l]*3);w[l]+=n}
     for(let l=0;l<3;l++){const m=S.im[l];if(!m)continue;m.count=S.cnt[l];m.visible=m.count>0&&!hid;if(m.count){up(m.instanceMatrix,m.count);if(S.C)up(m.instanceColor,m.count)}}}

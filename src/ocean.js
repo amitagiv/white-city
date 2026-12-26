@@ -29,7 +29,7 @@ const OCEAN=(()=>{
   function h(x,z){const t=T.value,a=ampAt(x,z);let y=0;for(const[dx,dz,L,A]of WV){const k=2*PI/L,c=Math.sqrt(9.8/k);y+=A*a*Math.sin(k*(dx*x+dz*z)-c*k*t)}return y}
   function hs(x,z){const e=1.2;return[h(x,z),(h(x+e,z)-h(x-e,z))/(2*e),(h(x,z+e)-h(x,z-e))/(2*e)]}
   const GL_WAVES=WV.map(([dx,dz,L,A,Q])=>'w(p,vec2('+dx.toFixed(3)+','+dz.toFixed(3)+'),'+L.toFixed(2)+','+A.toFixed(3)+','+Q.toFixed(2)+',D,N);').join('');
-  const PATCH=LITE?420:720,SEG=LITE?110:230;
+  let lpx=1e9,lpz=0,hasW=true;const PATCH=LITE?420:720,SEG=LITE?110:230;
   const uPC={value:new THREE.Vector2()},uPR={value:PATCH*.47},uAmp={value:1};
   const WGL=`uniform float uAmp;uniform vec2 uPC;uniform vec2 uDC;uniform sampler2D uDT;varying float vCrest;float wA;
 float shD(vec2 q){float d1=262.+length(max(abs(q)-262.,0.));float d2=length(q-vec2(0.,-640.))+146.;float d3=length(max(abs(q-vec2(318.,0.))-vec2(31.,322.),0.))+300.;return min(min(d1,d2),d3);}
@@ -150,7 +150,7 @@ void w(vec2 p,vec2 d,float L,float A,float Q,inout vec3 D,inout vec3 N){float k=
   // ---------------- per frame
   let lastF=null,lastR=null,lastS=null,ct=0;const cp=new THREE.Vector3();
   function update(dt){cp.copy(camera.position);try{depthStep(cp.x,cp.z)}catch(e){}try{AMP=.75+.9*Math.min(1,(NAT.WIND&&NAT.WIND.s)||.4)}catch(e){AMP=1}uAmp.value=AMP;
-    if(patch){const st=PATCH/SEG;patch.position.x=Math.round(cp.x/st)*st;patch.position.z=Math.round(cp.z/st)*st;uPC.value.set(patch.position.x,patch.position.z);patch.visible=cp.y<900}
+    if(patch){const st=PATCH/SEG;patch.position.x=Math.round(cp.x/st)*st;patch.position.z=Math.round(cp.z/st)*st;uPC.value.set(patch.position.x,patch.position.z);if(Math.hypot(cp.x-lpx,cp.z-lpz)>60){lpx=cp.x;lpz=cp.z;hasW=false;for(let i=-8;i<=8&&!hasW;i++)for(let j=-8;j<=8;j++){const h=groundY(cp.x+i*(PATCH/2+70)/8,cp.z+j*(PATCH/2+70)/8);if(!(h>SEA+.8)){hasW=true;break}}}patch.visible=cp.y<900&&hasW/* v187: no waves are worked out far inland */;const W=window.__WATER;if(W&&W.userData.lod){const g=W.userData.lod[cp.y>220?0:1];if(W.geometry!==g)W.geometry=g}}
     else uPR.value=0;
     const nearSea=groundY(cp.x,cp.z)<SEA||(player.hum&&player.hum.swim);
     if(!lastF||Math.hypot(cp.x-lastF.x,cp.z-lastF.z)>FLOOR*.22){lastF={x:cp.x,z:cp.z};buildFloor(Math.round(cp.x/10)*10,Math.round(cp.z/10)*10)}

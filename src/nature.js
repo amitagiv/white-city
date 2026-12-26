@@ -83,6 +83,13 @@ function leafMatFor(type,depth,vi,bush){
   if(!depth){window.__EYCALREG(m,'leaf');const ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);s.uniforms.spT={value:vi===undefined?new THREE.Vector3(1,1,1):SPT[vi]};if(BB){s.uniforms.uB1={value:SEAS.BL[vi][0]};s.uniforms.uB2={value:SEAS.BL[vi][1]};s.vertexShader='uniform vec4 uB1,uB2;varying vec4 vBl;\n'+SEAS.GL+'\n'+s.vertexShader.replace('#include <project_vertex>','#ifdef USE_INSTANCING\nvBl=wcBh(instanceMatrix[3].xyz,uB1,uB2);\n#else\nvBl=vec4(0.);\n#endif\n#include <project_vertex>');s.fragmentShader='varying vec4 vBl;\n'+s.fragmentShader}s.fragmentShader=s.fragmentShader.split('normal = normal * faceDirection;').join('').replace('#include <common>','#include <common>\nuniform vec3 spT;'+LEAFG).replace('#include <map_fragment>',(bush?'':'{float nd=length(vViewPosition);if(nd<2.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.9,2.4,nd))discard;}/* v151: leaves in front of the lens melt away */\n')+LEAFA).replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;','')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LEAFTR)}}
   return m}
 const TV=[];   // variants
+// v187: the fine shadow tile (14 m round you) takes only the trees whose shadow can fall into it; it used to draw every real tree within 60 m again
+let TSH=null,tpx=0,tpz=0;const TSHR=40;
+function treeSh(k){if(TSH)for(const g of TSH)if(g)for(const L of g){const v=k===0&&L.b.count>0;L.b.visible=L.l.visible=v}}
+function treeShFill(){if(!TSH){TSH=treeIM.map(g=>g&&g.slice(0,2).map(L=>{const mk=(o,q)=>{const m=new THREE.InstancedMesh(o.geometry,o.material,24);if(o.customDepthMaterial)m.customDepthMaterial=o.customDepthMaterial;m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);return m};return{b:mk(L.b),l:mk(L.l)}}))}
+  for(const g of TSH)if(g)for(const L of g){L.b.count=L.l.count=0;L.b.visible=L.l.visible=false}const e=camera.matrixWorld.elements,q=Math.hypot(e[8],e[10])||1,x=focus.x-e[8]/q*7,z=focus.z-e[10]/q*7;
+  for(const t of nearTrees){const dx=t.x-x,dz=t.z-z,d2=dx*dx+dz*dz;if(d2>TSHR*TSHR)continue;const g=TSH[t.v];if(!g)continue;const L=g[d2<400&&!window.__LITE?0:1];if(L.b.count>=24)continue;L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}
+  for(const g of TSH)if(g)for(const L of g)if(L.b.count){wcUp(L.b);wcUp(L.l)}}
 const treeIM=[];   // [variant][lod] -> {b,l,idx:[]}
 const barkDepth=windShader(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),0,0,false);
 function initTrees(list){
@@ -112,7 +119,7 @@ function wcUp(m,n){const a=m.instanceMatrix||m,k=(n===undefined?m.count:n)*a.ite
 let TCN=-1,TCA=[];const TCL=new Map();
 const TOFF=[];
 function treesFrame(){
-  if(!TV.length)return;
+  if(!TV.length)return;OCC.frame();const OC=OCC.on&&!player.veh;
   PM_.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM_);
   const CP=window.__cam?window.__cam(THREE)[0]:camera.position,cx=CP.x,cz=CP.z,cy=CP.y;
   for(const g of treeIM)if(g)for(const L of g){L.b.count=L.l.count=0}TOFF.length=0;
@@ -130,10 +137,11 @@ function treesFrame(){
     if(li===2){TIMP.cast(t);if(TI){TIMP.add(t);continue}}
     if(li===0)TIMP.cast(t);
     if(!window.__cam){SP.radius=8*t.s+2.5;if(!FR.intersectsSphere(SP)){TOFF.push(L,t.m);continue}}
+    if(OC&&d>14){const r=4*t.s+1;if(OCC.hid(t.x-r,t.y||0,t.z-r,t.x+r,(t.y||0)+13*t.s,t.z+r,1)){if(li===0||d<62)TOFF.push(L,t.m);continue}}
     L.b.setMatrixAt(L.b.count++,t.m);L.l.setMatrixAt(L.l.count++,t.m)}
   for(const g of treeIM)if(g)for(const L of g){L.b.wcOn=L.b.count;L.l.wcOn=L.l.count}
   for(let i=0;i<TOFF.length;i+=2){const L=TOFF[i],m=TOFF[i+1];L.b.setMatrixAt(L.b.count++,m);L.l.setMatrixAt(L.l.count++,m)}
-  TIMP.end();
+  TIMP.end();treeShFill();
   for(const g of treeIM)if(g)for(const L of g)if(L.b.count){wcUp(L.b);wcUp(L.l)}
 }
 // bushes: legacy foliage cards, now with photographic oak sprigs + flutter

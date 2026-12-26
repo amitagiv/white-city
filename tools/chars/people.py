@@ -35,7 +35,7 @@ KNEE=.50;MID=.60;ELB=1.165
 SOCK=(.17,'#efece4')
 PEOPLE={
  # the player: Alon, five outfits
- 'P1':P(ALON,wear=[TE,JN],hair=AH,mood='cool',cut=BIG,fx=fx(f_('solid','#24272c'),DN('#5c7898',.55)),feet=('court',),acc=[('watch',{}),('chain',dict(col='#c9ccd1',drop=.095,pend=False))]),
+ 'P1':P(ALON,wear=[TE,JN],hair=AH,mood='cool',cut=BIG,fx=fx(f_('solid','#24272c'),DN('#41618a',.42)),tailor=dict(hem=.905),feet=('court',),acc=[('watch',{}),('chain',dict(col='#c9ccd1',drop=.095,pend=False))]),
  'P2':P(ALON,wear=[SH,WP],hair=AH,mood='smile',cut=REG,tailor=dict(leg=KNEE+.02,sleeve=ELB),fx=fx(f_('linen','#e9e2d2'),f_('chino','#7b7a5e')),feet=('sandals',),acc=[('shades',dict(style='way')),('watch',dict(strap='#5a3d28'))]),
  'P3':P(ALON,wear=[LS,CG],hair=AH,mood='calm',cut={**WIDE,'fab':['knit','woven']},fx=fx(f_('hoodie','#5d6470',heather=.28),f_('cargo','#3b3c38')),feet=('runner',dict(main='#e8e5dd',accent='#b9b4a8',mark='#2f5d8a')),acc=[('hood',dict(col='#5d6470')),('bag',dict(side=-1))]),
  'P4':P(ALON,wear=['male_elegantsuit01','shoes03'],hair=AH,mood='cool',col={},acc=[('watch',dict(strap='#2a1c12',case='#d9b75a'))]),
@@ -53,7 +53,7 @@ PEOPLE={
  'M10':M(20,.68,.45,.52,C(1,0),'#c99a7c',['side','eyebrow010'],'#8a837a',['male_elegantsuit01','shoes03'],{},acc=[('watch',dict(strap='#1d1410')),('shades',dict(style='slim',clear=True))]),
  'M11':M(21,.5,.6,.48,C(.5,.05,.45),'#c79a76',['messy','eyebrow004'],'#1a1412',[TE,WP],{},mood='cool',cut=WIDE,tailor=dict(leg=KNEE),fx=fx(f_('tiedye','#d8c7a4','#8fb0a8'),f_('shorts','#2a2c31')),feet=('high',dict(main='#d9d4c6',accent='#2a2c31')),sock=(.19,'#efece4'),acc=[('chain',dict(col='#c9ccd1',drop=.10,pend=False)),('tote',dict())]),
  'M12':M(22,.58,.75,.6,C(.8,.2),'#b17e5c',['buzz','eyebrow002'],'#1c1410',[LS,WP],{},stubble=1.05,cut={**REG,'fab':['jersey','jersey']},fx=fx(f_('track','#17181c','#e9e6de'),f_('track','#17181c','#e9e6de')),feet=('runner',dict(main='#1d1e22',accent='#3a3d44',sole='#e9e6de',mark='#e9e6de')),acc=[('watch',dict(case='#2a2c31'))]),
- 'M13':M(23,.47,.45,.45,C(.95,.05),'#cc9d7d',['crop','eyebrow012'],'#6b4527',[TE,JN],{},eyes='hazel',freck=.8,mood='smile',cut=BIG,fx=fx(f_('solid','#7e9a86'),DN('#86a0b8',.6)),feet=('high',),acc=[('cap',dict(col='#e6dfcf',col2='#2f4a3c')),('pack',dict(col='#5c6b4a'))]),
+ 'M13':M(23,.47,.45,.45,C(.95,.05),'#cc9d7d',['crop','eyebrow012'],'#6b4527',[TE,JN],{},eyes='hazel',freck=.8,mood='smile',cut=BIG,fx=fx(f_('solid','#7e9a86'),DN('#6d8cab',.5)),tailor=dict(hem=.905),feet=('high',),acc=[('cap',dict(col='#e6dfcf',col2='#2f4a3c')),('pack',dict(col='#5c6b4a'))]),
  'M14':heavy(24,.74,.35,.95,C(.75,.25),'#a97a5a',['crop','eyebrow005'],'#8d8780',[SH,WP],{},stubble=.45,mood='warm',tailor=dict(sleeve=ELB),fx=fx(f_('linen','#efeae0'),f_('chino','#3f434b')),feet=('sandals','#4a3526')),
  # women
  'F01':F(31,.51,.5,.45,C(.95,.05),'#cf9f83',['wavy','eyebrow006'],'#4a2f1d',[TE,WJ],{},mood='smile',freck=.3,cut=dict(ease=1.12,ease2=1.03,bend=.4),tailor=dict(hem=.93),fx=fx(f_('solid','#ece6d8'),DN('#7f9ab5',.6)),feet=('court',),acc=[('shades',dict(style='round',col='#5b3a22',lens='#2a1a10')),('tote',{}),('chain',dict(drop=.07,r=.0011))]),

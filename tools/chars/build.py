@@ -47,6 +47,7 @@ def cloth_maps(t,sp,dec=(),Q=None,N=None,bk=None,fab=None,fx=None,seed=1):
         k=np.asarray(m,np.float32)/255
         if k.any():r=np.clip(np.median(l[k>0])/np.maximum(l,1e-4),.3,2.)**.42;a=l2s(np.clip(s2l(a)*(1+(r-1)*k)[...,None],0,1))
     fh=fm_=None
+    if fx and bk is not None:bk['noseam']=np.isin(bk['part'],[k_ for k_,v_ in fx.items() if v_['kind'] in ('denim',)])
     if fx and bk is not None:a,fh,fm_=prints.paint(a,bk,fx,seed)
     for d in dec:a=decal(t,Q,N,a,d)
     h=ndimage.gaussian_filter(arr(im)@LW,.8);h=h-ndimage.gaussian_filter(h,14)
@@ -110,6 +111,8 @@ def parts_of(t,Q):
     return p
 LAYERED=('male_elegantsuit','male_worksuit','male_casualsuit05','male_casualsuit01')
 def layered(n):return any(k in n and not n.startswith('fe') for k in LAYERED)
+FABK=dict(solid='jersey',breton='jersey',tiedye='jersey',football='jersey',track='jersey',hoodie='knit',sweat='knit',zip='knit',linen='linen',shirt='woven',check='woven',dots='woven',floral='woven',denim='denim',chino='woven',cargo='woven',shorts='woven',camo='woven')
+FABI=dict(jersey=1,knit=2,denim=3,woven=4,linen=5,pique=6)
 def spec_of(wear,sp,sex,tuck):
     """how each garment is cut: ease = how much bigger than the body, fabrics (top, bottom) for hems and stitches"""
     n=' '.join(t.n for t in wear);f=['jersey','photo'];s=dict(ease=1.06,ease2=1.05,skirt=1.05,bend=.5,bend2=.35,tuck=tuck)
@@ -198,16 +201,48 @@ def pick_item(n):
     n,_,k=n.partition('#');t=copy.copy(item(b,n));t.keep=int(k) if k else 0;return t
 MOOD=dict(smile=(('mouthSmileLeft',.26),('mouthSmileRight',.30),('cheekSquintLeft',.22),('cheekSquintRight',.22),('eyeSquintLeft',.16),('eyeSquintRight',.16)),calm=(('mouthSmileLeft',.12),('mouthSmileRight',.09),('browInnerUp',.05)),warm=(('mouthSmileLeft',.19),('mouthSmileRight',.17),('browInnerUp',.10),('cheekSquintLeft',.12),('cheekSquintRight',.12)),cool=(('mouthSmileRight',.24),('mouthSmileLeft',.05),('eyeSquintLeft',.22),('eyeSquintRight',.22)))
 def tailor(t,A3,q,w,pq,cut):
-    """scissors: 'leg' / 'sleeve' / 'hem' = height (m, in the game's rest pose) where that part of the garment ends; the new edge is straight"""
-    A3,q=A3.copy(),q.copy();F=t.idx_src;arm=w[:,4:10].sum(1)>.5;fa=arm[F].mean(1)>.5;fp=pq[F[:,0]]
+    """scissors: 'leg' / 'sleeve' / 'hem' = height (m, in the game's rest pose) where that part of the garment ends. A true cut: triangles that cross the line are divided along it"""
+    A3,q=A3.copy(),q.copy();t.src=np.asarray(t.src).copy();t.uv=np.asarray(t.uv).copy();t.idx=t.idx.copy()
     for k,y in cut.items():
         if k not in('leg','sleeve','hem'):continue
-        m=(fp==2) if k=='leg' else (fp==1)&(fa if k=='sleeve' else ~fa);c=q[F].mean(1)[:,1];drop=m&(c<y);keep=~drop;ed=np.intersect1d(np.unique(F[drop]),np.unique(F[keep]));dy=y-q[ed,1];ok=np.abs(dy)<.035;q[ed[ok],1]+=dy[ok];A3[ed[ok],1]+=dy[ok]*10/1.0;t.idx,F=t.idx[keep],F[keep];fa,fp=fa[keep],fp[keep]
-    t.idx_src=F;return A3,q
+        arm=w[:,4:10].sum(1)>.5;F=t.src[t.idx];fa=arm[F].mean(1)>.5;fp=pq[F[:,0]];m=(fp==2) if k=='leg' else (fp==1)&(fa if k=='sleeve' else ~fa)
+        if k=='hem':# the hem hangs beside the hand and may carry its weight: whatever is joined to the middle below the line is shirt, not sleeve
+            lo=(fp==1)&(q[F].min(1)[:,1]<y+.03);l=cloth.comp_labels(F[lo],len(q))[F[lo][:,0]];c=q[F[lo]].mean(1)[:,0];ok=[u for u in np.unique(l) if abs(c[l==u].mean())<.10];lo[np.where(lo)[0]]=np.isin(l,ok);m=m|lo
+        # points almost on the line slide onto it along their own edge (no slivers)
+        e=np.unique(np.sort(np.r_[F[m][:,[0,1]],F[m][:,[1,2]],F[m][:,[2,0]]],1),axis=0);done=set()
+        for a,b_ in e:
+            sa,sb=q[a,1]-y,q[b_,1]-y
+            if sa*sb>=0:continue
+            u=sa/(sa-sb)
+            for v,o,z in((a,b_,u),(b_,a,1-u)):
+                if z<.2 and v not in done:done.add(v);q[v]=q[v]+(q[o]-q[v])*z;A3[v]=A3[v]+(A3[o]-A3[v])*z;q[v,1]=y
+        s=q[:,1]-y;s[np.abs(s)<1e-6]=0;T=[t.idx[~m]];pm={};um={};nq=[];nA=[];nw=[];np_=[];ns=[];nu=[];n0=len(q);u0=len(t.src)
+        def mid(a,b_):
+            if (a,b_) in um:return um[(a,b_)]
+            if (b_,a) in um:return um[(b_,a)]
+            pa,pb=int(t.src[a]),int(t.src[b_]);key=(min(pa,pb),max(pa,pb));z=s[key[0]]/(s[key[0]]-s[key[1]])
+            if key not in pm:pm[key]=n0+len(nq);g=lambda A:A[key[0]]*(1-z)+A[key[1]]*z;nq.append(g(q));nA.append(g(A3));nw.append(g(w));np_.append(pq[key[0]])
+            za=z if pa==key[0] else 1-z;um[(a,b_)]=u0+len(ns);ns.append(pm[key]);nu.append(t.uv[a]*(1-za)+t.uv[b_]*za);return um[(a,b_)]
+        out=[]
+        for f in t.idx[m]:
+            z=s[t.src[f]]
+            if z.min()>=0:out.append(f);continue
+            if z.max()<=0:continue
+            P=[]
+            for i in range(3):
+                a,b_=int(f[i]),int(f[(i+1)%3]);za,zb=z[i],z[(i+1)%3]
+                if za>=0:P.append(a)
+                if za*zb<0:P.append(mid(a,b_))
+            for i in range(1,len(P)-1):out.append([P[0],P[i],P[i+1]])
+        if out:T.append(np.array(out,int))
+        t.idx=np.concatenate(T)
+        if nq:q=np.r_[q,nq];A3=np.r_[A3,nA];w=np.r_[w,nw];pq=np.r_[pq,np_];t.src=np.r_[t.src,ns].astype(int);t.uv=np.r_[t.uv,nu]
+    t.idx_src=t.src[t.idx];return A3,q,w,pq
 def slope(Q,sex):
     """arms hanging: the shoulder line falls from the neck to the arm and the deltoid lies closer to the body (the A-pose mesh stays square)"""
     x=np.abs(Q[:,0]);k=smooth(x,.085,.215)*smooth(Q[:,1],1.20,1.41);kk=1. if sex=='m' else .8;Q=Q.copy();Q[:,1]-=.030*kk*k;Q[:,0]-=np.sign(Q[:,0])*.013*kk*smooth(x,.17,.25)*smooth(Q[:,1],1.10,1.30);return Q
 def build(name,sp):
+    if os.environ.get('QUICK'):sp={**sp,'hair':['crop' if n in hair.STY else n for n in sp.get('hair',[])]};face.paint=lambda *a,**k:None   # clothes only: no painted skin, short hair
     sex=sp['sex'];B=sp['body'];P=morph(b,B,sp.get('face',{}));P=P+sum(b.face[k]*v for k,v in MOOD[sp.get('mood','calm')]);wear=[pick_item(n) for n in sp['wear']];hide=np.zeros(b.N,bool)
     for t in wear:hide[t.hide]=True
     ft_=sp.get('feet');sole=min([fit(t,P)[:,1].min() for t in wear if t.I['kind']=='shoes'] or [P[b.src][:,1].min()-(dict(court=.112,runner=.135,high=.108,sandals=.184,slide=.184)[ft_[0]] if ft_ else 0)]);po=Pose(b,P,sex,sole)
@@ -216,7 +251,7 @@ def build(name,sp):
     def add(src,uv,F,Q3,W,mat,maps,scale,part=None,blink=None,flip=False,fistd=None,nrm=None,loose=None):ms.append(dict(L=loose,src=src,uv=uv,F=F,P=Q3,W=W,mat=mat,maps=maps,scale=scale,part=part,blink=blink,fist=fistd,N=nrm))
     # skin
     Q=slope(po.apply(P,D,relax),sex);Qf=slope(po.apply(P,D,fist),sex);Fs=b.src[b.idx];Nn=normals(Q,Fs)
-    G=[];ed0=po.weights(D,Q);col=cloth.Collider();uF=np.unique(Fs);col.add(Q,Nn,Fs,ed0);tuck=any('tucked' in t.n for t in wear) or sp.get('tuck');SP=spec_of(wear,sp,sex,tuck);SP['J']=po.J;ord_={'shoes':0,'bottom':3 if tuck else 1,'outfit':2,'top':2}
+    G=[];ed0=po.weights(D,Q);col=cloth.Collider();uF=np.unique(Fs);col.add(Q,Nn,Fs,ed0);tuck=any('tucked' in t.n for t in wear) or sp.get('tuck');SP=spec_of(wear,sp,sex,tuck);SP['J']=po.J;SP['seed']=sp.get('seed',1);SP['cloth']={k_:FABK.get(v_['kind'],'jersey') for k_,v_ in (sp.get('fx') or {}).items()};SP['cloth'].setdefault(2,'denim' if SP['fab'][1]=='photo' and not SP.get('stiff') else 'woven');SP['cloth'].setdefault(1,SP['fab'][0] if SP['fab'][0]!='photo' else 'woven');ord_={'shoes':0,'bottom':3 if tuck else 1,'outfit':2,'top':2}
     if ft_ and ft_[0] in gear.SHOE:   # v152: trousers fall on the modelled shoes, not through them
         XS_=gear.sneakers({k:Q[uF][ed0[uF][:,i_]>.5] for k,i_ in(('L',12),('R',15))},ft_[0],*ft_[1:]);SP['shoe']=[np.concatenate([x_['P'][x_['P'][:,0]*sd_>0] for x_ in XS_]) for sd_ in(1,-1)]
         for x_ in XS_:f_=x_['F'].reshape(-1,3);col.add(x_['P'],normals(x_['P'],f_),f_,x_['W'])
@@ -225,7 +260,7 @@ def build(name,sp):
         if t.I['kind']=='shoes':col.add(q,Nq,t.idx_src,w);G.append((t,w,q,Nq,None));continue
         q=part_layers(t,q,P/10,normals(P,Fs),Fs) if layered(t.n) else q;pq=parts_of(t,q)
         if t.keep:m_=pq[t.idx_src[:,0]]==t.keep;t.idx,t.idx_src=t.idx[m_],t.idx_src[m_]
-        if sp.get('tailor'):A3,q=tailor(t,A3,q,w,pq,sp['tailor'])
+        if sp.get('tailor'):A3,q,w,pq=tailor(t,A3,q,w,pq,sp['tailor'])
         t_=clean(t if layered(t.n) else patch(t,len(q)),A3/10,pq,P/10,normals(P,Fs),Fs);g=cloth.garment(t_,A3/10*po.u,q,w,pq,col,SP);g.idx_src=g.src[g.idx];g.t=t;g.I=t.I;g.n=t.n;t.part=pq[t.src];G.append((g,g.W,g.q,g.N,g))
     # skin is removed only where cloth really covers it (the garments' own lists leave holes at necklines); the rest is pulled 4 mm under the hem
     h=np.where(hide)[0];cv=np.zeros(len(h),bool)
@@ -275,7 +310,7 @@ def build(name,sp):
             if not m.any() or not len(of):continue
             c=covered(q,Nq,oq,of,.03,.07);oy=oq[np.unique(of)][:,1];c&=(q[:,1]>oy.min()+.09) if pt==2 else (q[:,1]<oy.max()-.03);idx=idx[~(c[t.src[idx]].all(1)&m)]
         hk=dict(deep=.001,th=.0006) if 'suit05' in t.n else dict(deep=.004) if layered(t.n) else {}
-        bk=cloth.bake(g,tex(t.I['texture']).size[0]);uv,src,ix,Q3,W3,L3,N3,dup=cloth.hems(g,idx,**hk) if idx is t.idx else hems_cut(g,idx,**hk)
+        g.J=po.J;bk=cloth.bake(g,tex(t.I['texture']).size[0]);uv,src,ix,Q3,W3,L3,N3,dup=cloth.hems(g,idx,**hk) if idx is t.idx else hems_cut(g,idx,**hk)
         add(src,uv,ix,Q3,W3,'body',cloth_maps(g.t,{1:col_.get('top'),2:col_.get('bottom')},sp.get('text',()),g.fine['x'],g.fine['N'],bk,SP['fab'],sp.get('fx'),sp.get('seed',1)),1.15,part=g.part[dup],nrm=N3,loose=L3)
     # v149: modelled shoes and accessories
     X=[];oL_,oR_=[np.unique(Fs[(c3_<0) if k else (c3_>0)]) for k in(0,1)] if 0 else (None,None);sv=np.unique(Fs);fv={'L':Qft[sv][ed0[sv][:,12]>.5],'R':Qft[sv][ed0[sv][:,15]>.5]};HD=hair.Head(Q0,Fs,Nn,(po.J['eL'][1]+po.J['eR'][1])/2,ed0[:,3]);LM=face.Land(Q0,Fs,ed0,po.J);under=None
@@ -357,7 +392,7 @@ def build(name,sp):
     if os.environ.get('DBG'):print('SOLE',ft_,P_[:,1].min())
     dy=max(0,P_[:,1].min());P_[:,1]-=dy
     for R_ in HR or []:R_['P'][:,1]-=dy
-    return dict(HR=HR,hc=[round(float(x),4) for x in hexl(sp['hairc'])] if HR else None,T=np.zeros((len(P_),3)),lum=lum,P=P_,N=N_,U=U_,W=W_,B=BL,F=FI,L=LO,I=I,G=G,mats=mats,J={k:[round(float(x),4) for x in v] for k,v in po.J.items()},tex=TX)
+    return dict(fab=FABI.get(SP['cloth'].get(1),0)|FABI.get(SP['cloth'].get(2),0)<<3,HR=HR,hc=[round(float(x),4) for x in hexl(sp['hairc'])] if HR else None,T=np.zeros((len(P_),3)),lum=lum,P=P_,N=N_,U=U_,W=W_,B=BL,F=FI,L=LO,I=I,G=G,mats=mats,J={k:[round(float(x),4) for x in v] for k,v in po.J.items()},tex=TX)
 def pack4(W):
     k=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,k,1);w=w/w.sum(1,keepdims=True);q=np.floor(w*255).astype(int);q[:,0]+=255-q.sum(1);return k.astype(np.uint8),q.astype(np.uint8)
 def encode(M):
@@ -409,7 +444,7 @@ def save(name,M,big):
     n0=len(A0['P']);HR=M['HR'];A=compose(A0,HR and HR[0])
     AP=pick(M,Il,Gl);Ip,Gp=lod(AP,ratios(AP,1800,2900),.03,(.30,.02));fe=lambda I,G,i32:{'g':join(G),'i':base64.b64encode(I.astype('<u4' if i32 else '<u2').tobytes()).decode()}
     if HR:If,Gf=farhair(HR[0],n0,len(M['mats']),If,Gf,3);Ip,Gp=farhair(HR[1],len(AP['P']),len(M['mats']),Ip,Gp,2)
-    meta,B=encode(A);NODYE={'football','breton','floral','track','tiedye','check','camo','dots','denim'};nd=sum(k for k,v in PEOPLE[name].get('fx',{}).items() if v['kind'] in NODYE);meta['nd']=nd;js_['meta']=meta;js_['bin']=base64.b64encode(B).decode();m2,B2=encode(AL);m2['nd']=nd;js_['far']=fe(If,Gf,meta['i32'])
+    meta,B=encode(A);NODYE={'football','breton','floral','track','tiedye','check','camo','dots','denim'};nd=sum(k for k,v in PEOPLE[name].get('fx',{}).items() if v['kind'] in NODYE);nd|=M.get('fab',0)<<2;meta['nd']=nd;js_['meta']=meta;js_['bin']=base64.b64encode(B).decode();m2,B2=encode(AL);m2['nd']=nd;js_['far']=fe(If,Gf,meta['i32'])
     for mat,im in M['tex'].items():
         if mat=='opacity':im['c'].resize((512,512),Image.LANCZOS).save(OUT+name+'_opacity.webp',quality=82,alpha_quality=90,method=6);js_['tex']['opacity']='.webp';big and im['c'].save(OUT+'hd/'+name+'_opacity.webp',quality=86,alpha_quality=92,method=6);continue
         for c,sf in(('c',''),('n','_n'),('r','_r')):

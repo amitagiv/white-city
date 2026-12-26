@@ -87,3 +87,15 @@ SPEC['c_sprinter'].update(doorL=_sd, doorR=_sd)
 _rd = [(0, .525), (.74, .528), (.80, .58), (.825, .68), (.825, 1.32), (.79, 1.74), (.75, 2.04), (.68, 2.40), (.655, 2.50), (0, 2.51)]
 SPEC['c_sprinter'].update(boot=_rd, boot2=[(-x, y) for x, y in _rd])
 SPEC['c_sprinter'].update(leafz=(-2.2, 'Details2', -2.77), bthick=.11, bglass=0, bz=-2.8)
+
+# v186
+SPEC['c_leon']['mir'] = (.70, .94, 1.16, .40, .65); SPEC['c_leon']['bthick'] = .32; SPEC['c_micra']['bthick'] = .32
+SPEC['c_micra']['front']['style'].update(dark=1); SPEC['c_jeep']['front'].pop('del_', None)
+SPEC['c_etron'].pop('mir', None); SPEC['c_etron']['rear'] = None
+SPEC['c_etron']['mo'] = .13
+# joints that ran in a zigzag beside a crease the body has already: (part, only above this height)
+SPEC['c_jeep']['nogap'] = ('hood', 0); SPEC['c_micra']['nogap'] = ('boot', .97); SPEC['c_leon']['nogap'] = ('boot', .99); SPEC['c_etron']['nogap'] = ('boot', 1.42)
+SPEC['c_etron']['take'] = [('boot', (-.7, .98, -2.5), (.7, 1.12, -1.95))]
+SPEC['c_a2']['take'] = [('boot', (-.6, .69, -1.8), (.6, 1.08, -1.66))]
+SPEC['c_leon'].update(boottub=-1.15)
+SPEC['c_pat0']['tubclear'] = (.62, .70, 1.4, -2.26, -1.45)

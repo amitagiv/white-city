@@ -37,7 +37,7 @@ def sheet(pts, z):
 MOUTH = {'c_leon': [dict(p=[(0, .729), (.15, .729), (.312, .720), (.243, .608), (.165, .592), (0, .590)], mid=1, back=.03, bars=(.021, .0085, .008, 'g')),
                     dict(p=[(.572, .442), (.815, .442), (.822, .325), (.640, .325)], back=.05, plate=1, bars=(.033, .008, .02, 'b'))],
          'c_impala': [dict(p=[(0, .668), (.462, .668), (.462, .518), (0, .515)], mid=1, back=.05, plate=1, bars=(.0215, .007, .012, 'c'))]}
-ROOF = {'c_gt': dict(x=.565, z=(-1.93, .075), dz=.0035)}
+ROOF = {'c_gt': dict(x=.565, z=(-2.055, .10), dz=.004, h=[(-2.1, 1.418, 1.41), (-2.05, 1.434, 1.426), (-1.97, 1.458, 1.446), (-1.9, 1.476, 1.462), (-1.75, 1.527, 1.500), (-1.6, 1.545, 1.516), (-1.45, 1.557, 1.541), (-1.3, 1.577, 1.555), (-1.15, 1.588, 1.564), (-1., 1.594, 1.568), (-.85, 1.599, 1.572), (-.55, 1.598, 1.572), (-.4, 1.592, 1.567), (-.25, 1.577, 1.565), (-.1, 1.562, 1.549), (.05, 1.539, 1.527), (.2, 1.527, 1.512)])}
 def patch(G):
     """the off-roader misses a few triangles in front of its tail lamps: a painted piece just under the skin"""
     m = next(m for m in G.M if m.name == 'body_paint'); o = B(); v = m.P[np.unique(m.T)]
@@ -46,13 +46,172 @@ def patch(G):
         for _ in range(8): K = np.linalg.lstsq(A(q[:, 2], q[:, 1]) * w[:, None], q[:, 0] * w, rcond=None)[0]; r = A(q[:, 2], q[:, 1]) @ K - q[:, 0]; w = 1 / (1 + (r / .006) ** 2)
         Z, Y = np.meshgrid(np.linspace(-2.30, -1.99, 8), np.linspace(.955, 1.17, 5)); P = np.c_[A(Z.ravel(), Y.ravel()) @ K - s * .004, Y.ravel(), Z.ravel()]; o.add(P, [t for i in range(4) for j in range(7) for t in ((i * 8 + j, i * 8 + j + 1, i * 8 + j + 8), (i * 8 + j + 1, i * 8 + j + 9, i * 8 + j + 8))], (s, 0, 0), True)
     o.put(G, 'body_paintc', next(q for q in G.j['materials'] if q['name'] == 'paint|paint'))
+def softtop(G, lite):
+    """v186: the open car's cloth roof came with its triangles jumbled: a new one, stretched from the windscreen over the bows down to the deck, with its own rear window"""
+    from glbx import comps
+    m = next(m for m in G.M if m.name.startswith('body_txT')); l = comps(m.P, m.T); C = m.P[m.T]; hi = np.array([C[l == i][:, :, 1].max() for i in range(l.max() + 1)]); lz = np.array([np.ptp(C[l == i][:, :, 2]) for i in range(l.max() + 1)]); G.drop(m, ((hi > 1.28) & (lz > 1.2))[l])
+    g = next(m for m in G.M if m.name == 'glass_win'); C = g.P[g.T]; G.drop(g, C[:, :, 2].max(1) < -.93 * 1.0 + .02 * 0 if False else (C[:, :, 2].mean(1) < -.93) & (np.abs(C[:, :, 0]).max(1) < .66))
+    e = 1.212; hz = lambda z: np.interp(z, [-1.0, -.87, -.5, -.1, .19], [1.292, 1.298, 1.302, 1.290, 1.252]); top = lambda x, z: e + (hz(z) - e) * (1 - np.abs(x / .725) ** 2.6); cl = B(); tr = B(); gl = B(); n = 37 if not lite else 21
+    t = np.linspace(-1, 1, n); a = np.pi / 2 * np.sign(t) * np.abs(t) ** .62; q = lambda v: np.sign(v) * np.abs(v) ** .42; Tx, Tz = .725 * q(np.sin(a)), -.70 - .25 * np.abs(q(np.cos(a))); Bx, Bz = .868 * q(np.sin(a)), -.985 - .50 * np.abs(q(np.cos(a)))
+    R = [np.c_[Tx, top(Tx, Tz) if 0 else top(Tx, z0 := .19 + (Tz - .19) * s), .19 + (Tz - .19) * s] for s in np.linspace(0, 1, 9 if not lite else 5)]; cl.loft(R, (0, 1, 0))
+    S = np.linspace(0, 1, 13 if not lite else 9); TT = R[-1]; BB = np.c_[Bx, np.full(n, .908), Bz]; bulge = lambda s: .022 * np.sin(np.pi * s); out = np.c_[TT[:, 0], 0 * Tx, np.minimum(TT[:, 2] + .70, 0) * 3]; out /= np.linalg.norm(out, axis=1)[:, None] + 1e-9
+    Q = np.array([TT + (BB - TT) * s + out * bulge(s) + np.array([0, bulge(s) * .6, 0]) for s in S]); w = lambda P: (np.abs(P[:, 0]) < .55) & (P[:, 1] < 1.235) & (P[:, 1] > .985) & (P[:, 2] < -.9); T = np.array([x for r in range(len(S) - 1) for i in range(n - 1) for x in ((r * n + i, r * n + i + 1, (r + 1) * n + i), (r * n + i + 1, (r + 1) * n + i + 1, (r + 1) * n + i))]); P = Q.reshape(-1, 3); ns = len(S) - 1; ok = np.abs((Tx[1:] + Tx[:-1]) / 2) < .50; ok &= np.abs(a[1:] + a[:-1]) / 2 < 1.2; W = np.repeat(np.array([ok[i] and .16 < (S[r] + S[r + 1]) / 2 < .76 for r in range(ns) for i in range(n - 1)]), 2); o = lambda C: np.c_[C[:, 0], 0 * C[:, 0] + .5, (C[:, 2] + .8) * 2]
+    cl.add(P, T[~W], o, True); gl.add(P - np.r_[[0, .003, -.004]], T[W], o, True)
+    E = {}; [E.__setitem__(tuple(sorted(x)), E.get(tuple(sorted(x)), 0) + 1) for f in T[W] for x in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0]))]
+    for (i, j), c in E.items():
+        if c == 1: tr.tube([P[i] + [0, .002, -.002], P[j] + [0, .002, -.002]], .007, 4 if lite else 5)   # the window's welded edge
+    tr.tube(BB + [0, .004, 0], .011, 5); f = R[0]; tr.tube(f - [0, .004, 0], .010, 5)
+    for s in (0, -1): r = np.array([x[s] for x in R]); tr.tube(r - [0, .006, 0], .010, 5); tr.tube(Q[:, s], .010, 5)
+    tr.tube(TT + [0, .001, 0], .006, 5); b = np.array([[x, top(np.array([x]), np.array([-.42]))[0] - .001, -.42] for x in np.linspace(-.70, .70, 13)]); tr.tube(b, .005, 5)
+    cl.put(G, 'body_cloth', mat('cloth', (.020, .0205, .022), .93)); tr.put(G, 'body_clothe', mat('clothe', (.012, .012, .013), .8)); gl.put(G, 'glass_winc', next(q for q in G.j['materials'] if q['name'] == 'glass'))
+def unit(a): a = np.asarray(a, float); return a / (np.linalg.norm(a, axis=1)[:, None] + 1e-9)
+def parts(m):
+    from glbx import comps
+    l = comps(m.P, m.T); C = m.P[m.T]; n = l.max() + 1; lo = np.full((n, 3), 9.); hi = -lo; np.minimum.at(lo, l, C.min(1)); np.maximum.at(hi, l, C.max(1)); return l, lo, hi
+def shift(m, v, d): m.P[v] += d; q = m.at['POSITION'].astype(float); q[v] = (m.P[v] - m.tr) / m.sc; m.at['POSITION'] = q
+def crease(m, ang=38):
+    """normals again: smooth over soft edges, hard over sharp ones (they were blurred round the wheel arches)"""
+    _, r = np.unique(np.round(m.P * 3000).astype(np.int64), axis=0, return_inverse=True); r = r.reshape(-1); T = m.T; C = m.P[T]; f = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0]); u = unit(f); c0 = np.cos(np.radians(ang)); by = {}
+    for t, q in enumerate(r[T]): [by.setdefault(x, []).append(t) for x in q]
+    N = np.zeros((len(T), 3, 3))
+    for t, q in enumerate(r[T]):
+        for j, x in enumerate(q): a = np.array(by[x]); a = a[u[a] @ u[t] > c0]; N[t, j] = f[a].sum(0) if len(a) else f[t]
+    N = unit(N.reshape(-1, 3)); K = np.c_[T.reshape(-1), np.round(N * 60).astype(int)]; _, ix, iv = np.unique(K, axis=0, return_index=True, return_inverse=True); src = T.reshape(-1)[ix]; old = m.at['NORMAL']
+    for a in list(m.at): m.at[a] = m.at[a][src]
+    q = m.at['NORMAL'] = m.at['NORMAL'].copy() if old.dtype.kind == 'f' else m.at['NORMAL'].copy(); q[:, :3] = N[ix] * (np.abs(old[:, :3]).max() if np.abs(old[:, :3]).max() > 2 else 1); m.P = m.P[src]; m.T = iv.reshape(-1, 3)
+def holes(G, k):
+    """single missing faces of the bodywork (they looked like dark teeth): three or four open edges in a ring, lying in the surface round them, are closed"""
+    for m in G.M:
+        if m.name[:4] != 'body' or 'paint' not in m.mat: continue
+        _, f, r = np.unique(np.round(m.P * 3000).astype(np.int64), axis=0, return_index=True, return_inverse=True); r = r.reshape(-1); T = m.T; E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); R = r[E]; e = np.sort(R, 1); ok = R[:, 0] != R[:, 1]
+        _, ix, ct = np.unique(e, axis=0, return_index=True, return_counts=True); ix = ix[(ct == 1) & ok[ix]]; nx = {}; bv = {}; NV = unit(m.at['NORMAL'][:, :3])
+        for (u, v), (a, b) in zip(R[ix], E[ix]): nx.setdefault(v, []).append(u); bv[(v, u)] = (b, a)   # the hole runs the other way round
+        A = []; seen = set()
+        def flat(vs, lim):
+            p = m.P[vs]; n = np.cross(p[1] - p[0], p[2] - p[0]) + (np.cross(p[2] - p[0], p[3] - p[0]) if len(vs) > 3 else 0); a = np.linalg.norm(n); return a > 1e-8 and a / 2 < lim and (NV[vs] @ (n / a)).min() > .45
+        for a in nx:
+            for b in nx[a]:
+                for c in nx.get(b, ()):
+                    if c in (a, b): continue
+                    if a in nx.get(c, ()):
+                        q = tuple(sorted((a, b, c)))
+                        if q in seen: continue
+                        vs = [bv[(a, b)][0], bv[(b, c)][0], bv[(c, a)][0]]
+                        if flat(vs, .06): seen.add(q); A.append(vs)
+                    else:
+                        for d in nx.get(c, ()):
+                            if d in (a, b, c) or a not in nx.get(d, ()): continue
+                            q = tuple(sorted((a, b, c, d)))
+                            if q in seen: continue
+                            vs = [bv[(a, b)][0], bv[(b, c)][0], bv[(c, d)][0], bv[(d, a)][0]]
+                            if flat(vs, .02): seen.add(q); A += [[vs[0], vs[1], vs[2]], [vs[0], vs[2], vs[3]]]
+        if A: print('   holes closed', k, m.name, len(A), [tuple(m.P[a].mean(0).round(2)) for a in A[:4]]); m.T = np.vstack([m.T, np.array(A)]); m.part = np.zeros(len(m.T), int) if hasattr(m, 'part') else 0
+def special(G, k, lite):
+    """v186: single faults of single models"""
+    get = lambda n: [m for m in G.M if m.name.startswith(n)]; g = next((m for m in G.M if m.name == 'glass_win'), None)
+    if k == 'c_tesla':   # the flat boards inside the doors: the modelled cabin has its own linings
+        for m in get('body_txM_Tesla_deta'):
+            l, lo, hi = parts(m); G.drop(m, np.isin(l, [i for i in range(len(lo)) if min(abs(lo[i, 0]), abs(hi[i, 0])) > .6 and max(abs(lo[i, 0]), abs(hi[i, 0])) < .8 and hi[i, 1] - lo[i, 1] > .5 and hi[i, 2] - lo[i, 2] > .8 and lo[i, 2] > -1.4]))
+    if k == 'c_a2':   # the old cargo board: the tailgate tore a piece out of it
+        for m in get('body_plasticgr'):
+            A = m.P[m.T]; q = (A[:, :, 2].max(1) < -1.2) & (np.abs(A[:, :, 0]).max(1) < .7) & (A[:, :, 1].max(1) > .70)
+            if q.any(): cp.cutmesh(m, q, lambda P: .70 - P[:, 1], 9.); c = m.P[m.T].mean(1); G.drop(m, (c[:, 1] > .70) & (c[:, 2] < -1.2) & (c[:, 2] > -1.72) & (np.abs(c[:, 0]) < .6))
+    if k in ('c_micra', 'c_c3'):
+        for m in G.M:
+            if m.name == 'body_paint': crease(m)
+    if k in ('c_patrol', 'c_dcab', 'c_copsuv'):   # behind the reflectors in the back bumper one looked through the car
+        o = B()
+        for m in G.M:
+            if m.name != 'glass_lensR': continue
+            c = m.P[m.T].mean(1); q = (c[:, 2] < -2.4) & (c[:, 1] > .5) & (c[:, 1] < .7) & (np.abs(c[:, 0]) > .66); u, i = np.unique(m.T[q], return_inverse=True)
+            if q.any(): n = unit(m.at['NORMAL'][u, :3]); o.add(m.P[u] - n * .030, i.reshape(-1, 3), None, True)
+        if o.L: o.put(G, 'body_fogb', BLK)
+    if k == 'c_mini':
+        for m in get('body_trim'):   # the bonnet stripes were in shreds: cut out of the paint again
+            l, lo, hi = parts(m); q = np.isin(l, np.flatnonzero((hi[:, 2] - lo[:, 2] > .8) & (lo[:, 1] > .75) & (hi[:, 1] < 1.2) & (np.abs(lo[:, 0] + hi[:, 0]) > .5)))
+            if q.any(): u, i = np.unique(m.T[q], return_inverse=True); G.add('body_paintd', next(z for z in G.j['materials'] if z['name'] == 'paint|paint'), m.P[u], unit(m.at['NORMAL'][u, :3]), None, None, i.reshape(-1, 3)); G.drop(m, q)
+        h = lambda P: np.maximum(np.maximum(np.interp(P[:, 2], (1., 1.6, 2.1), (.405, .368, .291)) - np.abs(P[:, 0]), np.abs(P[:, 0]) - np.interp(P[:, 2], (1., 1.6, 2.1), (.60, .560, .496))), np.maximum(1.045 - P[:, 2], P[:, 2] - 2.092)); A = []; n = 0
+        for m in get('body_paint'):
+            C = m.P[m.T]; f = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0]); f /= np.linalg.norm(f, axis=1)[:, None] + 1e-12; c = C.mean(1); s = (c[:, 2] > .95) & (c[:, 2] < 2.2) & (np.abs(c[:, 0]) > .2) & (np.abs(c[:, 0]) < .72) & (c[:, 1] > .82) & (f[:, 1] > .25); s = cp.cutmesh(m, s, h, .03 if not lite else .08); s = s & (h(m.P[m.T].mean(1)) < 0); u, i = np.unique(m.T[s], return_inverse=True); N = unit(m.at['NORMAL'][u, :3]); A.append((m.P[u], N, i.reshape(-1, 3) + n)); n += len(u); G.drop(m, s)
+        P, N, T = (np.concatenate([a[i] for a in A]) for i in range(3)); G.add('body_stripe', mat('stripe', (.012, .0125, .014), .22), P, N, None, None, T)
+        o = B()   # dark ducts behind the lower grille, body colour showed through
+        for m in get('body_txM_Interior'):
+            l, lo, hi = parts(m); 
+            for i in range(len(lo)):
+                if lo[i, 2] > 2.05 and abs(lo[i, 1] - .218) < .03 and hi[i, 1] < .42 and hi[i, 0] - lo[i, 0] > 1.: v = m.P[np.unique(m.T[l == i])]; S = sheet(v[:, :2], v[:, 2]); P, T = fill(sg.MultiPoint(v[:, :2]).convex_hull.buffer(-.012), .08); o.add(np.c_[P, S(*P.T) - .012], T, (0, 0, 1), True)
+        o.put(G, 'body_duct', BLK)
+    if k == 'c_prius':   # its two halves ran past the middle of the car and lay in each other
+        for m in list(G.M):
+            if m.name.split('_')[0] not in ('body', 'glass'): continue
+            l, lo, hi = parts(m); b = np.isin(l, [i for i in range(len(lo)) if -.36 < lo[i, 0] < -.15 and hi[i, 0] > .25 and (((np.abs(hi[:, 0]) < .01) & (np.abs(lo[:, 1] - lo[i, 1]) < .02) & (np.abs(lo[:, 2] - lo[i, 2]) < .02)).any())])
+            if b.any(): h = lambda P: -P[:, 0]; b = cp.cutmesh(m, b, h, .5); G.drop(m, b & (m.P[m.T].mean(1)[:, 0] < -1e-5))
+        l, lo, hi = parts(g); q = np.isin(l, np.flatnonzero((hi[:, 2] < -2.0) & (hi[:, 1] < 1.2) & (lo[:, 1] > .95))); u, i = np.unique(g.T[q], return_inverse=True); G.add('body_trimg', GLO, g.P[u] + [0, 0, -.003], unit(g.at['NORMAL'][u, :3]), None, None, i.reshape(-1, 3)); G.drop(g, q)
+    if k == 'c_crown':   # the reflectors beside the plate
+        for m in list(G.M):
+            if 'lampR' in m.name or 'lensR' in m.name: C = m.P[m.T].mean(1); r = (np.abs(C[:, 0]) > .15) & (np.abs(C[:, 0]) < .30) & (C[:, 1] > .65) & (C[:, 1] < .85) & (C[:, 2] < -2.3); G.drop(m, r) if r.any() else 0
+        o = B()
+        for s in (1, -1):
+            for i in range(6): y = .680 + i * .0245; o.box((s * (.222 + .003 * i), y + .011, -2.383 + i * .0045), (.115 - .006 * i, .0215, .012))
+        o.put(G, 'body_reflx', mat('lampR2', (.20, .004, .006), .16))
+    if k == 'c_etron':
+        for m in list(G.M):   # flat stumps where the mirrors were: the modelled ones go there; the light bar at the back was in shreds
+            if m.name.split('_')[0] not in ('body', 'int', 'brake') and m.name not in ('glass_win', 'glass_lensR'): continue
+            l, lo, hi = parts(m); X = np.maximum(np.abs(lo[:, 0]), np.abs(hi[:, 0])); q = (lo[:, 2] > .3) & (hi[:, 2] < .83) & (lo[:, 1] > 1.05) & (hi[:, 1] < 1.25) & (X > .97)
+            if m.name[:5] != 'glass' and 'paint' not in m.mat: q |= (hi[:, 2] < -1.85) & (lo[:, 1] > .92) & (hi[:, 1] < 1.11)
+            if m.name[:5] == 'glass':
+                t = np.isin(l, np.flatnonzero((hi[:, 2] < -1.8) & (hi[:, 1] < 1.2) & (hi[:, 0] - lo[:, 0] > 1.)))
+                if t.any():
+                    u, i = np.unique(m.T[t], return_inverse=True); i = i.reshape(-1, 3); n = unit(m.at['NORMAL'][u, :3]); n = n * np.sign((n * (m.P[u] - [0, 1, -1.8])).sum(1))[:, None]
+                    if m.name == 'glass_win':
+                        c = np.abs(m.P[u][i].mean(1)[:, 0]); r_ = c < .60   # the middle belongs to the tailgate
+                        for nm, z in (('body_trimg', r_), ('body_trimgs', ~r_)): v, w = np.unique(i[z], return_inverse=True); G.add(nm, GLO, m.P[u][v], n[v], None, None, w.reshape(-1, 3))
+                    else: c = len(u); G.add('body_lampxb', cp.LMAT['lampx'], m.P[u] - n * .004, n, np.tile([[105, 6, 9, 255]], (c, 1)), np.tile([[5.5 / 16, 2.5 / 4]], (c, 1)), i)
+                    G.drop(m, t); continue
+            t = np.isin(l, np.flatnonzero(q)); G.drop(m, t) if t.any() else 0
+    if k == 'c_impala' and g:   # its door pillars were missing: only glass from front to back
+        l, lo, hi = parts(g); o = B()   # the frame between the back door's window and the small one behind it: the opening was wider than both
+        op = sg.Polygon([(-.80, .852), (-.95, .858), (-1.09, .868), (-1.203, .880), (-1.316, .895), (-1.375, 1.048), (-1.365, 1.112), (-1.165, 1.228), (-1.045, 1.284), (-.935, 1.312), (-.80, 1.326)])
+        for s in (1, -1):
+            I = [i for i in range(len(lo)) if (lo[i, 0] + hi[i, 0]) * s > .8]; W = [g.P[np.unique(g.T[l == i])] for i in I]; V = np.vstack([w[w[:, 2] < -.6] for w in W]); a = np.c_[np.ones(len(V)), V[:, 1], V[:, 1] ** 2, V[:, 2]]; K = np.linalg.lstsq(a, np.abs(V[:, 0]), rcond=None)[0]; q = op
+            for w in W: q = q.difference(sg.MultiPoint(w[:, [2, 1]]).convex_hull.buffer(-.012))
+            for q_ in (q.geoms if q.geom_type != 'Polygon' else [q]):
+                if q_.area > 2e-4: P, T = fill(q_, .06); x = K[0] + K[1] * P[:, 1] + K[2] * P[:, 1] ** 2 + K[3] * P[:, 0] - .001; o.add(np.c_[s * x, P[:, 1], P[:, 0]], T, (s, .3, 0), True)
+        o.put(G, 'body_pillar', GLO)
+        o = B(); o.box((0, .72, -1.33), (1.24, .52, .02)); o.put(G, 'int_wall', mat('inwall', (.03, .03, .032), .9))
+SEAL = dict(c_impala=.042)
+FRIT = dict(c_a2=1, c_c3=1, c_gt=1, c_etron=1, c_impala=1, c_coupe=1, c_tt=1, c_leon=1, c_prius=1, c_micra=1, c_tesla=1, c_pat0=1)
+def frit(G, k, lite):
+    """the black printed edge every bonded car window has: it covers the rim of the headliner and the glue"""
+    g = next((m for m in G.M if m.name == 'glass_win'), None)
+    if k not in FRIT or g is None: return
+    l, lo, hi = parts(g); A = []; o = 0; tot = len(lo); SP = []; SW = SEAL.get(k, .022); from scipy.spatial import cKDTree
+    for i in range(tot):
+        s = l == i; C = g.P[g.T[s]]; n = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0]); a = np.linalg.norm(n, axis=1).sum() / 2
+        if a < .04 or np.ptp(C[:, :, 1]) < .14: continue
+        SW = .008 if k == 'c_impala' and a < .1 else SEAL.get(k, .022); w = .017 if abs(n[:, 0]).sum() > .6 * np.linalg.norm(n, axis=1).sum() else .045; _, r = np.unique(np.round(g.P * 5000).astype(np.int64), axis=0, return_inverse=True); r = r.reshape(-1); T = g.T[s]; E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); e = np.sort(r[E], 1); _, ix, ct = np.unique(e, axis=0, return_index=True, return_counts=True); b = E[ix[ct == 1]]; b = b[(np.abs(g.P[b, 0]) > .02).any(1)]
+        NG = unit(g.at['NORMAL'][:, :3]); a_, b_ = g.P[b[:, 0]], g.P[b[:, 1]]; nn = n.sum(0) / (np.linalg.norm(n.sum(0)) + 1e-9); nv = NG; na, nb = nv[b[:, 0]], nv[b[:, 1]]; na = na * np.sign(na @ nn)[:, None]; nb = nb * np.sign(nb @ nn)[:, None]; mid = C.mean((0, 1)); sd = 1. if nn @ (mid - [0, .7, 0]) > 0 else -1.; na, nb = na * sd, nb * sd   # normals out of the car
+        def ow(p, e, m): d = np.cross(e, m); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; return d
+        e_ = b_ - a_; d0 = ow(a_, e_, na); vk = {}   # away from the glass, averaged at the corners
+        tri3 = np.concatenate([T[:, 2], T[:, 0], T[:, 1]])[ix[ct == 1]][(np.abs(g.P[E[ix[ct == 1]], 0]) > .02).any(1)]; d0 *= np.where(((g.P[tri3] - a_) * d0).sum(1) > 0, -1., 1.)[:, None]
+        for z, (u0, u1) in enumerate(r[b]): vk[u0] = vk.get(u0, 0) + d0[z]; vk[u1] = vk.get(u1, 0) + d0[z]
+        W_ = lambda u: np.stack([vk[x] / max(.45, np.linalg.norm(vk[x])) for x in u]); da, db = W_(r[b[:, 0]]), W_(r[b[:, 1]]); da /= np.linalg.norm(da, axis=1)[:, None] + 1e-9; db /= np.linalg.norm(db, axis=1)[:, None] + 1e-9
+        SP.append(np.stack([a_ - da * .006 - na * .002, b_ - db * .006 - nb * .002, b_ + db * SW - nb * .011, a_ + da * SW - na * .011], 1)); 
+        q = np.concatenate([g.P[b[:, 0]] + (g.P[b[:, 1]] - g.P[b[:, 0]]) * t for t in np.linspace(0, 1, 25)]); tr = cKDTree(q)
+        f = lambda P, tr=tr, w=w: np.minimum(tr.query(P)[0], .2) - w; n0 = len(g.T); lab = l; near = cp.cutmesh(g, s, f, .05 if not lite else .12); l2 = np.full(len(g.T), i); l2[~near] = lab[~s]; l = l2; c = g.P[g.T].mean(1); band = near & (f(c) < 0); u, j = np.unique(g.T[band], return_inverse=True); A.append((g.P[u], unit(g.at['NORMAL'][u, :3]), j.reshape(-1, 3) + o)); o += len(u); l = l[~band]; G.drop(g, band)
+    if SP:
+        P = np.concatenate(SP).reshape(-1, 3); i = np.arange(len(P) // 4)[:, None] * 4; T = np.concatenate([i + [0, 1, 2], i + [0, 2, 3]]); import lamps as L; n = L.normals(P, T); w = (n * (P - [0, .7, 0])).sum(1) < 0; f = w[T[:, 0]]; T[f] = T[f][:, ::-1]; n[w] *= -1; G.add('body_seal', dict(BLK, name='seal'), P, n, None, None, T)
+    if A: G.add('glass_frit', dict(name='frit', pbrMetallicRoughness=dict(baseColorFactor=[.006, .0065, .007, 1], roughnessFactor=.28, metallicFactor=0), doubleSided=True), np.concatenate([a[0] for a in A]), np.concatenate([a[1] for a in A]), None, None, np.concatenate([a[2] for a in A]))
 def fix(G, k, lite):
     seen = {}
     for m in G.M:   # two parts of one name: removing one of them later removed both
         n = seen.get(m.name, 0); seen[m.name] = n + 1
         if n:
             q = [x for x in G.j['nodes'] if x['name'] == m.name][n if m.name not in [y.name for y in G.M[:G.M.index(m)]] else 1]; m.name = '%s%d' % (m.name, n); q['name'] = m.name
+    import wheels; wheels.make(G, k, lite)
+    if k == 'c_mustang': softtop(G, lite)
+    holes(G, k)
     if k == 'c_patrol': patch(G)
+    special(G, k, lite); frit(G, k, lite)
     if k not in MOUTH and k not in ROOF: return
     pm = [m for m in G.M if 'paint' in m.mat and m.name.startswith('body')]; bb = G.j['extras']['bb']; out = {q: B() for q in 'bgcr'}
     for M in MOUTH.get(k, ()):
@@ -74,10 +233,10 @@ def fix(G, k, lite):
                     if q.length < .03: continue
                     a, e = q.bounds[0], q.bounds[2]; X = np.linspace(a, e, max(3, int((e - a) / (.07 if not lite else .14)))); z = S(X, np.full(len(X), y)) - dep; hh = h * (1.5 if lite else 1) / 2; R = [np.c_[X * s, np.full(len(X), y + dy), z + dz] for dy, dz in ((hh, -.018), (hh, -.002), (hh * .4, 0), (-hh, -.002), (-hh, -.018))]
                     out[mt].loft(R, lambda C, y=y: np.c_[0 * C[:, 0], (C[:, 1] - y) * 60, np.full(len(C), .35)], smooth=False)
-    if k in ROOF:   # a glass roof whose surface was left in pieces: one bent pane instead
-        R = ROOF[k]; m = pm[0]; C = m.P[m.T].mean(1); a = m.P[m.T]; up = (C[:, 1] > .9 * bb[4]); reg = (np.abs(C[:, 0]) < R['x']) & (C[:, 2] > R['z'][0] - .1) & (C[:, 2] < R['z'][1]) & (C[:, 1] > .86 * bb[4]); v = m.P[np.unique(m.T[up])]; e = (np.abs(v[:, 0]) > R['x'] - .03) & (np.abs(v[:, 0]) < R['x'] + .09) & (v[:, 2] > R['z'][0]) & (v[:, 2] < R['z'][1] + .05); q = v[e]; A = lambda x, z: np.c_[np.ones(len(x)), x * x, z, z * z, z ** 3, x ** 4]; top = q[:, 1] > np.percentile(q[:, 1], 30); K = np.linalg.lstsq(A(q[top, 0], q[top, 2]), q[top, 1], rcond=None)[0]; K[5] = 0
-        kx = -.028; K0 = K.copy(); K0[1] = kx; ed = q[top]; K0[0] = np.median(ed[:, 1] - (A(ed[:, 0], ed[:, 2]) @ K0 - K0[0])); f = lambda x, z: A(x, z) @ K0 + R['dz']; print('   roof fit', np.round(K0, 3), 'err', round(float(np.abs(f(ed[:, 0], ed[:, 2]) - ed[:, 1]).max()), 3)); G.drop(m, reg)
-        poly = sg.box(-R['x'] - .05, R['z'][0] - .06, R['x'] + .05, R['z'][1] + .03).buffer(-.04).buffer(.04); P, T = fill(poly, .12 if not lite else .2); out['r'].add(np.c_[P[:, 0], f(*P.T), P[:, 1]], T, (0, 1, 0), True)
+    if k in ROOF:   # a glass roof whose surface was left in pieces: one bent pane instead, on the line of the roof rails
+        R = ROOF[k]; m = pm[0]; C = m.P[m.T].mean(1); Q = m.P[m.T]; reg = ((np.abs(Q[:, :, 0]) < R['x'] - .01) & (Q[:, :, 2] > R['z'][0] + .01) & (Q[:, :, 2] < R['z'][1] - .01) & (Q[:, :, 1] > .9 * bb[4])).all(1); G.drop(m, reg)
+        from scipy.interpolate import PchipInterpolator as PI; H_ = np.array(R['h']); e0, e1 = PI(H_[:, 0], H_[:, 1]), PI(H_[:, 0], H_[:, 2]); f = lambda x, z: e0(z) + (e1(z) - e0(z)) * (x / .56) ** 2 + R['dz']   # z, height on the middle line, height at x = .56, read off the pieces that are there
+        poly = sg.box(-R['x'] - .01, R['z'][0], R['x'] + .01, R['z'][1]).buffer(-.03).buffer(.03); P, T = fill(poly, .12 if not lite else .2); out['r'].add(np.c_[P[:, 0], f(*P.T), P[:, 1]], T, (0, 1, 0), True); E_ = np.array(poly.exterior.segmentize(.1).coords); a = np.c_[E_[:, 0], f(*E_.T), E_[:, 1]]; out['b'].loft([a, a - [0, .03, 0]], lambda C: C * [1, 0, 1] + [0, 0, .9])
     for q, m in (('b', BLK), ('g', GLO), ('c', CHR), ('r', GLA)): out[q].put(G, 'body_' + m['name'], m)
 def pickup():
     zc, yr, zs, ds = -1.225, 1.365, -2.04, .34   # back of the cabin, height of the bed rail, where the tail is pulled back, and how much

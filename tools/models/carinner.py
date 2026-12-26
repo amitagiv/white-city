@@ -122,6 +122,7 @@ def build(k, lite, O, G, SX, SY, HG):
 def tub(b, lo, hi, bk, zr, sed, q, SX, lite):
     """carpeted luggage space: q = front wall z"""
     y = lo[1] - .015; z0 = float(bk(0, lo[1] + .05)) + .07; z1 = q; x = min(hi[0] + .06, max(hi[0] * .9, float(min(SX(z0 + .25, lo[1] + .1), SX(z0 + .25, hi[1] - .1))) - .09)); h = hi[1] - .06 if sed else min(hi[1] - .05, lo[1] + .42)
+    b.tub = (x, y, h, z0, z1)
     b.box('shell', 'inn', (0, y - .02, (z0 + z1) / 2), (2 * x, .03, z1 - z0), CAR_, .01); b.box('shell', 'inn', (0, (y + h) / 2, z1), (2 * x, h - y, .05), (30, 30, 33), .015)
     for s in (-1, 1): b.box('shell', 'inn', (s * x, (y + h) / 2, (z0 + .2 + z1) / 2), (.05, h - y, z1 - z0 - .2), (34, 34, 37), .015); b.box('shell', 'inn', (s * (x - .07), y + .11, zr), (.12, .22, min(.5, z1 - z0)), (34, 34, 37), .05)
     b.box('shell', 'inn', (-x * .45, y + .035, z1 - .10), (.44, .055, .06), RED, .01); b.box('shell', 'inn', (x * .35, y + .06, z1 - .13), (.24, .11, .12), (24, 92, 52), .015); b.box('shell', 'inn', (x * .35, y + .062, z1 - .192), (.07, .02, .003), WHT, .001); b.box('shell', 'inn', (x * .35, y + .062, z1 - .192), (.02, .07, .003), WHT, .001); b.box('shell', 'inn', (0, y, z0 + .12), (.12, .008, .03), PLA)
@@ -156,6 +157,23 @@ def bay(b, k, top, x0, x1, z0, z1, y0, lite, ev, back=0):
     z = z1 - .05; y = min(h(0, z), h(.3, z)) - .02; A((0, y - .02, z), (w * .78, .045, .07), PLA, .01); M((0, y - .16, z - .01), (w * .62, .22, .03), (70, 72, 75), bev=.004); A((.0, y + .004, z), (.09, .012, .05), (225, 170, 30), .003); C((0, y - .15, z - .035), .13, .02, DRK, ax='z')
     H([(ex + .1, ey - .11, zc + ed * .5), (ex + .16, ey - .08, zc + ed * .62), (w * .22, y - .06, z - .03)], .02, RUB); H([(-w * .4, h(-w * .4, z0 + .06) - .03, z0 + .05), (0, h(0, z0 + .06) - .04, z0 + .04), (w * .4, h(w * .4, z0 + .06) - .03, z0 + .05)], .009, DRK); 
     if not lite: H([(ex - ew * .3, ey - .06, zc - ed * .45), (ex, ey - .055, zc - ed * .5), (ex + ew * .4, ey - .07, zc - ed * .4), (e * w * .4, ey - .08, z0 + .2)], .011, DRK); H([(ex + ew * .2, ey - .09, zc - ed * .5), (ex + ew * .1, ey - .04, z0 + .06), (P(1, .12, 0)[0], h(P(1, .12, 0)[0], z0 + .05) - .05, z0 + .05)], .007, STL, 'met')
+def clear(f, box):
+    """boards of the old model that stand in the modelled luggage space go"""
+    x, y, h, z0, z1 = box; G = cp.Glb(f); R = G.j['extras'].get('parts', {}); n = 0
+    if not any(m.name == 'int_cab' for m in G.M): return   # the model's own cabin: its seats would go too
+    for m in list(G.M):
+        if m.name[:4] != 'body' or 'paint' in m.mat or m.name in ('body_black', 'body_plate', 'body_lampx'): continue
+        pt = np.zeros(len(m.T), int)
+        for p, a, c in R.get(m.name, []): pt[a // 3:(a + c) // 3] = cp.ORDER.index(p)
+        m.part = pt; A = m.P[m.T]; wall = lambda A: np.ptp(A[:, :, 1], axis=1) > .02; W = lambda A: (np.abs(A[:, :, 0]).min(1) < x - .03) & (A[:, :, 1].max(1) > y + .03) & (A[:, :, 1].min(1) < h) & (A[:, :, 2].max(1) > z0 + .02) & (A[:, :, 2].min(1) < z1 + .03) & wall(A)
+        if not (W(A) & (m.part == 0)).any(): continue
+        for g in (lambda P: P[:, 1] - y - .012, lambda P: h - P[:, 1], lambda P: x - .02 - P[:, 0], lambda P: P[:, 0] + x - .02, lambda P: P[:, 2] - z0 - .02, lambda P: z1 + .03 - P[:, 2]): cp.cutmesh(m, W(m.P[m.T]) & (m.part == 0), g, 9.)   # cut along the walls of the space, no torn edges
+        A = m.P[m.T]; c = A.mean(1); bad = (m.part == 0) & W(A) & (np.abs(c[:, 0]) < x - .02) & (c[:, 1] > y + .012) & (c[:, 1] < h) & (c[:, 2] > z0 + .02) & (c[:, 2] < z1 + .03)
+        if bad.all(): continue
+        n += bad.sum(); m.T = m.T[~bad]; pt = m.part[~bad]; o = np.argsort(pt, kind='stable'); m.T = m.T[o]; pt = pt[o]; m.part = pt; m.cut = True
+        if m.name in R: R[m.name] = [[cp.ORDER[p], int(np.searchsorted(pt, p)) * 3, int((pt == p).sum()) * 3] for p in np.unique(pt)]
+    if n: G.save(f)
+    print('  cleared', os.path.basename(f), n)
 def save(b, f):
     G = object.__new__(cp.Glb); G.j = dict(asset=dict(version='2.0', generator='carinner.py'), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[{}], extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], extras={}); G.M = []; G.gone = set(); G.b = b''; n = 0
     for (part, mat), q in b.b.items(): P, N, C, T = (np.concatenate(a) for a in q[:4]); n += len(T); G.add(part + '_' + mat, MAT[mat], P, N, None if mat == 'paint' and 0 else C, None, T)
@@ -163,4 +181,7 @@ def save(b, f):
 if __name__ == '__main__':
     for k in sys.argv[1:]:
         O, G, SX, SY, HG = cp.run(k); G.j['extras'].update(hinge=HG)
-        for lite in ('', '_l'): print('  inner', k + lite, *save(build(k, lite, O, G, SX, SY, HG), os.path.join(cp.DIR, 'cp_%s%s.glb' % (k, lite))), flush=True)
+        for lite in ('', '_l'):
+            b = build(k, lite, O, G, SX, SY, HG); print('  inner', k + lite, *save(b, os.path.join(cp.DIR, 'cp_%s%s.glb' % (k, lite))), flush=True)
+            q = cp.SPEC[k].get('tubclear') or getattr(b, 'tub', None)
+            if q: clear(os.path.join(cp.DIR, 'car_%s%s.glb' % (k, lite)), q)

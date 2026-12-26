@@ -322,7 +322,7 @@ def mirrors(G, k, S, SX, zf):
     if not pm or 'mir' in S: return
     for sg in (1, -1):
         gl = [c for c in G.L if c.glass and c.c[0] * sg > .35 and c.s[2] > .25 and c.hi[2] < zf + .1 and c.hi[2] > zf - 1.25]
-        if any(c.c[0] * sg > 0 and max(abs(c.lo[0]), abs(c.hi[0])) > SX(c.c[2], c.c[1]) + S.get('mo', .07) and .8 < c.c[1] < S.get('mirt', 1.45) and S.get('mz', (zf - 1.15, zf - .25))[0] < c.c[2] < S.get('mz', (zf - 1.15, zf - .25))[1] and c.s.max() < .55 for c in G.L) or not gl: continue
+        if any(c.c[0] * sg > 0 and max(abs(c.lo[0]), abs(c.hi[0])) > SX(c.c[2], c.c[1]) + S.get('mo', .07) and .8 < c.c[1] < S.get('mirt', 1.45) and S.get('mz', (zf - 1.15, zf - .25))[0] < c.c[2] < S.get('mz', (zf - 1.15, zf - .25))[1] and c.s.max() < .55 for c in G.L) or not gl: print('   no mirror', k, sg, len(gl)); continue
         g = max(gl, key=lambda c: c.hi[2]); z = g.hi[2] - .20; y = g.lo[1] + .055; x = float(SX(z, y - .05)); print('   mirror added', k, sg, round(z, 2), round(y, 2)); jm = G.j['materials'][pm.pr['material']]; n = 'LR'[sg < 0]
         u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 25), np.linspace(0, 1, 9), indexing='ij'); e = lambda t, p: np.sign(t) * np.abs(t) ** p; R = np.sin(np.pi / 2 * v) ** .7; P = np.stack([sg * (x + .155) + sg * .098 * e(np.cos(u), .7) * R, y + .035 + .062 * e(np.sin(u), .7) * R, z - .035 + .085 * np.cos(np.pi / 2 * v) ** .8], -1).reshape(-1, 3)
         q = lambda i, j: i * 9 + j; T = np.array([t for i in range(24) for j in range(8) for t in ((q(i, j), q(i + 1, j), q(i + 1, j + 1)), (q(i, j), q(i + 1, j + 1), q(i, j + 1)))]); f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); w = (f * (P[T].mean(1) - [sg * (x + .155), y + .035, z - .035])).sum(1) < 0; T[w] = T[w][:, ::-1]
@@ -336,11 +336,11 @@ def mirrors(G, k, S, SX, zf):
         MR = G.__dict__.setdefault('mir', {}); MR['mF' + n] = [np.array([min(sg * (x + .05), sg * (x + .25)), y - .03, z - .04]), np.array([max(sg * (x + .05), sg * (x + .25)), y + .1, z + .05])]
 EV = ('c_tesla', 'c_cyber', 'c_etron', 'il_ev')
 def run(k):
-    import carfix
+    import carfix, carclean
     global SPEC_
     S = SPEC_ = SPEC.get(k, {}); O = None
     for lite in ('', '_l'):
-        f = os.path.join(DIR, 'car_%s%s.glb' % (k, lite)); G = Glb(os.path.join(SRC, 'car_%s%s.glb' % (k, lite))); carfix.fix(G, k, lite); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; bb = E['bb']; G.wid = max(np.percentile(np.abs(m.P[m.P[:, 1] < .8 * max(1, bb[4] / 1.5)][:, 0]), 99.5) for m in G.M if ('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any()) + .015 if any(('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any() for m in G.M) else E['span'] / 2 - .14; old = E.get('parts'); lamps(G, k, S, bool(lite)); badges(G, S)
+        f = os.path.join(DIR, 'car_%s%s.glb' % (k, lite)); G = Glb(os.path.join(SRC, 'car_%s%s.glb' % (k, lite))); carfix.fix(G, k, lite); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; bb = E['bb']; G.wid = max(np.percentile(np.abs(m.P[m.P[:, 1] < .8 * max(1, bb[4] / 1.5)][:, 0]), 99.5) for m in G.M if ('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any()) + .015 if any(('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any() for m in G.M) else E['span'] / 2 - .14; old = E.get('parts'); carclean.clean(G, k, lite, G.wid); lamps(G, k, S, bool(lite)); badges(G, S)
         if not lite: O, say = find(G, S); K = (G.hy, G.bz); SX = skin(G, 0); SY = skin(G, 1, 1); GG = G; G.mir = {}; G.gl = None; mirrors(G, k, S, SX, zf); G.L = pieces(G); fuel(G, k, S, O, SX, zr, bb); glove(G, k, S, O, bb); MR, GL = G.mir, G.gl
         else: G.L = pieces(G); mirrors(G, k, S, SX, zf); G.L = pieces(G)
         G.hy, G.bz = K; thick = S.get('thick', .17)
@@ -406,7 +406,7 @@ def run(k):
                         m.part[(m.l == c.i) & (m.part == 0)] = ORDER.index('m' + nm)
                         if not lite: q = MR.setdefault('m' + nm, [c.lo.copy(), c.hi.copy()]); q[0] = np.minimum(q[0], c.lo); q[1] = np.maximum(q[1], c.hi)
                     seam = 'seam' in m.name
-                    top_ = lambda c: pre == 'int' and c.c[1] > .70 * bb[4] and c.lo[1] > .6 * bb[4]; belt_ = lambda c: pre == 'int' and c.s[1] > .35 and c.s[2] < .15; wall = lambda c: c.s[2] > 1.2 and (pre == 'int' or (k[0] == 'c' and pre == 'body' and not c.paint and c.s[1] > .35 and c.s[0] < .4))
+                    top_ = lambda c: pre == 'int' and c.c[1] > .70 * bb[4] and c.lo[1] > .6 * bb[4]; belt_ = lambda c: pre == 'int' and c.s[1] > .35 and (c.s[2] < .15 or (c.s[0] < .05 and c.s[1] > .6 and c.s[2] < .32)); wall = lambda c: c.s[2] > 1.2 and (pre == 'int' or (k[0] == 'c' and pre == 'body' and not c.paint and c.s[1] > .35 and c.s[0] < .4))
                     one = [c for c in P_ if c not in mir and c.c[0] * sg > 0 and not c.sp and not top_(c) and not belt_(c)]
                     for c in one: c.wl = wall(c)
                     assign([c for c in one if wall(c)], m, code, F, lambda C: okd(C, .30) & (C[:, 1] < .74 * bb[4]), 2)
@@ -421,6 +421,48 @@ def run(k):
                 else:
                     zt = G.bz + .03; dz = S.get('bthick', .13 if pre != 'int' else .10); back = skin(GG, 2, -1) if not hasattr(GG, 'back') else GG.back; GG.back = back
                     assign(P_, m, code, F, lambda C: (C[:, 2] < zt) & (C[:, 2] < -back(C[:, 0], C[:, 1]) + (dz if not S.get('sedan') else .75)) & ((not S.get('sedan')) | (C[:, 1] > SY(C[:, 0], C[:, 2]) - .10) | (C[:, 2] < -back(C[:, 0], C[:, 1]) + .09)), .85)
+        for m in G.M:   # kick panels, belts and other things of the cabin that a door outline caught: far behind the door's skin, they stay
+            if m.name[:4] not in ('body', 'int_') or 'paint' in m.mat: continue
+            for sg, ds in ((1, 'FL RL'), (-1, 'FR RR')):
+                for nm in ds.split():
+                    if nm not in O or nm in S.get('slide', ()): continue
+                    t = np.flatnonzero(m.part == ORDER.index(nm))
+                    if not len(t): continue
+                    l = carclean.comps(m.P, m.T[t]); lf = carclean.comps(m.P, m.T)[t]; full = np.bincount(carclean.comps(m.P, m.T)); at_ = area(m.P, m.T[t])
+                    for i in np.unique(l):
+                        if m.name == 'int_cab' and (l == i).sum() < .6 * full[lf[l == i][0]] and at_[l == i].sum() < .25: m.part[t[l == i]] = 0; continue   # a corner cut out of the floor, a seat or the dashboard
+                        q = t[l == i]; Q = m.P[np.unique(m.T[q])]; c = Q.mean(0); d = float((SX(Q[:, 2], Q[:, 1]) - Q[:, 0] * sg).min()); e = np.ptp(Q, axis=0)
+                        if (d > .14 and e[0] < (.05 if m.name == 'int_cab' else .08)) or (m.name == 'int_cab' and e[1] > .5 and .04 < e[2] < .3 and e[0] < .05): m.part[q] = 0
+        LI = next((m for m in G.M if m.name == 'int_cab'), None)
+        if LI is not None:   # old boards of the model in front of the modelled door lining: they go
+            from scipy.spatial import cKDTree
+            for nm in ('FL', 'FR', 'RL', 'RR'):
+                if nm not in O or nm in S.get('slide', ()): continue
+                code = ORDER.index(nm); V = LI.P[LI.T[LI.part == code]]
+                if len(V) < 100: continue
+                sg = O[nm][0]; V = np.vstack([V.reshape(-1, 3), V.mean(1), V[:, [0, 1]].mean(1), V[:, [1, 2]].mean(1), V[:, [2, 0]].mean(1)]); tr = cKDTree(V[:, 1:])
+                for m in list(G.M):
+                    if m.name[:4] != 'body' or 'paint' in m.mat or 'lampx' in m.name: continue
+                    t = np.flatnonzero(m.part == code)
+                    if not len(t): continue
+                    c = m.P[m.T[t]].mean(1); d, i = tr.query(c[:, 1:], k=8); near = d < .07; xl = np.where(near, V[i][:, :, 0] * sg, 9.).min(1); bad = near.any(1) & (c[:, 0] * sg < xl - .004) & (c[:, 1] < 1.02)
+                    if bad.any() and bad.sum() < len(m.T): kp = np.ones(len(m.T), bool); kp[t[bad]] = False; m.T = m.T[kp]; m.part = m.part[kp]; m.cut = True
+        for nm in ('FL', 'FR', 'RL', 'RR'):   # nothing hangs below the painted door, nothing sticks out at its ends
+            if nm not in O or nm in S.get('slide', ()): continue
+            code = ORDER.index(nm); B_ = [m.P[np.unique(m.T[m.part == code])] for m in G.M if 'paint' in m.mat and (m.part == code).any()]
+            if not B_: continue
+            B_ = np.vstack(B_); lo = B_[:, 1].min(); z0, z1 = B_[:, 2].min() - .06, B_[:, 2].max() + .06
+            for m in G.M:
+                if m.name[:4] not in ('body', 'int_') or 'paint' in m.mat or 'lampx' in m.name: continue
+                t = m.part == code
+                if not t.any(): continue
+                y = m.P[m.T][:, :, 1]
+                if (t & (y.min(1) < lo - .03)).any():
+                    t2 = t & (y.min(1) < lo) & (y.max(1) > lo)
+                    if t2.any(): cutmesh(m, t2, lambda P: P[:, 1] - lo, 9.)
+                    c = m.P[m.T].mean(1); m.part[(m.part == code) & (c[:, 1] < lo)] = 0
+                c = m.P[m.T].mean(1); m.part[(m.part == code) & ((c[:, 2] < z0) | (c[:, 2] > z1))] = 0
+        carclean.gaps(G, k, S, lite); carclean.settle(G, k, lite); carclean.pack(G)
         # sort the index buffers
         R = {}
         for m in G.M:

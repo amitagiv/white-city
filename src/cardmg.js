@@ -72,7 +72,7 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
     if(amt>.24){const i=lx>0?0:1;if(front||Math.abs(ux)>.6&&lz>0)D.wheel[i]=clamp(D.wheel[i]+(ux>0?-1:1)*((amt-.18)*.9),-.3,.3)}
     if(amt>.1)for(let i=0;i<Math.round(amt*26);i++)puff(px+rnd(-.3,.3),c.y+rnd(.3,.9),pz+rnd(-.3,.3),{vx:rnd(-2,2)+nx*2,vz:rnd(-2,2)+nz*2,vy:rnd(1,3.5),g:10,l:rnd(.6,1.2),s:rnd(.04,.1),ds:0,r:.1,gr:.1,b:.11,a:1});
     const A=D.U.uDa.value,B=D.U.uDb.value;D.d.forEach((q,i)=>{A[i].set(q.x,q.y,q.z,q.r);B[i].set(q.ux,0,q.uz,q.sag)});
-    const cab=t.cab,z0=cab&&cab.length?Math.max(...cab.map(q=>q[0]))+.0:t.L*.18;D.U.uDc.value.set(D.hood,Math.min(z0,t.L*.3),t.L/2-.05,D.crack);D.U.uDd.value.set(t.W/2,D.hy||(D.hy=hoodY(c)),0,0);{const w=c.wF[0],g=t.geo&&t.geo.wz||(w?w.position.z:1.3);D.U.uDe.value.set(w?w.position.z:g,-g,t.wr||.33,0)}
+    const cab=t.cab,z0=cab&&cab.length?Math.max(...cab.map(q=>q[0]))+.0:t.L*.18;D.U.uDc.value.set(D.hood,Math.min(z0,t.L*.3),t.L/2-.05,D.crack);D.U.uDd.value.set(t.W/2,D.hy||(D.hy=hoodY(c)),0,0);{const w=c.wF[0],g=t.geo&&t.geo.wz||(w?w.position.z:1.3);D.U.uDe.value.set(w?w.position.z:g,c.wR?c.wR.position.z:-g,t.wr||.33,0)}
     apply(c)}
   // bonnet height: just under the base of the windscreen
   function hoodY(c){const t=c.t,L=t.low,z=t.L*.3;if(L){let y=0;for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1];if(Math.min(a[0],b[0])<=z&&Math.max(a[0],b[0])>=z&&a[0]!==b[0])y=Math.max(y,a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]))}if(y>.4)return y-.04}return(t.roof?t.roof[1]:1.45)*.6}

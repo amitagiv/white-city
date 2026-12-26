@@ -15,7 +15,7 @@ const RCAR=(()=>{
     S.updateMatrixWorld(true);
     // v173: distance versions (tools/models/carlod.mjs): the same points with a shorter list of triangles
     const farL=[];{const by={};S.traverse(o=>{if(o.isMesh)by[o.name]=o});for(const n in by)if(n.indexOf('far_')===0){const a=by[n.slice(4)],q=by[n];if(a){FARG.set(a.geometry,q.geometry);FARG.set(q.geometry,a.geometry);farL.push(q.geometry)}q.parent.remove(q)}}
-    S.traverse(o=>{if(!o.isMesh)return;const p=o.name.split('_')[0];let m=o.material;o.userData.p=p;if(p==='wheel'&&k0==='car_c_sprinter'){let q=cabM.get('w');if(!q){cabM.set('w',q=m.clone());q.color.multiplyScalar(.5)}m=o.material=q}
+    S.traverse(o=>{if(!o.isMesh)return;const p=/^glass_frit/.test(o.name)?'body':o.name.split('_')[0];let m=o.material;o.userData.p=p;if(p==='wheel'&&k0==='car_c_sprinter'){let q=cabM.get('w');if(!q){cabM.set('w',q=m.clone());q.color.multiplyScalar(.5)}m=o.material=q}
       if(p==='int'||p==='steer'){let q=cabM.get(m);if(!q)cabM.set(m,q=m.clone());else{o.material=q;(parts[p]).push(o);o.castShadow=p==='int'&&!LITE;o.receiveShadow=true;return}m=o.material=q}
       if(/\|paint/.test(m.name)){parts.paint.push(o);if(E.pk)m.userData.pk=E.pk;if(o.geometry.attributes._ao)m.userData.ao=1}else(parts[p]||parts.body).push(o);
       if(E.lampx&&(m.name==='lens'||m.name==='lensR')&&/_xlens/.test(o.name)){m.transparent=true;m.opacity=m.name==='lens'?.1:.34;m.depthWrite=false;m.metalness=0;m.roughness=.03;m.envMapIntensity=1.7}
@@ -33,7 +33,8 @@ const RCAR=(()=>{
       o.castShadow=p==='body'||p==='int'?!LITE:false;o.receiveShadow=true});
     // fit data: track, wheelbase, rim radius relative to the tyre
     const W=E.wheels||{},xs=Object.values(W).map(w=>Math.abs(w[0])),zs=Object.values(W).map(w=>w[2]);
-    const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6;
+    const track=xs.length?xs.reduce((a,b)=>a+b)/xs.length:.78,wb=zs.length?Math.max(...zs)-Math.min(...zs):2.6,
+      mid=zs.length?(Math.max(...zs)+Math.min(...zs))/2:0,fr=W.fl&&W.rl&&W.fr&&W.rr?[(Math.abs(W.fl[0])+Math.abs(W.fr[0]))/2,(Math.abs(W.rl[0])+Math.abs(W.rr[0]))/2]:null;   // the axles of a real car are not centred on it
     // v59: the template's vertex arrays are dropped once on the GPU (clones share them); bounds are what the fitting code reads later
     // v155: the windscreen in the middle of the car: foot [y,z] and top [y,z] (for the wipers), before the vertex arrays go
     let ws=null;{const ez=E.eye?E.eye[2]:0,v=new THREE.Vector3(),P=[];for(const o of parts.glass){const a=o.geometry.attributes.position;if(!a||!a.array)continue;for(let i=0;i<a.count;i+=1){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);if(Math.abs(v.x)<.28&&v.z>ez+.12)P.push([v.y,v.z])}}
@@ -42,7 +43,7 @@ const RCAR=(()=>{
       for(const k in G.attributes){const a=G.attributes[k];if(!a.isInterleavedBufferAttribute&&a.usage===THREE.StaticDrawUsage)a.onUpload(drop)}if(G.index)G.index.onUpload(drop)})}
     const lp=/^car_/.test(k0)?CPART.lampPos(S,E):null,pt=/^(car_c|truck)_/.test(k0)?CPART.partPts(S,E):null;
     let clu=null;{const o=parts.int.find(o=>o.material.name==='scr'),a=o&&CLUS[k0]&&o.geometry.attributes.position;if(a&&a.array&&a.count>=4){const v=[0,1,2].map(i=>new THREE.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld));clu={p:v[1].clone().add(v[2]).multiplyScalar(.5),w:v[0].distanceTo(v[1]),h:v[0].distanceTo(v[2]),c:CLUS[k0]}}}
-    return{S,E,farL,parts,ws,clu,lp,pt,own:/^car_(il|c)_/.test(k0),shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.tyre?1:E.rimR&&E.tireR?E.rimR/E.tireR:.66,tyre:!!E.tyre}}
+    return{mid,fr,S,E,farL,parts,ws,clu,lp,pt,own:/^car_(il|c)_/.test(k0),shp:LITE&&!ULTRA?shProxy(parts):null,track,wb,rimK:E.tyre?1:E.rimR&&E.tireR?E.rimR/E.tireR:.66,tyre:!!E.tyre}}
   // v168: the instruments of the modelled cabins are live: accent colour and kind (1 dials, 2 number and bar) per car (tools/models/cabins.py)
   const CLUS={car_c_micra:['#ff6a5a',1],car_c_leon:['#ff4b3e',1],car_c_c3:['#ffb04a',1],car_c_prius:['#48d0b0',2],car_c_jeep:['#ffcf70',1],car_c_pat0:['#9fe0ff',1],car_c_etron:['#7fd4ff',1],car_c_tt:['#ff5a48',1],car_c_a2:['#ff8a5a',1],car_c_gt:['#ffa15a',1],car_c_impala:['#8fe0b0',1],car_c_coupe:['#c9e2ff',1]};
   // v145, phones: the car's sun shadow comes from an invisible low-poly shape (28 triangles) instead of the full body
@@ -107,7 +108,7 @@ const RCAR=(()=>{
     const rims=[];if(T.parts.wheel.length){const rr=(c.t.wr||.32)*T.rimK;
       const mkRim=side=>{const G=new THREE.Group();for(const o of T.parts.wheel){const n=o.clone();n.scale.set(rr*side*o.scale.x,rr*o.scale.y,rr*o.scale.z);if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const ct=o.geometry.boundingBox.getCenter(new THREE.Vector3());n.position.set(-ct.x*n.scale.x,-ct.y*n.scale.y,-ct.z*n.scale.z);G.add(n)}return G};
       for(const w of c.wF){const side=w.position.x>0?1:-1,G=mkRim(side);w.m.add(G);rims.push(G)}
-      for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(g.wx||.8);c.wR.add(G);rims.push(G)}}
+      for(const side of[1,-1]){const G=mkRim(side);G.position.x=side*(T.tyre&&T.fr?T.fr[1]*sx:g.wx||.8);c.wR.add(G);rims.push(G)}}
     if(c.id==='taxi'){const m=taxiSign();m.position.set(0,(T.E.hgt||1.45)+.075,(T.E.eye?T.E.eye[2]:0)-.1);R.add(m)}
     if(T.shp)R.add(T.shp.clone());
     c.b.add(R);(T.use=T.use||[]).push(R);
@@ -116,8 +117,10 @@ const RCAR=(()=>{
     for(const o of[c.mB,c.mT,c.mC,c.mL,c.mD,c.mR,c.mI,c.mP,c.mG,c.mLs,c.swm,...(c._tkO||[])])hide(o);   // the game's wheel is placed for the procedural cab: always hidden on a real body
     if(T.parts.wheel.length){for(const w of c.wF){hide(w.m.children[1]);if(T.tyre)hide(w.m.children[0])}hide(c.wR.children[1]);if(T.tyre)hide(c.wR.children[0])}
     if(c.l1){hide(c.l1);hide(c.l2)}
-    const e=T.E.eye;c._real={R,rims,sp,hid,k,own:T.own,clu:T.clu,sir:R.children.filter(o=>o.material&&/^sir/.test(o.material.name)).map(o=>[o,o.material]),ws:T.ws?[(T.ws[0])*sy,T.ws[1]*sz,T.ws[2]*sy,T.ws[3]*sz]:null,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true}
-  function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;r.R.visible=on;for(const g of r.rims)g.visible=on;
+    const e=T.E.eye;c._real={wo:[T.mid*sz,T.tyre&&T.fr?T.fr[0]*sx:0],R,rims,sp,hid,k,own:T.own,clu:T.clu,sir:R.children.filter(o=>o.material&&/^sir/.test(o.material.name)).map(o=>[o,o.material]),ws:T.ws?[(T.ws[0])*sy,T.ws[1]*sz,T.ws[2]*sy,T.ws[3]*sz]:null,eye:e?new THREE.Vector3(e[0]*sx,(e[1]-.12)*sy,e[2]*sz):null};c._realOn=true;axles(c,1)}
+  // v186: the wheels stand on the model's own axles (they used to be centred on the car, up to 31 cm away from the wheel arches)
+  function axles(c,on){const g=c.t.geo,o=c._real.wo;if(!o)return;const m=on?o[0]:0;for(const w of c.wF){w.position.x=(w.position.x>0?1:-1)*(on&&o[1]||g.wx);w.position.z=g.wz+m}c.wR.position.z=-g.wz+m}
+  function show(c,on){const r=c._real;if(!r||c._realOn===on)return;c._realOn=on;axles(c,on);r.R.visible=on;for(const g of r.rims)g.visible=on;
     for(const[o,mask]of r.hid){if(on)o.layers.set(HIDE);else o.layers.mask=mask}}
   // first person: you look out through clear glass, not through the tint seen from the street
   let fpT=null;function fpGlass(T){if(fpT===T)return;const set=(t,k)=>{for(const o of t.parts.glass)if(!/^lens/.test(o.material.name)){const m=o.material;if(m.userData.op===undefined)m.userData.op=m.opacity;m.opacity=k?Math.min(m.userData.op,.12):m.userData.op}};if(fpT)set(fpT,0);fpT=T;if(T)set(T,1)}

@@ -24,7 +24,7 @@ const ILC=(()=>{
   if(!IDS.length)return null;
   // v168: every other type of the game gets a real model with its own cabin too (before: the plain body with one borrowed cabin for all)
   const TW={sedan:'c_mkz',hatch:'c_leon',mini:'c_mini',sport:'c_tt',super:'c_coupe',muscle:'c_mustang',suv:'c_patrol',wagon:'c_a2',ev:'c_tesla',minivan:'c_gt',van:'c_sprinter',pickup:'c_dcab',jeep:'c_jeep',taxi:'c_crown',swat:'c_sprinter',police:'c_cop',police2:'c_copsuv',f_corolla:'c_prius',f_i30:'c_leon',f_prius:'c_prius',f_cross:'c_pat0',f_tucson:'c_etron',f_7seat:'c_patrol',f_mpv:'c_gt',f_octavia:'c_impala',f_city5:'c_micra',f_caddy:'c_t2'};
-  for(const id in TW){const k='car_'+TW[id],T=CT[id];if(!T||!CAR3D[k])continue;const B=body(k,T.like||T.base||id,/patrol|copsuv|dcab/.test(k)?.93:k==='car_c_coupe'?.935:k==='car_c_mini'?.87:k==='car_c_mustang'?.97:1);if(!B)continue;Object.assign(T,B);T.tw=1;MAP[id]=[k]}
+  for(const id in TW){const k='car_'+TW[id],T=CT[id];if(!T||!CAR3D[k])continue;const B=body(k,T.like||T.base||id,/patrol|copsuv|dcab/.test(k)?.93:k==='car_c_coupe'?.935:k==='car_c_mini'?.87:k==='car_c_mustang'?.97:1);if(!B)continue;Object.assign(T,B);T.rl=1;MAP[id]=[k]}
   // only some of the kinds are on the road at a time, one is swapped every minute and a half: every kind turns up, and the memory stays that of a few (RCAR.evict)
   const NA=window.__LITE?8:15,ACT=[],draw=()=>{let t=0;const o=IDS.map((id,i)=>i).filter(i=>ACT.indexOf(i)<0);for(const i of o)t+=W8[i];let r=Math.random()*t;for(const i of o){r-=W8[i];if(r<=0)return i}return o[0]};
   let sw_=0;const act=()=>{while(ACT.length<Math.min(NA,IDS.length))ACT.push(draw());const n=performance.now();if(n-sw_>90000){if(sw_){const i=draw();ACT.shift();ACT.push(i)}sw_=n}return ACT};

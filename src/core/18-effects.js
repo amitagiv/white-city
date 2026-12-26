@@ -93,7 +93,7 @@ for(let k=0;k<MAXB;k++){
 const HY=0,HX=1,HR=2,HZ=3,SX=4,SY=5,SZ=6,CX=7,CY_=8,NX=9,NY=10,NZ=11,LX=12,LZ=13,LY=14,LE=15,LW=16,RX=17,RZ=18,RY=19,RE=20,RW_=21,TL=22,TLZ=23,KL_=24,FL=25,TR_=26,TRZ=27,KR=28,FR=29,PN=30;
 const _tp=new Float32Array(PN);
 function targetPose(h,o){
-  o.fill(0);const t=game.time+h.sd,run=smooth(2.2,5.2,h.sp),mv=smooth(.1,1.1,h.sp),s=Math.sin(h.ph),c=Math.cos(h.ph),air=!h.onG&&h.down<=0&&!h.dead;
+  o.fill(0);if(h.cs&&h.cs.m==='f'){GET.pose(h,o);return}const t=game.time+h.sd,run=smooth(2.2,5.2,h.sp),mv=smooth(.1,1.1,h.sp),s=Math.sin(h.ph),c=Math.cos(h.ph),air=!h.onG&&h.down<=0&&!h.dead;
   // breathing idle
   const br=Math.sin(t*1.7);o[CX]=br*.012;o[SX]=.02+br*.008;o[LX]=.03;o[RX]=.03;o[LZ]=.1+br*.008;o[RZ]=-.1-br*.008;o[LE]=-.2;o[RE]=-.2;o[TLZ]=.05;o[TRZ]=-.05;o[HZ]=Math.sin(t*.45)*.02*(1-mv);o[NY]=Math.sin(t*.37)*.35*(1-mv)*(h.aim>.2?0:1);o[NX]=Math.sin(t*.61)*.05;
   if(mv>0){
@@ -154,7 +154,7 @@ const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_sph=new THREE.Sphere(new 
 function updateActs(dt){for(const h of humans){if(h.act){h.act.t+=dt;if(h.act.t>=h.act.d){const f=h.act.done;h.act=null;if(f)f()}}h.flinch=Math.max(0,h.flinch-dt*2.6);h.recoil=Math.max(0,h.recoil-dt*8);if(h.land>0)h.land=Math.max(0,h.land-dt*3.4)}}
 function drawPeople(dt){
   /*@if test*/if(window.__cam){const q=window.__cam(THREE);camera.position.copy(q[0]);camera.fov=q[2]||50;camera.updateProjectionMatrix();camera.lookAt(q[1]);camera.updateMatrixWorld()}/*@endif*/
-  if(window.SEAT)SEAT.frame(dt);if(window.__EYPK)__EYPK.frame(dt);if(window.__KAR3)__KAR3.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
+  GET.frame(dt);if(window.SEAT)SEAT.frame(dt);if(window.__EYPK)__EYPK.frame(dt);if(window.__KAR3)__KAR3.frame(dt);_pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_pm);const cp=camera.position,list=[];
   for(const h of humans){if(h.hide)continue;const d=(h.x-cp.x)**2+(h.z-cp.z)**2+(h.y-cp.y)**2;if(d<130*130)list.push([d,h,null])}
   for(const c of cars){const p=c.driver===player;if(p&&(carZoom===3||FPON))continue;if(c.dead||!(p||c.remote||c.ai&&c.ai.crew!==0)||c.hideDrv)continue;const d=(c.x-cp.x)**2+(c.z-cp.z)**2;if(d<(p?1e9:48*48)){const v=c.drv||(c.drv={look:c.cop?COPLOOK():newLook(),sd:Math.random()*100,ph:0,sp:0,kind:'drv',sit:'car',onG:true,aim:0,punch:0,flinch:0,recoil:0,down:0,vy:0,pitch:0});list.push([d,v,c])}}
   if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;LIFEWX.begin();CSIM.begin();hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
@@ -162,14 +162,15 @@ function drawPeople(dt){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
     const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
-    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+(c.hv||0);m.rotation.set(c.pitch,c.h,0,'XYZ')}
+    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+GET.seatY(c,h);m.rotation.set(c.pitch,c.h,0,'XYZ')}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);if(h.swg!==undefined)m.rotation.set(h.swg,h.h,0,'YXZ');else m.rotation.set(h.tilt,h.h,0,'XYZ')}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
     applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(!c&&WX.rain>.04&&h!==player.hum){if(h.umb===undefined)h.umb=((h.sd||0)*3.7)%1<.62;LIFEWX.pose(o,h,d)}if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
     if(!c)LOCO.step(h,o,dt,d);
-    if(!c&&d<40*40)FIGHT.reach(o,h);
+    if(!c&&d<40*40)FIGHT.reach(o,h);if(!c&&h.cs&&d<70*70)GET.ik(o,h);
     if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);if(A)CSIM.step(o,h,A,dt,d,c);
     if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+(c.hv||0)+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
+    if(c)GET.driver(o,h,c,dt);
     {const tt=game.time+(h.sd||0)*3.7,per=2.6+(((h.sd||0)*13)%3.4),ph=tt%per,bl=ph<.17?Math.sin(ph/.17*PI):0;m.morphTargetInfluences[0]=h.dead?.92:h.down>0?.6:bl;m.morphTargetInfluences[1]=c?1:(h.fistW||.22);
       const sq=Math.floor(tt*.8+(h.sd||0));let ey=Math.sin(sq*12.9898)*.22,ex=Math.sin(sq*78.233)*.07-.02;
       if(d<9*9&&!c){const a=Math.atan2(cp.x-h.x,cp.z-h.z);m.updateMatrixWorld(true);const he=o.b[3].matrixWorld.elements,hy=Math.atan2(he[8],he[10]);ey=clamp(wrap(a-hy),-.34,.34);ex=clamp(-Math.atan2(cp.y-(h.y+1.64),Math.sqrt(d))*.6,-.3,.3)}

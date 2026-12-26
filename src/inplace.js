@@ -375,7 +375,7 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   // doors: the hinged one opens by itself when you are close (E toggles it), sliding glass doors open as you walk up
   let dr=H.doors[0],dd=1e9;for(const d of H.doors){const q=Math.hypot(h.x-d.x,h.z-d.z);if(q<dd){dd=q;dr=d}
     if(d.slide){const want=q<2.6?1:0;if(want!==d.t){d.t=want;if(want)sfx('door')}d.o+=Math.max(-dt*2.6,Math.min(dt*2.6,d.t-d.o));for(const l of d.lv){const a=l.sd*(.475+.9*d.o);l.g.position.set(d.cu+d.tu*a+d.nu*d.off,H.fy(0)+.02,d.cv+d.tv*a+d.nv*d.off)}}
-    else{if(d.man>0)d.man-=dt;const want=d.man>0?d.mt:(q<1.9?1:0);if(want!==d.t){d.t=want;sfx('door')}d.o+=Math.max(-dt*2.2,Math.min(dt*2.2,d.t-d.o));d.piv.rotation.y=d.ry+d.o*1.75*d.sg}}
+    else{if(d.man>0)d.man-=dt;const want=d.man>0?d.mt:(q<1.9?1:0);if(want!==d.t){d.t=want;sfx('door');if(want&&!(d.man>0)){GET.touch(d.x,H.fy(0)+1.05,d.z)}}d.o+=Math.max(-dt*2.2,Math.min(dt*2.2,d.t-d.o));d.piv.rotation.y=d.ry+d.o*1.75*d.sg}}
   // inside? → first person, the whole shell is cut away; outside → only the door hole
   const[pu,pv]=H.toL(h.x,h.z),pin=H.ins(pu,pv)||dd<.7;const cam=camera.position,[cu_,cv_]=H.toL(cam.x,cam.z),cin=H.ins(cu_,cv_,0)&&cam.y>H.fy(0)-.5&&cam.y<H.top+.2;
   inside=H.ins(pu,pv)&&!player.car&&!player.veh;

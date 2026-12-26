@@ -10,7 +10,7 @@
    6. night: grain of the rods.
    PC: one pass in place of the last one plus a 1-pixel pass. Phones: one pass over a copy of the picture that skips every point it does not change. Third person costs nothing. */
 const SIGHT=(()=>{
-  const OFF={on:false,k:0,frame(){},post(){},screen(){},blink(){}};if(window.__ULTRA||/[?&]nosight\b/.test(location.search))return window.__SIGHT=OFF;
+  const OFF={on:false,k:0,frame(){},post(){},screen(){},blink(){},toggle(){return 0}};if(window.__ULTRA||/[?&]nosight\b/.test(location.search))return window.__SIGHT=OFF;
   const V2=THREE.Vector2,K={dof:1.5,per:.005,lid:1,sun:1,vig:.2,grain:1},A={on:false,k:0,K,L:0,sg:0,mis:0,B:0,D:0};
   const U={t:{value:null},dT:{value:null},fX:{value:null},rp:{value:new V2()},as:{value:1.6},tn:{value:.6},k:{value:0},L:{value:0},sp:{value:new V2()},sg:{value:0},sC:{value:new THREE.Color()},ab:{value:new THREE.Vector3(.5,.5,0)},ng:{value:0},ti:{value:0},pu:{value:0},mis:{value:0},ex:{value:1},br:{value:.5},cN:{value:.05},cF:{value:1000},kp:{value:K.per},kv:{value:K.vig},kg:{value:1},bl:{value:0},dk:{value:0},lq:{value:[0,1,2,3].map(()=>new THREE.Vector4())}};
   const FS=`varying vec2 v;uniform sampler2D t,dT,fX;uniform vec2 rp,sp;uniform float as,tn,k,L,sg,ng,ti,pu,mis,ex,br,cN,cF,kp,kv,kg,bl,dk;uniform vec3 sC,ab;uniform vec4 lq[4];
@@ -51,7 +51,10 @@ const SIGHT=(()=>{
   // ---------------------------------------------------------------- what the eyes do, once a picture
   let was=false,T=0,nb=3,bt=9,yaw=0,rt=0,hp=null,ry=0,vis=0,occ=0,inn=null,ex=1,squ=0;let lt=0,LN=[],fr=0;const _s=new THREE.Vector3(),_l=new THREE.Vector3(),BL=[.07,.05,.19];
   const inside=()=>!!(INTON||window.__INPIN);
-  A.blink=()=>{if(bt>.4)bt=0};
+  // v185: B turns blinking off and on (kept for next time)
+  A.on_=1;try{if(localStorage.getItem('wc-blink')==='0')A.on_=0}catch(e){}
+  A.toggle=()=>{A.on_=A.on_?0:1;try{localStorage.setItem('wc-blink',A.on_)}catch(e){}if(A.on_)A.blink();return A.on_};
+  A.blink=()=>{if(bt>.4&&A.on_)bt=0};
   const isFP=()=>{if(game.mode!=='play'||!Q_.eye||window.__ADM&&__ADM.fly)return false;if(player.veh)return!!player.veh.fpOn;if(player.car)return(carZoom===3||FPON)&&!player.car.dead;return FPON&&!(window.SEAT&&SEAT.camVeh())};
   // a tree between you and the sun
   const shade=(p,d)=>{const T=window.__TRS;if(!T)return false;for(let i=0;i<T.length;i++){const t=T[i],x=t.x-p.x,z=t.z-p.z;if(x>30||x<-30||z>30||z<-30)continue;const s=t.s||1,y=(t.y||0)+4.2*s-p.y,k=x*d.x+y*d.y+z*d.z;if(k>0&&x*x+y*y+z*z-k*k<5.5*s*s)return true}return false};

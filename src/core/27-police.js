@@ -21,7 +21,7 @@ function updateCopCar(c,dt){
   if(c.rev>0){c.rev-=dt;c.inT=-.8;c.inS=c.revS;c.inH=false;return}
   const T=player.unseen<3?focus:player.lastSeen,td=hyp(T.x-c.x,T.z-c.z),slow=!player.car||Math.abs(player.car.vf)<3;
   if(a.crew<=0){c.inT=0;c.inS=0;c.inH=true;if(d>110&&!onScreen(c.x,c.z)){removeCar(c)}else if(!humans.some(h=>h.home===c&&!h.dead)){c.ai=null;c.siren=false}return}
-  if(slow&&(d<15&&a.see||player.room&&d<26&&player.unseen<10)){c.inT=Math.abs(c.vf)>1?-Math.sign(c.vf):0;c.inS=0;c.inH=true;if(Math.abs(c.vf)<3){for(const s of[1,-1]){if(a.crew<=0)break;const x=c.x+Math.cos(c.h)*s*1.6,z=c.z-Math.sin(c.h)*s*1.6,r=pushOut(x,z,.32,c.y);newHuman(r.x,r.z,{kind:'cop',hp:c.id==='swat'?130:80,weapon:player.stars>3?'smg':'pistol',look:COPLOOK(),home:c,h:c.h,alert:true});a.crew--}c.doorT=1;c.autoClose=.8;sfx('door',c.x,c.z)}return}
+  if(slow&&(d<15&&a.see||player.room&&d<26&&player.unseen<10)){c.inT=Math.abs(c.vf)>1?-Math.sign(c.vf):0;c.inS=0;c.inH=true;if(Math.abs(c.vf)<3){for(const s of[1,-1]){if(a.crew<=0)break;const x=c.x+Math.cos(c.h)*s*1.6,z=c.z-Math.sin(c.h)*s*1.6,r=pushOut(x,z,.32,c.y),n_=newHuman(r.x,r.z,{kind:'cop',hp:c.id==='swat'?130:80,weapon:player.stars>3?'smg':'pistol',look:COPLOOK(),home:c,h:c.h,alert:true});if(!r.hit)GET.leave(n_,c,s);a.crew--}c.doorT=1;c.autoClose=1.5;sfx('door',c.x,c.z)}return}
   let tx=T.x,tz=T.z,want=c.t.max*.72;
   const clear=td<55&&los(c.x,c.y+.8,c.z,T.x,.95,T.z);
   if(clear){if(player.car&&player.unseen<2&&d>8){tx+=player.car.vx*.5;tz+=player.car.vz*.5}want=player.car?Math.max(12,Math.abs(player.car.vf)+10):Math.min(want,4+td*.6);a.node=null}

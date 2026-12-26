@@ -52,10 +52,12 @@ function updateHumans(dt){
     if(h.dead){h.hands=false;h.act=null;if(!h.onG||hyp(h.vx,h.vz)>.1){h.vx*=Math.exp(-3*dt);h.vz*=Math.exp(-3*dt);moveHuman(h,dt)}h.tilt=lerp(h.tilt,h.tiltT,Math.min(1,dt*9));h.sp=0;if(game.time-h.deadT>22||d>120)humans.splice(k,1);continue}
     if(h.kind==='ped')ped++;ambientEmote(h,dt);if(h.emote&&(h.sp||0)>.6)stopEmote(h);
     if(!h.keep&&(d>135||(h.kind==='cop'&&!player.stars&&d>50&&!onScreen(h.x,h.z,h.y)))){humans.splice(k,1);continue}
+    if(h.cs&&h.cs.m==='f')continue;
     if(h.y<-1.3){h.dead=true;h.deadT=game.time;continue}
     if(h.kind!=='ped'&&h.kind!=='clerk'||!h.room)h.punch=Math.max(0,h.punch-dt*3);
     h.tilt=lerp(h.tilt,h.tiltT,Math.min(1,dt*9));
-    if(h.down>0){h.down-=dt;const f=h.onG?4:.3;h.vx*=Math.exp(-f*dt);h.vz*=Math.exp(-f*dt);h.sp=0;h.aim=0;moveHuman(h,dt);if(h.down<=0)h.tiltT=0;continue}
+    if(h.down>0){h.down-=dt;const f=h.onG?4:.3;h.vx*=Math.exp(-f*dt);h.vz*=Math.exp(-f*dt);h.sp=0;h.aim=0;moveHuman(h,dt);if(h.down<=0){h.tiltT=0;h.gup=1.15}continue}
+    if(h.gup>0){h.gup-=dt;if(h.fallS){h.sp=0;h.vx=h.vz=0;h.aim=0;moveHuman(h,dt);continue}}/* v185: nobody runs before they stand */
     if((h.fgt||h.fm||h.kind==='thug')&&FIGHT.npc(h,dt,d))continue;
     if(h.kind==='clerk')updateClerk(h,dt);
     else if(h.kind==='ped')updatePed(h,dt);
@@ -67,7 +69,7 @@ function updateHumans(dt){
   game.spT=(game.spT||0)-dt;if(game.spT<=0&&ped<PEDS*(1-.6*Math.min(1,WX.rain*1.4)-(WX.fog>.5?.15:0))){game.spT=.12;spawnPed()}
   // car hits
   for(const c of cars){const v=hyp(c.vx,c.vz);if(v<2.6||c.sleep)continue;const s=Math.sin(c.h),k=Math.cos(c.h);
-    for(const h of humans){if(h.hide||h.dead||h.down>1.6||h===player.hum&&player.seq||h.rideC)continue;const dx=h.x-c.x,dz=h.z-c.z;if(dx*dx+dz*dz>14||h.y>c.y+1.3||h.y<c.y-1.5)continue;const a=dx*s+dz*k,b=dx*k-dz*s;if(Math.abs(a)>c.t.L/2+.36||Math.abs(b)>c.t.W/2+.34)continue;
+    for(const h of humans){if(h.hide||h.dead||h.down>1.6||h===player.hum&&player.seq||h.cs||h.rideC)continue;const dx=h.x-c.x,dz=h.z-c.z;if(dx*dx+dz*dz>14||h.y>c.y+1.3||h.y<c.y-1.5)continue;const a=dx*s+dz*k,b=dx*k-dz*s;if(Math.abs(a)>c.t.L/2+.36||Math.abs(b)>c.t.W/2+.34)continue;
       if((c.vx*dx+c.vz*dz)<0)continue;const by=c.driver===player?'player':'car';
       if(v>3.6){sfx('punch',h.x,h.z);hurtHuman(h,v*(h===player.hum?2.3:4.6),by,c.vx*.75+dx*.6,c.vz*.75+dz*.6,true);if(by==='player'){c.vx*=.96;c.vz*=.96;if(!h.dead&&h.kind!=='ped')crime(.4,h.x,h.z)}}}}
 }

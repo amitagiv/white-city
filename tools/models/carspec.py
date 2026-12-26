@@ -66,3 +66,24 @@ SPEC['c_cyber'].update(drop=1, boottub=-1.55); SPEC['c_impala'].update(boottub=-
 SPEC['c_cyber'].update(bglass=0); SPEC['c_coupe'].update(bz=-1.86, boottub=-1.35)
 
 SPEC['c_dcab'] = dict(SPEC['c_patrol'], boot=None)   # v178: the pickup (carfix.py)
+# v185: the models' own door mirrors where they cannot be told from the body by themselves: (least x, y from, y to, z from, z to)
+for _k, _m in dict(c_coupe=(.85, .95, 1.13, .47, .68), c_tt=(.73, .94, 1.19, .32, .50), c_etron=(.78, 1.06, 1.17, .50, .83), c_jeep=(.65, 1.10, 1.41, .25, .37), c_crown=(.74, .93, 1.08, .81, .92), c_sprinter=(.90, 1.32, 1.68, 1.45, 1.69), c_mustang=(.82, .85, 1.04, .20, .34)).items(): SPEC.setdefault(_k, {})['mir'] = _m
+# v185: the trucks of iltrucks.py: cab doors (outline = door() there), nothing else to find
+import math as _m
+_a = [(2.15 + .655 * _m.cos(t), .48 + .655 * _m.sin(t)) for t in [_m.pi / 2 + .1 - i * .06 for i in range(40)] if .48 + .655 * _m.sin(t) > .985]
+_door = [(2.07, 1.13)] + _a + [(2.62, .985), (3.50, .985), (3.52, 1.35), (3.38, 1.87), (3.215, 2.49), (2.07, 2.49)]
+for _k in ('truck_box', 'truck_tip', 'truck_bin', 'truck_flat'): SPEC[_k] = dict(doorL=_door, doorR=_door, hood=None, boot=None, boot2=None, fuel=0, glove=0, dmax=1.6, mir=(1.0, 1.2, 2.6, 2.6, 4.2), thick=.14, trim=.2)
+# v185: the camper van's cab doors, its cargo door on the right (slides), its own chrome mirrors
+_cab = [(.822, .775), (1.46, .775), (1.52, .70), (1.64, .485), (1.90, .485), (1.90, 1.15), (1.84, 1.30), (1.70, 1.62), (1.62, 1.80), (.822, 1.80)]
+SPEC['c_t2'].update(doorL=_cab, doorR=_cab, door2L=[], door2R=[[(-.378, .475), (.778, .475), (.778, 1.80), (-.378, 1.80)]], slide=('RR',), dmax=.85, mir=(.72, 1.05, 1.56, 1.66, 1.98))
+SPEC.setdefault('c_cyber', {})['glove'] = 0
+# v185: the fire engine's cab doors
+_fd = [(2.385, 1.455), (2.55, 1.45), (2.70, 1.40), (2.825, 1.30), (2.905, 1.21), (3.627, 1.21), (3.622, 1.637), (3.61, 2.07), (3.56, 2.34), (3.50, 2.67), (3.42, 3.03), (3.32, 3.125), (2.385, 3.13)]
+SPEC['c_fire'].update(doorL=_fd, doorR=_fd, boot2=None, fuel=0, glove=0, dmax=2.2, mir=(1.40, 1.95, 3.12, 2.95, 3.8), thick=.12)
+# v185: the panel van's cab doors (found by themselves they took a piece of the roof along)
+_sd = [(.70, .345), (1.4625, .335), (1.525, .725), (1.54, .76), (1.69, .86), (1.69, 1.56), (1.60, 1.72), (1.32, 2.01), (1.16, 2.06), (.92, 2.104), (.60, 2.137), (.604, 1.64), (.624, 1.07), (.664, .99), (.67, .75), (.695, .45)]
+SPEC['c_sprinter'].update(doorL=_sd, doorR=_sd)
+# ... and its two rear doors, windows included
+_rd = [(0, .525), (.74, .528), (.80, .58), (.825, .68), (.825, 1.32), (.79, 1.74), (.75, 2.04), (.68, 2.40), (.655, 2.50), (0, 2.51)]
+SPEC['c_sprinter'].update(boot=_rd, boot2=[(-x, y) for x, y in _rd])
+SPEC['c_sprinter'].update(leafz=(-2.2, 'Details2', -2.77), bthick=.11, bglass=0, bz=-2.8)

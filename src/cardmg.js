@@ -37,7 +37,7 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
     for(const k of['toneMapped','polygonOffset'])if(m[k]!==undefined)n[k]=m[k];if(m.defines)n.defines=Object.assign({},m.defines);
     n.onBeforeCompile=function(sh,r){if(ob)ob.call(n,sh,r);Object.assign(sh.uniforms,U,{uDk:{value:kind},uDs:{value:sc},uDM:{value:M},uDI:{value:Mi}});
       let v=sh.vertexShader,f=sh.fragmentShader;v=v.replace('#include <common>','#include <common>\n'+DEF);
-      v=v.replace('#include <begin_vertex>','vec3 wP0=(uDM*vec4(position,1.)).xyz;float wA;vec3 wPd=wcDef(wP0,wA);vDt=vec4(wP0,wA);vec3 transformed=(uDI*vec4(wPd,1.)).xyz;');
+      v=v.replace('#include <begin_vertex>','vec3 wP0=(uDM*vec4(position,1.)).xyz;float wA;vec3 wPd=wcDef(wP0,wA);vDt=vec4(wP0,wA);\n#include <begin_vertex>\ntransformed=(uDI*vec4(wPd,1.)).xyz;'/* v185: three's own step stays: later versions hang their own values on it (v183: without them the whole car burned white) */);
       v=v.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
 {vec3 bP=(uDM*vec4(position,1.)).xyz;float a0,a1;vec3 q0=wcDef(bP,a0);if(a0>.002){vec3 nB=normalize(mat3(uDM)*objectNormal),t1=normalize(abs(nB.y)<.9?cross(vec3(0.,1.,0.),nB):cross(vec3(1.,0.,0.),nB)),t2=cross(nB,t1);
  vec3 nN=cross(wcDef(bP+t1*.05,a1)-q0,wcDef(bP+t2*.05,a1)-q0);if(dot(nN,nN)>1e-12)objectNormal=normalize(mat3(uDI)*normalize(mix(nB,normalize(nN),.9)));}}`);

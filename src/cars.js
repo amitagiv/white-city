@@ -382,7 +382,7 @@ function removeCar(c){CPART.drop(c);const k=cars.indexOf(c);if(k>=0)cars.splice(
 function repaint(c,col){restoreCar(c);c.col=col;c.mB.material=bodyMat(col);if(c.dg)c.dg.material=c.mB.material}
 function syncCar(c,dt){
   const d2=(c.x-camera.position.x)**2+(c.z-camera.position.z)**2;c.g.visible=d2<230*230||c===player.car;/* v155: my own car is always placed: after a map jump in first person the camera hung where it was */
-  if(dt)c.door+=clamp(c.doorT-c.door,-dt*3.6,dt*3.6);
+  if(dt)c.door+=clamp(c.doorT-c.door,-dt*(c.doorR||3.6),dt*(c.doorR||3.6));
   if(!c.g.visible)return;
   c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(0,c.h,0);c.g.rotation.order='YXZ';c.g.rotation.x=c.pitch;c.b.rotation.z=c.roll;c.b.rotation.x=c.dive||0;SUSP.draw(c);
   if(d2<110*110){c.wR.rotation.x=c.wr;for(const w of c.wF){w.rotation.y=-c.steer;w.m.rotation.x=c.wr}}

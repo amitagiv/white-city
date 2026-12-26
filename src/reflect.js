@@ -48,11 +48,37 @@ const a0='radiance += getLightProbeIndirectRadiance( geometry.viewDir, geometry.
 if(!CH.lights_fragment_maps.includes(a0)||!CH.lights_fragment_maps.includes(a1))console.warn('reflect hook');
 CH.lights_fragment_maps=CH.lights_fragment_maps.replace(a0,`#if defined(WCREF)&&defined(ENVMAP_TYPE_CUBE_UV)\nwcRad=radiance=wcRefl(geometry.viewDir,geometry.normal,material.specularRoughness,getLightProbeIndirectRadiance(geometry.viewDir,geometry.normal,material.specularRoughness,maxMipLevel));\n#else\n${a0}\n#endif`)
   .replace(a1,`#if defined(WCREF)&&defined(ENVMAP_TYPE_CUBE_UV)\nclearcoatRadiance+=wcRefl(geometry.viewDir,geometry.clearcoatNormal,material.clearcoatRoughness,vec3(0.));if(wcRF[0].w<.5)${a1}\n#else\n${a1}\n#endif`);
+// v185: cars had so much sky and sun on them that their colour was lost (Amit). Every shine on a car goes through wcGl: a share of it, and never brighter than a soft ceiling
+CH.common+=`
+#if defined(WCSX)&&WCSX>1&&WCSX<5
+#define WCCAR
+vec3 wcGl(vec3 c,float k,float m){c*=k;return c/(1.+max(c.r,max(c.g,c.b))/m);}
+#endif
+`;
+CH.lights_fragment_maps+=`
+#ifdef WCCAR
+#if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)&&defined(RE_IndirectSpecular)
+#if defined(WCREF)
+wcRad=wcGl(wcRad,WCSX==4?.42:.72,WCSX==4?.55:1.1);radiance=wcRad;
+#else
+radiance=wcGl(radiance,WCSX==4?.42:.72,WCSX==4?.55:1.1);
+#endif
+#ifdef CLEARCOAT
+clearcoatRadiance=wcGl(clearcoatRadiance,.30,.45);
+#endif
+#endif
+#endif
+`;
 CH.lights_fragment_maps='#if defined(WCREF)&&defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)\nvec3 wcRad=vec3(0.);\n#endif\n'+CH.lights_fragment_maps;
 // what the ray met is already dark, wet or cloudy: the estimates of the other surfaces are not laid over it again
 {const s=CH.lights_fragment_end,i=s.lastIndexOf('RE_IndirectSpecular(');const k=i<0?-1:s.lastIndexOf('\n',i)+1;if(k<1)console.warn('reflect end hook');else CH.lights_fragment_end=s.slice(0,k)+'#if defined(WCREF)&&defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)\nif(wcRF[0].w>.5)radiance=wcRad;\n#endif\n'+s.slice(k)}
+CH.lights_fragment_end+='\n#ifdef WCCAR\nreflectedLight.directSpecular=wcGl(reflectedLight.directSpecular,WCSX==4?.25:.5,WCSX==4?.7:.9);\n#endif\n';
 CH.tonemapping_fragment=`#if defined(WCGLS)&&defined(WCREF)&&defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
-{float nv=clamp(abs(dot(geometry.normal,geometry.viewDir)),0.,1.),F=.043+.957*pow(1.-nv,5.);F=2.*F/(1.+F);float o=diffuseColor.a,a=1.-(1.-o)*(1.-F);vec3 S=radiance/max(envMapIntensity,.01)*F+min(reflectedLight.directSpecular,vec3(8.));
+{float nv=clamp(abs(dot(geometry.normal,geometry.viewDir)),0.,1.),F=.043+.957*pow(1.-nv,5.);F=2.*F/(1.+F);
+#ifdef WCCAR
+F*=.7;
+#endif
+float o=diffuseColor.a,a=1.-(1.-o)*(1.-F);vec3 S=radiance/max(envMapIntensity,.01)*F+min(reflectedLight.directSpecular,vec3(8.));
 gl_FragColor=vec4(((reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+totalEmissiveRadiance)*o*(1.-F)+S)/a,a);}
 #endif
 `+CH.tonemapping_fragment;

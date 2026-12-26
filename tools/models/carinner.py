@@ -54,6 +54,17 @@ def build(k, lite, O, G, SX, SY, HG):
     b = B(); S = cp.SPEC.get(k, {}); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; st = .03 if not lite else .06; bb = E['bb']; tall = bb[4] > 1.6
     def side(sg, dz=0): return lambda c, d: np.c_[sg * (SX(c[:, 0], c[:, 1]) - d), c[:, 1], c[:, 0]]
     for nm, (sg, F) in O.items():
+        if nm == 'fuel':   # v185: the hollow behind the flap with its cap (or charge port), and the inside of the flap
+            X = lambda c, d: np.c_[sg * (SX(c[:, 0], c[:, 1]) - d), c[:, 1], c[:, 0]]; c0 = F.contour(.012 if not lite else .025); mid = (c0.min(0) + c0.max(0)) / 2; q = lambda o: mid + (c0 - mid) * (1 + o / .075); rad = lambda P: np.c_[P[:, 0] * 0, P[:, 1] - mid[1], P[:, 2] - mid[0]]; face = lambda P: np.tile([[sg, 0, 0]], (len(P), 1)); x0 = float(SX(mid[0], mid[1])); ax = np.array([sg, 0, 0.])
+            b.loft('shell', 'paint', [X(q(.003), .001), X(q(.003), .012), X(q(-.004), .016)], (245,) * 3, lambda P: -rad(P)); flat = lambda c, d: np.c_[np.full(len(c), sg * (x0 - d)), c[:, 1], c[:, 0]]; b.loft('shell', 'inn', [X(q(-.004), .016), flat(q(-.012), .055), flat(q(-.03), .06), flat(q(-.0749), .06)], DRK, lambda P: -rad(P) + ax * .02)
+            b.loft('fuel', 'paint', [X(q(-.001), .001), X(q(-.001), .012)], (255,) * 3, rad); b.loft('fuel', 'inn', [X(q(-.002), .013), X(q(-.03), .015), X(q(-.0749), .015)], PLA, lambda P: -face(P)); z, y = mid
+            cy = lambda dz, dy, d, r, h, col, m='inn', kk=16: b.cyl('shell', m, (sg * (x0 - d) - (h if sg < 0 else 0), y + dy, z + dz), r, h, col, 'x', kk if not lite else 9)
+            if k in cp.EV:   # combined charging port: round AC part, two big DC pins under it
+                cy(0, .022, .058, .036, .018, (26, 27, 29)); cy(0, .022, .042, .031, .003, (8, 8, 9)); [cy(.017 * math.cos(a), .022 + .017 * math.sin(a), .040, .0052, .004, ALU, 'met', 8) for a in (0, 1.05, 2.1, math.pi, 4.2, 5.24)]; cy(0, .022, .040, .0052, .004, ALU, 'met', 8); b.box('shell', 'inn', (sg * (x0 - .05), y - .034, z), (.02, .032, .068), (26, 27, 29), .012); [cy(e * .017, -.034, .042, .010, .005, STL, 'met', 10) for e in (-1, 1)]; b.box('shell', 'inn', (sg * (x0 - .05), y + .055, z), (.006, .006, .06), (90, 220, 130), .002)
+            else:
+                cy(0, 0, .058, .046, .012, (24, 25, 27)); cy(0, 0, .046, .041, .020, (16, 16, 18)); b.box('shell', 'inn', (sg * (x0 - .020), y, z), (.012, .018, .066), (30, 31, 33), .005, ('x', .5)); b.box('shell', 'inn', (sg * (x0 - .0245), y - .0, z), (.003, .008, .036), (225, 180, 20) if sum(map(ord, k)) % 3 == 0 else (60, 160, 80), .001, ('x', .5)); b.hose('fuel', 'inn', [(sg * (x0 - .018), y - .03, z + .05), (sg * (x0 - .03), y - .055, z + .03), (sg * (x0 - .04), y - .04, z + .01)], .003, DRK, 5, 8)
+                b.box('fuel', 'inn', (sg * (x0 - .0165), y + .02, z - .01), (.002, .034, .05), WHT, .0008); b.box('fuel', 'inn', (sg * (x0 - .0178), y + .02, z - .01), (.002, .008, .034), DRK, .0008)
+            z1 = c0[:, 0].max(); b.hose('fuel', 'met', [(sg * (x0 - .016), y, z1 - .03), (sg * (x0 - .03), y, z1 - .012), (sg * (x0 - .012), y, z1 + .002)], .007, STL, 6, 8); b.box('fuel', 'met', (sg * (x0 - .02), y, c0[:, 0].min() + .012), (.012, .02, .006), ALU, .002); continue
         out = lambda P, c0=None: None
         if sg:
             X = side(sg); lo, hi = F.contour(.03).min(0), F.contour(.03).max(0); mid = (lo + hi) / 2; belt = lo[1] + (hi[1] - lo[1]) * .56; rad = lambda P: np.c_[P[:, 0] * 0, P[:, 1] - mid[1], P[:, 2] - mid[0]]
@@ -101,6 +112,12 @@ def build(k, lite, O, G, SX, SY, HG):
             z = float(bk(mid[0], lo[1] + .02)) + .05; b.hose('shell', 'met', [(mid[0] - .025, lo[1] - .012, z), (mid[0] - .022, lo[1] + .016, z), (mid[0] + .022, lo[1] + .016, z), (mid[0] + .025, lo[1] - .012, z)], .005, ALU, 6, 12); b.box('shell', 'inn', (mid[0], lo[1] - .012, z + .075), ((hi[0] - lo[0]) * .8, .016, .09), PLA)
             if k == 'c_t2' and nm == 'boot2': bay(b, k, lambda x, z: .82, -.42, .42, bk(0, .66) + .10, bk(0, .66) + .62, .34, lite, False, 1); continue
             if S.get('boottub') and nm == 'boot': tub(b, lo, hi, bk, zr, sed, S['boottub'], SX, lite)
+    if getattr(G, 'gl', None):   # the bin hangs on the lid: open the lid and it tips out
+        lo, hi = G.gl['lo'], G.gl['hi']; x, w = (lo[0] + hi[0]) / 2, hi[0] - lo[0]; y0, h, z = lo[1], hi[1] - lo[1], hi[2]; col = (46, 47, 50)
+        b.box('shell', 'inn', (x, y0 + h / 2, z + .006), (w * .985, h * .97, .004), (7, 7, 8), .001); z += .004 if 'F' in G.gl else -.012; T = lambda c, d, q, bv=.004: b.box('box', 'inn', c, d, q, bv)
+        T((x, y0 + .012, z + .07), (w * .90, .008, .14), col); T((x, y0 + h * .33, z + .138), (w * .90, h * .55, .006), col); [T((x + e * w * .45, y0 + h * .33, z + .07), (.006, h * .55, .14), col) for e in (-1, 1)]; T((x, y0 + h / 2, z + .002), (w * .97, h * .94, .006), (58, 59, 62))
+        T((x - w * .16, y0 + .024, z + .07), (w * .42, .016, .115), WHT, .002); T((x - w * .16, y0 + .036, z + .068), (w * .40, .008, .108), (38, 74, 140), .003); T((x + w * .25, y0 + .032, z + .07), (w * .26, .032, .06), (92, 58, 36), .014); T((x + w * .25, y0 + .03, z + .115), (w * .20, .03, .02), YEL, .006)
+        b.box('box', 'met', (x, y0 + h - .012, z + .012), (.03, .012, .012), ALU, .003)
     return b
 def tub(b, lo, hi, bk, zr, sed, q, SX, lite):
     """carpeted luggage space: q = front wall z"""

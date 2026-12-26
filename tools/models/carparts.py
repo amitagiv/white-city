@@ -2,12 +2,13 @@
    A closed car is drawn as before (whole buffers); src/carparts.js draws an opened one part by part. Root extras get
      parts = {node name: [[part, first index, index count], ...]}   hinge = {part: [px,py,pz, ax,ay,az, angle]}   (metres, car space)
    python3 carparts.py [names] (both the PC and the _l file; safe to run again). Per-car hints: carspec.py"""
+import os
 import math, sys, os, json, struct, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, 'carla')]
 from glbx import comps
 from carspec import SPEC
 DIR = os.environ.get('DIR_', os.path.join(H, '../../www/models')); SRC = os.environ.get('SRC', os.path.join(H, '../../data/raw/cars0')); DT = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
-ORDER = ['shell', 'FL', 'FR', 'RL', 'RR', 'hood', 'boot', 'boot2', 'gFL', 'gFR', 'gRL', 'gRR', 'flap']
+ORDER = ['shell', 'FL', 'FR', 'RL', 'RR', 'hood', 'boot', 'boot2', 'gFL', 'gFR', 'gRL', 'gRR', 'fuel', 'mFL', 'mFR', 'box']
 class Mesh: pass
 class Glb:
     def __init__(s, f):
@@ -73,9 +74,10 @@ def split(T, te, mid):
     return np.vstack(O), np.concatenate(S)
 def cutmesh(m, sel, g, fine):
     """cut the selected triangles of a mesh along g = 0 (all attributes are interpolated); returns the new selection"""
-    for it in range(6):
-        T = m.T[sel]; e = np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); E, inv = np.unique(e, axis=0, return_inverse=True); te = inv.reshape(-1).reshape(3, -1).T; P = m.P; gv = g(P); a, b = gv[E[:, 0]], gv[E[:, 1]]; L = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1); last = it == 5
-        if not last: s = ((a * b < 0) | (np.minimum(np.abs(a), np.abs(b)) < L * .12) & (np.minimum(a, b) < .004)) & (L > fine * 1.6); t = np.full(s.sum(), .5)
+    st = hasattr(g, 'st'); NI = 9 if st else 6; near = .6 if st else .12
+    for it in range(NI):
+        T = m.T[sel]; e = np.sort(np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1); E, inv = np.unique(e, axis=0, return_inverse=True); te = inv.reshape(-1).reshape(3, -1).T; P = m.P; gv = g(P); a, b = gv[E[:, 0]], gv[E[:, 1]]; L = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1); last = it == NI - 1
+        if not last: s = ((a * b < 0) | (np.minimum(np.abs(a), np.abs(b)) < L * near) & ((np.minimum(a, b) < .004) | st)) & (L > fine * 1.6); t = np.full(s.sum(), .5)
         if last or not s.any():
             last = True; a = np.where(np.abs(a) < 6e-4, 0, a); b = np.where(np.abs(b) < 6e-4, 0, b); s = a * b < 0
             if not s.any(): return sel
@@ -121,7 +123,7 @@ def skin(G, ax, sgn=0, d=.03):
     from scipy.ndimage import distance_transform_edt, gaussian_filter
     o = [i for i in range(3) if i != ax]; o = o[::-1] if ax == 0 else o; Q = []; R = np.random.RandomState(1)
     for m in G.M:
-        if m.name.split('_')[0] not in ('body', 'glass') or 'mirror' in m.name or m.name.endswith('_m'): continue
+        if m.name.split('_')[0] not in ('body', 'glass') or 'mir' in m.name or m.name.endswith('_m'): continue
         C = m.P[m.T]; a = area(m.P, m.T); k = np.maximum(1, (a / .00005)).astype(int).clip(1, 60000); i = np.repeat(np.arange(len(k)), k); u, v = R.rand(2, len(i)); f = u + v > 1; u[f], v[f] = 1 - u[f], 1 - v[f]; Q.append(C[i, 0] + u[:, None] * (C[i, 1] - C[i, 0]) + v[:, None] * (C[i, 2] - C[i, 0]))
     Q = np.concatenate(Q); lo = Q[:, o].min(0); n = (np.ptp(Q[:, o], axis=0) / d).astype(int) + 2; g = np.full(n, -9.); h = np.abs(Q[:, ax]) if sgn == 0 else Q[:, ax] * sgn; i = ((Q[:, o] - lo) / d).astype(int)
     if ax == 0: k = np.abs(Q[:, 0]) < G.wid; np.maximum.at(g, tuple(i[k].T), h[k])
@@ -220,9 +222,9 @@ def find(G, S):
             K = sorted(K, key=lambda k: -k[0].c[2])[:S.get('nd', 2)]
         elif A == 'mirror': K = []; O['F' + sd] = (sg, O['FR' if sd == 'L' else 'FL'][1]) if ('FR' if sd == 'L' else 'FL') in O else G.later.append('F' + sd)
         else: K = [A]
-        K = K + [p for p in S.get('door2', [])]
+        K = K + [p for p in S.get('door2' + sd, S.get('door2', []))]
         for i, k in enumerate(K):
-            M = Mask([2, 1], [zr - .4, .1], [zf + .4, Hh + .05]); nm = 'FR'[i] + sd
+            M = Mask([2, 1], [zr - .4, .1], [zf + S.get('dmax', .4), Hh + .05]); nm = 'FR'[i] + sd
             if isinstance(k[0], C_):
                 for c in k: M.tri(c.m.P, c.m.T[c.m.l == c.i])
                 z0, z1 = min(c.lo[2] for c in k), max(c.hi[2] for c in k); gl = [c for c in L if c.glass and c.c[0] * sg > .35 and c.lo[2] > z0 - .16 and c.hi[2] < z1 + .1 and c.s[2] > .25]
@@ -269,14 +271,78 @@ def find(G, S):
             if c.glass and c.c[2] < zr + .05 and abs(c.c[0]) < .45 and c.s[0] > .4: M.tri(c.m.P, c.m.T[c.m.l == c.i]); G.bz = max(G.bz, c.hi[2])
         O['boot'] = (0, M.done(S.get('bclose', 9), grow=.002))
     return O, say
+def win(ok, w, h):
+    """share of the window w x h (cells) round every cell where ok holds"""
+    from scipy.ndimage import uniform_filter
+    return uniform_filter(ok.astype(float), (w, h), mode='constant')
+def fuel(G, k, S, O, SX, zr, bb, sz=0):
+    """v185: a filler flap (or charge port) on plain paint behind the doors, over the rear wheel"""
+    if S.get('fuel', 1) == 0: return
+    ev = k in EV; best = None; sz = sz or (.15 if not ev else .16)
+    for sg in ((1, -1) if ev else (-1, 1)):
+        A, B_ = (Mask([2, 1], [bb[2], 0], [bb[5], bb[4]]) for _ in (0, 1))
+        for m in G.M:
+            pre = m.name.split('_')[0]
+            if pre not in ('body', 'glass'): continue
+            C = m.P[m.T].mean(1); n = np.cross(m.P[m.T[:, 1]] - m.P[m.T[:, 0]], m.P[m.T[:, 2]] - m.P[m.T[:, 0]]); n = np.abs(n[:, 0]) / (np.linalg.norm(n, axis=1) + 1e-12); q = C[:, 0] * sg > SX(C[:, 2], C[:, 1]) - .035; pa = 'paint' in m.mat or m.mat in S.get('skin', ())
+            (A if pa else B_).tri(m.P, m.T[q & (n > .8)] if pa else m.T[q])
+        a = (np.asarray(A.im).T > 0) & ~(np.asarray(B_.im).T > 0); I, J = np.meshgrid(np.arange(a.shape[0]), np.arange(a.shape[1]), indexing='ij'); z = A.lo[0] + I * R_; y = A.lo[1] + J * R_; q = np.zeros((z.size, 3)); q[:, 2] = z.ravel(); q[:, 1] = y.ravel(); c = int((sz + .035) / R_)
+        for nm, (g, F) in O.items():
+            if g == sg: a &= (F(q) > .008).reshape(z.shape)
+        w = win(a, c, c) > .985; x = SX(z, y); from scipy.ndimage import maximum_filter, minimum_filter; bend = maximum_filter(x, c) - minimum_filter(x, c)
+        w &= (z > zr - .8) & (z < zr + .8) & (y > .45) & (y < 1.3) & (x > .86 * G.wid) & (bend < (.05 if sz > .13 else .075))
+        if not w.any(): continue
+        sc = np.abs(z - (zr + S.get('fz', .02))) * .7 + np.abs(y - S.get('fy', .84)) * 1. + bend * 3 + (0 if best is None else .12) + 99 * ~w; i = np.unravel_index(sc.argmin(), sc.shape)
+        if best is None or sc[i] < best[0]: best = (sc[i], sg, z[i], y[i])
+    if not best:
+        if sz > .13: return fuel(G, k, S, O, SX, zr, bb, .125)
+        print('   no place for a filler flap', k); return
+    _, sg, z, y = best; M = Mask([2, 1], [z - .3, y - .3], [z + .3, y + .3]); h = sz / 2; b = .03; a = np.linspace(0, math.pi / 2, 7); P = [(z + sx * (h - b) + b * math.cos(t + o), y + sy * (h - b) + b * math.sin(t + o)) for sx, sy, o in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, 1.5 * math.pi)) for t in a]; M.poly(P); M.done(3, .004); M.auto = False; M.st = .018; O['fuel'] = (sg, M)
+def glove(G, k, S, O, bb):
+    """the glove box lid: the modelled cabins have one, on the others a rectangle is cut into the dashboard in front of the passenger"""
+    E = G.j['extras']; e = E.get('eye')
+    if not e or S.get('glove', 1) == 0: return
+    for c in G.L:
+        if c.m.name == 'int_cab' and abs(c.s[0] - .4) < .03 and abs(c.s[1] - .16) < .03 and c.s[2] < .09 and c.c[0] < -.2 and c.c[2] > 0: G.gl = dict(lo=c.lo, hi=c.hi); return
+    x0, x1, y0, y1 = -.72, -.14, e[1] - .72, e[1] - .28; A = Mask([0, 1], [x0, y0], [x1, y1]); Z = np.full(tuple(A.n), 9.)
+    for m in G.M:
+        if m.name.split('_')[0] != 'int': continue
+        V = m.P[m.T]; q = (V[:, :, 2].min(1) > e[2] + .28) & (V[:, :, 0].min(1) < x1) & (V[:, :, 0].max(1) > x0) & (V[:, :, 1].max(1) > y0) & (V[:, :, 1].min(1) < y1); V = V[q]
+        if not len(V): continue
+        n = np.maximum(1, (area(m.P, m.T[q]) / 1.2e-5)).astype(int).clip(1, 20000); i = np.repeat(np.arange(len(V)), n); R = np.random.RandomState(2); u, v = R.rand(2, len(i)); f = u + v > 1; u[f], v[f] = 1 - u[f], 1 - v[f]; p = V[i, 0] + u[:, None] * (V[i, 1] - V[i, 0]) + v[:, None] * (V[i, 2] - V[i, 0]); g = ((p[:, :2] - A.lo) / R_).astype(int); ok = ((g >= 0) & (g < A.n)).all(1); np.minimum.at(Z, tuple(g[ok].T), p[ok, 2])
+    from scipy.ndimage import minimum_filter, maximum_filter, median_filter, uniform_filter; Z = median_filter(Z, 5); W, H_ = int(.36 / R_), int(.15 / R_); hit = win(Z < 8, W, H_) > .96; z = np.where(Z < 8, Z, 0); mu = uniform_filter(z, (W, H_)); d1 = np.gradient(uniform_filter(z, 5), axis=1) / R_; rough = np.sqrt(np.maximum(0, uniform_filter(z * z, (W, H_)) - mu * mu)); I, J = np.meshgrid(np.arange(A.n[0]), np.arange(A.n[1]), indexing='ij'); X, Y = A.lo[0] + I * R_, A.lo[1] + J * R_; sc = rough * 14 + np.abs(X + abs(e[0])) * 1.2 + np.abs(Y - (e[1] - .5)) * .6 + 99 * ~hit; i = np.unravel_index(sc.argmin(), sc.shape)
+    if sc[i] > 2 or rough[i] > .04 or not (Z[i] < 8): print('   no glove box', k); return
+    x, y = X[i], Y[i]; M = Mask([0, 1], [x - .3, y - .2], [x + .3, y + .2]); M.poly([(x + a * .17, y + b * .065) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1))]); M.done(3, .006); M.auto = False; M.st = .03; C = Z[i[0] - W // 2:i[0] + W // 2, i[1] - H_ // 2:i[1] + H_ // 2]; C = C[C < 8]
+    if not len(C): return
+    print('   glove box cut at', round(x, 2), round(y, 2), 'z', round(float(np.median(C)), 2), 'rough', round(float(rough[i]), 3))
+    zs = lambda P: Z[tuple(((P[:, :2] - A.lo) / R_).astype(int).clip(0, A.n - 1).T)]; G.gl = dict(F=M, z=zs, lo=np.array([x - .17, y - .065, float(np.median(C)) - .01]), hi=np.array([x + .17, y + .065, float(np.median(C)) + .02]))
+def mirrors(G, k, S, SX, zf):
+    """door mirrors for the models that came without: housing in the car's colour, black foot, glass"""
+    import lamps as L; pm = next((m for m in G.M if 'paint' in m.mat and m.name.startswith('body')), None)
+    if not pm or 'mir' in S: return
+    for sg in (1, -1):
+        gl = [c for c in G.L if c.glass and c.c[0] * sg > .35 and c.s[2] > .25 and c.hi[2] < zf + .1 and c.hi[2] > zf - 1.25]
+        if any(c.c[0] * sg > 0 and max(abs(c.lo[0]), abs(c.hi[0])) > SX(c.c[2], c.c[1]) + S.get('mo', .07) and .8 < c.c[1] < S.get('mirt', 1.45) and S.get('mz', (zf - 1.15, zf - .25))[0] < c.c[2] < S.get('mz', (zf - 1.15, zf - .25))[1] and c.s.max() < .55 for c in G.L) or not gl: continue
+        g = max(gl, key=lambda c: c.hi[2]); z = g.hi[2] - .20; y = g.lo[1] + .055; x = float(SX(z, y - .05)); print('   mirror added', k, sg, round(z, 2), round(y, 2)); jm = G.j['materials'][pm.pr['material']]; n = 'LR'[sg < 0]
+        u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 25), np.linspace(0, 1, 9), indexing='ij'); e = lambda t, p: np.sign(t) * np.abs(t) ** p; R = np.sin(np.pi / 2 * v) ** .7; P = np.stack([sg * (x + .155) + sg * .098 * e(np.cos(u), .7) * R, y + .035 + .062 * e(np.sin(u), .7) * R, z - .035 + .085 * np.cos(np.pi / 2 * v) ** .8], -1).reshape(-1, 3)
+        q = lambda i, j: i * 9 + j; T = np.array([t for i in range(24) for j in range(8) for t in ((q(i, j), q(i + 1, j), q(i + 1, j + 1)), (q(i, j), q(i + 1, j + 1), q(i, j + 1)))]); f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); w = (f * (P[T].mean(1) - [sg * (x + .155), y + .035, z - .035])).sum(1) < 0; T[w] = T[w][:, ::-1]
+        ps = 1 if G.j['meshes'] else 0; C = np.tile([[255] * 4], (len(P), 1)) if 'COLOR_0' in pm.at else None; U = np.zeros((len(P), 2)) if 'TEXCOORD_0' in pm.at else None; G.add('body_mir' + n, jm, P, L.normals(P, T), C, U, T)
+        a = np.linspace(0, 2 * np.pi, 21)[:-1]; ring = np.c_[sg * (x + .155) + sg * .096 * e(np.cos(a), .7), y + .035 + .060 * e(np.sin(a), .7), np.full(20, z - .034)]; P = np.vstack([ring * [1, 1, 1], ring.mean(0)[None]]); T = np.array([(i, (i + 1) % 20, 20) for i in range(20)]); f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T[f[:, 2] > 0] = T[f[:, 2] > 0][:, ::-1]
+        G.add('body_mirg' + n, dict(name='mirrorg', pbrMetallicRoughness=dict(baseColorFactor=[.75, .79, .82, 1], roughnessFactor=.04, metallicFactor=1)), P, np.tile([[0, 0, -1.]], (21, 1)), None, None, T)
+        c0 = np.array([sg * (x - .03), y - .035, z + .02]); c1 = np.array([sg * (x + .10), y - .01, z + .005]); d = c1 - c0; V = []; T = []
+        for i, (c, h) in enumerate(((c0, (.035, .06)), (c1, (.016, .035)))): V += [c + [0, sy * h[0] / 2, sz * h[1] / 2] for sy, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+        for i in range(4): a_, b_ = i, (i + 1) % 4; T += [(a_, b_, b_ + 4), (a_, b_ + 4, a_ + 4)]
+        V = np.array(V); T = np.array(T); V = V[T.ravel()]; T = np.arange(len(V)).reshape(-1, 3); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); w = (f * (V[T].mean(1) - (c0 + c1) / 2)).sum(1) < 0; T[w] = T[w][:, ::-1]; G.add('body_mirf' + n, dict(name='trim', pbrMetallicRoughness=dict(baseColorFactor=[.02, .02, .022, 1], roughnessFactor=.6, metallicFactor=0)), V, L.normals(V, T), None, None, T)
+        MR = G.__dict__.setdefault('mir', {}); MR['mF' + n] = [np.array([min(sg * (x + .05), sg * (x + .25)), y - .03, z - .04]), np.array([max(sg * (x + .05), sg * (x + .25)), y + .1, z + .05])]
+EV = ('c_tesla', 'c_cyber', 'c_etron', 'il_ev')
 def run(k):
     import carfix
     global SPEC_
     S = SPEC_ = SPEC.get(k, {}); O = None
     for lite in ('', '_l'):
         f = os.path.join(DIR, 'car_%s%s.glb' % (k, lite)); G = Glb(os.path.join(SRC, 'car_%s%s.glb' % (k, lite))); carfix.fix(G, k, lite); E = G.j['extras']; W = E['wheels']; zf, zr = W['fl'][2], W['rl'][2]; bb = E['bb']; G.wid = max(np.percentile(np.abs(m.P[m.P[:, 1] < .8 * max(1, bb[4] / 1.5)][:, 0]), 99.5) for m in G.M if ('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any()) + .015 if any(('paint' in m.mat or m.mat in S.get('skin', ())) and (m.P[:, 1] < .8).any() for m in G.M) else E['span'] / 2 - .14; old = E.get('parts'); lamps(G, k, S, bool(lite)); badges(G, S)
-        if not lite: O, say = find(G, S); K = (G.hy, G.bz); SX = skin(G, 0); SY = skin(G, 1, 1); GG = G
-        else: G.L = pieces(G)
+        if not lite: O, say = find(G, S); K = (G.hy, G.bz); SX = skin(G, 0); SY = skin(G, 1, 1); GG = G; G.mir = {}; G.gl = None; mirrors(G, k, S, SX, zf); G.L = pieces(G); fuel(G, k, S, O, SX, zr, bb); glove(G, k, S, O, bb); MR, GL = G.mir, G.gl
+        else: G.L = pieces(G); mirrors(G, k, S, SX, zf); G.L = pieces(G)
         G.hy, G.bz = K; thick = S.get('thick', .17)
         n0 = sum(len(m.T) for m in G.M)
         def assign(sel_c, m, code, F, ok, whole=.90, none=.05):
@@ -293,17 +359,37 @@ def run(k):
                 if r1 < none and c.ar * r1 < .012: continue
                 L0 = m.l; s2 = s.copy(); s2[np.where(s)[0][~d | (np.abs(F(C)) > .6)]] = False; 
                 if not s2.any(): continue
-                m.l = np.where(s2, -7, m.l); o = m.part.copy(); lab = m.l; T0 = len(m.T); m.part[s2] = -7; n = cutmesh(m, s2, F, .05 if not lite else .09); l2 = np.full(len(m.T), -7); l2[~n] = lab[~s2]; C = m.P[m.T].mean(1); hit = n & (F(C) < 0) & ok(C); m.part[n] = 0; m.part[hit] = code; l2[n] = c.i; m.l = l2
+                m.l = np.where(s2, -7, m.l); o = m.part.copy(); lab = m.l; T0 = len(m.T); m.part[s2] = -7; n = cutmesh(m, s2, F, F.st if hasattr(F, 'st') else .05 if not lite else .09); l2 = np.full(len(m.T), -7); l2[~n] = lab[~s2]; C = m.P[m.T].mean(1); hit = n & (F(C) < 0) & ok(C); m.part[n] = 0; m.part[hit] = code; l2[n] = c.i; m.l = l2
         for m in G.M:
             pre = m.name.split('_')[0]
             if pre in ('wheel', 'steer'): continue
+            if m.name.startswith('body_mir') and m.name[8:].strip('gf') in 'LR' and m.name[8:].strip('gf'): m.part[:] = ORDER.index('mF' + m.name[-1]); continue
             P_ = [c for c in G.L if c.m is m]
             for c in P_: c.sp0 = c.lo[0] < -.25 and c.hi[0] > .25
+            if GL and pre == 'int':
+                if 'F' not in GL:
+                    for c in P_:
+                        if (np.abs(c.c - (GL['lo'] + GL['hi']) / 2) < .02).all() and (np.abs(c.s - (GL['hi'] - GL['lo'])) < .03).all(): m.part[m.l == c.i] = ORDER.index('box')
+                else: assign(P_, m, ORDER.index('box'), GL['F'], lambda C: np.abs(C[:, 2] - GL['z'](C)) < .035, 2, 0)
             for q, lo_, hi_ in S.get('take', ()):
                 for c in P_:
                     if (c.lo > np.array(lo_)).all() and (c.hi < np.array(hi_)).all() and pre != 'int': m.part[m.l == c.i] = ORDER.index(q)
+            if os.environ.get('WIDE'):
+                for c in P_:
+                    if c.s[0] > 1.2 and c.c[2] < -1 and c.s[1] > .1: print('wide', m.name, m.mat, c.lo.round(2), c.hi.round(2))
+            if S.get('leafz') and pre == 'int':   # one old lining across both doors: each door has its own now
+                A = m.P[m.T]; w = (A[:, :, 2].max(1) < -2.55) & (np.ptp(A[:, :, 2], 1) < .25) & (np.ptp(A.reshape(len(A), 9)[:, [0, 3, 6]], 1) + np.ptp(A[:, :, 1], 1) > .05) & (A[:, :, 1].min(1) > .45) & (A[:, :, 1].max(1) < 1.42) & (np.abs(A[:, :, 0]).max(1) < .86) & ('Details_' in m.name); print('  lining', m.name, w.sum()) if w.any() else 0; m.T[w] = m.T[w][:, :1]
             for nm, (sg, F) in O.items():
                 code = ORDER.index(nm)
+                if S.get('leafz') and nm.startswith('boot'):   # rear doors that are whole pieces of the model (deep window frames, linings): all of them behind z = leafz, side by side; never the cargo
+                    for c in P_:
+                        e = 1 if nm == 'boot' else -1
+                        if S['leafz'][1] not in m.name and c.c[0] * e > .1 and min(c.lo[0] * e, c.hi[0] * e) > -.03 and c.hi[2] < S['leafz'][0] and c.lo[1] > F.lo[1] - .03 and c.s[1] > .1 and np.abs([c.lo[0], c.hi[0]]).max() < .87:
+                            m.part[(m.l == c.i) & (m.part == 0)] = code
+                            v = np.unique(m.T[m.l == c.i]); z0 = m.P[v, 2].copy(); z1 = np.minimum(z0, S['leafz'][2]); r = m.at['POSITION'][:, 2]; g = np.polyfit(m.P[:, 2], r.astype(float), 1)[0]; m.P[v, 2] = z1; m.at['POSITION'] = m.at['POSITION'].astype(float); m.at['POSITION'][v, 2] += (z1 - z0) * g   # a window lining reaching half a metre into the cargo becomes a frame of normal depth
+                if nm == 'fuel':
+                    if pre == 'body': assign([c for c in P_ if c.paint and c.c[0] * sg > -.3 and c.lo[2] < F.lo[0] + .3 < c.hi[2]], m, code, F, lambda C: (C[:, 0] * sg > SX(C[:, 2], C[:, 1]) - .03), 2, 0)
+                    continue
                 if nm == 'hood' and ('lampx' in m.name or m.name.startswith('glass')): continue
                 if sg and pre == 'int':   # thick door trims (arm rests, speaker rings) go with the door as whole pieces
                     for c in P_:
@@ -314,7 +400,11 @@ def run(k):
                     for c in P_: c.sp = c.lo[0] < -.25 and c.hi[0] > .25
                     def okd(C, t): return (C[:, 0] * sg > SX(C[:, 2], C[:, 1]) - t)
                     mir = [c for c in P_ if nm[0] == 'F' and c.c[0] * sg > 0 and max(abs(c.lo[0]), abs(c.hi[0])) > SX(c.c[2], c.c[1]) + S.get('mo', .07) and .8 < c.c[1] < S.get('mirt', 1.45) and S.get('mz', (zf - 1.15, zf - .25))[0] < c.c[2] < S.get('mz', (zf - 1.15, zf - .25))[1] and c.s.max() < .55]
-                    for c in mir: m.part[(m.l == c.i) & (m.part == 0)] = code
+                    if 'mir' in S:
+                        x0, y0, y1, z0, z1 = S['mir']; mir = [c for c in P_ if nm[0] == 'F' and c.lo[0] * c.hi[0] > 0 and c.c[0] * sg > 0 and min(abs(c.lo[0]), abs(c.hi[0])) > x0 and c.lo[1] > y0 and c.hi[1] < y1 and c.lo[2] > z0 and c.hi[2] < z1]
+                    for c in mir:
+                        m.part[(m.l == c.i) & (m.part == 0)] = ORDER.index('m' + nm)
+                        if not lite: q = MR.setdefault('m' + nm, [c.lo.copy(), c.hi.copy()]); q[0] = np.minimum(q[0], c.lo); q[1] = np.maximum(q[1], c.hi)
                     seam = 'seam' in m.name
                     top_ = lambda c: pre == 'int' and c.c[1] > .70 * bb[4] and c.lo[1] > .6 * bb[4]; belt_ = lambda c: pre == 'int' and c.s[1] > .35 and c.s[2] < .15; wall = lambda c: c.s[2] > 1.2 and (pre == 'int' or (k[0] == 'c' and pre == 'body' and not c.paint and c.s[1] > .35 and c.s[0] < .4))
                     one = [c for c in P_ if c not in mir and c.c[0] * sg > 0 and not c.sp and not top_(c) and not belt_(c)]
@@ -348,6 +438,7 @@ def hinges(O, SX, SY, G, S, zf, zr, bb):
     R = {}
     for nm, (sg, F) in O.items():
         c = F.contour(.02); lo, hi = c.min(0), c.max(0)
+        if nm == 'fuel': y = (lo[1] + hi[1]) / 2; z = hi[0] + .004; R[nm] = [sg * (float(SX(z, y)) + .004), y, z, 0, 1, 0, -sg * 2.0]; continue
         if sg:
             if nm in S.get('slide', ()): R[nm] = [0, 0, 0, 0, 0, 0, round(float(hi[0] - lo[0]) * .92, 3)]; continue   # sliding door: distance instead of an angle
             y = lo[1] + .35; e = c[np.abs(c[:, 1] - y) < .12]; z = e[:, 0].max() - .015; R[nm] = [sg * (float(SX(z, y)) - .03), y, z, 0, 1, 0, -sg * S.get('da', 1.1)]
@@ -360,6 +451,10 @@ def hinges(O, SX, SY, G, S, zf, zr, bb):
             s = 1 if nm == 'boot' else -1; s = S.get('side', s); x = hi[0] if s > 0 else lo[0]; R[nm] = [x, .9, float(-G.back(x * .97, .9)) + .02, 0, 1, 0, s * S.get('ba', 1.75)]
         elif S.get('sedan'): R[nm] = [0, float(SY(0, G.bz - .02)) - .03, G.bz + .03, 1, 0, 0, S.get('ba', 1.15)]
         else: y = hi[1]; R[nm] = [0, y - .01, S.get('bhz', G.bz + .02), 1, 0, 0, S.get('ba', 1.35)]
+    for nm, (lo, hi) in G.mir.items():
+        sg = 1 if nm[2] == 'L' else -1; x = lo[0] if sg > 0 else hi[0]
+        if hi[0] - lo[0] > .09: R[nm] = [x + sg * .035, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 - .03, 0, 1, 0, sg * 1.15]
+    if G.gl: R['box'] = [0, G.gl['lo'][1] + .006, G.gl['lo'][2] + .02, 1, 0, 0, -1.05]
     return {a: [round(float(v), 4) for v in b] for a, b in R.items()}
 if os.path.exists(os.path.join(H, 'ilparts.json')):
     for k_, v_ in json.load(open(os.path.join(H, 'ilparts.json'))).items(): SPEC[k_] = dict(v_, **SPEC.get(k_, {}))

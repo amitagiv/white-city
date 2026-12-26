@@ -91,3 +91,7 @@ Written descriptions of the real shops, found by web search and used only to cho
 ## First-person eyesight (v184, 2026-12-26)
 
 Own work, no external assets. Built from textbook facts about the eye: pupil about 3 mm by day and 5-6 mm at night, blur = pupil size x difference in dioptres, a blink takes about 0.3 s.
+
+## Getting in and out of cars (v185, 2026-12-26)
+
+Own work: all moves are keyed in code, no motion files. Truck and van doors are cut from the models already listed above.

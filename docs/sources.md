@@ -74,3 +74,6 @@ Written descriptions of the real shops, found by web search and used only to cho
 
 ## Own surface textures (v171, 2026-12-25)
 - www/tex/ey/{asph4,paver4,gpav4,dirt4,curb4}_*, pv_face, wx_pt, wx_pl, wx_st and hd/*: drawn in code by tools/tex/own171.py, own work. Colours, joint widths and contrast were compared with the owner's own walk videos (reference only, not in the project).
+
+## Garden plants (v180, 2026-12-26)
+- www/tex/ey/flora_*: put together by tools/tex/flora.py from single leaves and flowers of Poly Haven plant scans (CC0, https://polyhaven.com: shrub_01-04, periwinkle_plant, gazania and others; raw in data/raw/ph7, not committed) and petals drawn in code. Plant shapes: own work. Which plant stands in which garden is a rule, not a survey.

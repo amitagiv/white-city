@@ -103,6 +103,6 @@
         // shrubs and flower rings
         for(let i=0;i<40;i++){const a=i/40*PI*2;bushes.push([cx+Math.cos(a)*ri*.83,y+.3,cz+Math.sin(a)*ri*.83,.55+hs(i,3)*.2])}
         for(let i=0;i<30;i++){const a=(i+.5)/30*PI*2;bushes.push([cx+Math.cos(a)*ri*.57,y+.25,cz+Math.sin(a)*ri*.57,.4])}
-        for(let i=0;i<44;i++){const a=i/44*PI*2;FLOW.push([cx+Math.cos(a)*ri*.34,y+.05,cz+Math.sin(a)*ri*.34,.55])}
+        for(let i=0;i<44;i++){const a=i/44*PI*2;if(i%2===0){const FP=window.__FLP=window.__FLP||{};(FP.bedv=FP.bedv||[]).push([cx+Math.cos(a)*ri*.34,y+.03,cz+Math.sin(a)*ri*.34,Math.atan2(-Math.cos(a),-Math.sin(a)),.9,2])}}
         console.log('EY roundabout r',ri.toFixed(1))}}
     console.log('EY landmarks v66',Math.round(performance.now()-T0),'ms')}

@@ -136,4 +136,5 @@ def jac():
     for i,(an,ln,b,src) in enumerate([(-62,560,.74,q0),(60,560,.78,q0),(-36,640,.86,p),(38,640,.9,p),(-82,470,.96,p),(80,480,.96,p),(2,640,1.08,p)]):s.leaf(C[i%3],src[0],src[1],an,ln,1.0,b)
     s.save('jac',ASH)
 D=dict(fic=ficus,olv=olive,cit=citrus,euc=euc,pin=pine,jac=jac)
-for k in(sys.argv[1:] or D):D[k]()
+if __name__=="__main__":
+    for k in(sys.argv[1:] or D):D[k]()

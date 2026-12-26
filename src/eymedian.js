@@ -13,7 +13,7 @@
             G.quad(Y(b,.02),Y(a,.02),Y(a,.23),Y(b,.23),nx,0,nz,col);G.quad(Y(b,.23),Y(a,.23),Y(ia,.23),Y(ib,.23),0,1,0,col)}
           const v=[A,B_,D,E].map(p=>TVM(Ga,p[0],meshY0(p[0],p[1])+.215,p[1]));const up=(a,b,c)=>{const P=Ga.p,ux=P[b*3]-P[a*3],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vz=P[c*3+2]-P[a*3+2];uz*vx-ux*vz>0?Ga.i.push(a,b,c):Ga.i.push(a,c,b)};up(v[0],v[1],v[2]);up(v[0],v[2],v[3]);
           const h=hs(mx*.7,mz*1.3);for(const s of LITE?[0]:[-.45,.45])bushes.push([mx+(B_[0]-A[0])*.5*s+(h-.5)*.3,meshY0(mx,mz)+.12,mz+(B_[1]-A[1])*.5*s+(h-.5)*.3,.34+h*.2]);
-          if(k%20===9&&K.length>16){const y=meshY0(mx,mz)+.2,a=Math.atan2(E[0]-A[0],E[1]-A[1]);LM2.push([mx,mz,y,a]);obb(mx,mz,0,.12,.12,y+9,y-1)}
+          if(k%6===0&&!LITE){const FP=window.__FLP=window.__FLP||{};(FP.fountain=FP.fountain||[]).push([mx,meshY0(mx,mz)+.2,mz,h*30,.72,h>.5?0:1])}if(k%20===9&&K.length>16){const y=meshY0(mx,mz)+.2,a=Math.atan2(E[0]-A[0],E[1]-A[1]);LM2.push([mx,mz,y,a]);obb(mx,mz,0,.12,.12,y+9,y-1)}
           else if(k%6===3){trees.push([mx,mz,.34+h*.14]);obb(mx,mz,0,.1,.1,meshY0(mx,mz)+4,meshY0(mx,mz)-1)}
           rbAdd(mx,mz,2.6,(x,z,d,h0)=>{const ex=D[0]-A[0]+E[0]-B_[0],ez=D[1]-A[1]+E[1]-B_[1],l=Math.hypot(ex,ez)||1,u=((x-mx)*ex+(z-mz)*ez)/l,w=((x-mx)*ez-(z-mz)*ex)/l;return Math.abs(u)<.85&&Math.abs(w)<K[k][2]?h0+.23:null})}};
       for(let i=0;i<R.P.length-1;i++){const a=R.P[i],b=R.P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;

@@ -415,7 +415,7 @@ let treeHitT=0;function treeContacts(dt){treeHitT-=dt;if(treeHitT>0)return;treeH
 
 let inited=false;
 return{
-  SPT,CRNV,UW,WIND,windShader,sprigMat:()=>{const m=leafMatFor('cit',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
+  SPT,CRNV,UW,WIND,windShader,LEAFTR,sprigMat:()=>{const m=leafMatFor('cit',0,3,true);m.color.set('#979a80');return m},bushMat,bushDepth,
   trees(list){try{const t0=performance.now();addTrees(list);console.log('nature trees ms',Math.round(performance.now()-t0))}catch(e){console.error('nature trees',e)}},
   props(g,m){try{initProps(g,m)}catch(e){console.error('nature props',e)}},
   laundry(){try{const t0=performance.now();buildLaundry();preSettle();console.log('nature laundry ms',Math.round(performance.now()-t0))}catch(e){console.error('nature laundry',e)}},

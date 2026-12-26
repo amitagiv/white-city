@@ -56,7 +56,7 @@
                 const B=[[gx,gz],[gx+nx*s0*kc,gz+nz*s0*kc],[tx+dn[0]/dl*s1*kc,tz+dn[1]/dl*s1*kc],[tx,tz]],np=Math.max(3,Math.min(16,Math.ceil(Lp/.9)));let pv=null;
                 for(let q=0;q<=np;q++){const w=q/np,v=1-w,X=v*v*v*B[0][0]+3*v*v*w*B[1][0]+3*v*w*w*B[2][0]+w*w*w*B[3][0],Z=v*v*v*B[0][1]+3*v*v*w*B[1][1]+3*v*w*w*B[2][1]+w*w*w*B[3][1];let ex=3*v*v*(B[1][0]-B[0][0])+6*v*w*(B[2][0]-B[1][0])+3*w*w*(B[3][0]-B[2][0]),ez=3*v*v*(B[1][1]-B[0][1])+6*v*w*(B[2][1]-B[1][1])+3*w*w*(B[3][1]-B[2][1]);const el=Math.hypot(ex,ez)||1;ex/=el;ez/=el;
                   const wd=.7+.35*Math.pow(1-Math.min(1,Math.min(w,1-w)*Lp/1.1),2),y2=Math.max(meshY(X,Z),__EYAP(X,Z))+.1,c={x:X,z:Z,px:-ez*wd,pz:ex*wd,y:y2,s:pv?pv.s+Math.hypot(X-pv.x,Z-pv.z):0,w:wd};
-                  if(pv)PP.quad([pv.x-pv.px,pv.y,pv.z-pv.pz],[c.x-c.px,c.y,c.z-c.pz],[c.x+c.px,c.y,c.z+c.pz],[pv.x+pv.px,pv.y,pv.z+pv.pz],0,1,0,pc,[.58-pv.w/1.2,pv.s/1.2,.58-c.w/1.2,c.s/1.2,.58+c.w/1.2,c.s/1.2,.58+pv.w/1.2,pv.s/1.2]);pv=c}}}
+                  (window.__EYGP=window.__EYGP||[]).push(X,Z);if(pv)PP.quad([pv.x-pv.px,pv.y,pv.z-pv.pz],[c.x-c.px,c.y,c.z-c.pz],[c.x+c.px,c.y,c.z+c.pz],[pv.x+pv.px,pv.y,pv.z+pv.pz],0,1,0,pc,[.58-pv.w/1.2,pv.s/1.2,.58-c.w/1.2,c.s/1.2,.58+c.w/1.2,c.s/1.2,.58+pv.w/1.2,pv.s/1.2]);pv=c}}}
               segN=0;continue}
             piece(T,ax,az,bx,bz,nx,nz,front,cW,cS,cR,{ya:YY[k],yb:YY[k+1],sa:LV[k][0],sb:LV[k+1][0],m0:k===0?mA:0,m1:k===n-1?mB:0});nL++;if(front)nLF++;if(IRIN(x,z))(window.__IRW=window.__IRW||[]).push([front?1:0,Math.round(x),Math.round(z)]);
             if(segN===0||(k===0&&!soft)||(segN%3===0&&(T.cap||T.slat)))pillar(T,ax,az,ry,cW,cS,cR,YY[k],LV[k][0]);segN++}

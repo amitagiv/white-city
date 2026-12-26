@@ -18,8 +18,8 @@ const leafMat=windy(vc({map:leafTex,alphaTest:.45,roughness:.95,envMapIntensity:
   NAT.trees(trees);
   // v161: the trunk's top is 3 m over its own ground (it was 3 m above the sea: in the town cars drove through every tree). Never on asphalt or sidewalk
   for(const t of window.__TRS||[]){if(window.__PAVE&&__PAVE(t.x,t.z))continue;const ey=t.x>150&&t.x<3650&&t.z>-8750&&t.z<-2350;solidCirc(t.x,t.z,ey?.07+.13*t.s:.28*t.s,(t.y||0)+3)}
-  {/*@include src/bush3d.js*/
-BUSH3.init(bushes);if(window.__EYFLOW)BUSH3.add(window.__EYFLOW,{pink:1})}if(!window.__LITE)NAT.laundry();
+  {/*@include src/flora.js*/
+BUSH3.init(bushes);if(window.__EYFLOW)BUSH3.add(window.__EYFLOW,{kind:"bougainvillea"});for(const L of[bushes,window.__HQW,window.__EYFLOW])if(L)L.length=0/* v180: the plants keep their own packed copy */}if(!window.__LITE)NAT.laundry();
 /*@include src/palm.js*/
   // v151: real palms: 11-18 m to the top (they were 6-9 m); the trunk stretches, the crown keeps its natural size on top of it. Small potted ones (<.7) stay small
   const palmH=o=>o[2]<.7?7*o[2]:10+Math.max(0,Math.min(1,(o[2]-.75)/.45))*6.4,pb_=(o,h,w)=>TR(o[0],o[3]!==undefined?o[3]+.02:.1,o[1],Math.sin(o[0]*7)*.03,o[0]+o[1]*2,Math.cos(o[1]*5)*.03,w,h,w),

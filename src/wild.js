@@ -164,7 +164,7 @@ const WILD=(()=>{
       if(SPL[k*4]<150||TD[k]<(PV[k]?10:7)||RD[k]<RW[k]+5||LV[k]===LV[k]||VM[k]||FM[k])continue;
       if(LK){const dl=Math.hypot(x-LK.x,z-LK.z);if(dl<RL(Math.atan2(z-LK.z,x-LK.x))+8)continue}if(otherLand(x,z)||hwyY(x,z)!==null||WLG.regAt(x,z)!==W)continue;
       const fo=.5+.5*Math.sin(x*.0093+1.1)*Math.cos(z*.0071-.4)+.25*Math.sin(x*.027+z*.019),wet=RD[k]<1e8?1-sm(10,70,RD[k]-RW[k]):0,dens=Math.max(0,fo-.25)*1.4+wet*.6;
-      if(t<NT&&wr()<dens*.55){trees.push([x,z,wrr(.85,1.5)]);t++}else if(b<NB&&wr()<.25+dens*.3){const s=wrr(.7,1.6);bushes.push([x,groundY(x,z)+.25*s,z,s]);b++}}}
+      if(t<NT&&wr()<dens*.55){trees.push([x,z,wrr(.85,1.5)]);t++}else if(b<NB&&wr()<.25+dens*.3){const s=wrr(.7,1.6);if(!ULTRA&&Math.sin(Math.floor(x/60)*12.9+Math.floor(z/60)*78.2)>.86){const FP=window.__FLP=window.__FLP||{},k=wr()<.75?'sabra':'agave';for(let c=0;c<(k==='sabra'?3:1);c++){const X=x+(c?wrr(-1.8,1.8):0),Z=z+(c?wrr(-1.8,1.8):0);(FP[k]=FP[k]||[]).push([X,groundY(X,Z)-.05,Z,wr()*6.3,wrr(.9,1.5)])}}bushes.push([x,groundY(x,z)+.25*s,z,s,undefined,1]);b++}}}
   const rockGeo=sd=>{WS=sd;const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position;const ph=[wr()*6,wr()*6,wr()*6];
     for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k);const n=1+.22*Math.sin(x*2.3+ph[0])*Math.cos(y*2.1+ph[1])+.12*Math.sin(z*4.7+ph[2]+x*3)+.06*Math.sin(y*9+z*7);p.setXYZ(k,x*n*1.15,Math.max(-.35,y*n*.68),z*n)}
     g.computeVertexNormals();return g};

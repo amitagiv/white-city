@@ -39,6 +39,8 @@ S.updateMatrices=(light,vi)=>{const k=list[vi],T=S.mapSize.x;
   for(const f of hooks)f(k);
   // v172: people throw the shadow of their simple shape (same outline, a seventh of the triangles: hair strands and seams are not seen in a shadow)
   if(!PF.length&&typeof pool!=='undefined')for(const o of pool){const m=o.m,A=o._h&&m.visible&&m.castShadow&&RBX.cache[LOOKS[(o._lk||o._h.look).g].rbn];if(A&&A.far&&m.geometry===A.geo){PF.push([m,m.geometry]);m.geometry=A.far}}
+  // v180: in the wide tiles (a texel is 7 cm and more) props throw the shadow of their next simpler shape; the tile around the player keeps the full one
+  if(k>=1&&k<4&&typeof LODI!=='undefined')for(const q of LODI.SETS)if(q.o.cast)for(let l=0;l<2;l++){const m=q.im[l],g=q.geos[l+1];if(m&&m.visible&&m.geometry===q.geos[l]&&g!==m.geometry){PF.push([m,m.geometry]);m.geometry=g}}
   const c=k===4?rcam:k===3?top:cams[k];S.camera=c;
   if(k===4){both();const px=2*RR/(T*.5),x=Math.round((camera.position.x+RN.lead[0])/px)*px,z=Math.round((camera.position.z+RN.lead[1])/px)*px,y=camera.position.y-60;c.position.set(x,y+HH,z);c.lookAt(x,y,z);c.updateMatrixWorld();c.updateProjectionMatrix();RN.C=[x,z];RN.t=performance.now();RN.u.set(x,z,y,1);
     const hd=o=>{if(o&&o.visible){o.visible=false;RN.hid.push(o)}};for(const q of cars)hd(q.g);for(const o of scene.children)if(o.isSkinnedMesh||o.userData&&o.userData.norain)hd(o)}

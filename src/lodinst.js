@@ -23,7 +23,7 @@ function lodsOf(g){if(g.__lods)return[g,...g.__lods];const L=typeof MPARTS!=='un
 /* v159: draw distance by name. Props are registered by chunks.js after everything is built, so the builders leave a rule here (setting reach() at build time found no sets) */
 const rule=n=>{if(n)for(const f of RULE){const r=f(n);if(r)return r}return 0};
 function add(o){const n=o.M.length/16|0;if(!n)return null;if(o.max===undefined){const r=rule(o.name);if(r)o.max=LO?r*.7:r}const geos=o.geos||lodsOf(o.g),g0=geos[0];if(!g0.boundingSphere)g0.computeBoundingSphere();if(!g0.boundingBox)g0.computeBoundingBox();const gr=g0.boundingSphere.radius+g0.boundingSphere.center.length(),tall=g0.boundingBox.max.y-g0.boundingBox.min.y>3&&!o.slim;
-  const S={o,n,geos,im:[null,null,null],cnt:[0,0,0],sig:'',tall,M:new Float32Array(16*n),C:o.C?new Float32Array(3*n):null},B=new Map(),e=o.M;
+  const sm=LO&&!o.cast,l1=sm&&geos[1]===geos[0]?0:1,S={o,n,geos,lv:[0,l1,sm&&geos[2]===geos[1]?l1:2]/* v180: phones: levels with the same shape share one draw call. Not on PC: the shadow and AO passes leave out the far levels by their mesh */,im:[null,null,null],cnt:[0,0,0],sig:'',tall,M:new Float32Array(16*n),C:o.C?new Float32Array(3*n):null},B=new Map(),e=o.M;
   for(let i=0;i<n;i++){const x=e[i*16+12],y=e[i*16+13],z=e[i*16+14];if(y<-50)continue;let cx=Math.floor(x/CS),cz=Math.floor(z/CS);const t=o.tk?o.tk(i):-1,k=t<0?cx*100003+cz:'t'+t+'_'+cx+'_'+cz;let c=B.get(k);if(!c)B.set(k,c={t,L:[]});c.L.push(i)}
   let at=0;for(const[k,c]of B){let q=MAP.get(k);if(!q){MAP.set(k,q={t:c.t,x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9,r:0,I:[],x:0,y:0,z:0,code:0});CELLS.push(q)}const s0=at;
     for(const i of c.L){for(let j=0;j<16;j++)S.M[at*16+j]=e[i*16+j];if(S.C)for(let j=0;j<3;j++)S.C[at*3+j]=o.C[i*3+j];at++;
@@ -42,7 +42,7 @@ function frame(force){if(!CELLS.length)return;if(PSH)nearSh();const E=camera.mat
     c.w=lo;if(w&&(!c.code||c.code>w))need=true}
   if(!need)return;dirty=false;last=now;
   for(const S of SETS){S.cnt[0]=S.cnt[1]=S.cnt[2]=0;S.R=[]}
-  for(const c of CELLS){c.code=c.w;if(c.w)for(const I of c.I){const S=I[0];if(S.o.max!==undefined&&c.h>S.o.max)continue;S.cnt[c.w-1]+=I[2];S.R.push(c.w-1,I[1],I[2])}}
+  for(const c of CELLS){c.code=c.w;if(c.w)for(const I of c.I){const S=I[0];if(S.o.max!==undefined&&c.h>S.o.max)continue;const lv=S.lv[c.w-1];S.cnt[lv]+=I[2];S.R.push(lv,I[1],I[2])}}
   for(const S of SETS){const s=S.R.join();if(s===S.sig)continue;S.sig=s;const w=[0,0,0];for(let l=0;l<3;l++)if(S.cnt[l])room(S,l,S.cnt[l]);
     const R=S.R;for(let i=0;i<R.length;i+=3){const l=R[i],a=R[i+1],n=R[i+2],m=S.im[l];m.instanceMatrix.array.set(S.M.subarray(a*16,(a+n)*16),w[l]*16);if(S.C)m.instanceColor.array.set(S.C.subarray(a*3,(a+n)*3),w[l]*3);w[l]+=n}
     for(let l=0;l<3;l++){const m=S.im[l];if(!m)continue;m.count=S.cnt[l];m.visible=m.count>0&&!hid;if(m.count){up(m.instanceMatrix,m.count);if(S.C)up(m.instanceColor,m.count)}}}

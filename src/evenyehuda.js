@@ -994,7 +994,7 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyc
     for(const[hw,y]of[[6.5,23.4],[4.8,28.9]]){bar(-hw,y,0,hw,y,0,.12);bar(-hw,y,0,0,y+1.6,0,.05);bar(hw,y,0,0,y+1.6,0,.05)}bar(0,24,0,0,34,0,.1);
     for(const[x,y]of[[-6.5,23.4],[6.5,23.4],[-4.8,28.9],[4.8,28.9]])L.push({g:new THREE.CylinderGeometry(.08,.08,1.1,6),m:T_(x,y-.55,0),c:C('#c9d3d6')});
     (INAME='pylon_hv',im(merge(L),vcm({roughness:.6,metalness:.4}),TOWR,o=>TR(o[0],o[1],o[2],0,o[3],0),true))}
-/*@include src/eypoles.js*/
+/*@include src/eypoles.js*//*@include src/eygarden.js*/
   // street-name signs at junctions (blue, Hebrew, with the town's name)
   {const names=[...new Set(ROADS.filter(R=>R.n&&DRIVE.has(R.cls)).map(R=>R.n))].slice(0,256),idx=new Map(names.map((n,i)=>[n,i]));const c=cvs(2048,2048),g=c.getContext('2d'),CW=256,CH=64;
     names.forEach((n,i)=>{const x=(i%8)*CW,y=Math.floor(i/8)*CH;g.fillStyle='#1f4f96';g.fillRect(x,y,CW,CH);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x+4,y+4,CW-8,CH-8);g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';let fs=30;g.font=`bold ${fs}px Arial`;while(g.measureText(n).width>CW-20&&fs>12){fs-=2;g.font=`bold ${fs}px Arial`}g.fillText(n,x+CW/2,y+34);g.font='14px Arial';g.fillText('אבן יהודה',x+CW/2,y+54)});

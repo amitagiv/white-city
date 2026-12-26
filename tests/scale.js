@@ -29,7 +29,7 @@ const inPage=()=>{const W=__wc,T=W.THREE,o={},med=a=>{a=a.slice().sort((x,y)=>x-
   // trees (the four grown variants x their scale), bushes
   {const H=__TV.map(G=>{const b=new T.Box3().setFromBufferAttribute(G[0].leaves.attributes.position),c=new T.Box3().setFromBufferAttribute(G[0].branches.attributes.position);b.union(c);return[Math.max(b.max.x-b.min.x,b.max.z-b.min.z),b.max.y]}),EY=__TRS.filter(t=>t.x>1000&&t.z<-3000);const sy=t=>t.m.elements[5],sx=t=>Math.hypot(t.m.elements[0],t.m.elements[2]);
     const h=EY.map(t=>H[t.v][1]*sy(t));o['tree.p50']=[0,pc(h,.5)];o['tree.p95']=[0,pc(h,.95)];o['tree.ratio']=[med(EY.map(t=>H[t.v][0]*sx(t)/(H[t.v][1]*sy(t))))]}
-  {const B=__BUSH3.SETS,h=[];for(const s of B)for(const q of s.list||[])h.push(q[3]);const im=[];W.scene.traverse(m=>{if(m.isInstancedMesh&&/bush/i.test(m.name))im.push(m)})}
+  {const B=__BUSH3.SETS,h=[];for(const s of B)for(const q of s.H||[])h.push(q);const im=[];W.scene.traverse(m=>{if(m.isInstancedMesh&&/bush/i.test(m.name))im.push(m)})}
   // cars
   for(const k in W.CT){const t=W.CT[k];o['car.'+k]=[t.W,t.roof[1]>1?t.roof[1]:t.roof[1],t.L]}
   o['car.sport_h']=[0,med(Object.keys(W.CT).filter(k=>/^r_/.test(k)&&/[px]/.test(W.CT[k].cls||'')).map(k=>o['car.'+k][1]))];

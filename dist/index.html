@@ -163,7 +163,7 @@ button:disabled{opacity:.4;cursor:default}
 // so the shared shadow-depth / AO override programs broke when coloured and plain instanced meshes were drawn in turn (null attribute errors).
 if(!THREE.InstancedMesh.__wc114){const IM0=THREE.InstancedMesh;THREE.InstancedMesh=class extends IM0{constructor(g,m,n){super(g,m,n);if(!this.instanceColor)this.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*3).fill(1),3)}};THREE.InstancedMesh.__wc114=1}
 // v163: what the player set in the Tab panel (perfmenu.js): vd view distance, det detail distance, tree, grass, refl, rain, fps (0 = no limit), man = the player chose, the governor keeps its hands off
-const Q_=window.__Q={vd:1,det:1,tree:1,grass:1,refl:1,rain:1,mb:1,fps:0,man:0};
+const Q_=window.__Q={vd:1,det:1,tree:1,grass:1,refl:1,rain:1,mb:1,eye:1,fps:0,man:0};
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)], hyp=Math.hypot, PI=Math.PI;
@@ -2005,22 +2005,115 @@ const EYE=(()=>{
     mL.uniforms.t.value=P.rt.texture;mL.uniforms.p.value.set(1/P.rt.width,1/P.rt.height);pass(mL,A);
     const s=Math.max(1,h/56),bl=(m,x,y,T)=>{m.uniforms.t.value=x.texture;m.uniforms.p.value.set(T?0:s/w,T?s/h:0);pass(m,y)};
     bl(mB,A,B,0);bl(mB,B,A,1);
-    const n=performance.now(),dt=Math.min(.2,(n-t0)/1e3);t0=n;mX.uniforms.t.value=A.texture;mX.uniforms.q.value=X[i].texture;i^=1;mX.uniforms.r.value.set(cut?1:1-Math.exp(-dt/.5),cut?1:1-Math.exp(-dt/1.6));cut=false;pass(mX,X[i]);
+    const n=performance.now(),dt=Math.min(.2,(n-t0)/1e3);t0=n;mX.uniforms.t.value=A.texture;mX.uniforms.q.value=X[i].texture;i^=1;mX.uniforms.r.value.set(cut?1:1-Math.exp(-dt/lerp(.5,.9,SIGHT.k)),cut?1:1-Math.exp(-dt/lerp(1.6,3,SIGHT.k)))/* v184: in first person your own eyes, slower and stronger */;cut=false;pass(mX,X[i]);
     mC.uniforms.ep.value=K.eps;bl(mC,A,B,0);bl(mB,B,A,1);
-    U.eyT.value=A.texture;U.eyX.value=X[i].texture;U.eyK.value=1;U.eA.value.set(K.key,K.ad,K.mid,K.lo);U.eB.value.set(K.hi,K.cl,K.vib,K.sat);U.eR.value=K.rod;P.fxaa.uniforms.sh.value=K.sh}};
+    U.eyT.value=A.texture;U.eyX.value=X[i].texture;U.eyK.value=1;U.eA.value.set(K.key+.22*SIGHT.k,lerp(K.ad,.55,SIGHT.k),K.mid,K.lo);U.eB.value.set(K.hi,K.cl,K.vib,K.sat);U.eR.value=K.rod;P.fxaa.uniforms.sh.value=K.sh}};
   return E})();
+
+/* ---------- v184: first person = through your own eyes ----------
+   Only in first person (on foot, in houses, in a car, in a cockpit); third person is untouched. SIGHT (window.__SIGHT {k,K,L}; ?nosight = off; knob Q_.eye: 1 all, .5 without blur, 0 off).
+   What an eye does and a camera does not:
+   1. focus: the lens of the eye turns to whatever is in the middle of the view, in about a third of a second (one pixel that remembers a distance). Blur = pupil size x difference in dioptres,
+      so it is real: your hand or a wheel close by is soft while you look down the street, the far end is soft while you look at a wall. At night the pupil is wide, so it is softer.
+   2. only the middle is sharp: away from it detail and then colour fade.
+   3. eyelids: blinks (more when you turn fast or get hurt), half closed against the sun with the lashes in view, opening when you go into first person.
+   4. the sun: fine coloured needles round it (the fibres of the lens), and a spot that stays on the retina after you looked into it.
+   5. getting used to light: coming out of a house is too bright for a moment, going in is dark at first (the slow part sits in eyes.js; phones do it here).
+   6. night: grain of the rods.
+   PC: one pass in place of the last one plus a 1-pixel pass. Phones: one pass over a copy of the picture that skips every point it does not change. Third person costs nothing. */
+const SIGHT=(()=>{
+  const OFF={on:false,k:0,frame(){},post(){},screen(){},blink(){}};if(window.__ULTRA||/[?&]nosight\b/.test(location.search))return window.__SIGHT=OFF;
+  const V2=THREE.Vector2,K={dof:1.5,per:.005,lid:1,sun:1,vig:.2,grain:1},A={on:false,k:0,K,L:0,sg:0,mis:0};
+  const U={t:{value:null},dT:{value:null},fX:{value:null},rp:{value:new V2()},as:{value:1.6},tn:{value:.6},k:{value:0},L:{value:0},sp:{value:new V2()},sg:{value:0},sC:{value:new THREE.Color()},ab:{value:new THREE.Vector3(.5,.5,0)},ng:{value:0},ti:{value:0},pu:{value:0},mis:{value:0},ex:{value:1},br:{value:.5},cN:{value:.05},cF:{value:1000},kp:{value:K.per},kv:{value:K.vig},kg:{value:1},lq:{value:[0,1,2,3].map(()=>new THREE.Vector4())}};
+  const FS=`varying vec2 v;uniform sampler2D t,dT,fX;uniform vec2 rp,sp;uniform float as,tn,k,L,sg,ng,ti,pu,mis,ex,br,cN,cF,kp,kv,kg;uniform vec3 sC,ab;uniform vec4 lq[4];
+    float hs(float n){return fract(sin(n*127.1)*43758.5453);}float ns(float x){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);return mix(hs(i),hs(i+1.),f);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+    float iz(vec2 u){float d=texture2D(dT,u).x*2.-1.;return (cF+cN-d*(cF-cN))/(2.*cN*cF);}
+    void main(){vec2 q=v*2.-1.;float H=1./rp.y,ec=atan(length(q*vec2(as,1.))*tn);
+      float pe=smoothstep(.28,.95,ec)*k,Rp=pe*kp*H+mis*.012*H,R=Rp;
+    #ifdef DEP
+      float f0=texture2D(fX,vec2(.5)).x,z0=iz(v),mxC=.011*H,c0=min(abs(z0-f0)*pu,mxC),nr=0.;
+      for(int i=0;i<6;i++){float a=float(i)*1.0472+.4;float z=iz(v+vec2(cos(a),sin(a))*rp*mxC*.7);if(z>z0*1.15+.02)nr=max(nr,min(abs(z-f0)*pu,mxC));}R=max(Rp,max(c0,nr));
+    #endif
+      /* lids and lashes */
+      float yu=mix(1.8,-.62,L)-.5*q.x*q.x*(1.-.7*L),yl=mix(-1.9,-.08,L)+.34*q.x*q.x*(1.-.7*L),sf=.26;float lu=smoothstep(yu-sf,yu+sf,q.y),ld=max(lu,1.-smoothstep(yl-sf,yl+sf,q.y));
+      float la=0.;if(L>.02){float a=q.x*(1.+.22*(yu-q.y))*26.,w=yu-sf*.4-q.y;la=smoothstep(.45,.75,ns(a*1.5+3.)*.6+ns(a*3.1)*.5)*smoothstep(.3,.0,w)*step(0.,w+.5)*smoothstep(.02,.2,L)*.62;}
+      vec2 cn=q*vec2(.92,.98)+vec2(0.,-.05);float vg=smoothstep(.62,1.9,dot(cn,cn))*kv*k;
+      /* the sun in the lens */
+      vec3 gl=vec3(0.);float g1=0.;if(sg>.004){float fs=1.;if(all(lessThan(abs(sp-.5),vec2(.49)))){fs=0.;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):vec2(cos(float(i)*1.5708),sin(float(i)*1.5708))*H*.008;vec3 s_=texture2D(t,sp+o*rp).rgb;fs+=smoothstep(.72,.95,min(s_.r,min(s_.g,s_.b)))*.2;}}/* leaves and clouds in front of the sun: only what still shines counts */vec2 d=(v-sp)*vec2(as,1.);float r=length(d),a=atan(d.y,d.x)*57.3*.5;float n=pow(ns(a*1.7+9.)*.55+ns(a*4.3)*.45,5.)*3.2;g1=sg*fs*(n*exp(-r*9.)*.26+1.3*exp(-r*r*420.)+.3*exp(-r*11.));gl=g1*mix(sC,mix(vec3(1.,.62,.4),vec3(.55,.8,1.),smoothstep(.12,.42,r+.12*ns(a*2.)-.06)),smoothstep(.05,.2,r)*.6);}
+      /* the same needles, short, round street lamps at night */
+      if(ng>.05)for(int i=0;i<4;i++){vec4 w=lq[i];if(w.z<.01)continue;vec2 d=(v-w.xy)*vec2(as,1.);float r=length(d);if(r>.4)continue;float a=atan(d.y,d.x)*28.65+w.w;float n=pow(ns(a*1.9+9.)*.55+ns(a*4.7)*.45,5.)*1.15*exp(-r*(26.+16.*ns(a*3.)))*w.z*ng*k;g1+=n;gl+=n*mix(vec3(1.,.78,.46),vec3(1.,.6,.42),smoothstep(.03,.14,r));}
+      vec2 dA=(v-ab.xy)*vec2(as,1.);float af=ab.z*(1.-sg)*smoothstep(.062,.02,length(dA));
+    #ifndef DEP
+      if(R<.7&&ld<.004&&la<.004&&vg<.004&&g1<.004&&af<.004&&abs(ex-1.)<.004&&ng*kg*k<.05)discard;
+    #endif
+      vec3 c=texture2D(t,v).rgb;c*=c;
+      if(R>.7){float jt=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),W=.35,lo=max(0.,log2(R*.42));c=texture2DLodEXT(t,v,Rp>.7?max(0.,log2(Rp*.42)):0.).rgb;c*=c*W;
+        for(int i=0;i<TAPS;i++){float s=sqrt((float(i)+.5)/float(TAPS)),a=float(i)*2.39996+jt,r=s*R;vec2 u=clamp(v+vec2(cos(a),sin(a))*r*rp,rp,1.-rp);float w=1.;
+    #ifdef DEP
+          float z=iz(u),cc=min(abs(z-f0)*pu,mxC);if(z<z0*1.1)cc=min(cc,c0);/* what lies behind never runs over a sharp edge */w=smoothstep(r-1.,r+.4,max(Rp,cc)+.3);
+    #endif
+          vec3 x=texture2DLodEXT(t,u,lo).rgb;c+=x*x*w;W+=w;}c/=W;}
+      float l=dot(c,vec3(.2126,.7152,.0722));c=mix(c,vec3(l),pe*.2);
+      c*=1.-vg;if(ex!=1.)c=1.-pow(max(1.-c,vec3(0.)),vec3(ex));
+      c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.42,.72,.62),af*.6);c=c+gl*(1.-c*.7);
+      if(ng*kg>.01){float g=(h2(floor(gl_FragCoord.xy/max(1.,H/620.))+fract(ti*7.3)*91.)-.5);c=max(c+g*(.012+.1*sqrt(max(l,0.)))*.22*ng*kg*k*(1.-smoothstep(.1,.4,l)),0.);}
+      vec3 lc=vec3(.105,.03,.017)*(.15+br*1.1);c=mix(c,c*.12,la*(1.-ld));c=mix(c,lc*(.75+.25*ns(q.x*3.+q.y*5.)),ld);
+      gl_FragColor=vec4(sqrt(clamp(c,0.,1.))+(h2(v+ti)-.5)/255.,1.);}`;
+  const mk=D=>new THREE.ShaderMaterial({vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS,uniforms:U,defines:D,depthTest:false,depthWrite:false});
+  // ---------------------------------------------------------------- what the eyes do, once a picture
+  let was=false,T=0,nb=3,bt=9,yaw=0,rt=0,hp=null,ry=0,vis=0,occ=0,inn=null,ex=1,squ=0;let lt=0,LN=[],fr=0;const _s=new THREE.Vector3(),_l=new THREE.Vector3(),BL=[.07,.035,.17];
+  const inside=()=>!!(INTON||window.__INPIN);
+  A.blink=()=>{if(bt>.4)bt=0};
+  const isFP=()=>{if(game.mode!=='play'||!Q_.eye||window.__ADM&&__ADM.fly)return false;if(player.veh)return!!player.veh.fpOn;if(player.car)return(carZoom===3||FPON)&&!player.car.dead;return FPON&&!(window.SEAT&&SEAT.camVeh())};
+  A.frame=()=>{const on=isFP();if(!on){if(was){was=false;A.on=false;A.k=0;U.ab.value.z=0;if(window.__EYE&&__EYE.cut)inn=null}return}
+    const n=game.time,dt=clamp(n-T,0,.1);T=n;A.on=true;
+    if(!was){was=true;A.k=0;bt=9;A.L=1;A.mis=1;nb=5+Math.random()*4;yaw=camYaw;hp=player.hp;inn=inside();ex=1;vis=0;A.op=0}
+    A.k=Math.min(1,A.k+dt*4);A.mis=Math.max(0,A.mis-dt*2.4);if(A.op<1)A.op=Math.min(1,A.op+dt*2.6);
+    const w=Math.abs(wrap(camYaw-yaw))/Math.max(dt,.004);yaw=camYaw;rt=lerp(rt,w,Math.min(1,dt*9));
+    // blinks: now and then, with a fast turn of the head, when hurt; never while aiming
+    nb-=dt;const aim=inp.aim&&!player.car;if(rt>4.2&&nb<4){A.blink();nb=4+Math.random()*4}if(hp!==null&&player.hp<hp-1)A.blink();hp=player.hp;if(nb<0){if(!aim)A.blink();nb=(player.car||player.veh?7:4.5)+Math.random()*6}
+    let b=0;if(bt<.4){bt+=dt;const[a,h,o]=BL;b=bt<a?bt/a:bt<a+h?1:Math.max(0,1-(bt-a-h)/o);b=b*b*(3-2*b)}
+    // the sun: is it in view and free
+    const d=A.d=skyU.sd.value;_s.copy(d).multiplyScalar(150).add(camera.position).project(camera);const f=_s.z<1&&Math.abs(_s.x)<1.5&&Math.abs(_s.y)<1.6?1:0;occ-=dt;if(occ<=0){occ=.12;const p=camera.position;A.fr=f&&!inside()&&d.y>.01&&rayBoxes(p.x,p.y,p.z,d.x,d.y,d.z,300,true)>=299?1:0}
+    lt-=dt;if(nightF>.05){if(lt<=0){lt=.5;LN=window.__BEAM&&__BEAM.lamps?__BEAM.lamps(8,70):[]}const p=camera.position;for(let j=0;j<4;j++){const q=U.lq.value[j],l=LN[j];let t=0;if(l){_l.set(l[0],l[1],l[2]);const D=_l.distanceTo(p);if((fr+j)%8===0||q.id!==l){q.id=l;q.fr=!inside()&&rayBoxes(p.x,p.y,p.z,(l[0]-p.x)/D,(l[1]-p.y)/D,(l[2]-p.z)/D,D,true)>=D-1.2}
+      _l.project(camera);if(_l.z<1&&Math.abs(_l.x)<1.3&&Math.abs(_l.y)<1.3){q.x=_l.x*.5+.5;q.y=_l.y*.5+.5;q.w=(l[0]*.37+l[2]*.61)%40;if(q.fr)t=.06+.94*(1-smooth(6,55,D))**1.5}}q.z+=(t-q.z)*Math.min(1,dt*10)}fr++}
+    const off=Math.max(Math.abs(_s.x),Math.abs(_s.y)),day=(1-nightF)*clamp(1-(window.__WX&&__WX.dark||0)*1.6,0,1)*(1-(window.__WX&&__WX.rain||0)),tg=f*A.fr*day*(1-smooth(.75,1.45,off));vis+=(tg-vis)*Math.min(1,dt*9);A.sg=vis*K.sun;
+    squ+=((vis*(1-smooth(.1,1.1,off))*.17+(ex>1.05?(ex-1)*.1:0))-squ)*Math.min(1,dt*(squ<vis*.1?6:2.5));
+    A.L=Math.max(b,1-A.op*A.op*(3-2*A.op),squ)*K.lid;
+    U.sp.value.set(_s.x*.5+.5,_s.y*.5+.5);const q=U.ab.value;if(vis>.35&&off<.8){const m=Math.min(1,dt*3);if(q.z<.05){q.x=U.sp.value.x;q.y=U.sp.value.y}q.x+=(U.sp.value.x-q.x)*m;q.y+=(U.sp.value.y-q.y)*m;q.z=Math.min(.9,q.z+dt*.5)}else q.z*=Math.exp(-dt*.42);A.ai=q.z;
+    // phones: the slow part of getting used to the light
+    const i=inside();if(i!==inn){if(inn!==null&&nightF<.5)ex=i?.5:2;inn=i}ex+=(1-ex)*Math.min(1,dt*(ex>1?1.5:.8));if(Math.abs(ex-1)<.01)ex=1;
+    U.k.value=A.k;U.L.value=A.L;U.sg.value=A.sg;U.sC.value.set('#ffe9c8').lerp(sun.color,.3);U.ng.value=nightF*(i?.4:1);U.ti.value=n%10;U.mis.value=A.mis*A.mis;U.as.value=camera.aspect;U.tn.value=Math.tan(camera.fov*PI/360);U.br.value=i?.45:1-.93*nightF;U.kp.value=Q_.eye<1?0:K.per;U.kv.value=K.vig;U.kg.value=K.grain;
+  };
+  // ---------------------------------------------------------------- PC
+  let R2=null,F,M,mF,ix=0,t1=0;
+  A.post=(P,pass)=>{const w=P.rt.width,h=P.rt.height;
+    if(!R2){R2=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,depthBuffer:false,stencilBuffer:false});const o={type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false};F=[new THREE.WebGLRenderTarget(1,1,o),new THREE.WebGLRenderTarget(1,1,o)];M=mk({DEP:1,TAPS:18});
+      mF=new THREE.ShaderMaterial({vertexShader:M.vertexShader,depthTest:false,depthWrite:false,uniforms:{dT:U.dT,cN:U.cN,cF:U.cF,q:{value:null},r:{value:1},m:{value:3},a:{value:1}},fragmentShader:'uniform sampler2D dT,q;uniform float cN,cF,r,m,a;void main(){float s=0.,w=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 o=vec2(float(x),float(y));float k=exp(-dot(o,o)*.35),d=texture2D(dT,vec2(.5)+o*.011*vec2(a,1.)).x*2.-1.;s+=min((cF+cN-d*(cF-cN))/(2.*cN*cF),m)*k;w+=k;}s/=w;float p=texture2D(q,vec2(.5)).x;if(!(p>=0.&&p<9.))p=s;gl_FragColor=vec4(mix(p,s,r),0.,0.,1.);}'})}
+    if(R2.width!==w||R2.height!==h)R2.setSize(w,h);
+    const ve=player.car||player.veh,n=game.time,dt=clamp(n-t1,0,.2);t1=n;U.dT.value=P.rt.depthTexture;U.cN.value=camera.near;U.cF.value=camera.far;
+    // the road, not the wheel in front of it, unless you look down at the dials
+    mF.uniforms.m.value=ve?(camPitch<-.3?1.6:.12):2.6;mF.uniforms.a.value=1/camera.aspect;mF.uniforms.r.value=A.k<=.1?1:1-Math.exp(-dt/.13);mF.uniforms.q.value=F[ix].texture;ix^=1;pass(mF,F[ix]);U.fX.value=F[ix].texture;
+    U.pu.value=Q_.eye<1?0:lerp(.0015,.0027,nightF)*K.dof*(ve?.5:1)*h*.5/U.tn.value;U.ex.value=1;U.rp.value.set(1/w,1/h);pass(P.fxaa,R2);U.t.value=R2.texture;pass(M,null)};
+  // ---------------------------------------------------------------- phones, and a PC without the picture steps
+  let tx=null,mp=null,sc=null,cm=null,qd=null;const z0=new V2(0,0);
+  A.screen=()=>{if(!A.on)return;const w=renderer.domElement.width,h=renderer.domElement.height;
+    if(!mp){mp=mk({TAPS:8});sc=new THREE.Scene();cm=new THREE.OrthographicCamera(-1,1,1,-1,0,1);qd=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mp);qd.frustumCulled=false;sc.add(qd)}
+    if(!tx||tx.image.width!==w||tx.image.height!==h){if(tx)tx.dispose();tx=new THREE.DataTexture(null,w,h,THREE.RGBFormat);tx.minFilter=THREE.LinearMipmapLinearFilter;tx.magFilter=THREE.LinearFilter;tx.generateMipmaps=true;tx.__wcNoRel=1;tx.__wcGPU=1;tx.needsUpdate=true}
+    renderer.copyFramebufferToTexture(z0,tx);U.t.value=tx;U.rp.value.set(1/w,1/h);U.ex.value=ex;U.kg.value=0;const ac=renderer.autoClear;renderer.autoClear=false;try{renderer.render(sc,cm)}finally{renderer.autoClear=ac}};
+  return window.__SIGHT=A})();
 
 const _gv=new THREE.Vector3(),_gv2=new THREE.Vector3();function renderFrame(){
   UT.value=game.time;
-  PERF.frame();LODI.frame();GLASS.mirror();
-  if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);BEAM.sun();MBLUR.screen();return}
+  PERF.frame();LODI.frame();GLASS.mirror();SIGHT.frame();
+  if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);BEAM.sun();MBLUR.screen();SIGHT.screen();return}
   const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
   renderer.setRenderTarget(P.rt);renderer.render(scene,camera);
   if(AO&&AO.on&&!LAG.no.fx){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k*(INTON||window.__INPIN?.7:1);P.comp.uniforms.cN.value=camera.near;P.comp.uniforms.cF.value=camera.far}else P.comp.uniforms.aoK.value=0;
   if(LAG.no.fx){P.comp.uniforms.ryT.value=null;pass(P.comp,null);return}/* the lag test */P.bright.uniforms.t.value=P.rt.texture;pass(P.bright,P.b1);
   for(let k=0;k<3;k++){const s=1+k*1.1;P.blur.uniforms.t.value=P.b1.texture;P.blur.uniforms.p.value.set(P.px.x*s,0);pass(P.blur,P.b2);P.blur.uniforms.t.value=P.b2.texture;P.blur.uniforms.p.value.set(0,P.px.y*s);pass(P.blur,P.b1)}
   REFL.grab(P,pass);MBLUR.post(P,pass);GLASS.ssr(P,pass);BEAM.render(P,pass);EYE.run(P,pass);
-  P.comp.uniforms.rp.value.set(1/P.rt.width,1/P.rt.height);{const d=skyU.sd.value;_gv2.copy(d).multiplyScalar(2000).add(camera.position).project(camera);P.comp.uniforms.sp.value.set(_gv2.x*.5+.5,_gv2.y*.5+.5);BEAM.sun(P);P.comp.uniforms.sI.value=BEAM.ryk*.28;P.comp.uniforms.ryT.value=BEAM.ryT||null;P.comp.uniforms.as.value=BEAM.ryW||1;P.comp.uniforms.sC.value.set('#ffe2b4').lerp(sun.color,.35)}P.comp.uniforms.n.value=nightF;P.comp.uniforms.e.value=lerp(1,1.35,nightF);P.comp.uniforms.ti.value=game.time%10;if(P.fx){pass(P.comp,P.fx);pass(P.fxaa,null)}else pass(P.comp,null);
+  P.comp.uniforms.rp.value.set(1/P.rt.width,1/P.rt.height);{const d=skyU.sd.value;_gv2.copy(d).multiplyScalar(2000).add(camera.position).project(camera);P.comp.uniforms.sp.value.set(_gv2.x*.5+.5,_gv2.y*.5+.5);BEAM.sun(P);P.comp.uniforms.sI.value=BEAM.ryk*.28;P.comp.uniforms.ryT.value=BEAM.ryT||null;P.comp.uniforms.as.value=BEAM.ryW||1;P.comp.uniforms.sC.value.set('#ffe2b4').lerp(sun.color,.35)}P.comp.uniforms.n.value=nightF;P.comp.uniforms.e.value=lerp(1,1.35,nightF);P.comp.uniforms.ti.value=game.time%10;if(P.fx){pass(P.comp,P.fx);if(SIGHT.on)SIGHT.post(P,pass);else pass(P.fxaa,null)}else pass(P.comp,null);
 }
 
 
@@ -18824,9 +18917,11 @@ function busCk(c){const t=c.t,W=t.W,L=t.L,E={x:W*.21,y:c.id==='bus'?2.2:t.roof[1
   const m=new THREE.Mesh(merge(Lst),ckMat);m.receiveShadow=true;G.add(m);c.b.add(G);return G}
 const FPH={o:null,v:new THREE.Vector3(),s:new THREE.Vector3(),c:new THREE.Vector3(),t:-1};window.__FPH=FPH;function footFP(dt,moved){const h=player.hum,d=camDir();const ey=h.y+(h.down>0?.45:h.sit?1.15:1.64-(h.cw||0)*.55)+(h.swim?.15:0);const fx=Math.sin(camYaw),fz=Math.cos(camYaw);
   camX=h.x+fx*.16;camY=ey;camZ=h.z+fz*.16;if(FPH.o&&h.down<=0&&!h.swim){FPH.o.b[3].getWorldPosition(FPH.v);const dx=FPH.v.x-h.x,dz=FPH.v.z-h.z,dy=FPH.v.y-h.y;if(Math.hypot(dx,dz)<1.2&&dy>.6&&dy<2.2){const lk=Math.max(0,Math.min(1,(-camPitch-.3)/.7)),fwd=.19+.17*lk+Math.min(.12,(h.sp||0)*.025);const lat=dx*fz-dz*fx,lon=dx*fx+dz*fz,ld=lat*.35;// v115: head offset relative to the body, side sway damped and low-passed so walking is not shaky
-FPH.s.set(fz*ld+fx*(lon+fwd),dy+.1+.04*lk,-fx*ld+fz*(lon+fwd));if(FPH.t<0)FPH.c.copy(FPH.s);const kx=Math.min(1,dt*7),ky=Math.min(1,dt*10);FPH.c.x+=(FPH.s.x-FPH.c.x)*kx;FPH.c.z+=(FPH.s.z-FPH.c.z)*kx;FPH.c.y+=(FPH.s.y-FPH.c.y)*ky;FPH.t=1;camX=h.x+FPH.c.x;camY=h.y+FPH.c.y;camZ=h.z+FPH.c.z}}fov=lerp(fov,inp.aim&&GUNS[player.cur]?46:59,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05||camera.near!==.05){camera.fov=fov;camera.near=.05;camera.updateProjectionMatrix()}
+FPH.s.set(fz*ld+fx*(lon+fwd),dy+.1+.04*lk,-fx*ld+fz*(lon+fwd));if(FPH.t<0)FPH.c.copy(FPH.s);const kx=Math.min(1,dt*7),ky=Math.min(1,dt*10);FPH.c.x+=(FPH.s.x-FPH.c.x)*kx;FPH.c.z+=(FPH.s.z-FPH.c.z)*kx;FPH.c.y+=(FPH.s.y-FPH.c.y)*ky;FPH.t=1;camX=h.x+FPH.c.x;camY=h.y+FPH.c.y;camZ=h.z+FPH.c.z}}fov=lerp(fov,inp.aim&&GUNS[player.cur]?46:64,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05||camera.near!==.05){camera.fov=fov;camera.near=.05;camera.updateProjectionMatrix()}
   shake=Math.max(0,shake-dt*1.8);const k=shake*shake*.4,bob=(h.onG&&!player.seq?Math.sin(h.ph*2)*.025*Math.min(1,(h.sp||0)/3):0);camera.up.set(0,1,0);
-  camera.position.set(camX+rnd(-k,k),camY+bob+rnd(-k,k),camZ+rnd(-k,k));camera.lookAt(camX+d[0],camY+bob+d[1],camZ+d[2]);
+  /* v184: the head moves, the eyes stay on what they look at (6 m ahead): bobbing and breathing shift near things and leave the view itself still. The head leans a little into a turn */
+  const br=Math.sin(game.time*1.55)*.0035,yr=wrap(camYaw-(FPH.y===undefined?camYaw:FPH.y))/Math.max(dt,.005);FPH.y=camYaw;FPH.r=lerp(FPH.r||0,clamp(-yr*.0045,-.014,.014),Math.min(1,dt*5));
+  camera.position.set(camX+rnd(-k,k),camY+bob+br+rnd(-k,k),camZ+rnd(-k,k));camera.lookAt(camX+d[0]*6,camY+d[1]*6,camZ+d[2]*6);camera.rotateZ(FPH.r);
   if(!player.seq&&h.down<=0&&!h.dead&&!h.sit&&!h.swim)h.h=camYaw}
 function cockpitCam(dt,moved){
   const c=player.car,g=c.t.geo;
@@ -22573,7 +22668,7 @@ const MENU=(()=>{
     mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 183 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 184 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves
@@ -23119,7 +23214,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0) · חלק מהמכוניות: CARLA (CC BY 4.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 183';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 184';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -23747,8 +23842,8 @@ const PERF=(()=>{
   const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   const TCH=isTouch(),B0={pr:Math.max(pr,Math.min(window.devicePixelRatio||1,window.__MOB?1.2:window.__MAC?1.2:1.6)),sm:sun.shadow.mapSize.x,sh:renderer.shadowMap.enabled&&sun.castShadow,ao:!!(AO&&AO.on),post:!!(POST&&POST.on),beam:BEAM.on,p:PEDS,t:TRAFFIC,far:camera.far,tm:renderer.toneMapping,te:renderer.toneMappingExposure};
   // sh: 0 off, 1 low, 2 medium, 3 as good as this device gets
-  const TOP={res:1,sh:B0.sh?3:0,vd:1,det:1,tree:1,grass:1,refl:1,ao:B0.ao?1:0,post:B0.post?1:0,beam:1,mb:1,peds:1,traf:1,rain:1,fps:0};
-  const PRE={min:{res:.55,sh:0,vd:.35,det:.5,tree:.35,grass:0,refl:0,ao:0,post:0,beam:0,mb:0,peds:.35,traf:.45,rain:.3},
+  const TOP={res:1,sh:B0.sh?3:0,vd:1,det:1,tree:1,grass:1,refl:1,ao:B0.ao?1:0,post:B0.post?1:0,beam:1,mb:1,eye:1,peds:1,traf:1,rain:1,fps:0};
+  const PRE={min:{res:.55,sh:0,vd:.35,det:.5,tree:.35,grass:0,refl:0,ao:0,post:0,beam:0,mb:0,eye:.5,peds:.35,traf:.45,rain:.3},
     smooth:{res:.75,sh:1,vd:.5,det:.65,tree:.55,grass:0,refl:0,ao:0,post:B0.post?1:0,beam:0,peds:.6,traf:.65,rain:.5},
     mid:{res:.88,sh:2,vd:.75,det:.85,tree:.8,grass:1,refl:1,ao:0,post:B0.post?1:0,beam:1,peds:.85,traf:.85,rain:.8},top:{}};
   for(const k in PRE)PRE[k]=Object.assign({},TOP,PRE[k]);
@@ -23762,13 +23857,13 @@ const PERF=(()=>{
   // steps down on the ladder of whatever is the bottleneck: G = graphics card (sharpness first, then shading in corners, shadow size, reflections...),
   // C = processor (view distance, detail, traffic). Smooth for a while = one step up; a step up that had to be taken back waits twice as long next time.
   // A device that only shows 30 pictures a second by itself (battery saver) is recognised and gets everything back. Remembered on the device (wc-gov).
-  const Gs=[{},{res:.92},{res:.85,ao:0},{res:.78,sh:2},{res:.72,beam:0,refl:0,mb:0},{res:.66,grass:0},{res:.6,sh:1},{res:.52}],
+  const Gs=[{},{res:.92},{res:.85,ao:0},{res:.78,sh:2},{res:.72,beam:0,refl:0,mb:0,eye:.5},{res:.66,grass:0},{res:.6,sh:1},{res:.52}],
     Cs=[{},{vd:.85,tree:.9,det:.92,peds:.85,traf:.9},{vd:.7,tree:.75,det:.8,peds:.7,traf:.75,rain:.7,refl:0},{vd:.55,tree:.6,det:.68,peds:.55,traf:.6,rain:.5},{vd:.42,tree:.45,det:.55,peds:.4,traf:.5,rain:.35},{vd:.35,tree:.35,det:.5,peds:.3,traf:.4,rain:.3,sh:0}];
   for(const L of[Gs,Cs])for(let i=1;i<L.length;i++)L[i]=Object.assign({},L[i-1],L[i]);
   const GOV=(()=>{const P0=pr,MX=(TCH||window.__MAC)?Math.max(P0,Math.min(window.devicePixelRatio||1,window.__WCQ==='max'?2.6:window.__MIN?.85:window.__MT0==='1'?(window.__ULTRA?1:1.5):window.__MAC?1.8:2)):P0,FL=Math.min(P0,window.__MOB?.6:.7),NB=Math.ceil((MX-P0)/.2-.01);
     const G={g:0,c:0,cap:0,med:0,work:0,on:true,log:[]};let a=[],w=[],T=0,cool=0,good=0,late=0,lastUp=-99,lastDn=-99,upK='',clk=0,top0=null,capT=0;const wait=5,nocap=false;
     const cfg=()=>{const q=Object.assign({},TOP,Gs[Math.max(0,G.g)],{});const c=Cs[G.c];for(const k in c)q[k]=Math.min(q[k],c[k]);return q};
-    G.apply=()=>{const Q=Q_,q=cfg();Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
+    G.apply=()=>{const Q=Q_,q=cfg();Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.eye=q.eye;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
       const p=G.g<0?Math.min(MX,P0-G.g*.2):Math.max(FL,P0*q.res),r=Math.round(p*100)/100;if(Math.abs(r-pr)>.005){pr=r;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);LODI.tiles&&LODI.frame(true)};
     const save=()=>LS('wc-gov',JSON.stringify({g:G.g,c:G.c,k:G.cap,q:window.__WCQ||'',m:window.__MTIER||0,t:Date.now()}));
     const set=(g,c,why)=>{g=Math.max(-NB,Math.min(Gs.length-1,g));c=Math.max(0,Math.min(Cs.length-1,c));if(g===G.g&&c===G.c)return false;G.g=g;G.c=c;G.log.push([Math.round(clk),g,c,why]);if(G.log.length>60)G.log.shift();G.apply();save();a=[];w=[];T=0;cool=.5;good=0;return true};
@@ -23792,7 +23887,7 @@ const PERF=(()=>{
     try{const s=JSON.parse(LS('wc-gov')||'null');if(!window.__NOGOV&&!window.__test&&s&&s.q===(window.__WCQ||'')&&s.m===(window.__MTIER||0)&&Date.now()-s.t<3*864e5){G.g=Math.max(-NB,Math.min(Gs.length-1,s.g|0));G.c=Math.max(0,Math.min(Cs.length-1,s.c|0));G.cap=+s.k||0}}catch(e){}
     if(window.__NOGOV)G.on=false;return window.__GOV=G})();
   function apply(){const Q=Q_,a=mode==='auto';Q.man=a?0:1;Q.fps=v.fps;if(a){GOV.apply();return}const q=v;
-    Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
+    Q.vd=q.vd;Q.det=q.det;Q.tree=q.tree;Q.grass=q.grass;Q.refl=q.refl;Q.rain=q.rain;Q.mb=q.mb;Q.eye=q.eye;Q.fps=v.fps;PEDS=Math.round(B0.p*q.peds);TRAFFIC=Math.round(B0.t*q.traf);BEAM.on=B0.beam&&!!q.beam;BEAM.rays=q.beam;
     const p=Math.max(.35,Math.round(B0.pr*q.res*100)/100);if(Math.abs(p-pr)>.005){pr=p;resize()}shadows(q.sh);if(AO&&B0.ao)AO.on=!!q.ao;post(!!q.post);
     LODI.tiles&&LODI.frame(true)}
   // v172, the lag test: settings tried for a moment (null = back), never saved; use = keep them
@@ -23821,7 +23916,7 @@ const PERF=(()=>{
     mk('h4',M,{textContent:'הכי משפיע על המהירות'});range('res','חדות התמונה',.35,1,.05);range('vd','מרחק ראייה',.35,1,.05);
     if(B0.sh){const l=mk('label',M);mk('span',l,{textContent:'צללים'});const s=mk('select',l);for(const[a,t]of[[3,'גבוה'],[2,'בינוני'],[1,'נמוך'],[0,'בלי צללים']])mk('option',s,{value:a,textContent:t});s.onchange=()=>ch('sh',+s.value);R.push(()=>{s.value=v.sh})}
     range('tree','פירוט עצים',.3,1,.05);range('det','פירוט חפצים',.4,1,.05);range('traf','מכוניות',0,1.5,.05);range('peds','הולכי רגל',0,1.5,.05);
-    mk('h4',M,{textContent:'אפקטים'});box('grass','דשא תלת־ממדי');box('refl','השתקפויות ברכב ובחלונות');box('ao','הצללה בפינות',B0.ao);box('post','תאורת קולנוע (זוהר, עומק)',B0.post);box('mb','טשטוש תנועה',MBLUR.on);box('beam','קרני שמש',!window.__ULTRA);range('rain','כמות טיפות גשם',.2,1,.1);
+    mk('h4',M,{textContent:'אפקטים'});box('grass','דשא תלת־ממדי');box('refl','השתקפויות ברכב ובחלונות');box('ao','הצללה בפינות',B0.ao);box('post','תאורת קולנוע (זוהר, עומק)',B0.post);box('mb','טשטוש תנועה',MBLUR.on);box('eye','עיניים אמיתיות (גוף ראשון)',!!SIGHT.K);box('beam','קרני שמש',!window.__ULTRA);range('rain','כמות טיפות גשם',.2,1,.1);
     mk('p',M,{textContent:'שינוי של צללים או תאורה יכול לתקוע את התמונה לשנייה אחת, וזה בסדר.'});
     mk('h4',M,{textContent:'שליטה וקול'});{const sl=(t,a,b,st,g,s)=>{const l=mk('label',M);mk('span',l,{textContent:t});const i=mk('input',l,{type:'range',min:a,max:b,step:st});i.oninput=()=>s(+i.value);R.push(()=>{i.value=g()})};
       sl('רגישות עכבר',.4,2.2,.1,()=>window.__SENS,x=>{window.__SENS=x;LS('wc-sens',x)});sl('עוצמת קול',0,1,.05,()=>window.__VOL,x=>{window.__VOL=x;LS('wc-vol',x);if(AU.master&&AU.on)AU.master.gain.value=.6*x})}
@@ -24148,4 +24243,4 @@ requestAnimationFrame(t=>{last=t;tick(t+1);window.__wcStarted=true;window.__wcPh
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 183 · לכל דבר יש טקסטורה: צבע של מכוניות עם אבק דרכים, טיפות שהתייבשו ושריטות דקות · פלסטיק מחוספס, מתכת מוברשת, עמודים, מסגרות וארגזים עם בלאי אמיתי · תנועה חדשה: כף הרגל דורכת באמת על המדרכה, המדרגה והשיפוע · מסתובבים במקום בצעדים קטנים · הראש פונה ראשון והגוף אחריו</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 184 · גוף ראשון (N) = העיניים שלך: העין מתמקדת במה שמסתכלים עליו, והשאר רך · מצמוץ ועפעפיים · השמש מסנוורת ומשאירה כתם · מתרגלים לאור כשיוצאים מבית · קרניים דקות סביב פנסי הרחוב בלילה · אפשר לכבות ב-Tab</div><script>(function(){var busy=false;function fs(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

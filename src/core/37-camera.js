@@ -48,9 +48,11 @@ function busCk(c){const t=c.t,W=t.W,L=t.L,E={x:W*.21,y:c.id==='bus'?2.2:t.roof[1
   const m=new THREE.Mesh(merge(Lst),ckMat);m.receiveShadow=true;G.add(m);c.b.add(G);return G}
 const FPH={o:null,v:new THREE.Vector3(),s:new THREE.Vector3(),c:new THREE.Vector3(),t:-1};window.__FPH=FPH;function footFP(dt,moved){const h=player.hum,d=camDir();const ey=h.y+(h.down>0?.45:h.sit?1.15:1.64-(h.cw||0)*.55)+(h.swim?.15:0);const fx=Math.sin(camYaw),fz=Math.cos(camYaw);
   camX=h.x+fx*.16;camY=ey;camZ=h.z+fz*.16;if(FPH.o&&h.down<=0&&!h.swim){FPH.o.b[3].getWorldPosition(FPH.v);const dx=FPH.v.x-h.x,dz=FPH.v.z-h.z,dy=FPH.v.y-h.y;if(Math.hypot(dx,dz)<1.2&&dy>.6&&dy<2.2){const lk=Math.max(0,Math.min(1,(-camPitch-.3)/.7)),fwd=.19+.17*lk+Math.min(.12,(h.sp||0)*.025);const lat=dx*fz-dz*fx,lon=dx*fx+dz*fz,ld=lat*.35;// v115: head offset relative to the body, side sway damped and low-passed so walking is not shaky
-FPH.s.set(fz*ld+fx*(lon+fwd),dy+.1+.04*lk,-fx*ld+fz*(lon+fwd));if(FPH.t<0)FPH.c.copy(FPH.s);const kx=Math.min(1,dt*7),ky=Math.min(1,dt*10);FPH.c.x+=(FPH.s.x-FPH.c.x)*kx;FPH.c.z+=(FPH.s.z-FPH.c.z)*kx;FPH.c.y+=(FPH.s.y-FPH.c.y)*ky;FPH.t=1;camX=h.x+FPH.c.x;camY=h.y+FPH.c.y;camZ=h.z+FPH.c.z}}fov=lerp(fov,inp.aim&&GUNS[player.cur]?46:59,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05||camera.near!==.05){camera.fov=fov;camera.near=.05;camera.updateProjectionMatrix()}
+FPH.s.set(fz*ld+fx*(lon+fwd),dy+.1+.04*lk,-fx*ld+fz*(lon+fwd));if(FPH.t<0)FPH.c.copy(FPH.s);const kx=Math.min(1,dt*7),ky=Math.min(1,dt*10);FPH.c.x+=(FPH.s.x-FPH.c.x)*kx;FPH.c.z+=(FPH.s.z-FPH.c.z)*kx;FPH.c.y+=(FPH.s.y-FPH.c.y)*ky;FPH.t=1;camX=h.x+FPH.c.x;camY=h.y+FPH.c.y;camZ=h.z+FPH.c.z}}fov=lerp(fov,inp.aim&&GUNS[player.cur]?46:64,Math.min(1,dt*7));if(Math.abs(camera.fov-fov)>.05||camera.near!==.05){camera.fov=fov;camera.near=.05;camera.updateProjectionMatrix()}
   shake=Math.max(0,shake-dt*1.8);const k=shake*shake*.4,bob=(h.onG&&!player.seq?Math.sin(h.ph*2)*.025*Math.min(1,(h.sp||0)/3):0);camera.up.set(0,1,0);
-  camera.position.set(camX+rnd(-k,k),camY+bob+rnd(-k,k),camZ+rnd(-k,k));camera.lookAt(camX+d[0],camY+bob+d[1],camZ+d[2]);
+  /* v184: the head moves, the eyes stay on what they look at (6 m ahead): bobbing and breathing shift near things and leave the view itself still. The head leans a little into a turn */
+  const br=Math.sin(game.time*1.55)*.0035,yr=wrap(camYaw-(FPH.y===undefined?camYaw:FPH.y))/Math.max(dt,.005);FPH.y=camYaw;FPH.r=lerp(FPH.r||0,clamp(-yr*.0045,-.014,.014),Math.min(1,dt*5));
+  camera.position.set(camX+rnd(-k,k),camY+bob+br+rnd(-k,k),camZ+rnd(-k,k));camera.lookAt(camX+d[0]*6,camY+d[1]*6,camZ+d[2]*6);camera.rotateZ(FPH.r);
   if(!player.seq&&h.down<=0&&!h.dead&&!h.sit&&!h.swim)h.h=camYaw}
 function cockpitCam(dt,moved){
   const c=player.car,g=c.t.geo;

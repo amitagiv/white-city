@@ -25,7 +25,7 @@ const EYE=(()=>{
     mL.uniforms.t.value=P.rt.texture;mL.uniforms.p.value.set(1/P.rt.width,1/P.rt.height);pass(mL,A);
     const s=Math.max(1,h/56),bl=(m,x,y,T)=>{m.uniforms.t.value=x.texture;m.uniforms.p.value.set(T?0:s/w,T?s/h:0);pass(m,y)};
     bl(mB,A,B,0);bl(mB,B,A,1);
-    const n=performance.now(),dt=Math.min(.2,(n-t0)/1e3);t0=n;mX.uniforms.t.value=A.texture;mX.uniforms.q.value=X[i].texture;i^=1;mX.uniforms.r.value.set(cut?1:1-Math.exp(-dt/.5),cut?1:1-Math.exp(-dt/1.6));cut=false;pass(mX,X[i]);
+    const n=performance.now(),dt=Math.min(.2,(n-t0)/1e3);t0=n;mX.uniforms.t.value=A.texture;mX.uniforms.q.value=X[i].texture;i^=1;mX.uniforms.r.value.set(cut?1:1-Math.exp(-dt/lerp(.5,.9,SIGHT.k)),cut?1:1-Math.exp(-dt/lerp(1.6,3,SIGHT.k)))/* v184: in first person your own eyes, slower and stronger */;cut=false;pass(mX,X[i]);
     mC.uniforms.ep.value=K.eps;bl(mC,A,B,0);bl(mB,B,A,1);
-    U.eyT.value=A.texture;U.eyX.value=X[i].texture;U.eyK.value=1;U.eA.value.set(K.key,K.ad,K.mid,K.lo);U.eB.value.set(K.hi,K.cl,K.vib,K.sat);U.eR.value=K.rod;P.fxaa.uniforms.sh.value=K.sh}};
+    U.eyT.value=A.texture;U.eyX.value=X[i].texture;U.eyK.value=1;U.eA.value.set(K.key+.22*SIGHT.k,lerp(K.ad,.55,SIGHT.k),K.mid,K.lo);U.eB.value.set(K.hi,K.cl,K.vib,K.sat);U.eR.value=K.rod;P.fxaa.uniforms.sh.value=K.sh}};
   return E})();

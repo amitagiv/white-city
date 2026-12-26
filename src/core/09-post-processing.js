@@ -38,17 +38,18 @@ function postResize(){if(!POST)return;const w=Math.max(2,Math.floor((VPW||window
 /*@include src/glass.js*/
 /*@include src/moblur.js*/
 /*@include src/eyes.js*/
+/*@include src/eyesight.js*/
 const _gv=new THREE.Vector3(),_gv2=new THREE.Vector3();function renderFrame(){
   UT.value=game.time;/*@if test*/if(window.__cam){const q=window.__cam(THREE);camera.position.copy(q[0]);camera.near=.05;camera.fov=q[2]||50;camera.updateProjectionMatrix();camera.lookAt(q[1]);camera.updateMatrixWorld()}/*@endif*/
-  PERF.frame();LODI.frame();GLASS.mirror();
-  if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);BEAM.sun();MBLUR.screen();return}
+  PERF.frame();LODI.frame();GLASS.mirror();SIGHT.frame();
+  if(!POST||!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);BEAM.sun();MBLUR.screen();SIGHT.screen();return}
   const P=POST,pass=(m,t)=>{P.quad.material=m;renderer.setRenderTarget(t);renderer.render(P.sc2,P.cam)};
   renderer.setRenderTarget(P.rt);renderer.render(scene,camera);
   if(AO&&AO.on&&!LAG.no.fx){AO.render();P.comp.uniforms.ao.value=AO.a1.texture;P.comp.uniforms.aoK.value=AO.k*(INTON||window.__INPIN?.7:1);P.comp.uniforms.cN.value=camera.near;P.comp.uniforms.cF.value=camera.far}else P.comp.uniforms.aoK.value=0;
   if(LAG.no.fx){P.comp.uniforms.ryT.value=null;pass(P.comp,null);return}/* the lag test */P.bright.uniforms.t.value=P.rt.texture;pass(P.bright,P.b1);
   for(let k=0;k<3;k++){const s=1+k*1.1;P.blur.uniforms.t.value=P.b1.texture;P.blur.uniforms.p.value.set(P.px.x*s,0);pass(P.blur,P.b2);P.blur.uniforms.t.value=P.b2.texture;P.blur.uniforms.p.value.set(0,P.px.y*s);pass(P.blur,P.b1)}
   REFL.grab(P,pass);MBLUR.post(P,pass);GLASS.ssr(P,pass);BEAM.render(P,pass);EYE.run(P,pass);
-  P.comp.uniforms.rp.value.set(1/P.rt.width,1/P.rt.height);{const d=skyU.sd.value;_gv2.copy(d).multiplyScalar(2000).add(camera.position).project(camera);P.comp.uniforms.sp.value.set(_gv2.x*.5+.5,_gv2.y*.5+.5);BEAM.sun(P);P.comp.uniforms.sI.value=BEAM.ryk*.28;P.comp.uniforms.ryT.value=BEAM.ryT||null;P.comp.uniforms.as.value=BEAM.ryW||1;P.comp.uniforms.sC.value.set('#ffe2b4').lerp(sun.color,.35)}P.comp.uniforms.n.value=nightF;P.comp.uniforms.e.value=lerp(1,1.35,nightF);P.comp.uniforms.ti.value=game.time%10;if(P.fx){pass(P.comp,P.fx);pass(P.fxaa,null)}else pass(P.comp,null);
+  P.comp.uniforms.rp.value.set(1/P.rt.width,1/P.rt.height);{const d=skyU.sd.value;_gv2.copy(d).multiplyScalar(2000).add(camera.position).project(camera);P.comp.uniforms.sp.value.set(_gv2.x*.5+.5,_gv2.y*.5+.5);BEAM.sun(P);P.comp.uniforms.sI.value=BEAM.ryk*.28;P.comp.uniforms.ryT.value=BEAM.ryT||null;P.comp.uniforms.as.value=BEAM.ryW||1;P.comp.uniforms.sC.value.set('#ffe2b4').lerp(sun.color,.35)}P.comp.uniforms.n.value=nightF;P.comp.uniforms.e.value=lerp(1,1.35,nightF);P.comp.uniforms.ti.value=game.time%10;if(P.fx){pass(P.comp,P.fx);if(SIGHT.on)SIGHT.post(P,pass);else pass(P.fxaa,null)}else pass(P.comp,null);
 }
 
 

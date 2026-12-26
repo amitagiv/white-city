@@ -87,3 +87,7 @@ Written descriptions of the real shops, found by web search and used only to cho
 
 ## Surface wear and foot placement (v183, 2026-12-26)
 - www/tex/ey/wear.webp: drawn in code by tools/tex/wear183.py, own work. Foot placement: own code.
+
+## First-person eyesight (v184, 2026-12-26)
+
+Own work, no external assets. Built from textbook facts about the eye: pupil about 3 mm by day and 5-6 mm at night, blur = pupil size x difference in dioptres, a blink takes about 0.3 s.

@@ -26,7 +26,7 @@ void main(){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);vec3 r
  gl_FragColor=vec4(a,1.);}`});A.U=U;A.mat=mat}
   A.resize=()=>{if(rt)rt.setSize(Math.max(2,Math.floor(POST.rt.width/3)),Math.max(2,Math.floor(POST.rt.height/3))),rb.setSize(rt.width,rt.height)};
   A.render=(P,pass)=>{const C_=P.comp.uniforms;if(!A.on||!mat||INTON||window.__INPIN){C_.vbK.value=0;return}
-    const U=mat.uniforms,dy=skyU.sd.value.y,day=1-nightF,low=1-smooth(.18,.72,dy);U.sK.value=dy>0&&sun.castShadow&&sun.shadow.map?A.k*day*(low*.1+.012+WX.haze*.25)*(1-smooth(.5,.8,WX.cov)*.8):0;U.lK.value=A.k*nightF*(.14+WX.haze*.75);
+    const U=mat.uniforms,dy=skyU.sd.value.y,day=1-nightF,low=1-smooth(.18,.72,dy);U.sK.value=dy>0&&sun.castShadow&&sun.shadow.map?A.k*day*(low*.1+.012+WX.haze*.25)*(1-smooth(.5,.8,WX.cov)*.8):0;U.lK.value=A.k*nightF*(.12+WX.haze*.3);
     if(U.sK.value<.003&&U.lK.value<.003){C_.vbK.value=0;return}
     if(rt.width!==Math.max(2,Math.floor(P.rt.width/3)))A.resize();
     if(U.lK.value>.003&&(cT=(cT+1)%12)===1){const N=lampsNear(NL,75);for(let i=0;i<NL;i++){const q=N[i];if(q)U.lp.value[i].set(q[0],q[1],q[2],1);else U.lp.value[i].w=0}}
@@ -34,7 +34,7 @@ void main(){float d=texture2D(dT,v).x;vec4 w=iVP*vec4(v*2.-1.,d*2.-1.,1.);vec3 r
     pass(mat,rt);const B=P.blur.uniforms;for(const s of[1,1.7]){B.t.value=rt.texture;B.p.value.set(s/rt.width,0);pass(P.blur,rb);B.t.value=rb.texture;B.p.value.set(0,s/rt.height);pass(P.blur,rt)}
     C_.vb.value=rt.texture;C_.vbK.value=1};
   // phones: instanced soft cones
-  A.frame=()=>{if(POST&&POST.on&&A.on||window.__ULTRA){if(cone)cone.visible=false;return}const k=nightF*(.10+WX.haze*.3);if(k<.01||INTON){if(cone)cone.visible=false;return}
+  A.frame=()=>{if(POST&&POST.on&&A.on||window.__ULTRA){if(cone)cone.visible=false;return}const k=nightF*(.09+WX.haze*.12);if(k<.01||INTON){if(cone)cone.visible=false;return}
     if(!cone){const g=new THREE.CylinderGeometry(.16,2.7,5.6,20,1,true);g.translate(0,-2.8,0);const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{k:{value:0}},
         vertexShader:'varying vec3 n,e;varying float h;void main(){vec4 w=modelViewMatrix*instanceMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-w.xyz);h=-position.y/5.6;gl_Position=projectionMatrix*w;}',
         fragmentShader:'varying vec3 n,e;varying float h;uniform float k;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.80,.50)*(k*f*f*(1.-h)*(1.-h)*1.6/(.25+h*2.)),1.);}'});

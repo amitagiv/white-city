@@ -40,15 +40,15 @@ void main(){vec3 n=normalize(d),L=normalize(sd);float y=max(n.y,0.);
    float o1=cu(p+ld*.10,cov+.05),o2=cu(p+ld*.24,cov+.09);float sh=exp(-(o1*1.0+o2*.8+(1.-t)*.55*q));
    vec3 col=mix(mix(cl*.50+hor*.14,cl*.56,t),cl*1.12+sc*.05,sh)+sc*pow(s,10.)*.55*(1.-q)*sh;float a=q*mix(.62,.5,t);acc+=tr*a*col;tr*=1.-a;}
   float m=smoothstep(.015,.16,n.y);c=mix(c,c*tr+acc,m);}
- c=mix(c,hor*1.02,pow(1.-max(n.y,0.),9.)*.5);
+ c=mix(c,hor*1.02,pow(1.-max(n.y,0.),14.)*.35);
  if(uFg>.001)c=mix(c,hor*mix(1.,1.08,y),uFg*mix(1.,.86,smoothstep(.25,1.,y)));gl_FragColor=vec4(c,1.);
  #include <encodings_fragment>
 }
 `}));
 sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
-const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#cfdfee',sun:'#fff7ec',hem:'#d3d9e0',gr:'#b0a494',cl:'#ffffff'}};
+const PAL={n:{top:'#0b1424',hor:'#2c3240',sun:'#c4b48e',hem:'#8a7d62',gr:'#3a3226',cl:'#2a2e38'},d:{top:'#3c5f93',hor:'#ffb27c',sun:'#ffac68',hem:'#c8b4b0',gr:'#75625a',cl:'#f0a88c'},y:{top:'#5c97da',hor:'#bcd5ec',sun:'#fff7ec',hem:'#d3d9e0',gr:'#b0a494',cl:'#ffffff'}};
 // v129: live light knobs (calibrated against KartaView street photos of Even Yehuda; tests change them at runtime)
-const LT=window.__LIGHT={sun:1.06,hemi:3,fogN:110,fogF:1500,fogNM:120,fogFM:800};window.__PAL=PAL;
+const LT=window.__LIGHT={sun:1.06,hemi:3,fogN:.7,fogF:1.15,fogNM:.7,fogFM:1.15};window.__PAL=PAL;
 const pal3=(k,e)=>{const a=C(PAL.n[k]),b=C(PAL.d[k]),c=C(PAL.y[k]);return e<.04?a.lerp(b,smooth(-.22,.04,e)):b.lerp(c,smooth(.04,.34,e))};
 const ENV={};let envNow='';
 (function(){
@@ -67,7 +67,7 @@ function updateSky(hour,px,pz){
   const SD=WX.sun(hour),e=SD[1];nightF=smooth(.12,-.1,e);
   skyU.top.value.copy(pal3('top',e));skyU.hor.value.copy(pal3('hor',e));skyU.sc.value.copy(pal3('sun',e)).multiplyScalar(e<-.1?.12:1);skyU.cl.value.copy(pal3('cl',e));skyU.nt.value=nightF;
   const ek=e<-.04?'n':e<.22?'d':'y';if(ek!==envNow&&ENV[ek]){envNow=ek;scene.environment=ENV[ek]}
-  scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;scene.fog.near=lerp(FM?LT.fogNM:LT.fogN,90,nightF);scene.fog.far=lerp(FM?LT.fogFM:LT.fogF,600,nightF);const V=window.__FARV;if(V&&V.k>0){const q=V.k,e=V.far;scene.fog.near=lerp(scene.fog.near,e*.55,q);scene.fog.far=lerp(scene.fog.far,e*1.05,q)}}
+  scene.fog.color.copy(skyU.hor.value);{const FM=window.__MOB||window.__LITE;const V=window.__FARV,E=V&&V.lim?V.R:camera.far;/* v185: haze only hides the end of what is drawn (it used to start 110 m away) */scene.fog.near=E*(FM?LT.fogNM:LT.fogN);scene.fog.far=E*(FM?LT.fogFM:LT.fogF);if(V&&V.k>0){const q=V.k,e=V.far;scene.fog.near=lerp(scene.fog.near,e*.8,q);scene.fog.far=lerp(scene.fog.far,e*1.1,q)}}
   let dx=SD[0],dy=e,dz=SD[2];if(e<-.02){dx=.35;dy=.8;dz=-.4}const l=hyp(dx,dy,dz);dx/=l;dy=Math.max(dy/l,.12);dz/=l;
   skyU.sd.value.set(dx,e<-.02?-1:dy,dz);
   sun.color.copy(pal3('sun',e));sun.intensity=(INTON&&window.__intDim?.25:1)*(e<-.02?.5*nightF+.06:lerp(.9,2.4,smooth(0,.4,e))*lerp(1,LT.sun,smooth(0,.3,e)));

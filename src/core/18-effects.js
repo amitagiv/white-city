@@ -161,13 +161,13 @@ function drawPeople(dt){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
     const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
-    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+.0;m.rotation.set(c.pitch,c.h,0,'XYZ')}
+    if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+c.t.roof[1]-1.74*look.k+(c.hv||0);m.rotation.set(c.pitch,c.h,0,'XYZ')}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);if(h.swg!==undefined)m.rotation.set(h.swg,h.h,0,'YXZ');else m.rotation.set(h.tilt,h.h,0,'XYZ')}
     m.scale.setScalar(look.k*(A?1:LOOKS[look.g].def.sex==='f'?.93:1));h.idleProp=null;targetPose(h,_tp);if(!h.pose){h.pose=new Float32Array(_tp)}else for(let q=0;q<PN;q++)h.pose[q]+=(_tp[q]-h.pose[q])*kk;
     applyPose(o.b,h.pose);mocapPose(h,o.b,dt,c);emotePose(h,o.b,dt,c);movePose(h,o.b,dt,c);if(!c&&WX.rain>.04&&h!==player.hum){if(h.umb===undefined)h.umb=((h.sd||0)*3.7)%1<.62;LIFEWX.pose(o,h,d)}if(o.hipOff)o.b[0].position.y+=o.hipOff;{const hg=PHY.apply(o,h,look,A);if(hg!==1)m.scale.multiplyScalar(hg)}
     if(!c&&d<40*40)FIGHT.reach(o,h);
     if(A&&d<45*45)PHY.sway(o,h,dt,x,y,z,c?c.h:h.h,!!c||!!h.dead);if(A)CSIM.step(o,h,A,dt,d,c);
-    if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
+    if(c&&!c.custom&&c.id!=='bus'&&c.id!=='truck'){o.b[3].updateWorldMatrix(true,false);const dy=c.y+(c.hv||0)+c.t.roof[1]-.35-o.b[3].matrixWorld.elements[13];if(dy<0&&dy>-1)m.position.y+=dy}   // v137: whoever sits in a car keeps the head under the roof, whatever their height
     {const tt=game.time+(h.sd||0)*3.7,per=2.6+(((h.sd||0)*13)%3.4),ph=tt%per,bl=ph<.17?Math.sin(ph/.17*PI):0;m.morphTargetInfluences[0]=h.dead?.92:h.down>0?.6:bl;m.morphTargetInfluences[1]=c?1:(h.fistW||.22);
       const sq=Math.floor(tt*.8+(h.sd||0));let ey=Math.sin(sq*12.9898)*.22,ex=Math.sin(sq*78.233)*.07-.02;
       if(d<9*9&&!c){const a=Math.atan2(cp.x-h.x,cp.z-h.z);m.updateMatrixWorld(true);const he=o.b[3].matrixWorld.elements,hy=Math.atan2(he[8],he[10]);ey=clamp(wrap(a-hy),-.34,.34);ex=clamp(-Math.atan2(cp.y-(h.y+1.64),Math.sqrt(d))*.6,-.3,.3)}
@@ -211,6 +211,7 @@ function carFloor(x,z,y){let g=groundY(x,z);const c=cells.get(ck(Math.floor(x/CE
   for(const q of c.b)if(q.h<=m&&q.h>g&&x>q.x0-.15&&x<q.x1+.15&&z>q.z0-.15&&z<q.z1+.15)g=q.h;
   for(const q of c.c){if(q.h>m||q.h<=g||q.off)continue;const dx=x-q.x,dz=z-q.z,R=q.r+.15;if(dx*dx+dz*dz<R*R)g=q.h}
   return g}
+/*@include src/suspension.js*/
 function stepCar(c,dt){
   const t=c.t;
   if(c.sleep&&!c.driver&&!c.ai){if(c.vx*c.vx+c.vz*c.vz<.02&&Math.abs(c.spin)<.02&&c.onG){c.vf=0;c.slip=0;return}c.sleep=false}
@@ -227,7 +228,7 @@ function stepCar(c,dt){
     else vf-=Math.sign(vf)*Math.min(Math.abs(vf),2.6*dt);
     if(wet<1)vf*=Math.exp(-1.2*dt);
     if(hb)vf-=Math.sign(vf)*Math.min(Math.abs(vf),(c.driver?9:12)*slk*dt);
-    const slipK=Math.abs(vl)>6?.55:1;vl*=Math.exp(-(hb&&c.driver?1.7:t.grip*sand*slk*slipK)*dt);
+    const slipK=Math.abs(vl)>6?.55:1;vl*=Math.exp(-(hb&&c.driver?1.7:t.grip*sand*slk*slipK*SUSP.grip(c))*dt);
     const yt=-vf/t.wb*Math.tan(c.steer)*(hb&&Math.abs(vf)>5?1.35:1);c.yaw=lerp(c.yaw,yt,Math.min(1,dt*(hb?5:9)));
   }else c.yaw*=Math.exp(-.8*dt);
   c.vx=f[0]*vf+lx*vl;c.vz=f[1]*vf+lz*vl;
@@ -240,7 +241,7 @@ function stepCar(c,dt){
     if(wall(c.x,c.z)){const im=hyp(c.vx,c.vz);if(!wall(c.x,oz)){c.z=oz;c.vz*=-.1}else if(!wall(ox,c.z)){c.x=ox;c.vx*=-.1}else{c.x=ox;c.z=oz;c.vx*=-.3;c.vz*=-.3;if(im>5){hurtCar(c,(im-5)*(im-5)*.03);sfx('crash',c.x,c.z)}}gy=carFloor(c.x,c.z,c.y)}}
   if(c.onG){const was=c.y;if(gy>=c.y-.12-Math.abs(vf)*.012||c.y-gy<.2){c.y=lerp(c.y,gy,Math.min(1,dt*22));const rise=(gy-was);c.vy=rise>.01&&rampH(c.x,c.z)>0?rampSlope(c.x,c.z,c.vx,c.vz):0;if(c.vy)c.y=gy}
     else{c.onG=false;c.air=0}}
-  if(!c.onG){c.vy-=19*dt;c.y+=c.vy*dt;c.air+=dt;if(c.y<=gy){c.y=gy;c.onG=true;const imp=-c.vy;c.vy=0;if(imp>9)hurtCar(c,(imp-9)*1.6);if(imp>4){sfx('bump',c.x,c.z);dust(c.x,c.y+.2,c.z,6)}if(c.driver===player&&c.air>.75)stunt(c.air);c.air=0}}
+  if(!c.onG){c.vy-=19*dt;c.y+=c.vy*dt;c.air+=dt;if(c.y<=gy){c.y=gy;c.onG=true;const imp=-c.vy;c.vy=0;if(!SUSP.land(c,imp)&&imp>9)hurtCar(c,(imp-9)*1.6);if(imp>4){sfx('bump',c.x,c.z);dust(c.x,c.y+.2,c.z,6)}if(c.driver===player&&c.air>.75)stunt(c.air);c.air=0}}
   const k=1.2,gf=carFloor(c.x+f[0]*k,c.z+f[1]*k,c.y),gb=carFloor(c.x-f[0]*k,c.z-f[1]*k,c.y);const tp=c.onG?-Math.atan2(clamp(gf-gb,-1.4,1.4),2*k):clamp(-c.vy*.035,-.35,.35);c.pitch=lerp(c.pitch,tp,Math.min(1,dt*(c.onG?12:2.5)));
   // walls
   for(const o of off(c)){const fx=Math.sin(c.h)*o,fz=Math.cos(c.h)*o,r=pushOut(c.x+fx,c.z+fz,t.W/2,c.y+CLIMB);
@@ -250,7 +251,7 @@ function stepCar(c,dt){
   // lamps
   if(Math.abs(vf)>5){const L=lampCells.get(ck(Math.floor(c.x/CELL),Math.floor(c.z/CELL)));if(L)for(const q of L){const l=lamps[q];if(l[4]&&hyp(l[0]-c.x-Math.sin(c.h)*1.4,l[1]-c.z-Math.cos(c.h)*1.4)<1.5){knockLamp(q,c.vx,c.vz);c.vx*=.82;c.vz*=.82;crashCar(c,c.x+Math.sin(c.h)*t.L*.49,c.z+Math.cos(c.h)*t.L*.49,-Math.sin(c.h),-Math.cos(c.h),Math.abs(vf)*.3,.2);sfx('crash',c.x,c.z);spark(l[0],1,l[1],8)}}}
   c.vf=c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);c.slip=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));
-  c.wr=(c.wr+c.vf/t.wr*dt)%(2*PI);c.roll=lerp(c.roll,clamp(c.yaw*c.vf*.0055,-.09,.09),Math.min(1,dt*6));c.dive=lerp(c.dive||0,clamp(-c.throttle*.025,-.03,.03),Math.min(1,dt*5));
+  c.wr=(c.wr+c.vf/t.wr*dt)%(2*PI);SUSP.step(c,dt);
   if(c.onG&&c.slip>4.5){c.skT-=dt;if(c.skT<=0){c.skT=.035;for(const s of[-1,1]){const wx=c.x-Math.sin(c.h)*t.wb/2+Math.cos(c.h)*s*t.W*.42,wz=c.z-Math.cos(c.h)*t.wb/2-Math.sin(c.h)*s*t.W*.42;skid(wx,c.y,wz,Math.atan2(c.vx,c.vz),Math.max(.5,hyp(c.vx,c.vz)*.05))}if(Math.random()<.4)puff(c.x-Math.sin(c.h)*1.6,c.y+.2,c.z-Math.cos(c.h)*1.6,{vy:.6,l:.7,s:.5,ds:1.2,r:.85,gr:.85,b:.85,a:.28})}}
   if(!c.dead){
     if(c.hp<t.hp*.4&&Math.random()<dt*9)smoke(c.x+Math.sin(c.h)*1.5,c.y+1,c.z+Math.cos(c.h)*1.5,c.hp<t.hp*.2?1:.7,c.hp<t.hp*.2?.12:.5);

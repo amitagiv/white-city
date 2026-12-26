@@ -80,7 +80,7 @@
     for(const k of['house','houseS','stoneW','tus','old','oldW','oldB','oldG','tusW','apt','aptS'])kit(k+'B',Object.assign({},KIT[kitId[k]].o,{bars:1,barc:k==='old'||k==='tus'?'#e9e8e3':'#3a3d40'}));
     // v165: ההדרים 78, windows and garden doors where the rooms of the video need them, in dark brown frames
     for(const k in H78O.K){const q=H78O.K[k];kit('h78'+k,{trim:0,w:q.w,h:q.h,fc:'#4a3024',mull:2,rev:'#ece6d8',door:q.door?1:0,sill:q.door?undefined:'#d8d0bf'})}
-/*@include src/eyhouse.js*/
+/*@include src/eyhouse.js*//*@include src/eywallkit.js*/
     const KD={house:1,houseD:1,modG:1,balD:1};
     // --- layout
     const KL=new Map(),GL=new Map(),SHL=new Map(),UB=new Map(),UBM=new Map();
@@ -135,7 +135,7 @@
             if(r<.12)continue;if(f===0&&r>.82&&bw>2.7){put('houseD',t,fy+.02+1.125,f);continue}
             if(r<.22){put('houseS',t,fy+1.55+.4,f);continue}
             put(fkE==='stone'?'stoneW':'house',t,fy+.95+.675,f)}}}
-      if(WO.length&&(b.k==='house'||b.k==='apartments'||shopB||EYBIZB.has(b.i)))b.wo=new Float32Array(WO);HX(b,WL);WALLS(b,WL)}
+      if(WO.length&&(b.k==='house'||b.k==='apartments'||shopB||EYBIZB.has(b.i)))b.wo=new Float32Array(WO);HX(b,WL);try{WK(b,WL)}catch(e){if(!WKN_.err){WKN_.err=1;console.error('wall kit',e)}}WALLS(b,WL)}
     // --- instanced meshes per tile
     const unitB=new THREE.BoxGeometry(1,1,1);unitB.translate(0,.5,0);const unitP=new THREE.PlaneGeometry(1,1);
     const slC=(()=>{const c=cvs(64,128),g=c.getContext('2d');for(let y=0;y<128;y+=8){g.fillStyle='#d9d9d6';g.fillRect(0,y,64,8);g.fillStyle='#f4f4f2';g.fillRect(0,y+1,64,3);g.fillStyle='#8f8f8c';g.fillRect(0,y+7,64,1)}return c})();
@@ -156,7 +156,7 @@
     // v150: one packed set per window kit for the whole town (lodinst.js), shown for the tiles that wear their 3D walls
     {const BY=new Map();for(const[k,list]of KL){const tk=Math.floor(k/64),id=k-tk*64;let a=BY.get(id);if(!a)BY.set(id,a=[]);a.push([tk,list])}
       for(const[id,A]of BY){let n=0;for(const q of A)n+=q[1].length;const M=new Float32Array(n*16),TK=new Int32Array(n);let j=0;for(const[tk,list]of A)for(const o of list){rig(o);m4.toArray(M,j*16);TK[j++]=tk}
-        LODI.add({g:KIT[id].g,geos:KIT[id].geos,mat:kitM,M,tk:i=>TK[i],cast:!LITE,name:'kit_'+KIT[id].name,slim:1})}}
+        LODI.add({g:KIT[id].g,geos:KIT[id].geos,mat:kitM,M,tk:i=>TK[i],cast:!LITE,name:'kit_'+KIT[id].name,slim:1,...(/^w_/.test(KIT[id].name)?{max:/drain$|dry/.test(KIT[id].name)?(LITE?48:100):(LITE?28:55)}:{})})}}
     for(const[,list]of GL)for(const o of list)GLASS.pane(o[0],o[1],o[2],Math.sin(o[3]),Math.cos(o[3]),o[4],o[5]);
     for(const[k,list]of GL){const tk=Math.floor(k/2);mkIM(tk,unitP,k%2?glassL:glassU,list,o=>scl(o,o[4],o[5],1),false)}
     for(const[tk,list]of SHL)mkIM(tk,unitP,shutM,list,o=>scl(o,o[4],o[5],1),false,o=>col.setHSL(.09,.08,.78+o[6]*.18));
@@ -171,7 +171,7 @@
       const cg=new THREE.CylinderGeometry(1,1,1,7,1,true);cg.rotateX(PI/2);const rm=new THREE.MeshStandardMaterial({roughness:.85,envMapIntensity:.5});for(const[tk,list]of RDG)mkIM(tk,cg,rm,list,o=>{E3.set(o[4],o[3],0,'YXZ');q4.setFromEuler(E3);E3.order='XYZ';m4.compose(v3.set(o[0],o[1],o[2]),q4,s3.set(o[6],o[6],o[5]))},false,wcf(7));
       const pm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.25,metalness:.35,envMapIntensity:1.1});try{XENV.push(pm)}catch(e){}for(const[tk,list]of PVL)mkIM(tk,PVF,pm,list,rig,true);
       const gm=new THREE.MeshStandardMaterial({color:C('#bcd3d6'),transparent:true,opacity:.28,roughness:.05,metalness:.1,envMapIntensity:1.4,side:THREE.DoubleSide,depthWrite:false});for(const[tk,list]of RGL)mkIM(tk,unitP,gm,list,o=>scl(o,o[4],o[5],1),false)}
-    console.log('EY houses',JSON.stringify(HXN,(k,v)=>k==='at'?undefined:v));
+    if(KIT.length>63)console.error('too many kits',KIT.length);console.log('EY wall parts',KIT.length,JSON.stringify(WKN_,(k,v)=>k==='at'?undefined:v));console.log('EY houses',JSON.stringify(HXN,(k,v)=>k==='at'?undefined:v));
     N3TILE=TILEIM;
     console.log('EY 3D facades',nWin,'windows',nShop,'shop fronts',TILEIM.size,'tiles',Math.round(performance.now()-T0),'ms')}
   // ---------------------------------------------------------------- v65: המרכז של קרסו (כיכר המייסדים) and קניון ההדרים: rooftop brand signs, café terraces with parasols,

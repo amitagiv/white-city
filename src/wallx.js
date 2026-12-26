@@ -40,10 +40,10 @@ ${kind===1?`
  col*=1.+(we.r-.5)*.26+big*.22;col*=1.-we.b*.24*hood*1.6*(1.-tp);
 `:kind===0?`
  vec3 a=texture2D(wxP,q*.8).rgb,c=texture2D(wxP,q.yx*.21+.37).rgb;float gr=mix(.55,1.35,smoothstep(.35,.65,hood));
- col*=1.+((a.b-.5)*.42*gr+(c.b-.5)*.26)*wxA;col*=1.+(we.r-.5)*.24+big*.26;
+ col*=1.+((a.b-.5)*.56*gr+(c.b-.5)*.34)*wxA;col*=1.+(we.r-.5)*.24+big*.26;
  float ck=we.g*smoothstep(.1,.2,big)*(1.-smoothstep(.006,.03,px));col*=1.-.24*ck;
  col*=mix(vec3(1.),vec3(.74,.71,.66),we.b*(.35+hood)*.75*(1.-tp));
- xD=(a.rg-.5)*.85*gr+(c.rg-.5)*.45;xD.y-=ck*.35;xR=.05*we.b;
+ xD=(a.rg-.5)*1.3*gr+(c.rg-.5)*.7;xD.y-=ck*.35;xR=.05*we.b;
 `:kind===3?`
  vec3 a=texture2D(wxP,q*.8).rgb;float gl=smoothstep(.05,.22,dot(col,vec3(.333)));col*=mix(1.,1.+(a.b-.5)*.4*wxA+(we.r-.5)*.3+big*.3,gl);
  col*=mix(vec3(1.),vec3(.74,.71,.66),we.b*(.35+hood)*.7*(1.-tp)*gl);xD=(a.rg-.5)*.9*gl;xR=.05*we.b;

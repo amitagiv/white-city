@@ -21,7 +21,7 @@ const SEAT=(()=>{
   // place a riding human (me or a friend) where its seat / standing spot is
   function place(h){const R=h._rs,v=R.v;if(!v)return;
     if(isBus(v)){let lx,lz,f,lh;if(R.s>=0){const st=seatsOf(v)[R.s]||seatsOf(v)[1];lx=st.x;lz=st.z-.1;f=st.f;lh=0;h.sit='bench';h.sp=0}else{lx=R.lx;lz=R.lz;f=v.FY;lh=R.lh||0;h.sit=null}
-      const w=toW(v,lx,lz);h.x=w[0];h.z=w[1];h.y=v.y+f;h.h=v.h+lh;h.hide=false;h.onG=true;h.vy=0;h.tilt=0;h.rideC=v;return}
+      const w=toW(v,lx,lz);h.x=w[0];h.z=w[1];h.y=v.y+f+(v.hv||0);h.h=v.h+lh;h.hide=false;h.onG=true;h.vy=0;h.tilt=0;h.rideC=v;return}
     const p=vehPos(v);h.x=p.x;h.z=p.z;h.y=p.y;h.h=p.h||0;h.hide=true;h.rideC=v.t?v:null}
   function sync(){for(const h of riders())place(h)}
   // ---- boarding / leaving

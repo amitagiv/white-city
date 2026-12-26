@@ -1,0 +1,21 @@
+// node tests/susptest.js [page]: the suspension (src/suspension.js) in numbers: standing, braking, bends, speed bumps, kerbs, jumps, crashes, broken corner, cost
+const {chromium}=require('playwright');const PG=process.argv[2]||'index.html',Q=process.argv[3]||'lite&ey',PORT=process.env.PORT||8080;
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:320,height:200}});p.on('pageerror',e=>console.log('ERR',(e.stack||e.message).slice(0,400)));
+await p.route('**/*',r=>/rb\/|models\//.test(r.request().url())?r.abort():r.continue());await p.goto('http://localhost:'+PORT+'/'+PG+'?'+Q+'#test',{timeout:300000,waitUntil:'commit'});await p.waitForFunction(()=>window.__go,null,{timeout:300000});
+await p.evaluate(()=>{__go(9);window.requestAnimationFrame=()=>0});
+const r=await p.evaluate(()=>{const W=__wc,h=W.player.hum,out=[];W.game.mode='play';W.player.car=null;const f3=v=>+(+v).toFixed(3);let bad=0;
+  const put=(c,x,z,a,v)=>{h.x=x;h.z=z;h.y=W.groundY(x,z);W.syncFocus();Object.assign(c,{x,z,h:a,y:h.y,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vf:v,vy:0,yaw:0,spin:0,steer:0,throttle:0,hp:c.t.hp,dead:false,burn:0,onG:true,sleep:false,inT:0,inS:0,inH:false,pitch:0,roll:0,dive:0,hv:0,su:null})};
+  const run=(name,c,T,set,H=1/60)=>{const m={hv:[9,-9],dive:[9,-9],roll:[9,-9]};let air=0,nan=0;for(let t=0;t<T;t+=H){if(set)set(t);W.stepCar(c,H);h.x=c.x;h.z=c.z;W.syncFocus();for(const k in m){m[k][0]=Math.min(m[k][0],c[k]);m[k][1]=Math.max(m[k][1],c[k]);if(!isFinite(c[k]))nan++}if(!c.onG)air+=H}
+    const o={name,car:c.id,hv:m.hv.map(f3),dive:m.dive.map(f3),roll:m.roll.map(f3),air:f3(air),end:[f3(c.hv),f3(c.dive),f3(c.roll)],kmh:Math.round(c.vf*3.6),hp:Math.round(c.hp)+'/'+c.t.hp,strut:c.su&&c.su.hp.map(f3)};if(nan)bad++;out.push(o);return o};
+  // a long straight flat asphalt piece
+  let best=null;for(const R of __EYR){for(let i=1;i<R.P.length;i++){const a=R.P[i-1],e=R.P[i],L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<60)continue;const d=[(e[0]-a[0])/L,(e[1]-a[1])/L];let hi=-1e9,lo=1e9,ok=1;for(let s=0;s<L;s+=2){const x=a[0]+d[0]*s,z=a[1]+d[1]*s,y=W.groundY(x,z);hi=Math.max(hi,y);lo=Math.min(lo,y);if(W.pushOut(x,z,1.2,y+.5).hit)ok=0}if(ok&&(!best||(hi-lo)/L<best.g))best={g:(hi-lo)/L,x:a[0]+d[0]*2,z:a[1]+d[1]*2,a:Math.atan2(d[0],d[1]),L}}}
+  out.push(best);for(const id of['c_leon','sport','jeep','truck']){let c;try{c=W.newCar(id,best.x,best.z,best.a,0xffffff)}catch(e){out.push('no '+id);continue}c.driver={};
+    put(c,best.x,best.z,best.a,0);run('stand',c,1.5);put(c,best.x,best.z,best.a,18);run('brake',c,1.6,t=>{c.inT=t>.4&&c.vf>.5?-1:0});put(c,best.x,best.z,best.a,0);run('go',c,1.5,()=>{c.inT=1});put(c,best.x,best.z,best.a,12);run('bend',c,.9,t=>{c.inS=.5;c.inT=.3});c.inS=0;
+    if(id==='truck'){c.gone=true;continue}
+    const B=__EYBUMP.BMP.find(q=>!W.pushOut(q.x-q.dx*6,q.z-q.dz*6,1.5,W.groundY(q.x,q.z)+.6).hit&&!W.pushOut(q.x+q.dx*8,q.z+q.dz*8,1.5,W.groundY(q.x,q.z)+.6).hit),ba=Math.atan2(B.dx,B.dz);for(const v of[8,14,22]){put(c,B.x-B.dx*12,B.z-B.dz*12,ba,v);run('bump '+Math.round(v*3.6),c,24/v+.5)}
+    for(const vy of[4,8,12,16]){put(c,best.x,best.z,best.a,10);run('_',c,.2);out.pop();c.onG=false;c.y+=.3;c.vy=-vy;run('land '+vy+' m/s',c,1.2)}
+    for(const v of[6,11,17,25]){put(c,best.x,best.z,best.a,v);run('_',c,.2);out.pop();const s=Math.sin(c.h),k=Math.cos(c.h),x=c.t.W*.36,z=c.t.L*.49;__crash(c,c.x+x*k+z*s,c.z-x*s+z*k,-s,-k,v,.8);c.vx*=.1;c.vz*=.1;run('corner hit '+Math.round(v*3.6),c,1.2)}
+    put(c,best.x,best.z,best.a,10);run('_',c,.2);out.pop();__SUSP.damage(c,0,1);const h0=c.h;run('broken standing',c,1.5,()=>{c.vx=c.vz=0;c.inH=true});c.inH=false;run('broken front left',c,2,()=>{c.inT=.3});out[out.length-1].turned=f3(c.h-h0);__SUSP.fix(c);for(const H of[1/144,1/30,1/15]){put(c,B.x-B.dx*12,B.z-B.dz*12,ba,14);run('bump 50 at '+Math.round(1/H)+' fps',c,2.2,null,H)}
+    if(id==='c_leon'){put(c,best.x,best.z,best.a,10);const t0=performance.now();for(let i=0;i<4000;i++){__SUSP.step(c,1/60)}out.push('us per car step '+f3((performance.now()-t0)/4))}c.gone=true}
+  out.push('NaN runs '+bad+' potholes '+(window.__EYPOT||[]).length);return out});
+for(const q of r)console.log(typeof q==='string'?q:JSON.stringify(q));await b.close()})();

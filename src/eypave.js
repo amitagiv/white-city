@@ -39,7 +39,7 @@ uniform sampler2D pvF;float wkH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.
   {vec2 g=vec2(20.,14.);float gr=floor(p.y/g.y);vec2 q=vec2(p.x+mod(gr,2.)*10.,p.y),b=floor(q/g),lq=q-b*g;if(lq.x>=6.&&lq.x<10.&&lq.y>=5.&&lq.y<9.){cr=1.;o=b*g+vec2(6.-mod(gr,2.)*10.,5.);sz=vec2(4.);}}
  #endif
   l=p-o;vec2 id=o+sz*.37;float h=wkH(id),h2=wkH(id+17.3);
-  col=mix(wkA,pow(texture2D(wkT,vec2(h,.5)).rgb,vec3(2.2)),.5)*(.94+.12*h2);if(cr>.5)col=vec3(.60,.545,.44)*(.92+.14*h2);
+  col=mix(wkA,pow(texture2D(wkT,vec2(h,.5)).rgb,vec3(2.2)),.5)*(.94+.12*h2);if(cr>.5)col=vec3(.41,.372,.30)*(.8+.34*h2)*(.72+.56*fin);
   vec2 e2=min(l,sz-l);float e=min(e2.x,e2.y),jw=.02,aa=max(px,.02);vec3 fc=texture2D(pvF,(h2>.5?p.yx:p)*.1667+vec2(h,h2)*3.).rgb;float jn=1.-smoothstep(jw,jw+aa*1.4,e);
   col*=1.+(fc.b-.5)*1.1;float q9=wkH(id+9.7),mid=smoothstep(.05,.26,e+(texture2D(map,vUv*wkU*.55+h).r-.55)*.7);
   col*=1.-.27*mid*step(.80,q9)*(.5+.5*h2);col*=1.+.24*(1.-smoothstep(.03,.15,e))*step(q9,.34);col*=.88+.12*smoothstep(.0,.07,e);

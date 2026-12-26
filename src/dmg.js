@@ -9,8 +9,8 @@ function dentCar(c,px,pz,nx,nz,amt,w){CDMG.hit(c,px,pz,nx,nz,amt,w)}
 function hitWidth(c,nx,nz,q){const t=c.t,s=Math.abs(nx*Math.cos(c.h)-nz*Math.sin(c.h)),face=s>.7?Math.min(t.L*.6,2.6):t.W;if(!q)return face;let w=face;
   if(q.r!==undefined)w=q.r*2;else if(q.ca!==undefined){const a=Math.abs(nx*q.ca+nz*q.sa);w=2*(a>.7?q.hd:q.hw)}else if(q.x0!==undefined)w=Math.abs(nx)>.7?q.z1-q.z0:q.x1-q.x0;return clamp(w,.15,face)}
 function crashCar(c,px,pz,nx,nz,dv,w,by,k=1){if(!(dv>1.4))return 0;w=w||c.t.W;const heavy=Math.pow(1.2/Math.max(.8,c.t.m),.35),dep=Math.max(dv>2?.014:0,(dv-3.3)*.0175)*Math.pow(clamp(1.7/w,1,6),.28)*heavy;
-  if(dep>0)dentCar(c,px,pz,nx,nz,dep,w);const e=Math.max(0,dv-5),d=e*e*.038*heavy*k;if(d>0)hurtCar(c,d,by);return dep}
-function restoreCar(c){CDMG.fix(c);c.headBroken=false;c.glassBroken=false}
+  if(dep>0)dentCar(c,px,pz,nx,nz,dep,w);SUSP.crash(c,px,pz,nx,nz,dv,dep);const e=Math.max(0,dv-5),d=e*e*.038*heavy*k;if(d>0)hurtCar(c,d,by);return dep}
+function restoreCar(c){CDMG.fix(c);SUSP.fix(c);c.headBroken=false;c.glassBroken=false}
 /* ---------- police: roadblocks ahead of a fleeing car (3+ stars) ---------- */
 const BLOCKS=[];
 window.__BLOCKS=BLOCKS;window.__dent=dentCar;window.__crash=crashCar;window.__nodeP=(i,j)=>nodeP(i,j);function updateRoadblocks(dt){

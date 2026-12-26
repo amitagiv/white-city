@@ -1,0 +1,44 @@
+    // v179: what hangs on real house walls. No bare stretches of plaster: electricity cupboard with its conduit, water meter with pipes and valves,
+    //  tap with a hose, drain stacks with collars and clamps, white AC ducts, vent grilles, bulkhead lamps, telephone box with cables, laundry lines with
+    //  washing under upstairs windows. Included in ey3d.js after eyhouse.js (needs kit, KL, kitId, freeW, openAt, hs, tileK). All modelled in code; which house has what is a
+    //  stable draw per house, not a survey. Debug: window.__EYWK (counts, .at = [kind,x,y,z,nx,nz]).
+    const IOS=!!window.__MT0,WKN_={at:[]};window.__EYWK=WKN_;
+    {const K=(name,f)=>{const L=[],b=(w,h,d,x,y,z,c,rx,ry,rz)=>L.push({g:new THREE.BoxGeometry(w,h,d),m:TR(x,y,z,rx||0,ry||0,rz||0),c:C(c)}),
+        p=(r,h,x,y,z,c,ax,n)=>L.push({g:new THREE.CylinderGeometry(r,r,h,n||(IOS?6:9),1),m:TR(x,y,z,ax==='z'?PI/2:0,0,ax==='x'?PI/2:0),c:C(c)}),
+        t=(r,q,x,y,z,c,a,rx,rz)=>L.push({g:new THREE.TorusGeometry(r,q,IOS?4:6,IOS?10:18,a||6.2832),m:TR(x,y,z,rx||0,0,rz||0),c:C(c)});f(b,p,t);kit('w_'+name,{w:.1,h:.1,fc:'#888888',raw:L})};
+      const GV='#a9adab',BR='#b08a3e';
+      K('elec',(b,p)=>{b(.52,.74,.2,0,1.12,.1,'#cfcdc2');b(.58,.035,.25,0,1.505,.115,'#bdbbb0');b(.46,.66,.012,0,1.12,.204,'#d8d6cc');b(.004,.66,.016,0,1.12,.205,'#6d6b64');b(.17,.12,.012,-.115,1.3,.208,'#22282b');b(.1,.07,.012,-.115,1.3,.212,'#dfe3df');b(.03,.075,.022,.035,1.12,.215,'#4a4d4e');
+        for(let i=0;i<5;i++)b(.15,.008,.012,.12,.88+i*.026,.209,'#8b8a81');b(.095,.095,.006,.12,1.3,.211,'#e9c21a',0,0,.785);b(.012,.055,.008,.12,1.3,.214,'#1b1b1b',0,0,.3);for(const y of[.86,1.38])b(.03,.05,.02,.235,y,.212,'#77776f');
+        p(.024,.76,-.12,.38,.045,GV);p(.024,1.55,.13,2.28,.045,GV);for(const y of[.2,.55])b(.09,.022,.07,-.12,y,.035,'#7f8483');for(const y of[1.75,2.3,2.85])b(.09,.022,.07,.13,y,.035,'#7f8483');b(.11,.11,.08,.13,3.06,.045,'#b9b7ad')});
+      K('water',(b,p,t)=>{for(const x of[-.26,.26]){p(.02,.5,x,.25,.13,GV);p(.031,.045,x,.12,.13,'#8d918f')}p(.02,.54,0,.5,.13,GV,'x');for(const x of[-.26,.26])p(.032,.06,x,.5,.13,'#969a98','x');p(.058,.09,0,.525,.13,'#2f5fa0');p(.05,.02,0,.578,.13,'#e8ebe6');p(.03,.18,0,.5,.13,BR,'x');
+        p(.026,.07,-.16,.5,.13,BR,'x');b(.09,.012,.024,-.16,.548,.13,'#b3261e');p(.026,.07,.16,.5,.13,BR,'x');b(.09,.012,.024,.16,.548,.13,'#b3261e');b(.62,.05,.2,0,.0,.12,'#a39f94');for(const x of[-.26,.26])b(.05,.03,.13,x,.34,.065,'#777b79')});
+      K('hose',(b,p,t)=>{p(.014,.62,-.3,.3,.03,GV);p(.02,.09,-.3,.62,.05,BR,'z');p(.013,.09,-.3,.585,.1,BR);b(.07,.012,.016,-.3,.675,.06,'#c0392b');p(.007,.05,-.3,.65,.06,BR);b(.05,.09,.12,.08,1.02,.06,'#5a5f61');b(.05,.05,.015,.08,1.06,.125,'#5a5f61');
+        for(let i=0;i<5;i++)t(.185+(i%3)*.012,.0105,.08+(i-2)*.006,.86,.035+i*.021,i%2?'#2f8f4e':'#2a8246');p(.0105,.5,-.115,.62,.07,'#2f8f4e','',6);t(.09,.0105,-.205,.37,.07,'#2f8f4e',3.1416,0,3.1416);p(.0105,.17,-.295,.45,.085,'#2f8f4e','',6)});
+      K('drain',(b,p)=>{p(.052,3.06,0,1.53,.085,'#c9c5b9');p(.064,.1,0,2.95,.085,'#bdb9ad');p(.06,.03,0,2.885,.085,'#a7a398');for(const y of[.7,2.2]){b(.145,.03,.05,0,y,.03,'#8f938f');p(.059,.03,0,y,.085,'#8f938f')}});
+      K('drainb',(b,p)=>{p(.064,.1,0,.42,.085,'#bdb9ad');p(.052,.4,0,.24,.085,'#c9c5b9');p(.054,.2,0,.06,.16,'#c9c5b9','z');b(.34,.05,.34,0,.0,.22,'#a8a49a');b(.2,.02,.2,0,.028,.27,'#4d5051');for(let i=-2;i<3;i++)b(.2,.012,.012,0,.04,.27+i*.036,'#2b2e2f')});
+      K('duct',(b)=>{b(.085,3.05,.062,0,1.52,.031,'#eceae4');b(.1,.07,.075,0,2.98,.036,'#f3f1ec');b(.1,.07,.075,0,1.5,.036,'#f3f1ec');b(.004,3.05,.064,.03,1.52,.032,'#b9b7b0')});
+      K('vent',(b)=>{b(.25,.25,.02,0,0,.01,'#d9d8d2');b(.2,.2,.006,0,0,.021,'#2a2d2e');for(let i=0;i<6;i++)b(.2,.027,.006,0,-.083+i*.033,.03,'#d2d1ca',.62)});
+      K('lamp',(b,p)=>{p(.105,.035,0,0,.018,'#33373a','z',12);p(.088,.06,0,0,.06,'#f2ead2','z',12);for(const s of[-1,1])b(.012,.2,.02,s*.035,0,.095,'#2b2f31');b(.2,.012,.02,0,0,.098,'#2b2f31');b(.23,.02,.1,0,.105,.05,'#33373a');p(.009,.6,0,.4,.012,'#3a3d3e')});
+      K('tele',(b,p,t)=>{b(.26,.34,.1,0,1.9,.05,'#b9bcb7');b(.24,.32,.01,0,1.9,.103,'#c6c9c4');b(.02,.03,.012,.09,1.9,.108,'#55585a');b(.1,.03,.004,-.03,2.0,.109,'#3b6db0');for(const[x,h,q]of[[-.07,1.1,.009],[-.03,1.35,.007],[.02,1.2,.008],[.07,.9,.006]]){p(q,h,x,2.07+h/2,.02,'#1d1f20','',5);b(.045,.014,.026,x,2.35+x,.014,'#2e3132')}
+        p(.009,1.7,-.05,.88,.02,'#1d1f20','',5);t(.07,.006,.19,1.86,.02,'#1d1f20');t(.063,.006,.19,1.86,.032,'#26292a')});
+      const wash=(sd)=>(b,p)=>{const r=k=>{const s=Math.sin(k*12.9+sd*78.2)*43758.5;return s-Math.floor(s)},CL=['#f0efec','#8fa9c4','#c9544a','#2f4358','#e3cf9e','#6f8f6a','#d9d4cf','#4b4b52','#e7b9b0'];for(const x of[-.86,.86]){b(.025,.03,.6,x,0,.32,'#d5d6d4');b(.018,.36,.018,x,-.16,.05,'#c3c4c2');b(.018,.018,.5,x,-.16,.24,'#c3c4c2',.62);b(.05,.12,.02,x,0,.012,'#b4b6b3')}
+        for(let i=0;i<4;i++){const z=.17+i*.13;p(.0035,1.72,0,.012,z,'#e9eceb','x',4);let x=-.78+r(i)*.12;for(let k=0;k<4;k++){const w=.24+r(i*7+k)*.24,h=.3+r(i*5+k*3)*.36,c=CL[Math.floor(r(i*3+k*11+2)*8.99)];if(x+w>.8)break;if(r(i*9+k*2)>.2){const n=3;for(let q=0;q<n;q++)b(w/n+.004,h,.007,x+w*(q+.5)/n,.01-h/2,z+(q%2?.009:-.006),c,(r(q+k)-.5)*.05,q%2?.18:-.16);for(const s of[.12,.88])b(.012,.05,.022,x+w*s,.012,z,'#d96f3a')}x+=w+.03+r(k+i)*.08}}};
+      K('dry0',wash(1));K('dry1',wash(5));K('dry2',wash(9))}
+    function WK(b,W){if(b.anx!==undefined||b.cust||b.k==='industrial'||b.k==='greenhouse'||b.k==='shed'||b.sch&&b.sch.ais||!W.length)return;const base=b.base,top=b.top,H=top-base,nf=Math.max(1,Math.round(H/3.05)),fh=H/nf,tk=tileK(b.cx,b.cz),seed=k=>hs(b.cx*1.31+k*3.7,b.cz*.77+k*1.9),apt=b.k==='apartments',flats=apt||b.k==='house',lo=IOS||LITE;
+      const dw=W.find(w=>w.i===b.de);let td=-99;if(dw&&b.door){const q=segD(b.door[0],b.door[1],dw.a,dw.c);td=Math.hypot(q[1]-dw.a[0],q[2]-dw.a[1])}
+      const put=(k,w,t,y,o)=>{const x=w.a[0]+w.dx*t+w.nx*(o||0),z=w.a[1]+w.dz*t+w.nz*(o||0);push(KL,tk*64+kitId['w_'+k],[x,y,z,w.ry]);WKN_[k]=(WKN_[k]||0)+1;if(WKN_.at.length<4000)WKN_.at.push([k,x,y,z,w.nx,w.nz])};
+      const U=new Map([[dw,[[td,3.1,0,3]]]]) /* the front door, its number plate, bell and lamp */,gy=(w,t,d)=>meshY(w.a[0]+w.dx*t+w.nx*d,w.a[1]+w.dz*t+w.nz*d);
+      // a free place of width wd on wall w between heights y0..y1 (m above the floor); e = 0 near an end, 1 the middle
+      const spot=(w,wd,y0,y1,e,s)=>{const used=U.get(w)||[],F=freeW(w,base+y0,base+y1,w===dw?td:-99);for(const f of F){const a=f[0]+wd/2+.12,c=f[1]-wd/2-.12;if(c<a)continue;for(const t of e?[(a+c)/2,a,c]:s<.5?[a,c]:[c,a]){if(used.some(q=>Math.abs(q[0]-t)<(q[1]+wd)/2+.06&&q[2]<y1&&q[3]>y0))continue;used.push([t,wd,y0,y1]);U.set(w,used);return t}}return null};
+      const walls=k=>W.filter(w=>w.L>1.3).sort((p,q)=>hs(p.i*3.1+k,b.cx+k)-hs(q.i*3.1+k,b.cx+k)),each=(k,n,f)=>{for(const w of walls(k)){if(n<=0)return;if(f(w))n--}};
+      // drain stacks run the whole height
+      each(1,apt?3:H>4.5?2:1,w=>{const t=spot(w,.18,0,H,0,seed(1+w.i));if(t===null)return false;let y=top-3.06;for(;y>base+.45;y-=3.06)put('drain',w,t,y);put('drain',w,t,base+.44);if(Math.abs(gy(w,t,.25)-base)<.5)put('drainb',w,t,Math.min(base,gy(w,t,.25)+.02));return true});
+      each(2,apt?2:1,w=>{const t=spot(w,.62,0,3,0,seed(2));if(t===null||!openAt(w,t-.2,t+.2,.1))return false;put('elec',w,t,base);return true});
+      if(seed(3)<.8)each(3,1,w=>{const t=spot(w,.7,0,.7,0,seed(4)),g=t===null?0:gy(w,t,.15);if(t===null||g<base-.45||g>base+.2)return false;put('water',w,t,g+.02);return true});
+      if(b.k==='house'&&seed(5)<.6)each(5,1,w=>{const t=spot(w,.8,0,1.2,1,0),g=t===null?0:gy(w,t,.15);if(t===null||g<base-.45||g>base+.2||!openAt(w,t-.3,t+.3,.4))return false;put('hose',w,t,g+.02);return true});
+      if(flats)each(6,apt?3:2,w=>{const t=spot(w,.14,.3,H,0,seed(6+w.i));if(t===null)return false;for(let y=top-3.2-seed(7)*.4;y>base+.3;y-=3.05)put('duct',w,t,y);return true});
+      if(seed(8)<.75)each(8,1,w=>{const t=spot(w,.4,.9,3,0,1-seed(2));if(t===null)return false;put('tele',w,t,base);return true});
+      for(let f=0;f<nf;f++)each(10+f,apt?3:2,w=>{const y=f*fh+Math.min(fh-.32,2.42),t=spot(w,.3,y-.16,y+.16,1,0);if(t===null)return false;put('vent',w,t,base+y);return true});
+      each(20,apt?3:2,w=>{const t=spot(w,.26,2.0,2.95,1,0);if(t===null||w===dw&&b.k==='house')return false;put('lamp',w,t,base+2.2);return true});
+      // washing under upstairs windows
+      if(flats&&nf>1){let n=apt?(lo?2:Math.min(9,2+nf*2)):seed(30)<.4?1:0;for(const w of walls(30))for(const o of w.ops){if(n<=0)return;const wd=o[1]-o[0];if(wd<.9||wd>2.2||o[2]<base+2.8||hs(o[0]*7+w.i,o[2])>.45)continue;const t=(o[0]+o[1])/2;if(t<1||t>w.L-1||w.ops.some(q=>q!==o&&q[0]<t+1&&q[1]>t-1&&q[3]>o[2]-1&&q[2]<o[2]))continue;if(b._bal&&b._bal.w===w)continue;put('dry'+Math.floor(hs(o[0],w.i+b.cx)*2.99),w,t,o[2]-.12,.01);n--}}}

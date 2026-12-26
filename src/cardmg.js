@@ -60,7 +60,7 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
     const lx=clamp(dx*k-dz*s,-t.W/2,t.W/2),lz=clamp(dx*s+dz*k,-t.L/2,t.L/2),ux=nx*k-nz*s,uz=nx*s+nz*k;
     let D=c.dmgG;if(!D){const Z=()=>Array.from({length:N},()=>new V4());D=c.dmgG={d:[],L:[],key:'',hood:0,crack:0,total:0,U:{uDa:{value:Z()},uDb:{value:Z()},uDc:{value:new V4()},uDd:{value:new V4()},uDe:{value:new V4()},uDg:{value:new V4(0,1,0,0)}},wheel:[0,0]};LIVE.push(c);
       while(LIVE.length>MAXC){let b=-1,bd=0;LIVE.forEach((o,i)=>{if(o===c||o.driver===player)return;const q=hyp(o.x-focus.x,o.z-focus.z);if(q>=bd){bd=q;b=i}});if(b<0)break;const o=LIVE.splice(b,1)[0];free(o);o.dmgG=null}}
-    const ly=.5+Math.random()*.22,front=uz<-.5&&lz>t.L*.22,back=uz>.5&&lz<-t.L*.22;
+    const ly=clamp(.5+Math.random()*.22-SUSP.bodyAt(c,px,pz)*1.6,.3,.95),front=uz<-.5&&lz>t.L*.22,back=uz>.5&&lz<-t.L*.22;
     const R0=clamp(wd*.42,.17,.95)*(.62+.38*Math.min(1,amt/.12))+amt*.9;let e=D.d.find(q=>Math.hypot(q.x-lx,q.z-lz)<.55);
     if(e){const a=Math.min(.5,Math.hypot(e.ux,e.uz,amt))/* energies add up, not depths: ten taps are not one big crash */,vx=e.ux+ux*amt,vz=e.uz+uz*amt,l=Math.hypot(vx,vz)||1;e.ux=vx/l*a;e.uz=vz/l*a;e.r=Math.min(1.5,Math.max(e.r,R0))}
     else{e={x:lx,y:ly,z:lz,r:R0,ux:ux*amt,uz:uz*amt,sag:(front||back)&&amt>.17?amt*(.2+Math.random()*.35):0};if(D.d.length<N)D.d.push(e);else{let w=0;D.d.forEach((q,i)=>{if(Math.hypot(q.ux,q.uz)<Math.hypot(D.d[w].ux,D.d[w].uz))w=i});D.d[w]=e}}
@@ -78,7 +78,7 @@ float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i)
   function hoodY(c){const t=c.t,L=t.low,z=t.L*.3;if(L){let y=0;for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1];if(Math.min(a[0],b[0])<=z&&Math.max(a[0],b[0])>=z&&a[0]!==b[0])y=Math.max(y,a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]))}if(y>.4)return y-.04}return(t.roof?t.roof[1]:1.45)*.6}
   let tk=0;
   function frame(dt){tk+=dt;for(let i=LIVE.length-1;i>=0;i--){const c=LIVE[i],D=c.dmgG;if(!D){LIVE.splice(i,1);continue}if(c.gone||c.dead){free(c);if(c.gone){LIVE.splice(i,1);c.dmgG=null}continue}
-      if(c.g.visible){apply(c);for(let j=0;j<c.wF.length;j++){const w=c.wF[j],a=D.wheel[w.position.x>0?0:1];if(a){w.rotation.z=a;w.rotation.y+=a*.5}}
+      if(c.g.visible){apply(c);for(let j=0;j<c.wF.length;j++){const w=c.wF[j],a=D.wheel[w.position.x>0?0:1];if(a){if(Math.abs(w.rotation.z)<Math.abs(a))w.rotation.z=a;w.rotation.y+=a*.5}}
         if(D.hood>.26&&c.driver&&Math.random()<dt*5)smoke(c.x+Math.sin(c.h)*c.t.L*.38,c.y+1,c.z+Math.cos(c.h)*c.t.L*.38,.55,.75)}}}
   function fix(c){if(!c.dmgG)return;free(c);for(const w of c.wF)w.rotation.z=0;c.dmgG=null;const i=LIVE.indexOf(c);if(i>=0)LIVE.splice(i,1)}
   return window.__CDMG={hit,frame,fix,reset:free,LIVE,N}

@@ -19,7 +19,7 @@ const MENU=(()=>{
   if(box){mk(box,'👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk(box,'⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk(box,'🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 193 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 194 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // v192: the game opens without the start menu, so what it offered is in the pause menu (II / Esc)
   const pb=document.querySelector('#pause .btns');
   if(pb){mk(pb,'👤 עיצוב דמות',()=>{setPause(false);try{V46.panel(true)}catch(e){}});

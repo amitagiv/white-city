@@ -624,7 +624,7 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   if(KEEP>=0)S_=KEEP;
 PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1267].n='קניון ההדרים';
   // nobody's business stands in that house, and the house beside it had the same (guessed) number
-  EYBIZ.S=EYBIZ.S.filter(s=>s[0]!==H8O.id);for(const h of EYBIZ.H)if(h[0]===2799)h[2]='4א';D.S=D.S.filter(s=>s[0]!==H8O.id);
+  EYBIZ.S=EYBIZ.S.filter(s=>s[0]!==H8O.id);D.S=D.S.filter(s=>s[0]!==H8O.id);
   const EYBIZB=new Set(EYBIZ.S.map(s=>s[0]));window.__EYBIZ=EYBIZ;
   // shop / institution signs on the facade facing the street (real names)
   const SIGNS=[];{const seen=new Set();for(const s of D.S){const b=BL[s[0]];if(!b||b.de===undefined)continue;if(s[0]===1115||s[0]===1267||EYBIZB.has(s[0]))continue;const key=s[0]+'|'+s[1];if(seen.has(key))continue;seen.add(key);SIGNS.push({b,t:NM[s[1]],cat:s[2]||''})}

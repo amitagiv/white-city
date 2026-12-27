@@ -314,11 +314,11 @@ trimRooms(rooms)}
   const dRec=(e,cu_,cv_,o)=>{const[dwx,dwz]=toW(cu_,cv_);return Object.assign({x:dwx,z:dwz,ox:-(e.nu*ca-e.nv*sa),oz:-(e.nu*sa+e.nv*ca),ang:wAng(e.tu,e.tv),sg:(e.nu*e.tv-e.nv*e.tu)>0?1:-1,o:0,t:0,man:0,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,ry:Math.atan2(-e.tv,e.tu)},o)};
   let piv=null;
   if(MODE!=='shop'){const e=ED,dcu=DP[0],dcv=DP[1],ryD=Math.atan2(-e.tv,e.tu),hf=X&&X.O.flip?-1:1/* v190: hinge on the other side */;
-    piv=new THREE.Group();const hu=dcu-e.tu*.48*hf+e.nu*.08,hv=dcv-e.tv*.48*hf+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
+    piv=new THREE.Group();const inw=X===H8&&-e.tv*e.nu+e.tu*e.nv>0/* v194: this outline runs the other way round, the leaf hung inside out */,dg=new THREE.Group(),lx=v=>(inw?.95-v:v)*hf;piv.add(dg);if(inw){dg.rotation.y=Math.PI;dg.position.x=.95*hf}const hu=dcu-e.tu*.48*hf+e.nu*.08,hv=dcv-e.tv*.48*hf+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
     {// v167: the very leaf that hangs outside (eydoor.js), painted per house, with a plain inner side and a lever
       const[lg,lm,lc]=window.__EYDOOR(b),g=lg.clone(),ca_=g.attributes.color,cc=C(lc),dm=new THREE.Mesh(g,lm),DL=[];R();for(let i=0;i<ca_.count;i++)ca_.setXYZ(i,ca_.getX(i)*cc.r,ca_.getY(i)*cc.g,ca_.getZ(i)*cc.b);g.scale(.95,1,1);dm.position.set(.475*hf,0,0);
-      bx(DL,.95,2.1,.012,.475*hf,0,-.008,lc);bx(DL,.045,.24,.012,.87*hf,.92,-.02,'#b9bcbd');bx(DL,.13,.022,.022,.82*hf,1.06,-.06,'#b9bcbd');bx(DL,.022,.022,.05,.87*hf,1.06,-.045,'#b9bcbd');
-      const di=new THREE.Mesh(mergeUV(DL,1),MS.shiny);for(const q of[dm,di]){q.castShadow=q.receiveShadow=true;q.userData.inp=1;piv.add(q)}if(X)X.door(piv)}
+      bx(DL,.95,2.1,.012,.475*hf,0,-.008,lc);bx(DL,.045,.24,.012,lx(.87),.92,-.02,'#b9bcbd');bx(DL,.13,.022,.022,lx(.82),1.06,-.06,'#b9bcbd');bx(DL,.022,.022,.05,lx(.87),1.06,-.045,'#b9bcbd');
+      const di=new THREE.Mesh(mergeUV(DL,1),MS.shiny);for(const q of[dm,di]){q.castShadow=q.receiveShadow=true;q.userData.inp=1;dg.add(q)}if(X)X.door(X===H8?dg:piv)}
     bx(F,1.22,.06,WT+.3,dcu+e.nu*.1,y0-.04,dcv+e.nv*.1,'#bdb7aa',ryD);
     for(const sdn of[-1,1])bx(F,.08,2.2,.34,dcu+e.tu*sdn*.53+e.nu*.08,y0,dcv+e.tv*sdn*.53+e.nv*.08,'#4a4541',ryD);bx(F,1.14,.1,.34,dcu+e.nu*.08,y0+2.12,dcv+e.nv*.08,'#4a4541',ryD);
     stoop(e,dcu,dcv,1.6);doors.push(dRec(e,dcu,dcv,{hw:.52,hh:2.16,piv}));doors[doors.length-1].sg*=hf;grp.add(piv)}
@@ -385,8 +385,8 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   if(cin)setCut(H.Ox,H.Oz,H.ang,H.RW+.45,H.RD+.45,H.fy(0)+.01,H.top-.04);else setCut(dr.x,dr.z,dr.ang,dr.hw,.42,H.fy(0)+.005,H.fy(0)+dr.hh);
   // lights in the rooms of the floor you are on
   if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;if(H._nx>=0&&H._nx<H.NF&&!H.dec[H._nx])H.todo.push(...ROOMS.ensureQ(H,H._nx));H._nx=undefined}}
-  lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const rs=H.rooms.filter(r=>r.k===lv).map(r=>({r,d:Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)})).sort((a,b)=>a.d-b.d);
-    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const t=q.r.lt,[wx,wz]=t?H.toW(t[0],t[1]):H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,t?H.fy(lv)+t[2]:H.floors[lv].ct-.35,wz);l.intensity=(.55+nt*.7)*(t?t[3]:1);l.distance=8;l.decay=2;l.color.set(t&&t[4]||0xfff1dc)}else{l.intensity=0;l.color.set(i<2?0xfff1dc:0xfff6ea)}})}}
+  lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const X8=H.b.i===H8O.id/* v194: the strong lamps of the big open rooms count from further away, and the terrace has its own warm light */;const rs=H.rooms.filter(r=>r.k===lv).map(r=>{const t=r.lt;return{r,d:t&&t[3]&&X8?(pu>r.x0&&pu<r.x1&&pv>r.z0&&pv<r.z1&&t[3]<1?0:Math.hypot(t[0]-pu,t[1]-pv)/(t[3]*t[3])):Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)}}).sort((a,b)=>a.d-b.d);
+    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const t=q.r.lt,[wx,wz]=t?H.toW(t[0],t[1]):H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,t?H.fy(lv)+t[2]:H.floors[lv].ct-.35,wz);l.intensity=(.55+nt*.7)*(t?t[3]:1);l.distance=8;l.decay=2;l.color.set(t&&t[4]||0xfff1dc)}else{l.intensity=0;l.color.set(i<2?0xfff1dc:0xfff6ea);if(X8&&i<2&&pv<-9){const[a,c]=i?[1.5,-6.6]:[3.3,-10.75],[wx,wz]=H.toW(a,c);l.position.set(wx,H.fy(0)+(i?1.95:2.05),wz);l.intensity=nt*(i?1.5:.42);l.distance=i?8:9;l.decay=2;l.color.set(i?0xffb98a:0xff8a4a)}}})}}
 function prompt(){if(!cur||player.car||player.veh)return null;const h=player.hum;
   for(const a of cur.acts){if(Math.hypot(h.x-a.n.x,h.z-a.n.z)<1.7&&Math.abs(h.y-a.n.y)<1.2)return{k:'E',t:a.t,f:a.f}}
   return WINS.prompt(cur,h)}

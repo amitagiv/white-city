@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """python3 tools/chars/build.py [names...]   -> www/rb/<name>.json + _head/_body(.jpg, _n, _r) + _opacity.png  (see mhchar.py)"""
+import scan
 import sys,subprocess,random
 from mhchar import *
 from people import PEOPLE
@@ -76,11 +77,12 @@ def skin_maps(sp):
         f=a[700:1250,1700:1900].reshape(-1,3).mean(0);k=hexl(sp['skin'])/f;a=a*(k*.92+.08*k.mean())
     a=np.clip(a,0,1);lum=a@LW
     rng=np.random.default_rng(sp.get('seed',1))
+    s0_=l2s(a)@LW
     if sp.get('stubble'):
         nz=ndimage.gaussian_filter(rng.random((2048,2048)),.7);nz=(nz-nz.mean())/nz.std();k=m('mask_beard.png')[...,0]*sp['stubble']*np.clip(.72+.5*nz,0,1);a=a*(1-k[...,None])+hexl(sp['hairc'])*.9*k[...,None]
-    if sp.get('lips'):k=m('mask_lips.png')*.45;a=a*(1-k)+hexl(sp['lips'])*(lum[...,None]/np.median(lum[(m('mask_lips.png')[...,0]>.5)]))*k
+    if sp.get('lips'):k=m('mask_lips.png')*sp.get('lipk',.45);a=a*(1-k)+hexl(sp['lips'])*(lum[...,None]/np.median(lum[(m('mask_lips.png')[...,0]>.5)]))*k
     # scalp under the hair: darkened so no bald skin shows between the strands
-    s8=l2s(a);h=ndimage.gaussian_filter(s8@LW,.9);h=h-ndimage.gaussian_filter(h,9);ro=.60-np.clip(h,-.08,.08)*1.6;ro=ro-m('mask_lips.png')[...,0]*.2
+    s8=l2s(a);h=ndimage.gaussian_filter(s0_,.9);h=h-ndimage.gaussian_filter(h,9);ro=.60-np.clip(h,-.08,.08)*1.6;ro=ro-m('mask_lips.png')[...,0]*.2
     pore=ndimage.gaussian_filter(rng.random((2048,2048)),1.1);pore=(pore-pore.mean())/pore.std()
     return {'w':2048,'h':2048,'im':{'c':img(s8),'n':nfromh(h*1.0+pore*.0035,4.2),'r':img(np.repeat(ro[...,None],3,2))}}
 def eye(im,k):
@@ -200,6 +202,15 @@ def compose(M,R):
 def pick_item(n):
     n,_,k=n.partition('#');t=copy.copy(item(b,n));t.keep=int(k) if k else 0;return t
 MOOD=dict(smile=(('mouthSmileLeft',.26),('mouthSmileRight',.30),('cheekSquintLeft',.22),('cheekSquintRight',.22),('eyeSquintLeft',.16),('eyeSquintRight',.16)),calm=(('mouthSmileLeft',.12),('mouthSmileRight',.09),('browInnerUp',.05)),warm=(('mouthSmileLeft',.19),('mouthSmileRight',.17),('browInnerUp',.10),('cheekSquintLeft',.12),('cheekSquintRight',.12)),cool=(('mouthSmileRight',.24),('mouthSmileLeft',.05),('eyeSquintLeft',.22),('eyeSquintRight',.22)))
+def bleed(sm,uv,idx):
+    """what no triangle uses takes the nearest painted skin: simplified triangles (phones, distance) reach a little over the border"""
+    S=sm['im']['c'].size[0];_,k=face.raster(uv,idx,np.ones((len(uv),1)),S);k=ndimage.binary_erosion(k,iterations=1);iy,ix=ndimage.distance_transform_edt(~k,return_distances=False,return_indices=True)
+    for q in sm['im']:sm['im'][q]=Image.fromarray(np.asarray(sm['im'][q].resize((S,S)) if sm['im'][q].size[0]!=S else sm['im'][q])[iy,ix])
+def even_edge(T,fm,it=6):
+    """no single triangles sticking in or out along the border of the face window (they showed as dark dashes on the jaw)"""
+    e=np.sort(np.r_[T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]],1);t=np.tile(np.arange(len(T)),3);o=np.lexsort((e[:,1],e[:,0]));e,t=e[o],t[o];q=np.where((e[1:]==e[:-1]).all(1))[0];a=np.r_[t[q],t[q+1]];c=np.r_[t[q+1],t[q]];n=np.maximum(np.bincount(a,minlength=len(T)),1)
+    for _ in range(it):r=np.bincount(a,fm[c].astype(float),minlength=len(T))/n;fm=np.where(r>.6,True,np.where(r<.4,False,fm))
+    return fm
 def tailor(t,A3,q,w,pq,cut):
     """scissors: 'leg' / 'sleeve' / 'hem' = height (m, in the game's rest pose) where that part of the garment ends. A true cut: triangles that cross the line are divided along it"""
     A3,q=A3.copy(),q.copy();t.src=np.asarray(t.src).copy();t.uv=np.asarray(t.uv).copy();t.idx=t.idx.copy()
@@ -243,11 +254,13 @@ def slope(Q,sex):
     x=np.abs(Q[:,0]);k=smooth(x,.085,.215)*smooth(Q[:,1],1.20,1.41);kk=1. if sex=='m' else .8;Q=Q.copy();Q[:,1]-=.030*kk*k;Q[:,0]-=np.sign(Q[:,0])*.013*kk*smooth(x,.17,.25)*smooth(Q[:,1],1.10,1.30);return Q
 def build(name,sp):
     if os.environ.get('QUICK'):sp={**sp,'hair':['crop' if n in hair.STY else n for n in sp.get('hair',[])]};face.paint=lambda *a,**k:None   # clothes only: no painted skin, short hair
-    sex=sp['sex'];B=sp['body'];P=morph(b,B,sp.get('face',{}));P=P+sum(b.face[k]*v for k,v in MOOD[sp.get('mood','calm')]);wear=[pick_item(n) for n in sp['wear']];hide=np.zeros(b.N,bool)
+    if os.environ.get('HEADONLY'):sp={k:v for k,v in sp.items() if k not in('feet','tailor','fx')};sp.update(wear=[],acc=[])   # quick look at a face
+    hair.EARS=scan.EAR if sp.get('scan') else None
+    sex=sp['sex'];B=sp['body'];P=morph(b,B,sp.get('face',{}));P=scan.apply(b,P,sp) if sp.get('scan') else P;P=P+sum(b.face[k]*v for k,v in MOOD[sp.get('mood','calm')])+(b.face['eyeBlinkLeft']+b.face['eyeBlinkRight'])*sp.get('lid',0)+(b.face['eyeSquintLeft']+b.face['eyeSquintRight'])*sp.get('squint',0)-b.face['jawOpen']*sp.get('shut',.05 if sp.get('scan') else 0);wear=[pick_item(n) for n in sp['wear']];hide=np.zeros(b.N,bool)
     for t in wear:hide[t.hide]=True
     ft_=sp.get('feet');sole=min([fit(t,P)[:,1].min() for t in wear if t.I['kind']=='shoes'] or [P[b.src][:,1].min()-(dict(court=.112,runner=.135,high=.108,sandals=.184,slide=.184)[ft_[0]] if ft_ else 0)]);po=Pose(b,P,sex,sole)
     relax=po.fingers((14,18,12),(4,6,8));fist=po.fingers((72,92,58),(26,30,42))
-    ms=[];bl={k:(b.face['eyeBlinkLeft']+b.face['eyeBlinkRight'])*.1*po.u for k in[0]}[0]
+    ms=[];bl={k:(b.face['eyeBlinkLeft']+b.face['eyeBlinkRight'])*.1*po.u*(1-sp.get('lid',0)) for k in[0]}[0]
     def add(src,uv,F,Q3,W,mat,maps,scale,part=None,blink=None,flip=False,fistd=None,nrm=None,loose=None):ms.append(dict(L=loose,src=src,uv=uv,F=F,P=Q3,W=W,mat=mat,maps=maps,scale=scale,part=part,blink=blink,fist=fistd,N=nrm))
     # skin
     Q=slope(po.apply(P,D,relax),sex);Qf=slope(po.apply(P,D,fist),sex);Fs=b.src[b.idx];Nn=normals(Q,Fs)
@@ -271,6 +284,8 @@ def build(name,sp):
         fa_=W[t.idx_src][:,:,4:10].sum(2).mean(1)
         for hm,fm_ in((~ah,fa_<.8),(ah,fa_>.2)):
             if hm.any() and fm_.sum()>9:cv[hm]|=covered(Q[h][hm],Nn[h][hm],q,t.idx_src[fm_],.02,.13)
+    if any(layered(t.n) for t in wear):# a suit has inner edges (collar tips, lapels) right over covered skin: only the neck opening and the cuffs keep skin
+        tp=max(q[np.unique(t.idx_src)][:,1].max() for t,W,q,_,g in G if layered(t.n));near&=ah|(Q[h][:,1]>tp-np.where(Q[h][:,2]<Q[h][:,2].mean(),.03,.075))
     cv&=~near;un0=near
     for t,W,q,_,g in G:
         if g is None:cv|=covered(Q[h],Nn[h],q,t.idx_src,.02,.05)|(t.n.startswith('shoes')&(Q[h,1]<.08))   # a foot never shows through its shoe
@@ -346,8 +361,8 @@ def build(name,sp):
     for t,W,q,Nq,g in G:oP.append(q);oF.append(t.idx_src+k_);k_+=len(q)
     oP,oF=np.concatenate(oP),np.concatenate(oF);vis=np.unique(Fs);ao=np.ones(b.N);ao[vis]=face.occlusion(Q[vis],Nn[vis],oP,oF,bias=.007);hv=vis[ed[vis,3]>.5];ao[hv]=face.occlusion(Q[hv],Nn[hv],oP,oF,bias=.0022);ao=face.spread(ao,Fs,b.N,1)
     hd0=hair.Head(Q0,Fs,Nn,(po.J['eL'][1]+po.J['eR'][1])/2,ed[:,3]);c3=Q0[b.src[F]].mean(1);an,hh=hd0.coords(c3);lb=comp_labels(b.idx,len(b.uv))[F[:,0]];we=ed[b.src[F]].mean(1)
-    fm=(we[:,3]>.55)&(an<84)&(hh<.66)&(c3[:,1]>lm.chin[1]-.018);fm&=lb==np.bincount(lb[fm]).argmax();fsm,fuv=face.window(sm,b.uv,F[fm])
-    L_=face.paint(sm,sp,b.uv,F[~fm],b.src,Q0,Nn,ed,po.J,ao,lm,None,sp.get('seed',1));face.paint(fsm,sp,fuv,F[fm],b.src,Q0,Nn,ed,po.J,ao,lm,bp,sp.get('seed',1),lum=L_,close=True)
+    fm=(we[:,3]>.55)&(an<84)&(hh<.66)&(c3[:,1]>lm.chin[1]-(.024 if sp.get('scan') else .018));fm&=lb==np.bincount(lb[fm]).argmax();fm=even_edge(b.src[F],fm);fsm,fuv=face.window(sm,b.uv,F[fm])
+    L_=face.paint(sm,sp,b.uv,F[~fm],b.src,Q0,Nn,ed,po.J,ao,lm,None,sp.get('seed',1));face.paint(fsm,sp,fuv,F[fm],b.src,Q0,Nn,ed,po.J,ao,lm,bp,sp.get('seed',1),lum=L_,close=True);bleed(sm,b.uv,F[~fm]);bleed(fsm,fuv,F[fm])
     if st and st not in('buzz','crop','side','quiff','thin','back'):# longer hair stands off the head: the scalp under it rises a little, so no daylight shows between the locks
         a_,h_=hd0.coords(Q0);sc=(.0075*smooth(h_,.74,.92)*(ed[:,3]>.9))[:,None];Q=Q+Nn*sc
     if os.environ.get('DBG'):print('SK top',Q0[np.unique(Fs)][:,1].max(),'F',Q0[b.src[F]][:,:,1].max(),'fm',Q0[b.src[F[fm]]][:,:,1].max(),'rest',[Q0[b.src[F[(we[:,3]>.6)&~fm]]][:,:,1].max()],len(F),fm.sum())
@@ -361,7 +376,7 @@ def build(name,sp):
         for *_,g in G:# the hair lies on the clothes too
             if g is not None and (g.part==1).any():
                 v=np.unique(g.idx_src[g.part[g.idx[:,0]]==1]);v=v[g.q[v,1]>eyeY-.6];hd.T=cKDTree(np.r_[hd.T.data,g.q[v]]);hd.TN=np.r_[hd.TN,g.N[v]]
-        for dn,seg,wm in((1.2 if sp.get('hd') else .72,None,1.),(.42,5,1.75)):gr,_=hair.grow(hd,st_,sp.get('seed',1),dn);nh=len(gr);face_hair(gr,hd,sp,bp,rr,dn,Q0,Fs,Nn,b);gr=[(under(g_[0]),)+tuple(g_[1:]) for g_ in gr] if under else gr;R_=hairmesh(hd,hair.ribbons(hd,gr,seg,seed=sp.get('seed',1),wmul=wm),po,ed,st_);nf_=sum(a*k*2 for a,k in R_['runs'][nh:]);R_['L'][len(R_['L'])-nf_:]=0;HR.append(R_)
+        for dn,seg,wm in((1.2 if sp.get('hd') else .72,5 if st=='fade' else None,1.),(.42 if st!='fade' else .32,5,1.75 if st!='fade' else 1.95)):gr,_=hair.grow(hd,st_,sp.get('seed',1),dn);nh=len(gr);face_hair(gr,hd,sp,bp,rr,dn,Q0,Fs,Nn,b);gr=[(under(g_[0]),)+tuple(g_[1:]) for g_ in gr] if under else gr;R_=hairmesh(hd,hair.ribbons(hd,gr,seg,seed=sp.get('seed',1),wmul=wm),po,ed,st_);nf_=sum(a*k*2 for a,k in R_['runs'][nh:]);R_['L'][len(R_['L'])-nf_:]=0;HR.append(R_)
     # ---- atlases
     TX={}
     for mat,N,bg in(('head',2048,(200,150,125)),('body',2048,(90,90,90)),('opacity',1024,None)):

@@ -136,6 +136,11 @@ def cap(H,skin,col='#2b3442',col2=None,back=False,seed=1):
 def shades(J,H,lm,style='way',col='#15161a',lens='#0b0d10',clear=False):
     """sunglasses: bent lenses, solid rims, bridge, temples to the ears"""
     R=[];ey=lm.ey-.001;zf=max(lm.eL[2],lm.eR[2])+.0245;ipd=(lm.eL[0]-lm.eR[0])/2;mf=plain(col,.28,32,.0);ml=maps(hexl(lens)*np.ones((64,64,3))*(np.linspace(.55,1.9,64)[:,None,None]),None,.05);hw,hh=(.0245,.0195) if style=='way' else (.0235,.0215) if style=='round' else (.0265,.0175);ex=2.0 if style=='round' else 3.4
+    # v190: noses and brows differ: the frame slides forward until rims and bridge lie on the skin, never in it
+    hp=H.P[(H.P[:,2]>H.c[2]+.04)&(np.abs(H.P[:,1]-ey)<.05)];q=np.linspace(0,2*np.pi,40);cx=max(ipd,.0305);tst=np.r_[np.c_[cx+np.cos(q)*hw,ey+np.sin(q)*hh-.002],np.c_[-cx+np.cos(q)*hw,ey+np.sin(q)*hh-.002],np.c_[np.linspace(-1,1,9)*(cx-hw),np.full(9,ey+.005)]]
+    from scipy.spatial import cKDTree;need=[]
+    for (x_,y_),(d_,i_) in zip(tst,zip(*cKDTree(hp[:,:2]).query(tst,5))):w_=1/(d_+.001);need.append((hp[i_,2]*w_).sum()/w_.sum()+.0030+1.98*x_*x_)
+    zf=float(np.clip(max(need),zf-.002,zf+.013))
     bend=lambda x:zf-.9*np.abs(x)**2*2.2
     for sg in(1,-1):
         cx=sg*max(ipd,.0305);th=np.linspace(0,2*np.pi,33)[:-1];c_,s_=np.cos(th),np.sin(th);x=np.sign(c_)*np.abs(c_)**(2/ex)*hw;y=np.sign(s_)*np.abs(s_)**(2/ex)*hh;y=np.where(y>0,y*(1+.10*sg*x/hw),y*(1-.10*np.abs(x)/hw)) if style!='round' else y;Xr=cx+x;Yr=ey+y-.002;C=np.c_[Xr,Yr,bend(Xr)];r=(.0016 if clear else .0024) if style!='wire' else .0011;b=tube(C,r,6,True,up=[0,0,1.]);R.append(part(b[0],b[1],b[2],one(len(b[0]),3),mf,0,.4))

@@ -313,15 +313,15 @@ trimRooms(rooms)}
     for(let j=0;j<nS;j++){const dpt=1.2*(j+1)/nS,top=y0-j*stH/nS;bx(W,w,top-gOut+.05,dpt,cu_-e.nu*(dpt/2+.02),gOut-.05,cv_-e.nv*(dpt/2+.02),'#c9c3b6',ry)}stoops.push({u:cu_,v:cv_,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,g:gOut,hw:w/2})};
   const dRec=(e,cu_,cv_,o)=>{const[dwx,dwz]=toW(cu_,cv_);return Object.assign({x:dwx,z:dwz,ox:-(e.nu*ca-e.nv*sa),oz:-(e.nu*sa+e.nv*ca),ang:wAng(e.tu,e.tv),sg:(e.nu*e.tv-e.nv*e.tu)>0?1:-1,o:0,t:0,man:0,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,ry:Math.atan2(-e.tv,e.tu)},o)};
   let piv=null;
-  if(MODE!=='shop'){const e=ED,dcu=DP[0],dcv=DP[1],ryD=Math.atan2(-e.tv,e.tu);
-    piv=new THREE.Group();const hu=dcu-e.tu*.48+e.nu*.08,hv=dcv-e.tv*.48+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
+  if(MODE!=='shop'){const e=ED,dcu=DP[0],dcv=DP[1],ryD=Math.atan2(-e.tv,e.tu),hf=X&&X.O.flip?-1:1/* v190: hinge on the other side */;
+    piv=new THREE.Group();const hu=dcu-e.tu*.48*hf+e.nu*.08,hv=dcv-e.tv*.48*hf+e.nv*.08;piv.position.set(hu,y0+.01,hv);piv.rotation.y=ryD;
     {// v167: the very leaf that hangs outside (eydoor.js), painted per house, with a plain inner side and a lever
-      const[lg,lm,lc]=window.__EYDOOR(b),g=lg.clone(),ca_=g.attributes.color,cc=C(lc),dm=new THREE.Mesh(g,lm),DL=[];R();for(let i=0;i<ca_.count;i++)ca_.setXYZ(i,ca_.getX(i)*cc.r,ca_.getY(i)*cc.g,ca_.getZ(i)*cc.b);g.scale(.95,1,1);dm.position.set(.475,0,0);
-      bx(DL,.95,2.1,.012,.475,0,-.008,lc);bx(DL,.045,.24,.012,.87,.92,-.02,'#b9bcbd');bx(DL,.13,.022,.022,.82,1.06,-.06,'#b9bcbd');bx(DL,.022,.022,.05,.87,1.06,-.045,'#b9bcbd');
+      const[lg,lm,lc]=window.__EYDOOR(b),g=lg.clone(),ca_=g.attributes.color,cc=C(lc),dm=new THREE.Mesh(g,lm),DL=[];R();for(let i=0;i<ca_.count;i++)ca_.setXYZ(i,ca_.getX(i)*cc.r,ca_.getY(i)*cc.g,ca_.getZ(i)*cc.b);g.scale(.95,1,1);dm.position.set(.475*hf,0,0);
+      bx(DL,.95,2.1,.012,.475*hf,0,-.008,lc);bx(DL,.045,.24,.012,.87*hf,.92,-.02,'#b9bcbd');bx(DL,.13,.022,.022,.82*hf,1.06,-.06,'#b9bcbd');bx(DL,.022,.022,.05,.87*hf,1.06,-.045,'#b9bcbd');
       const di=new THREE.Mesh(mergeUV(DL,1),MS.shiny);for(const q of[dm,di]){q.castShadow=q.receiveShadow=true;q.userData.inp=1;piv.add(q)}if(X)X.door(piv)}
     bx(F,1.22,.06,WT+.3,dcu+e.nu*.1,y0-.04,dcv+e.nv*.1,'#bdb7aa',ryD);
     for(const sdn of[-1,1])bx(F,.08,2.2,.34,dcu+e.tu*sdn*.53+e.nu*.08,y0,dcv+e.tv*sdn*.53+e.nv*.08,'#4a4541',ryD);bx(F,1.14,.1,.34,dcu+e.nu*.08,y0+2.12,dcv+e.nv*.08,'#4a4541',ryD);
-    stoop(e,dcu,dcv,1.6);doors.push(dRec(e,dcu,dcv,{hw:.52,hh:2.16,piv}));grp.add(piv)}
+    stoop(e,dcu,dcv,1.6);doors.push(dRec(e,dcu,dcv,{hw:.52,hh:2.16,piv}));doors[doors.length-1].sg*=hf;grp.add(piv)}
   else for(const o of SDO){const e=E[o.e],ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;
     bx(F,2.1,.05,WT+.3,o.u+e.nu*.1,y0-.04,o.v+e.nv*.1,'#9a9590',ry);bx(S,2.04,.12,.16,o.u+e.nu*off,y0+2.6,o.v+e.nv*off,'#3a3d40',ry);
     const lv=[];for(const sd_ of[-1,1]){const lg=new THREE.Group();const LL=[],GG=[];bx(LL,.95,.05,.05,0,0,0,'#3a3d40');bx(LL,.95,.05,.05,0,2.5,0,'#3a3d40');bx(LL,.05,2.55,.05,-.45,0,0,'#3a3d40');bx(LL,.05,2.55,.05,.45,0,0,'#3a3d40');bx(GG,.86,2.46,.015,0,.05,0,'#ffffff');

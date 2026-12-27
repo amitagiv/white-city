@@ -17,8 +17,8 @@ def face(seed,k=.62,f=0):
     if w:f.update({'eyes/*-eye-scale-incr':.35,'chin/chin-width-decr':.45,'mouth/mouth-upperlip-volume-incr':.3,'mouth/mouth-lowerlip-volume-incr':.3,'neck/neck-scale-horiz-decr':.3})
     return f
 ALON=dict(sex='m',eyes='brown',skin='#b98666',hairc='#2a1b12',stubble=.42,seed=3,hd=1,body=dict(gender=1,age=.52,muscle=.74,weight=.46,race=C(.86,.14)),
-  face={'head/head-rectangular':.35,'chin/chin-width-incr':.35,'chin/chin-prominent-incr':.3,'cheek/*-cheek-bones-incr':.45,'cheek/*-cheek-volume-decr':.4,'nose/nose-hump-incr':.25,'eyebrows/eyebrows-trans-down':.12,'eyes/*-eye-height2-incr':.45,'eyes/*-eye-scale-incr':.2,'neck/neck-scale-horiz-incr':.25})
-AH=['quiff','eyebrow001']+LASH
+  face={'head/head-rectangular':.35,'chin/chin-width-incr':.35,'chin/chin-prominent-incr':.3,'cheek/*-cheek-bones-incr':.45,'cheek/*-cheek-volume-decr':.4,'nose/nose-hump-incr':.25,'eyebrows/eyebrows-trans-down':.12,'eyes/*-eye-height2-incr':.45,'eyes/*-eye-scale-incr':.2,'neck/neck-scale-horiz-incr':.25},scan=(15,.85),lips='#94604e',lipk=.72,browc='#382619',browk=.34,lid=.17,squint=.42)
+AH=['fade','eyebrow001']+LASH
 M=lambda seed,age,mu,we,race,skin,hair,hc,wear,col,**k:dict(sex='m',seed=seed,eyes=k.pop('eyes','brown'),skin=skin,hairc=hc,body=dict(gender=1,age=age,muscle=mu,weight=we,race=race),face=face(seed),wear=wear,hair=hair+LASH,col=col,**k)
 F=lambda seed,age,mu,we,race,skin,hair,hc,wear,col,**k:dict(sex='f',seed=seed,eyes=k.pop('eyes','brown'),skin=skin,hairc=hc,lips=k.pop('lips','#b0605a'),body=dict(gender=0,age=age,muscle=mu,weight=we,race=race),face=face(seed,.4,1),wear=wear,hair=hair+LASH,col=col,**k)
 def heavy(seed,*a,**k):
@@ -35,7 +35,7 @@ KNEE=.50;MID=.60;ELB=1.165
 SOCK=(.17,'#efece4')
 PEOPLE={
  # the player: Alon, five outfits
- 'P1':P(ALON,wear=[TE,JN],hair=AH,mood='cool',cut=BIG,fx=fx(f_('solid','#24272c'),DN('#41618a',.42)),tailor=dict(hem=.905),feet=('court',),acc=[('watch',{}),('chain',dict(col='#c9ccd1',drop=.095,pend=False))]),
+ 'P1':P(ALON,wear=[TE,JN],hair=AH,cut=BIG,fx=fx(f_('solid','#24272c'),DN('#41618a',.42)),tailor=dict(hem=.905),feet=('court',),acc=[('watch',{}),('chain',dict(col='#c9ccd1',drop=.095,pend=False))]),
  'P2':P(ALON,wear=[SH,WP],hair=AH,mood='smile',cut=REG,tailor=dict(leg=KNEE+.02,sleeve=ELB),fx=fx(f_('linen','#e9e2d2'),f_('chino','#7b7a5e')),feet=('sandals',),acc=[('shades',dict(style='way')),('watch',dict(strap='#5a3d28'))]),
  'P3':P(ALON,wear=[LS,CG],hair=AH,mood='calm',cut={**WIDE,'fab':['knit','woven']},fx=fx(f_('hoodie','#5d6470',heather=.28),f_('cargo','#3b3c38')),feet=('runner',dict(main='#e8e5dd',accent='#b9b4a8',mark='#2f5d8a')),acc=[('hood',dict(col='#5d6470')),('bag',dict(side=-1))]),
  'P4':P(ALON,wear=['male_elegantsuit01','shoes03'],hair=AH,mood='cool',col={},acc=[('watch',dict(strap='#2a1c12',case='#d9b75a'))]),
@@ -75,3 +75,7 @@ PEOPLE={
  'C2':M(52,.62,.7,.58,C(.75,.25),'#a87755',['crop','eyebrow003'],'#231811',[SH,WP,'shoes03'],{},stubble=.9,tailor=dict(sleeve=ELB),fx=fx(f_('shirt','#7fa3c4',button='#dfe6ec'),f_('chino','#1c2536')),acc=[('watch',{}),('shades',dict(style='slim'))],text=[('משטרה','b',0,1.33,.075,'#14203a'),('משטרה','f',-.085,1.365,.022,'#14203a')]),
  'C3':F(53,.54,.62,.46,C(.9,.1),'#c79573',['pony','eyebrow006'],'#22160f',[TK,WP,'shoes03'],{},fx=fx(f_('solid','#7fa3c4'),f_('chino','#1c2536')),acc=[('watch',{}),('cap',dict(col='#17233c'))],text=[('משטרה','b',0,1.26,.07,'#14203a')]),
 }
+# v190: everybody gets the head of a person that could exist: (seed, strength) of tools/chars/scan.py
+SC=dict(M01=5,M02=11,M03=28,M04=9,M05=16,M06=12,M07=7,M08=36,M09=35,M10=34,M11=4,M12=23,M13=29,M14=26,C1=8,C2=20,F01=1,F02=2,F03=33,F04=25,F05=3,F06=6,F07=37,F08=32,F09=17,F10=14,F11=30,F12=24,F13=13,F14=38,C3=21)
+for n_,k_ in SC.items():
+    p_=PEOPLE[n_];p_.setdefault('scan',(k_,.78 if p_['sex']=='m' else .7));p_.setdefault('lid',.12);p_.setdefault('squint',.14)

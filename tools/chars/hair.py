@@ -11,6 +11,8 @@ S=dict
 STY=dict(# len: metres on (top, front, sides, back, nape); lift: how far the hair stands off; comb: field name
  crop =S(len=(.040,.026,.015,.024,.010),lift=.42,comb='forward',n=2600,w=.0046,curl=.0012,mess=.24),
  quiff=S(len=(.056,.064,.016,.026,.010),lift=.62,comb='quiff',n=2700,w=.0046,curl=.0014,mess=.20),
+ # v190: short faded sides, a loose uneven top that falls forward and to one side, thinner cards
+ fade =S(len=(.048,.040,.0135,.016,.007),lift=.80,comb='forward',n=3850,w=.0031,curl=.0024,turns=.7,mess=.36),
  side =S(len=(.066,.072,.024,.034,.016),lift=.34,comb='side',n=2600,w=.0048,curl=.0008,mess=.13),
  buzz =S(len=(.012,.011,.007,.008,.005),lift=.7,comb='forward',n=3200,w=.0034,curl=0,mess=.22),
  back =S(len=(.075,.080,.026,.042,.026),lift=.34,comb='back',n=2600,w=.0048,curl=.0010,mess=.12),
@@ -27,20 +29,23 @@ STY=dict(# len: metres on (top, front, sides, back, nape); lift: how far the hai
  bun  =S(len=(.16,.18,.13,.12,.10),lift=.20,comb='tie',n=2300,w=.0058,curl=.0010,mess=.09,bun=1),
  braid=S(len=(.16,.18,.13,.12,.10),lift=.16,comb='tie',n=2300,w=.0058,curl=.0008,mess=.05,braid=.34,low=1),
 )
+EARS=None
 class Head:
     def __init__(s,P,F,N,eyeY,headW):
         """P = posed body (m), F = skin faces; scalp coordinates are relative to the skull centre"""
-        s.P,s.F,s.N=P,F,N;u=np.unique(F[headW[F].min(1)>.85]);H=P[u];s.top=H[:,1].max();s.c=np.array([0,s.top-.095,np.median(H[H[:,1]>s.top-.09][:,2])]);s.eye=eyeY
+        s.P,s.F,s.N=P,F,N;u=np.unique(F[headW[F].min(1)>.85]);s.earV=None
+        if EARS is not None:v=np.unique(F[headW[F].min(1)>.3]);s.VT=cKDTree(P[v]);s.earV=np.isin(v,EARS);H=P[u];s.top=H[:,1].max();s.c=np.array([0,s.top-.095,np.median(H[H[:,1]>s.top-.09][:,2])]);s.eye=eyeY
         k=H[:,1]>s.top-.10;s.rx=np.abs(H[k][:,0]).max();s.zf=H[k][:,2].max();s.zb=H[k][:,2].min()
         c=P[F].mean(1);m=(c[:,1]>s.eye-.35);s.T=cKDTree(np.r_[P[np.unique(F[m])],c[m]]);cn=nz(N[F].mean(1));s.TN=np.r_[N[np.unique(F[m])],cn[m]]
     def coords(s,p):
         """a = angle round the head: 0 face, 90 ear, 180 back; h = height over the eyes / head height over the eyes"""
         return np.degrees(np.abs(np.arctan2(p[:,0],p[:,2]-s.c[2]))),(p[:,1]-s.eye)/(s.top-s.eye)
     def ear(s,p):
+        if s.earV is not None:return s.earV[s.VT.query(p)[1]]
         a,h=s.coords(p);x=np.abs(p[:,0]);return (a>72)&(a<128)&(((h<.14)&(x>s.rx*.90))|((h<.42)&(x>s.rx*1.0)))
     def line(s,a):
         """hairline height (h units) by angle: forehead, temples, in front of / behind the ear, nape"""
-        return np.interp(a,[0,18,34,50,62,72,80,97,108,122,150,180],[.585,.60,.60,.52,.36,.06,-.13,-.16,.0,-.30,-.70,-.78])
+        return np.interp(a,[0,18,34,50,62,72,80,97,108,122,150,180],[.585,.60,.60,.54,.44,.30,.03,-.14,.0,-.30,-.70,-.78] if s.earV is not None else [.585,.60,.60,.52,.36,.06,-.13,-.16,.0,-.30,-.70,-.78])
     def out(s,p,d0,it=2):
         """keeps points at least d0 outside the skin"""
         for _ in range(it):
@@ -50,10 +55,11 @@ def roots(H,n,r,st):
     long_=max(st['len'])>.12
     t=H.P[H.F];c=t.mean(1);m=(c[:,1]>H.eye-.14)&(np.abs(c[:,0])<.12);a,h=H.coords(c);m&=h>H.line(a)-.12;m&=~H.ear(c);t=t[m];Nf=H.N[H.F[m]]
     ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1);k=r.choice(len(t),n*9,p=ar/ar.sum());u=r.random((n*9,2));f=u.sum(1)>1;u[f]=1-u[f];p=t[k,0]+(t[k,1]-t[k,0])*u[:,:1]+(t[k,2]-t[k,0])*u[:,1:];N=nz(Nf[k,0]*(1-u.sum(1))[:,None]+Nf[k,1]*u[:,:1]+Nf[k,2]*u[:,1:])
-    a,h=H.coords(p);lo=H.line(a);w=.05;keep=h>lo+r.normal(0,w,len(p))+.01
+    a,h=H.coords(p);lo=H.line(a);w=.05 if H.earV is None else .028;keep=h>lo+r.normal(0,w,len(p))+.01
     if st.get('bald'):keep&=~((h>.62)&(a<150)&(r.random(len(p))<st['bald']))
     # not inside the ear
-    keep&=~((a>76)&(a<108)&(h<.03)&(N[:,1]<-.3));keep&=~((h<.05)&(a>76)&(np.hypot(p[:,0],p[:,2]-H.c[2])<.056))
+    keep&=~H.ear(p)
+    if H.earV is None:keep&=~((a>76)&(a<108)&(h<.03)&(N[:,1]<-.3));keep&=~((h<.05)&(a>76)&(np.hypot(p[:,0],p[:,2]-H.c[2])<.056))
     if long_:keep&=~((a<76)&(h<.10))
     p,N=p[keep],N[keep]
     # even spacing: farthest-point style thinning on a grid of cells
@@ -67,7 +73,7 @@ def grow(H,st,seed=1,dens=1.):
     r=np.random.default_rng(seed);n=int(st['n']*dens);p,N=roots(H,n,r,st);n=len(p);a,h=H.coords(p);long_=max(st['len'])>.12;sx=np.sign(p[:,0]);sx[sx==0]=1;c=H.c
     top=smooth(h,.45,.80);fr=np.clip(1-a/70,0,1)*smooth(h,.3,.6);bk=smooth(a,115,150);nape=bk*smooth(h,.05,-.35);side=(1-top)*(1-bk)*(1-fr)
     L=st['len'];W=np.c_[top*(1-fr),fr,side,(1-top)*bk*(1-nape),nape]+1e-6;W/=W.sum(1,keepdims=True);ln=(W*np.array(L)).sum(1)*r.uniform(.82,1.12,n)
-    if not long_:ln=ln*(1-side*.45*smooth(h,.25,-.15))
+    if not long_:ln=ln*(1-side*.45*smooth(h,.25,-.15))*(1 if H.earV is None else 1-.55*(1-smooth(h-H.line(a),.0,.16))*(1-fr))
     X=np.array([1,0,0.]);U=np.array([0,1,0.]);Z=np.array([0,0,1.]);comb=st['comb'];crown=np.array([.012,H.top-.02,c[2]-.055]);px=.022 # parting
     tn=lambda v:nz(v-N*(v*N).sum(1)[:,None])
     away=p-crown;away=nz(away+np.cross(U,away)*.6*np.exp(-(np.linalg.norm(away,axis=1)/.035)**2)[:,None]+r.normal(0,.004,(n,3)));down=-U
@@ -118,10 +124,12 @@ def grow(H,st,seed=1,dens=1.):
     if st.get('cut'):# blunt bob: every lock is cut where it crosses the line
         lo=H.eye-st['cut']+r.normal(0,.0035,n)-.012*smooth(a,60,160)*0;below=C[...,1]<lo[:,None];has=below.any(1)&~bang;f=np.argmax(below,1);i=np.arange(n);y0=C[i,np.maximum(f-1,0),1];y1=C[i,f,1];e=np.where(has,(np.maximum(f-1,0)+np.clip((y0-lo)/(y0-y1+1e-9),0,1))/(K-1),1.)
         Tq=np.linspace(0,1,K)[None]*e[:,None]*(K-1);k0=np.minimum(Tq.astype(int),K-2);w=(Tq-k0)[...,None];C=C[i[:,None],k0]*(1-w)+C[i[:,None],k0+1]*w
-    wd=st['w']*(.85+.4*r.random(n))*(1 if long else np.clip(ln/.03,.55,1));wd=np.where(bang,wd*.9,wd)*(1 if comb=='out' else .42+.58*edge)
+    wd=st['w']*(.85+.4*r.random(n))*(1 if long else np.clip(ln/.03,.55,1));wd=np.where(bang,wd*.9,wd)*(1 if comb=='out' else .42+.58*edge if H.earV is None else .30+.70*edge)
     if comb=='part':# no lock may cross the face
         x,y,z=C[...,0],C[...,1]-H.eye,C[...,2]-c[2];an_=np.abs(np.arctan2(x,z));mid=lambda q:(q[:,1:]+q[:,:-1])/2;am_=np.abs(np.arctan2(mid(x),mid(z)));ok=~((((an_<np.radians(57))&(y<.052)&(y>-.115)).any(1)|((am_<np.radians(57))&(mid(y)<.052)&(mid(y)>-.115)).any(1))&~bang);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
-    if not long and comb!='out':# nothing hangs over the ears
+    if not long and comb!='out' and H.earV is not None:
+        e=H.P[np.isin(np.arange(len(H.P)),EARS)];te=cKDTree(e);ok=(te.query(C[:,1:].reshape(-1,3))[0].reshape(n,-1)>.004).all(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
+    elif not long and comb!='out':# nothing hangs over the ears
         ok=~((C[...,1]<H.eye-.004)&(C[...,2]>c[2]-.045)&(C[...,2]<c[2]+.022)).any(1)&~((C[...,1]<H.eye+.012)&(np.abs(C[...,0])>H.rx*.96)&(C[...,2]>c[2]-.08)&(C[...,2]<c[2]+.022)).any(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
     out=[(C,wd,p,N,lay)]
     # ---- tail, bun, braid

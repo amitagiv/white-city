@@ -48,7 +48,7 @@ class Land:
     """landmarks of this face"""
     def __init__(s,Q,Fs,W,J):
         v=np.unique(Fs[W[Fs][...,3].min(1)>.9]);H=Q[v];s.eL,s.eR=np.array(J['eL']),np.array(J['eR']);s.ey=(s.eL[1]+s.eR[1])/2;m=(np.abs(H[:,0])<.012)&(H[:,1]<s.ey-.012)&(H[:,1]>s.ey-.065);s.tip=H[m][np.argmax(H[m][:,2])]
-        m=(np.abs(H[:,0])<.012)&(H[:,1]<s.tip[1]-.045)&(H[:,1]>s.tip[1]-.10);s.chin=H[m][np.argmax(H[m][:,2])];s.top=H[:,1].max();s.back=H[:,2].min()
+        m=(np.abs(H[:,0])<.012)&(H[:,1]<s.tip[1]-.060)&(H[:,1]>s.tip[1]-.10);s.chin=H[m][np.argmax(H[m][:,2])];s.top=H[:,1].max();s.back=H[:,2].min()
 def window(sm,uv,idx,S=1536):
     """the face cut out of the skin maps into a sharper square of its own: (maps, uv in that square)"""
     U=uv[idx].reshape(-1,2);a,b=U.min(0)-.006,U.max(0)+.006;d=(b-a).max();im={}
@@ -79,7 +79,7 @@ def paint(sm,sp,uv,idx,src,Q,N,W,J,ao,lm,browpts,seed,lum=None,close=False):
             R=rad(r)*pm;x,y=x*S,(1-y)*S;R2=int(R*2.2)+2;x0,x1,y0,y1=max(0,int(x)-R2),min(S,int(x)+R2+1),max(0,int(y)-R2),min(S,int(y)+R2+1)
             if x1<=x0 or y1<=y0:continue
             Y_,X_=np.mgrid[y0:y1,x0:x1];d=np.hypot(X_+.5-x,Y_+.5-y)/max(R,.6);k=(1-smooth(d,.55,1.35))*dark*r.uniform(.6,1);c[y0:y1,x0:x1]*=1-k[...,None]*np.array([.62,.80,.88],np.float32)
-    head=lambda q:(q[:,1]>lm.chin[1]-.02)&(q[:,2]>lm.tip[2]-.09);spots(int(r.integers(1,5)),lambda r:r.uniform(.0008,.0017),.72,head);spots(int(r.integers(7,17)),lambda r:r.uniform(.0009,.0019),.62,lambda q:~head(q))
+    head=lambda q:(q[:,1]>lm.chin[1]-.02)&(q[:,2]>lm.tip[2]-.09);spots(int(r.integers(1,5)),lambda r:r.uniform(.0005,.0010),.5,head);spots(int(r.integers(7,17)),lambda r:r.uniform(.0009,.0019),.62,lambda q:~head(q))
     fk=sp.get('freck',0)
     if fk:spots(int(330*fk),lambda r:r.uniform(.0005,.0011),.30,lambda q:head(q)*np.exp(-((q[:,1]-lm.ey+.028)/.022)**2)*np.exp(-(q[:,0]/.05)**2));spots(int(420*fk),lambda r:r.uniform(.0008,.0016),.22,lambda q:~head(q))
     if old>.2:spots(int(50*old),lambda r:r.uniform(.0014,.0036),.20,head);spots(int(70*old),lambda r:r.uniform(.002,.005),.24,lambda q:~head(q)&(q[:,1]<1.2))
@@ -92,9 +92,9 @@ def paint(sm,sp,uv,idx,src,Q,N,W,J,ao,lm,browpts,seed,lum=None,close=False):
         y1,cs=sp.get('sock') or (.115 if sp['feet'][0]!='high' else .135,'#e9e6de');q=smooth(p[...,1],y1+.002,y1-.002)*cov;an_=np.arctan2(p[...,2]-.0,np.abs(p[...,0])-.10);rb_=np.cos(an_*46)*.5+.5;c=c*(1-q[...,None])+hexl(cs)*(.80+.16*rb_+.06*m2)[...,None]*q[...,None]
     # the soft base of the eyebrows
     if browpts is not None and len(browpts):
-        q0=np.unique(Fs_);H=type('H',(),{})();H.T=cKDTree(Q[q0]);H.TN=N[q0];rb=np.random.default_rng(seed+5);bh=browpts[rb.permutation(len(browpts))[:int(1250*sp.get('browd',1.))]];C=brows(H,bh,sp,rb)[0];nh=len(C)
+        q0=np.unique(Fs_);H=type('H',(),{})();H.T=cKDTree(Q[q0]);H.TN=N[q0];rb=np.random.default_rng(seed+5);bh=browpts[rb.permutation(len(browpts))[:int(1500*sp.get('browd',1.))]];C=brows(H,bh,sp,rb)[0];nh=len(C)
         T_=np.linspace(0,2.999,13);i_=T_.astype(int);f_=(T_-i_)[None,:,None];D=(C[:,i_]*(1-f_)+C[:,i_+1]*f_).reshape(-1,3);tp=np.tile(np.linspace(1,.35,13),nh)
-        m=fr&(np.abs(p[...,1]-D[:,1].mean())<.030)&(p[...,2]>lm.tip[2]-.085)&cov;pm=p[m];D=pm[cKDTree(pm).query(D)[1]];t_=cKDTree(D);d,j=t_.query(pm);k=(1-smooth(d,.00016*tp[j]+.00006,.00016*tp[j]+.00034))*.80;soft=np.exp(-(t_.query(pm,14)[0].mean(1)/.0011)**2)*sp.get('browk',.40);f=np.zeros((S,S),np.float32);f[m]=1-(1-k)*(1-soft);f=np.clip(f,0,.9)[...,None];c=c*(1-f)+hexl(sp.get('browc') or sp['hairc'])*f*.9+c*f*.12
+        m=fr&(np.abs(p[...,1]-D[:,1].mean())<.030)&(p[...,2]>lm.tip[2]-.085)&cov;pm=p[m];D=pm[cKDTree(pm).query(D)[1]];t_=cKDTree(D);d,j=t_.query(pm);k=(1-smooth(d,.00013*tp[j]+.00004,.00013*tp[j]+.00026))*.74;soft=np.exp(-(t_.query(pm,14)[0].mean(1)/.0011)**2)*sp.get('browk',.40);f=np.zeros((S,S),np.float32);f[m]=1-(1-k)*(1-soft);f=np.clip(f,0,.9)[...,None];c=c*(1-f)+hexl(sp.get('browc') or sp['hairc'])*f*.9+c*f*.12
     sm['im']['c']=img(l2s(np.clip(c,0,1)))
     ro=np.asarray(sm['im']['r'].convert('L'),np.float32)/255;ro=ro-.13*np.clip(nose+fore*.8+chin*.5,0,1)-.05*np.clip(cheek,0,1)+.05*(1-fr)+.06*old+(m2*.10);sm['im']['r']=img(np.repeat(np.clip(ro,.30,.95)[...,None],3,2))
     # pores by region, finer lines with age
@@ -104,7 +104,7 @@ def iris(kind,uv,F,q,cen,seed=1,S=1024):
     """the whole eye texture: uv circles of the MakeHuman low-poly eye at (362,153) and (152,362) of 512, iris radius 58"""
     r=np.random.default_rng(seed);C={'brown':('#3c2110','#7a4a22'),'brownlight':('#5a3617','#a8763c'),'hazel':('#4c4a22','#a5803e'),'green':('#3c5236','#98a062'),'blue':('#3c5f7e','#93b4c8'),'grey':('#56646e','#a9b4b8'),'dark':('#20110a','#4a2a16')}[kind];lo,hi=hexl(C[0]),hexl(C[1])
     P,cov=raster(uv,F,np.c_[(q-cen)/np.linalg.norm(q-cen,axis=1).mean()],S);y=P[...,1];x=np.abs(P[...,0]);Y,X=np.mgrid[0:S,0:S]+.5
-    n=ndimage.gaussian_filter(r.random((S,S)),6);n=(n-n.mean())/n.std();a=np.ones((S,S,3))*np.array([.70,.655,.62])*(1+.025*n[...,None])
+    n=ndimage.gaussian_filter(r.random((S,S)),6);n=(n-n.mean())/n.std();a=np.ones((S,S,3))*np.array([.56,.52,.49])*(1+.025*n[...,None])
     v=np.abs(ndimage.gaussian_filter(r.random((S,S)),3.2)-.5);v=np.exp(-(v/.0045)**2)
     ir=np.zeros((S,S));cx_=[(724,306),(304,724)];best=np.full((S,S),1e9);th=np.zeros((S,S))
     for cx,cy in cx_:d=np.hypot(X-cx,Y-cy);m=d<best;best[m]=d[m];th[m]=np.arctan2(Y-cy,X-cx)[m]

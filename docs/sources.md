@@ -106,3 +106,6 @@ Own work, everything modelled and drawn in code. The owner's own walk video (IMG
 
 ## Home materials and prints (v189, 2026-12-27)
 Wood, corduroy, crumpled cotton, wall paint, concrete-look porcelain, basket weave, rug pile and leather are drawn in code (`tools/home/own189.py`), compared by eye with the owner's walk video IMG_1910 (reference only). Book titles, labels, magazines, rugs and the television picture are drawn in the game and made up.
+
+## Human face shapes (v191, 2026-12-27)
+ICT-FaceKit (https://github.com/ICT-VGL/ICT-FaceKit), Copyright (c) 2020 USC Institute for Creative Technologies, MIT licence. Its average head and 100 identity directions (from light-stage scans of many people) were fitted onto our own base mesh; every face in the game is a random mix and shows no real person. No scan texture or photo is used.

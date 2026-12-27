@@ -21,38 +21,28 @@ HEAD = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-colo
 
 INSTALL = r"""<script>
 (function(){
-  // Always the newest version: look for an update on every launch and whenever the app comes back to the screen (home-screen apps
-  // are usually resumed, not reloaded). A new version takes over at once; still on the start menu -> reload onto it right away,
-  // mid-game -> it loads next time the app opens.
+  // Always the newest version: the page is network-first; the worker is checked on every launch and whenever the app comes back.
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-    var had=!!navigator.serviceWorker.controller,moved=false,reg=null;
-    var onMenu=function(){var m=document.getElementById('menu');return !m||getComputedStyle(m).display!=='none'};
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had||moved)return;moved=true;if(onMenu())location.reload();else window.__wcUpd=1});
+    var reg=null; // v192: the page itself always comes fresh from the network (sw.js), so a new worker never reloads it: it used to load the whole game twice after every update
     addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){reg=r;r.update().catch(function(){})}).catch(function(){})});
     document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&reg)reg.update().catch(function(){})});
     setInterval(function(){if(reg&&document.visibilityState==='visible')reg.update().catch(function(){})},30*60*1000);
   }
   var standalone=(window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone;
   if(standalone)return;
-  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));var dp=null,bar=null;
-  function show(txt,btn){if(bar)bar.remove();bar=document.createElement('div');bar.style.cssText='position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000000;background:#14202e;color:#fff;font:600 15px system-ui,sans-serif;direction:rtl;padding:10px 14px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;max-width:94vw';
-    var t=document.createElement('span');t.textContent=txt;bar.appendChild(t);
-    if(btn){var b=document.createElement('button');b.textContent='התקנה';b.style.cssText='border:0;border-radius:10px;background:#1f9d55;color:#fff;font:700 15px system-ui;padding:8px 14px';b.onclick=function(){dp.prompt();dp.userChoice.finally(function(){bar.remove()})};bar.appendChild(b)}
-    var x=document.createElement('button');x.textContent='✕';x.style.cssText='border:0;background:none;color:#fff;font:700 18px system-ui;padding:4px 6px';x.onclick=function(){bar.remove()};bar.appendChild(x);
-    document.body.appendChild(bar);setTimeout(function(){if(bar)bar.remove()},25000)}
-  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show('להוסיף את עיר לבנה למסך הבית?',true)});
-  if(ios)addEventListener('load',function(){setTimeout(function(){show('להתקנה: לוחצים על "שיתוף" ⬆️ ואז "הוספה למסך הבית"',false)},2500)});
-  // Start-menu button: "add the game to the home screen" (Android: the browser's install prompt; otherwise a how-to sheet).
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));var dp=null;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e}); // v192: no banner; the button is in the pause menu
+  // Pause-menu button: "add the game to the home screen" (Android: the browser's install prompt; otherwise a how-to sheet).
   function sheet(){var o=document.createElement('div');o.id='wcadd';o.style.cssText='position:fixed;inset:0;z-index:1000001;background:rgba(4,12,20,.78);display:flex;align-items:center;justify-content:center;direction:rtl;font:500 17px system-ui,sans-serif;color:#fff';
     var st=ios?['לוחצים על כפתור השיתוף <b>⬆️</b> (למטה בספארי, או למעלה באייפד).','גוללים ובוחרים <b>„הוספה למסך הבית”</b>.','לוחצים <b>„הוסף”</b>, ופותחים את עיר לבנה מהאייקון.']
       :/Android/.test(navigator.userAgent)?['לוחצים על התפריט <b>⋮</b> למעלה בכרום.','בוחרים <b>„התקנת אפליקציה”</b> (או „הוספה למסך הבית”).','מאשרים, ופותחים את עיר לבנה מהאייקון.']
       :['בכרום או אדג׳: לוחצים על סמל ההתקנה <b>⊕</b> בשורת הכתובת.','או: תפריט <b>⋮</b> ← <b>„התקנת עיר לבנה”</b>.','בטלפון: סורקים את הקוד בדף ההורדה.'];
     o.innerHTML='<div style="background:#13303b;border-radius:20px;padding:22px 22px 18px;max-width:min(440px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.5)"><div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><img src="icon-192.png" style="width:52px;height:52px;border-radius:12px"><b style="font-size:21px">הוספת עיר לבנה למסך הבית</b></div><ol style="margin:0 0 14px;padding-inline-start:22px;line-height:1.6">'+st.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol><p style="margin:0 0 14px;color:#b9d3dc;font-size:15px">המשחק נפתח מהאייקון במסך מלא, כמו אפליקציה, ועובד גם בלי אינטרנט.</p><button style="width:100%;border:0;border-radius:12px;background:#1f9d55;color:#fff;font:700 17px system-ui;padding:12px">הבנתי</button></div>';
     o.onclick=function(e){if(e.target===o||e.target.tagName==='BUTTON')o.remove()};document.body.appendChild(o)}
-  function addBtn(){var m=document.querySelector('#menu .btns');if(!m||document.getElementById('wcaddb'))return;var b=document.createElement('button');b.id='wcaddb';b.textContent='📲 הוספה למסך הבית';b.style.cssText='background:#1f9d55;color:#fff;border-color:#1f9d55';
+  function addBtn(){var m=document.querySelector('#pause .btns');if(!m||document.getElementById('wcaddb'))return;var b=document.createElement('button');b.id='wcaddb';b.textContent='📲 הוספה למסך הבית';b.style.cssText='background:#1f9d55;color:#fff;border-color:#1f9d55';
     b.onclick=function(e){e.stopPropagation();if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null})}else sheet()};m.appendChild(b)}
   addEventListener('load',addBtn);setTimeout(addBtn,3000);
-  addEventListener('appinstalled',function(){var b=document.getElementById('wcaddb');if(b)b.remove();if(bar)bar.remove()});
+  addEventListener('appinstalled',function(){var b=document.getElementById('wcaddb');if(b)b.remove()});
 })();
 </script>"""
 

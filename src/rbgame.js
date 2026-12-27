@@ -10,6 +10,11 @@ const RB_M=['M01','M02','M03','M04','M05','M06','M07','M08','M09','M10','M11','M
  try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb&&!/^[PMFC]\d+$/.test(c.rb)){c.rb=null;localStorage.setItem('wc-char',JSON.stringify(c))}}catch(e){}}
 const MHSK={pos:pool[0].b.map(b=>b.position.clone()),inv:pool[0].m.skeleton.boneInverses};
 function rbSkel(o,A){const S=A?A.sk:MHSK;for(let i=0;i<18;i++)o.b[i].position.copy(S.pos[i]);o.m.skeleton.boneInverses=S.inv;o.hipOff=A?A.sk.hip-BP.hips[2]:0}
+/* v192: nobody ever wears the old simple body while their own is still loading: a passer-by takes a look that is already here (and keeps it), others appear once they are ready.
+   Phones fetch the 36 people slowly, one after the other, instead of all in the first seconds (100 MB of pictures to unpack at the worst moment). */
+const rbOK=i=>{const A=RBX.cache[LOOKS[i].rbn];return !!(A&&(A.ready||A.fail))},PEDS_=new Set(LK.ped);
+function rbReady(g){if(rbOK(g))return g;const f=LOOKS[g].def.sex,a=LK.ped.filter(rbOK),b=a.filter(i=>LOOKS[i].def.sex===f);return b.length?pick(b):a.length?pick(a):g}
+function rbAdopt(h,look){if(!rbOK(look.g)&&PEDS_.has(look.g))look.g=rbReady(look.g)}
 function rbLook(L){if(!L.rbn)return null;const A=RBX.load(L.rbn);if(!A.ready)return null;A.used=game.time;A.off=false;return A}
 let rbSweepT=0;function rbSweep(){if(game.time<rbSweepT)return;rbSweepT=game.time+6;
   for(const n in RBX.cache){const A=RBX.cache[n];if(!A.ready||A.off||A.used===undefined||game.time-A.used<50)continue;A.off=true;A.geo.dispose();if(A.far)A.far.dispose();for(const m of A.mats)for(const k of['map','normalMap','roughnessMap'])if(m[k])m[k].dispose()}}
@@ -23,4 +28,6 @@ if(!window.__ULTRA&&window.__MT0!=='1'&&window.__WCQ!=='low'){const AMX=Math.min
 function wcMeName(){try{const c=JSON.parse(localStorage.getItem('wc-char')||'null');if(c&&c.rb)return c.rb;const s=JSON.parse(localStorage.getItem(SAVE)||'null');return LOOKS[LK.player[(s&&s.outfit|0)||0]].rbn}catch(e){return LOOKS[LK.player[0]].rbn}}
 window.__WCME=()=>{const A=RBX.cache[wcMeName()];return !A||A.fail||(A.ready&&!(A.pend>0))};
 setTimeout(()=>{const me=wcMeName();RBX.load(me);const t0=Date.now();
- (function rest(){if(!__WCME()&&Date.now()-t0<15000)return setTimeout(rest,120);const seen={};seen[me]=1;for(const L of LOOKS)if(L.rbn&&!seen[L.rbn]){seen[L.rbn]=1;RBX.load(L.rbn)}})()},0);
+ (function rest(){if(!__WCME()&&Date.now()-t0<15000)return setTimeout(rest,120);const Q=[...new Set([...LK.ped,...LK.cop,...LOOKS.keys()].map(i=>LOOKS[i].rbn))].filter(n=>n&&n!==me),MB=window.__MOB||window.__LITE;let i=0;
+  const f=Q.filter(n=>n[0]==='F'),m=Q.filter(n=>n[0]!=='F');Q.length=0;while(f.length||m.length){if(m.length)Q.push(m.shift());if(f.length)Q.push(f.shift())}
+  (function nx(){if(i>=Q.length)return;if(MB&&i>=6&&!window.__wcStarted)return setTimeout(nx,400);RBX.load(Q[i++]);if(MB)setTimeout(nx,i<6?0:i<14?1500:5000);else nx()})()})()},0);

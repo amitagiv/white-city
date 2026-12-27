@@ -10,18 +10,12 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify({outfit:player.outf
 /* v131: where you were (on foot or driving, outdoors) so a phone that dropped the tab in the background opens on the same spot */
 function wcPos(){try{if(game.mode!=='play'||!player.hum||(window.__INT&&__INT.on)||player.veh)return null;const o=player.car||player.hum;if(!isFinite(o.x)||!isFinite(o.z))return null;return[Math.round(o.x*10)/10,Math.round(o.z*10)/10,Math.round((o.h||0)*100)/100,Date.now()]}catch(e){return null}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');return s&&typeof s.money==='number'&&Array.isArray(s.found)&&s.ammo&&s.own?s:null}catch(e){return null}}
+/* v192: the loading picture stays until the shaders of the first view are ready, then fades into the game. The same picture is the only cover the game has. */
+function COVER(){const o=$('wcload');if(!o)return;o.style.display='flex';o.style.opacity=1;const t0=performance.now();let n=0,q=0;SHC.rush=1e9;
+  /* counted in pictures drawn, not in seconds: until three in a row had nothing missing (leaves, your own character, signs); after 12 s a few late things are allowed, 45 s is the end */
+  const go=()=>{n++;const t=performance.now()-t0,me=__WCME();q=me&&(!SHC.skip&&!SHC.wait||t>12000&&SHC.skip<6)?q+1:0;if(t<45000&&!(n>8&&q>2)){requestAnimationFrame(go);return}SHC.rush=0;o.style.opacity=0;setTimeout(()=>{o.style.display='none'},520)};requestAnimationFrame(go)}
 function startGame(s){
-  // v135: wait (at most 25 s) until the real car models are loaded, so every car is already the best model when the game starts
-  if((!window.__test||/carwait/.test(location.search))&&window.__WCCARS!==undefined&&window.__WCCARS<1&&!startGame.ok){if(!startGame.t0){startGame.t0=performance.now();
-      const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
-    startGame.o.textContent='🚗 טוענים את המכוניות האמיתיות… '+Math.round((window.__WCCARS||0)*100)+'%';
-    if(performance.now()-startGame.t0<25000){setTimeout(()=>startGame(s),150);return}}
-  // v137: and until the player's own character (Rocketbox avatar + textures) is loaded, so you never start as the old procedural body
-  if(window.__WCME&&!__WCME()&&!startGame.ok2){if(!startGame.t1)startGame.t1=performance.now();if(!startGame.o){const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,32,40,.82);color:#fff;font:700 20px system-ui,sans-serif;direction:rtl';document.body.appendChild(o);startGame.o=o}
-    startGame.o.textContent='👤 טוענים את הדמות שלך…';if(performance.now()-startGame.t1<20000){setTimeout(()=>startGame(s),150);return}}
-  startGame.ok2=1;
-  startGame.ok=1;if(startGame.o){startGame.o.remove();startGame.o=null}
-  audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
+  if(!startGame.boot)audioInit();for(const c of cars.slice())removeCar(c);humans.length=0;for(const p of parked)p.c=null;for(const p of picks.slice())if(p.life||p.type==='bag')removePick(p);
   for(const S of SHOPS){S.people=[];S.live=false;S.cl=null;S.rob=null;S.t=0;S.alarm=0;S.deadT=0;S.reg=undefined}player.room=null;player.seq=null;
   mission=null;taxi=null;game.sub.length=0;heli.on=false;heli.rest=0;game.warm=false;game.zone='';
   const P_=s&&s.pos&&Date.now()-s.pos[3]<6*3600e3&&Math.abs(s.pos[0])<9000&&Math.abs(s.pos[1])<12000?{x:s.pos[0],z:s.pos[1]}:null;const a=P_||(window.__EYSPAWN&&__EYSPAWN())||(window.__SHOWSPAWN&&__SHOWSPAWN())||curb(3,5,-4);player.hum=newHuman(a.x,a.z,{kind:'player',hp:100,h:0,look:PLAYERLOOK(s&&s.outfit)});
@@ -29,8 +23,8 @@ function startGame(s){
   for(const p of picks){p.wait=0;p.m.visible=true}
   game.hour=s&&typeof s.hour==='number'?s.hour:9;game.mode='play';camYaw=window.__SHOWYAW!=null?__SHOWYAW:0;window.__SHOWYAW=null;camPitch=-.15;syncFocus();updateParked();game.warm=true;
   for(let k=0;k<24;k++){spawnTraffic();spawnPed()}
-  if(!window.__test||/curtain/.test(location.search)){/* v164: a short curtain while the shaders of the first view are compiled, so the game does not start with a stutter */const o=document.createElement('div');o.id='wccarsld';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c2028;color:#fff;font:700 20px system-ui,sans-serif;direction:rtl;transition:opacity .35s';o.textContent='✨ עוד רגע מתחילים…';document.body.appendChild(o);const t0=performance.now();let n=0,q=0;SHC.rush=1e9;const go=()=>{n++;q=SHC.wait||SHC.skip?0:q+1;if(performance.now()-t0<9000&&!(n>12&&q>4)){setTimeout(go,60);return}SHC.rush=0;o.style.opacity=0;setTimeout(()=>o.remove(),380)};setTimeout(go,60)}
-  show('menu',false);show('hud',true);clearInput();canvas.focus();lock();toast('עיר לבנה',s?'ברוכים השבים':'לכו אל הסימון הכתום כדי לפגוש את תיקווה',4);
+  if(!window.__test||/curtain/.test(location.search))COVER();
+  show('menu',false);show('hud',true);clearInput();canvas.focus();if(startGame.boot)startGame.boot=0;else lock();
 }
 window.__EYSPAWN=()=>{try{if(location.hash==='#test'&&!/[?&]ey\b/.test(location.search))return null;const b=window.__EYC&&__EYC.BL[1115];if(!b||!b.door||!b.dn)return null;const x=b.door[0]+b.dn[0]*12+b.dn[1]*3,z=b.door[1]+b.dn[1]*12-b.dn[0]*3;window.__SHOWYAW=Math.atan2(-b.dn[0],-b.dn[1]);try{localStorage.setItem('wc-show45','1')}catch(e){}setTimeout(()=>{try{toast('אבן יהודה','מרכז קרסו · כיכר המייסדים',5)}catch(e){}},900);return{x,z}}catch(e){return null}};$('bstart').onclick=()=>startGame(null);$('bcont').onclick=()=>startGame(load());show('bcont',!!load());
 $('bresume').onclick=()=>setPause(false);$('bmap').onclick=openMap;$('bmapx').onclick=closeMap;$('bshopx').onclick=()=>closeShop();

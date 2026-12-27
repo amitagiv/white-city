@@ -18,7 +18,7 @@
     const TL=new Map(),CS=.5,TS=32,TW=TS+1;let lT=null,lK=NaN;
     const corner=(T,ti,tj,li,lj)=>{const o=lj*TW+li;let v=T[o];if(v!==v){v=apF((ti*TS+li)*CS,(tj*TS+lj)*CS);T[o]=v}return v};
     window.__EYAP=(x,z)=>{if(busy)return -1e9;busy=true;try{if(!APG)return apF(x,z);const fi=x/CS,fj=z/CS,i=Math.floor(fi),j=Math.floor(fj),u=fi-i,v=fj-j,ti=Math.floor(i/TS),tj=Math.floor(j/TS),k=(ti+4000)*10000+tj+4000;
-      let T=k===lK?lT:TL.get(k);if(!T){if(TL.size>600)TL.clear();T=new Float32Array(TW*TW).fill(NaN);TL.set(k,T)}lT=T;lK=k;const li=i-ti*TS,lj=j-tj*TS;
+      let T=k===lK?lT:TL.get(k);if(!T){if(TL.size>600){const o=TL.keys().next().value;T=TL.get(o);TL.delete(o)}else T=new Float32Array(TW*TW);T.fill(NaN);TL.set(k,T)}/* v192: the oldest square is used again */lT=T;lK=k;const li=i-ti*TS,lj=j-tj*TS;
       const a=corner(T,ti,tj,li,lj),b=corner(T,ti,tj,li+1,lj),c=corner(T,ti,tj,li,lj+1),d=corner(T,ti,tj,li+1,lj+1);if(a<-1e8||b<-1e8||c<-1e8||d<-1e8){if(a<-1e8&&b<-1e8&&c<-1e8&&d<-1e8)return -1e9;return apF(x,z)}
       return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v}finally{busy=false}};
   }

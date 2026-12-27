@@ -99,7 +99,13 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // onAs: some point of the segment (0.25 m margin) lies on asphalt: a wall there would stop a car in its lane (v142)
   const onAs=(ax,az,bx,bz)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/1.2));for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;if(!((mask(x,z)|mask(x+1.6,z)|mask(x-1.6,z)|mask(x,z+1.6)|mask(x,z-1.6))&1))continue;/* raster first: the exact test is slow (45 s of the build without this) */if((paveAt(x,z)&1)||(paveAt(x+.25,z)&1)||(paveAt(x-.25,z)&1)||(paveAt(x,z+.25)&1)||(paveAt(x,z-.25)&1))return true}return false};
   const inPv=(x,z)=>x>2195&&x<2472&&z>-7748&&z<-7528/* the Hadassim campus is open: no plot walls */||!!((paveAt(x,z)&3)&&(paveAt(x+.3,z)&3)&&(paveAt(x-.3,z)&3)&&(paveAt(x,z+.3)&3)&&(paveAt(x,z-.3)&3));
-  function nearRoad(x,z,maxd,filt){let best=null,bd=maxd;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(!S)continue;for(const ri of S){const R=ROADS[ri];if(filt&&!filt(R))continue;for(let i=0;i<R.P.length-1;i++){const q=segD(x,z,R.P[i],R.P[i+1]);if(q[0]<bd){bd=q[0];best={R,d:q[0],x:q[1],z:q[2],dx:q[3],dz:q[4]}}}}}if(best){const l=Math.hypot(best.dx,best.dz)||1;best.dx/=l;best.dz/=l}return best}
+  let RST=null,RSN=0;// v192: nearest street piece within maxd: every street is looked at once (it was up to nine times) and nothing is allocated on the way (5 s of the loading time)
+  function nearSeg(x,z,maxd,filt){if(!RST||RST.length<ROADS.length)RST=new Int32Array(ROADS.length+64);const st=++RSN;let bR=null,bi=0,bd=maxd*maxd;
+    for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(!S)continue;for(const ri of S){if(RST[ri]===st)continue;RST[ri]=st;const R=ROADS[ri];if(filt&&!filt(R))continue;const P=R.P;let q=P[0];
+      for(let i=1;i<P.length;i++){const w=P[i],ax=q[0],az=q[1],dx=w[0]-ax,dz=w[1]-az;let t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1);t=t<0?0:t>1?1:t;const ex=x-(ax+dx*t),ez=z-(az+dz*t),d=ex*ex+ez*ez;if(d<bd){bd=d;bR=R;bi=i-1}q=w}}}
+    NS.i=bi;return bR}
+  const NS={i:0};
+  function nearRoad(x,z,maxd,filt){const R0=nearSeg(x,z,maxd,filt);let best=null;if(R0){const q=segD(x,z,R0.P[NS.i],R0.P[NS.i+1]);best={R:R0,d:q[0],x:q[1],z:q[2],dx:q[3],dz:q[4]}}if(best){const l=Math.hypot(best.dx,best.dz)||1;best.dx/=l;best.dz/=l}return best}
   // ---------------------------------------------------------------- textures
   const noiseC=(N,cols,freq,oct,dots)=>{const n=WILD.fbmT(N,oct||5,freq||6),c=cvs(N),g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data,cs=cols.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
     for(let i=0;i<N*N;i++){let v=(n[i]-.2)/.6;v=v<0?0:v>.999?.999:v;const f=v*(cs.length-1),k=Math.floor(f),t=f-k,a=cs[k],b=cs[k+1]||a;for(let q=0;q<3;q++)d[i*4+q]=a[q]+(b[q]-a[q])*t+(Math.random()-.5)*(dots||10);d[i*4+3]=255}
@@ -253,8 +259,11 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   const glassMat=new THREE.MeshStandardMaterial({color:C('#2c3a44'),roughness:.06,metalness:.5,envMapIntensity:1.3});GLASS.patch(glassMat,{solid:1});
   // ---------------------------------------------------------------- fast geometry batches (per 400 m tile)
   const TS=400,tileK=(x,z)=>Math.floor((x-B[0])/TS)*100+Math.floor((z-B[2])/TS);
-  class GB{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}
-    v(x,y,z,nx,ny,nz,c,u,w){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(c.r,c.g,c.b);this.u.push(u||0,w||0);return this.p.length/3-1}
+  // v192: normals, colours and uvs go straight into small typed arrays while building (they were plain number lists, 64 bytes a vertex, thrown away later)
+  const q127=v=>Math.round(Math.max(-1,Math.min(1,v))*127),q255=v=>Math.round(Math.max(0,Math.min(1,v))*255),grow=(T,a)=>{const b=new T(a.length*2);b.set(a);return b};
+  class GB{constructor(){this.p=[];this.i=[];this.nv=0;this.N=new Int8Array(192);this.C=new Uint8Array(192);this.u=new Float32Array(128)}
+    v(x,y,z,nx,ny,nz,c,u,w){const k=this.nv++,a=k*3;if(a+3>this.N.length){this.N=grow(Int8Array,this.N);this.C=grow(Uint8Array,this.C);this.u=grow(Float32Array,this.u)}
+      const N=this.N,K=this.C;this.p.push(x,y,z);N[a]=q127(nx);N[a+1]=q127(ny);N[a+2]=q127(nz);K[a]=q255(c.r);K[a+1]=q255(c.g);K[a+2]=q255(c.b);this.u[k*2]=u||0;this.u[k*2+1]=w||0;return k}
     quad(a,b,c_,d,nx,ny,nz,col,uv){const k=this.p.length/3;const U=uv||[0,0,1,0,1,1,0,1];this.v(a[0],a[1],a[2],nx,ny,nz,col,U[0],U[1]);this.v(b[0],b[1],b[2],nx,ny,nz,col,U[2],U[3]);this.v(c_[0],c_[1],c_[2],nx,ny,nz,col,U[4],U[5]);this.v(d[0],d[1],d[2],nx,ny,nz,col,U[6],U[7]);
       const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c_[0]-a[0],vy=c_[1]-a[1],vz=c_[2]-a[2];if((uy*vz-uz*vy)*nx+(uz*vx-ux*vz)*ny+(ux*vy-uy*vx)*nz>=0)this.i.push(k,k+1,k+2,k,k+2,k+3);else this.i.push(k,k+2,k+1,k,k+3,k+2)}
     tri(k0,k1,k2){const p=this.p,ax=p[k0*3],az=p[k0*3+2],cy=(p[k1*3+2]-az)*(p[k2*3]-ax)-(p[k1*3]-ax)*(p[k2*3+2]-az);if(cy>=0)this.i.push(k0,k1,k2);else this.i.push(k0,k2,k1)}
@@ -266,16 +275,12 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
       this.quad(P(-hw,hd,y1),P(hw,hd,y1),P(hw,-hd,y1),P(-hw,-hd,y1),0,1,0,c1)}
     // v131: move what is built so far into compact typed arrays (12+3+3+8 bytes a vertex instead of ~90 in plain JS arrays): the town build peaked
     //  at ~1 GB of batch arrays on phones. Indices stay relative to their segment; geo() joins the segments. Only called between build stages.
-    pack(){const nv=this.p.length/3;if(!nv)return;const N=new Int8Array(nv*3),Cc=new Uint8Array(nv*3),n=this.n,c=this.c;for(let i=0;i<nv*3;i++){N[i]=Math.round(Math.max(-1,Math.min(1,n[i]))*127);Cc[i]=Math.round(Math.max(0,Math.min(1,c[i]))*255)}
-      (this.S||(this.S=[])).push({p:new Float32Array(this.p),n:N,c:Cc,u:new Float32Array(this.u),i:new Uint32Array(this.i),nv});this.ni=(this.ni||0)+this.i.length;this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}
+    pack(){const nv=this.nv;if(!nv)return;(this.S||(this.S=[])).push({p:new Float32Array(this.p),n:this.N.slice(0,nv*3),c:this.C.slice(0,nv*3),u:this.u.slice(0,nv*2),i:new Uint32Array(this.i),nv});this.ni=(this.ni||0)+this.i.length;this.p=[];this.i=[];this.nv=0}
     has(){return !!(this.i.length||this.ni)}
-    geo(){if(this.S){this.pack();const S=this.S;let nv=0;for(const q of S)nv+=q.nv;const P=new Float32Array(nv*3),N=new Int8Array(nv*3),Cc=new Uint8Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(this.ni):new Uint16Array(this.ni);
-        let o=0,oi=0;for(const q of S){P.set(q.p,o*3);N.set(q.n,o*3);Cc.set(q.c,o*3);U.set(q.u.subarray(0,q.nv*2),o*2);const qi=q.i;for(let k=0;k<qi.length;k++)I[oi+k]=qi[k]+o;oi+=qi.length;o+=q.nv}
-        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
-        g.setIndex(new THREE.BufferAttribute(I,1));this.S=null;this.vm=null;return g}
-      const g=new THREE.BufferGeometry(),nv=this.p.length/3,N=new Int8Array(nv*3),Cc=new Uint8Array(nv*3);for(let i=0;i<nv*3;i++){N[i]=Math.round(Math.max(-1,Math.min(1,this.n[i]))*127);Cc[i]=Math.round(Math.max(0,Math.min(1,this.c[i]))*255)}
-      g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,3,true));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));
-      g.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(this.i):new Uint16Array(this.i),1));this.vm=null;return g}}
+    geo(){this.pack();const S=this.S||[];let nv=0;for(const q of S)nv+=q.nv;const one=S.length===1,P=one?S[0].p:new Float32Array(nv*3),N=one?S[0].n:new Int8Array(nv*3),Cc=one?S[0].c:new Uint8Array(nv*3),U=one?S[0].u:new Float32Array(nv*2),I=nv>65535?new Uint32Array(this.ni||0):new Uint16Array(this.ni||0);
+      let o=0,oi=0;for(const q of S){if(!one){P.set(q.p,o*3);N.set(q.n,o*3);Cc.set(q.c,o*3);U.set(q.u,o*2);q.p=q.n=q.c=q.u=null}const qi=q.i;for(let k=0;k<qi.length;k++)I[oi+k]=qi[k]+o;oi+=qi.length;o+=q.nv;q.i=null}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,3,true));g.setAttribute('uv',new THREE.BufferAttribute(U,2));
+      g.setIndex(new THREE.BufferAttribute(I,1));this.S=null;this.vm=null;this.N=this.C=this.u=null;return g}}
   const TILES=new Map();   // key -> {name: GB}
   const tb=(x,z,name)=>{const k=tileK(x,z);let T=TILES.get(k);if(!T)TILES.set(k,T={});return T[name]||(T[name]=new GB())};
   const PACK=()=>{for(const T of TILES.values())for(const n in T){const G=T[n];if(G&&G.p&&G.p.length>6000)G.pack()}};
@@ -1108,9 +1113,10 @@ PACK();/*@include src/eymedian.js*//*@include src/eyroads.js*//*@include src/eyc
   // a crisp map image of the whole town (land, fields, roads, every building) for the world map and the minimap
   let MIMG=null;
   function mapImg(){if(MIMG)return MIMG;const R=LITE?6:3,W=Math.ceil((B[1]-B[0])/R),H=Math.ceil((B[3]-B[2])/R),c=cvs(W,H),g=c.getContext('2d');
-    const s=12,w=Math.ceil((B[1]-B[0])/s),h=Math.ceil((B[3]-B[2])/s),m=cvs(w,h),mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data;
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const y=EYG.y(B[0]+(i+.5)*s,B[2]+(j+.5)*s);if(y===null||!(y>.2))continue;const k=(j*w+i)*4,t=Math.max(0,Math.min(1,y/70));
-      d[k]=242-6*t;d[k+1]=239-4*t;d[k+2]=233-8*t;d[k+3]=255}
+    const s=12,w=Math.ceil((B[1]-B[0])/s),h=Math.ceil((B[3]-B[2])/s),m=cvs(w,h),mg=m.getContext('2d'),im=mg.createImageData(w,h),d=im.data,ap_=window.__EYAP;
+    window.__EYAP=null;/* v192: the plain ground is enough for the map's shade; with the house terraces this took seconds and 400 MB just as the game began */
+    try{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const y=EYG.y(B[0]+(i+.5)*s,B[2]+(j+.5)*s);if(y===null||!(y>.2))continue;const k=(j*w+i)*4,t=Math.max(0,Math.min(1,y/70));
+      d[k]=242-6*t;d[k+1]=239-4*t;d[k+2]=233-8*t;d[k+3]=255}}finally{window.__EYAP=ap_}
     mg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(m,0,0,W,H);g.globalCompositeOperation='source-atop';mapDraw(g,B[0],B[2],R);g.globalCompositeOperation='source-over';
     MIMG={c,x:B[0],z:B[2],w:W*R,h:H*R};return MIMG}
   setTimeout(()=>{try{mapImg()}catch(e){}},2500);

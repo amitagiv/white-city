@@ -14,12 +14,17 @@ const MENU=(()=>{
 #wcmtag{font:600 13px system-ui,sans-serif;opacity:.7;letter-spacing:.02em}
 @keyframes wcIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes wcSh{to{background-position:-200% 0}}`;document.head.appendChild(st);
+  const mk=(box,t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.preventDefault();f(b)};box.appendChild(b);return b};
   const box=document.querySelector('#menu .btns');
-  if(box){const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.preventDefault();f()};box.appendChild(b);return b};
-    mk('👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
-    mk('⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
-    mk('🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 191 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+  if(box){mk(box,'👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
+    mk(box,'⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
+    mk(box,'🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 192 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+  // v192: the game opens without the start menu, so what it offered is in the pause menu (II / Esc)
+  const pb=document.querySelector('#pause .btns');
+  if(pb){mk(pb,'👤 עיצוב דמות',()=>{setPause(false);try{V46.panel(true)}catch(e){}});
+    mk(pb,'⚙️ הגדרות',()=>{setPause(false);try{__EXTRA.settings(true)}catch(e){}});
+    mk(pb,'🆕 משחק חדש',b=>{if(!b.t||performance.now()-b.t>5000){b.t=performance.now();b.textContent='למחוק ולהתחיל מחדש? לחצו שוב';setTimeout(()=>{b.textContent='🆕 משחק חדש'},5000);return}b.t=0;b.textContent='🆕 משחק חדש';show('pause',false);startGame(null)})}
   // the menu never holds the mouse
   setInterval(()=>{if(game.mode==='menu'&&document.pointerLockElement)try{document.exitPointerLock()}catch(e){}},300);
   // cinematic camera: a loop over the coast, the beach, the marina and out over the waves

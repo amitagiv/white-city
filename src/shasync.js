@@ -32,7 +32,7 @@ const SHC=(()=>{
       const U=p.uniforms,L=p.uniformsList;if(U&&L&&L.every(u=>U[u.id])){p.__version=mat.version;p.lightsStateVersion=LV;p.__w=np||cp0;try{draw(cam,sc,geo,mat,obj,grp);S.sk--;return}catch(e){/* the old shader does not fit any more (e.g. the number of shadows changed): left out until the new one is ready */}}}
     p.__version=-1};
   const cp0={};// "not started yet, try again in the next frame": never in T, so always ready
-  S.frame=()=>{if(++fr===4&&!OFF)S.on=true;/* the first pictures (behind the loading screen) wait as before */ms=0;made=S.rush>0?-60:0;fin=S.rush>0?-60:0;if(S.rush>0)S.rush--;S.skip=S.sk;S.sk=0;if(ext&&T.size&&!(fr&3))for(const p of T.keys())if(gp(p,DONE))T.delete(p);S.wait=T.size};
+  S.frame=()=>{if((++fr===4||window.__wcBoot)&&!OFF)S.on=true;/* v192: straight from the first picture when the game opens in play: all shaders are compiled at the same time behind the loading picture, not one after the other *//* the first pictures (behind the loading screen) wait as before */ms=0;made=S.rush>0?-60:0;fin=S.rush>0?-60:0;if(S.rush>0)S.rush--;S.skip=S.sk;S.sk=0;if(ext&&T.size&&!(fr&3))for(const p of T.keys())if(gp(p,DONE))T.delete(p);S.wait=T.size};
   S.sync=b=>{hold=Math.max(0,hold+(b?1:-1))};
   S.rush=0;// frames in which as many as needed are started (behind the starting curtain)
   return window.__SHC=S})();

@@ -58,8 +58,8 @@ uniform sampler2D pvF;float wkH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.
   Object.assign(IRM,WKM);window.__WKM=WKM;
   // direction of every street, in stretches that turn less than 12° (bricks are laid along the kerb; the cut between two stretches is a real cut)
   const WKG=[];ROADS.forEach((R,ri)=>{R.ri=ri;R.ga=[];let a0=null,id=0;for(let i=0;i<R.P.length-1;i++){const a=Math.atan2(R.P[i+1][1]-R.P[i][1],R.P[i+1][0]-R.P[i][0]);let d=a0===null?9:Math.abs(a-a0);if(d>PI)d=2*PI-d;if(d>.21){a0=a;id=WKG.length;WKG.push([Math.cos(a),Math.sin(a)])}R.ga.push(id)}});
-  const wkRoad=(x,z)=>{const near=(md,f)=>{let bd=md,b=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const S=RG.get(rk(x+a*30,z+c*30));if(S)for(const ri of S){const R=ROADS[ri];if(!f(R))continue;for(let i=0;i<R.P.length-1;i++){const q=segD(x,z,R.P[i],R.P[i+1]);if(q[0]<bd){bd=q[0];b=[R,R.ga[i],q[0]]}}}}return b};
-    return near(15,R=>DRIVE.has(R.cls)&&R.cls!=='service')||near(18,R=>true)};
+  const wkRoad=(x,z)=>{const near=(md,f)=>{const R=nearSeg(x,z,md,f);return R?[R,R.ga[NS.i]]:null};
+    return near(15,R=>DRIVE.has(R.cls)&&R.cls!=='service')||near(18,null)};
   // which street has which paving: photographed streets first, then the aerial colour (cream / grey), then one style per street name
   const WKN=new Map(),wkStyle=(x,z,R)=>{const wl=window.__WALKL;
     if(wl)for(const q of wl)if(Math.abs(q[0]-x)<16&&Math.abs(q[1]-z)<16)return 'ir_wr';

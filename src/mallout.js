@@ -124,7 +124,7 @@
     // ---------- the drum at the corner: gallery shops behind glass, brick band, dark ribbon, roof edge
     {const T=DM.T,ys=Y+2.95;band(Gs,DM,.2,T,Y+.05,ys,-.08,-.1,WHITE,{f:'o',st:1,uv:1});
       // metric shop uv: one unit = 4 m x full height
-      {const G=Gs,n0=(DM.cuts(.2,T,1).length-1)*4,k0=G.u.length/2-n0;for(let i=0;i<n0;i++){const y=G.p[(k0+i)*3+1];G.u[(k0+i)*2]/=4;G.u[(k0+i)*2+1]=y>Y+1?1:0}}
+      {const G=Gs,n0=(DM.cuts(.2,T,1).length-1)*4,k0=G.nv-n0;for(let i=0;i<n0;i++){const y=G.p[(k0+i)*3+1];G.u[(k0+i)*2]/=4;G.u[(k0+i)*2+1]=y>Y+1?1:0}}
       for(let s=.3;s<T;s+=2){const[x,z,nx,nz]=DM.at(s,-.02);Gd.box(x,Y,z,.08,2.95,.12,Math.atan2(nx,nz),DRK)}band(Gd,DM,.1,T,Y,Y+.14,.02,-.1,DRK,{f:'ot',st:1});band(Gd,DM,.1,T,Y+2.3,Y+2.36,.01,-.1,DRK,{f:'otb',st:1});
       for(const s of[T*.3,T*.62]){const[x,z,nx,nz]=DM.at(s,.02);bbox3(x,Y,z,.8,2.95,.4,Math.atan2(nx,nz),WHITE)}
       band(Gb,DM,0,T,ys,Y+4.25,.16,-.3,WHITE,{f:'oite',st:1});band(Gc,DM,0,T,ys-.01,ys,.16,-.3,C('#b99c86'),{f:'b',st:1});band(Gc,DM,0,T,Y+4.25,Y+4.4,.22,-.34,CAPC,{f:'oitbe',st:1});

@@ -43,12 +43,13 @@ OUTFITS.forEach(([n,o])=>addLook('player',{sex:'m',skin:SKIN[1],top:C(o.top),top
     if(d.topType==='tee'&&rr()<.45){d.print=1+Math.floor(rr()*3);d.pc=C(PCS[Math.floor(rr()*PCS.length)])}
     if(d.open)d.leather=rr()<.5;if(rr()<.3&&!d.open&&d.topType==='tee'){d.open=true;d.top2=d.top;d.top=C(['#1d2023','#3b2a20','#2b3a52','#4a4f45'][Math.floor(rr()*4)]);d.leather=rr()<.6}}}
 {const P=LK.player.map(i=>LOOKS[i].def);if(P[1])P[1].leather=true;if(P[4])P[4].topType='hoodie';if(P[0]){P[0].jeans=true}}
-for(const L of LOOKS){L.geo=null;L.lo=makeBody(L.def,true)}
-const HIQ=[];let hiBudget=1;
+/* v192: the old simple bodies are only made if somebody really needs one (an avatar that could not be loaded); 40 of them were built at every start */
+for(const L of LOOKS){L.geo=null;Object.defineProperty(L,'lo',{configurable:true,get(){const g=makeBody(L.def,true);Object.defineProperty(L,'lo',{value:g});return g}})}
+const LO0=LOOKS[0].lo,HIQ=[];let hiBudget=1;
 function hiGeo(L){if(L.geo){L.used=game.time;return L.geo}if(hiBudget<=0)return L.lo;hiBudget--;L.geo=makeBody(L.def);L.used=game.time;HIQ.push(L);if(HIQ.length>14){HIQ.sort((a,b)=>a.used-b.used);const o=HIQ.shift();if(game.time-o.used>2){o.geo.dispose();o.geo=null}else HIQ.push(o)}return L.geo}
 // v155: people dress for the day: coats, hoodies and long sleeves when it is cold, shorts and summer dresses when it is hot
 const DRESS={warm:new Set(['M05','M07','M09','M10','M12','F03','F04','F14']),cool:new Set(['M04','M06','M11','F06','F07','F10','F12','M02'])};
-function dressFor(){let g=pick(LK.ped);for(let q=0;q<6;q++){const n=LOOKS[g].rbn,t=WX.temp;if(!n)break;if(t<18?(DRESS.cool.has(n)&&Math.random()<.93||!DRESS.warm.has(n)&&Math.random()<.55):t>24&&(DRESS.warm.has(n)?Math.random()<.88:!DRESS.cool.has(n)&&Math.random()<.35))g=pick(LK.ped);else break}return g}
+function dressFor(){let g=pick(LK.ped);for(let q=0;q<6;q++){const n=LOOKS[g].rbn,t=WX.temp;if(!n)break;if(t<18?(DRESS.cool.has(n)&&Math.random()<.93||!DRESS.warm.has(n)&&Math.random()<.55):t>24&&(DRESS.warm.has(n)?Math.random()<.88:!DRESS.cool.has(n)&&Math.random()<.35))g=pick(LK.ped);else break}return rbReady(g)}
 const newLook=()=>({g:dressFor(),k:rnd(.95,1.05)}),COPLOOK=()=>({g:pick(LK.cop),k:1.02}),THUGLOOK=()=>({g:pick(LK.thug),k:1.04}),PLAYERLOOK=n=>({g:LK.player[clamp(n|0,0,OUTFITS.length-1)],k:1.02});
 const humans=[];
 function newHuman(x,z,o){const h=Object.assign({x,z,y:groundY(x,z),vx:0,vy:0,vz:0,h:rnd(-PI,PI),sp:0,ph:rnd(0,6),hp:60,look:newLook(),kind:'ped',state:'walk',tilt:0,tiltT:0,down:0,dead:false,aim:0,pitch:0,punch:0,flee:0,cd:rnd(.5,1.5),weapon:null,onG:true,seen:false,ai:{},hide:false,sd:Math.random()*100,act:null,flinch:0,recoil:0,pose:null},o||{});humans.push(h);return h}
@@ -86,7 +87,7 @@ const PM=(()=>{const skin=new THREE.MeshStandardMaterial({vertexColors:true,roug
 const bodyMat3=PM;
 for(let k=0;k<MAXB;k++){
   const bones=BN.map(()=>new THREE.Bone());BN.forEach((n,q)=>{const d=BP[n],p=d[0]>=0?BP[BN[d[0]]]:null;bones[q].position.set(d[1]-(p?p[1]:0),d[2]-(p?p[2]:0),d[3]-(p?p[3]:0));bones[q].rotation.order='YXZ';if(p)bones[d[0]].add(bones[q])});
-  const m=new THREE.SkinnedMesh(LOOKS[0].lo,PM);m.add(bones[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones));m._pp=true;/* v187: always in view, but not behind a house (RGN.one) */m.visible=false;m.receiveShadow=true;m.rotation.order='YXZ';
+  const m=new THREE.SkinnedMesh(LO0,PM);m.add(bones[0]);m.updateMatrixWorld(true);m.bind(new THREE.Skeleton(bones));m._pp=true;/* v187: always in view, but not behind a house (RGN.one) */m.visible=false;m.receiveShadow=true;m.rotation.order='YXZ';
   const pr_=new THREE.Mesh(PROP.pistol,propMat);pr_.visible=false;bones[9].add(pr_);scene.add(m);pool.push({m,b:bones,p:pr_});
 }
 /* pose: index map */
@@ -160,7 +161,7 @@ function drawPeople(dt){
   if(window.SEAT)SEAT.pax(list,cp);list.sort((a,b)=>a[0]-b[0]);let n=0;LIFEWX.begin();CSIM.begin();hiBudget=game.mode==='play'?1:0;const kk=1-Math.exp(-dt*20);
   for(const[d,h,c]of list){
     if(n>=MAXB)break;const x=c?c.x:h.x,y=c?c.y:h.y,z=c?c.z:h.z;_sph.center.set(x,y+.9,z);if(!_fr.intersectsSphere(_sph)&&d>200)continue;
-    const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const LL=LOOKS[look.g],A=rbLook(LL),g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
+    const o=pool[n++],m=o.m;o._h=h;const look=c&&c.driver===player?player.hum.look:h.look;{const me=FPON&&!player.veh&&!c&&h===player.hum;o.b[3].scale.setScalar(me?.001:(h.hk||1));if(me)FPH.o=o}m.visible=!(((c&&c===player.car)||(!c&&h===player.hum&&player.car))&&player.car&&player.car._realOn&&(FPON||carZoom===3));const A=(rbAdopt(h,look),rbLook(LOOKS[look.g])),LL=LOOKS[look.g];if(!A&&RBX.cache[LL.rbn]&&!RBX.cache[LL.rbn].fail)m.visible=false;const g=A?(d>14*14&&A.far||A.geo):d<15*15?hiGeo(LL):LL.lo;if(m.geometry!==g||(A&&o._pa&&m.material!==o._pa)){m.geometry=g;m.material=A?PHY.mats(o,A):PM;rbSkel(o,A)}m.castShadow=d<42*42;
     m.renderOrder=c?-1:0;   // the soft edges of the hair are blended: people in a car draw before its windows
     if(c){h.steer=h.pax?0:c.steer*1.6;const s=Math.sin(c.h),k=Math.cos(c.h),sx=h.psx!=null?h.psx:c.t.W*.21,sz=h.psz!=null?h.psz:(c.t.seat||-.05);m.position.set(c.x+k*sx+s*sz,c.y+c.t.roof[1]-.06-.97*look.k-(.93-.0)*look.k*0-.0,c.z-s*sx+k*sz);m.position.y=c.y+GET.seatY(c,h);m.rotation.set(c.pitch,c.h,0,'XYZ')}
     else{m.position.set(h.x,h.y+(h.tilt?.14*Math.abs(Math.sin(h.tilt)):0),h.z);if(h.swg!==undefined)m.rotation.set(h.swg,h.h,0,'YXZ');else m.rotation.set(h.tilt,h.h,0,'XYZ')}

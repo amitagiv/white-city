@@ -575,7 +575,7 @@ const EYG=(()=>{
   const EC=new Map(),BL=300;
   // v158: courts, playground floors, skate park and the pond stand on level ground: [x,z,half,half,angle,height|null,min] in 64 m cells
   const PADS=new Map();{const add=(x,z,a,b,g,mn)=>{const o=[x,z,a,b,Math.cos(g),Math.sin(g),null,mn],r=Math.hypot(a,b)+18;for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++){const k=i*4099+j;if(!PADS.has(k))PADS.set(k,[]);PADS.get(k).push(o)}},bb=P=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of P){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}return[(a+b)/2,(c+d)/2,(b-a)/2+1.5,(d-c)/2+1.5]};
-    for(const q of EYPRK.C)add(q[1],q[2],q[3]/2+1,q[4]/2+1,q[5]);for(const s of EYPRK.S)if(s.s.length||s.open)add(...bb([].concat(...s.s.map(q=>q[1]),s.open||[])),0);for(const k of['beach','skate'])add(...bb(EYPRK.X[k]),0);add(...bb(EYPRK.X.pond.p),0,1);add(1840.12,-5132.11,8.7,9.45,.07983)/* v188: אירוס הארגמן 8, house and garden on one level */}
+    for(const q of EYPRK.C)add(q[1],q[2],q[3]/2+1,q[4]/2+1,q[5]);for(const s of EYPRK.S)if(s.s.length||s.open)add(...bb([].concat(...s.s.map(q=>q[1]),s.open||[])),0);for(const k of['beach','skate'])add(...bb(EYPRK.X[k]),0);add(...bb(EYPRK.X.pond.p),0,1);}
   const KP=[4119+EYSH[0],-998+EYSH[1],48,40,null];
   function edge(e,t){const k=e*1e6+Math.round(t/6);let v=EC.get(k);if(v===undefined){const q=Math.round(t/6)*6;let w=null;
       try{w=e===0?wildY(B[0]-8,q):e===1?wildY(B[1]+8,q):e===2?wildY(q,B[2]-8):wildY(q,B[3]+8)}catch(x){}
@@ -4559,17 +4559,23 @@ const H78O=window.H78O={id:1220,pre:'h78',fc:'#4a3024',rev:'#ece6d8',wing:-1,UD:
     const cu=(u0+u1)/2,cv=(v0+v1)/2,Ox=O[0]+cu*ca-cv*sa,Oz=O[1]+cu*sa+cv*ca;return b._f78={ang,ca,sa,Ox,Oz,RW:(u1-u0)/2,RD:(v1-v0)/2,toW:(u,v)=>[Ox+u*ca-v*sa,Oz+u*sa+v*ca]}}};
 // the wing gets its real gable roof (the photo from above reads it as flat): [angle, [[x,z,w,d,gable both ends + ridge along w,pitch]], pits, grey]
 if(typeof EYSHP!=='undefined'){const r=EYSHP.X.find(q=>q[10]===1220);if(r){H78O.wing=r[9];EYSHP.S[r[9]]=[253,[[27229,26561,51,79,7,.36]],[],0]}EYFACT[1220]={d:'#6b3f22',bal:0}}
-// v188: רחוב אירוס הארגמן 8 (B92) from the video of its inside and entrance: the shared plan (same idea as h78o.js). Frame: u east, v south (the street and the front
+// v193: number 4 (B2796, the corner house at the entrance of the street; it stood at number 8 before: Amit mixed up the number). AT = where its middle stands
+// and how it is turned, UV = the outline.
+// v188: רחוב אירוס הארגמן 4 from the video of its inside and entrance: the shared plan (same idea as h78o.js). Frame: u east, v south (the street and the front
 // door are at +v), metres from the middle of the outline. OPS = openings [u,v on the wall line, floor, kind, 1 = seen from the street only (rooms the video does not show)].
-const H8O=window.H8O={id:92,flip:1,pre:'h7a',UD:-1e9,ang:.07983,fc:'#3c4147',rev:'#f1efe9',DOOR:[-.32,5.84],GATE:[-.15,11],PAD:[1840.12,-5132.11,8.7,9.45,.07983],
+const H8O=window.H8O={id:2796,AT:[1863.8,-5185.9],UV:[[-4.88,-.84],[-4.78,-5.76],[-1.97,-5.79],[-1.86,-9.41],[8.17,-9.41],[8.18,.73],[4.87,.69],[4.88,5.91],[-1.14,5.79],[-1.26,9.41],[-8.18,9.36],[-8.1,-.88]],
+  flip:1,pre:'h7a',UD:-1e9,ang:0.1235,fc:'#3c4147',rev:'#f1efe9',DOOR:[-.32,5.84],GATE:[-.15,11],
   K:{w:{w:1.25,h:1.25,y:1.6},n:{w:.5,h:1.35,y:1.6},l:{w:2.5,h:1.15,y:1.62},t:{w:.95,h:2.2,y:1.14,door:1},d:{w:2.5,h:2.35,y:1.2,door:1,go:1},b:{w:.6,h:.6,y:1.9}},
   OPS:[[1.25,-9.41,0,'d'],[-4.83,-3.9,0,'t'],[3.0,5.85,0,'w'],[6.4,-9.41,0,'w',1],[8.17,-6.3,0,'w',1],[8.17,-1.6,0,'b',1],[-5.2,9.38,0,'l',1],[-8.14,3.2,0,'w',1],
     [-.35,-9.41,1,'w'],[-3.0,-5.72,1,'w'],[-4.85,-3.8,1,'w'],[-8.14,3.4,1,'w'],[-8.15,5.75,1,'n'],[-8.17,8.15,1,'n'],[-5.75,9.38,1,'l'],[-2.35,9.4,1,'b'],[6.2,-9.41,1,'w',1],[8.17,-6.3,1,'w',1],[8.17,-1.6,1,'w',1],[3.2,5.85,1,'w',1]],
   HADO:{k:'house',h:6.6,f:2,fk:'modp',c:'#efeee9',ir:1},
+  // puts the house on its lot: the outline of the map data there (a plain box) is replaced
+  put(BL){const b=BL[this.id];if(!b)return;const c=Math.cos(this.ang),s=Math.sin(this.ang),P=this.UV.map(([u,v])=>[this.AT[0]+u*c-v*s,this.AT[1]+u*s+v*c]);let A=0,cx=0,cz=0;for(let k=0,j=P.length-1;k<P.length;j=k++){const f=P[j][0]*P[k][1]-P[k][0]*P[j][1];A+=f;cx+=(P[j][0]+P[k][0])*f;cz+=(P[j][1]+P[k][1])*f}
+    A/=2;b.cx=cx/6/A;b.cz=cz/6/A;if(A<0){P.reverse();A=-A}Object.assign(b,{P,A,k:'house',f:2,roof:0,n:null,rect:null,o0:null});b.door=this.frame(b).toW(...this.DOOR);for(const q of BL)if(q.anx===this.id)HADO_SKIP.push(q.i)},
   front(b,x,z){const F=this.frame(b),dx=x-F.Ox,dz=z-F.Oz,u=dx*F.ca+dz*F.sa,v=-dx*F.sa+dz*F.ca;return v>5.7&&u>-1.4&&v<14},
   frame(b){if(b._f8)return b._f8;const ang=this.ang,ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const q of b.P){const u=q[0]*ca+q[1]*sa,v=-q[0]*sa+q[1]*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
     const cu=(u0+u1)/2,cv=(v0+v1)/2,Ox=cu*ca-cv*sa,Oz=cu*sa+cv*ca;return b._f8={ang,ca,sa,Ox,Oz,RW:(u1-u0)/2,RD:(v1-v0)/2,toW:(u,v)=>[Ox+u*ca-v*sa,Oz+u*sa+v*ca]}}};
-EYFACT[92]={d:'#8796a3',bal:0};
+const HADO_SKIP=[];EYFACT[H8O.id]={d:'#8796a3',bal:0};
 
   const DOORP=['#5a4030','#6b4a33','#3a3f43','#e9e7e1','#2f3a34','#7b7f82','#4a3226','#d9d3c6'],doorCol=b=>b.fact&&b.fact.d||DOORP[Math.floor(hs(b.cx*1.3,b.cz*.9)*DOORP.length)];window.__EYDOOR=doorCol;
   if(typeof EYADD!=='undefined'&&!D.N0){D.N0=D.B.length;for(const r of EYADD)D.B.push(r);if(typeof EYRF!=='undefined'&&EYRF.length===D.N0)for(const r of EYADDRF)EYRF.push(r)
@@ -4579,7 +4585,8 @@ EYFACT[92]={d:'#8796a3',bal:0};
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i:b[9]!==undefined?b[9]:i,anx:b[10],o0:b[11]?(()=>{const Q=dec(b[11]);let A=0,cx=0,cz=0;for(let k=0,j=Q.length-1;k<Q.length;j=k++){const f=Q[j][0]*Q[k][1]-Q[k][0]*Q[j][1];A+=f;cx+=(Q[j][0]+Q[k][0])*f;cz+=(Q[j][1]+Q[k][1])*f}A/=2;return{P:A<0?Q.reverse():Q,A:Math.abs(A),cx:cx/6/A,cz:cz/6/A}})():null,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
-  {const b=BL[H8O.id];if(b)b.door=H8O.frame(b).toW(...H8O.DOOR)}
+  H8O.put(BL);
+  if(typeof EYSHP!=='undefined')delete EYSHP.S[H8O.id];
   // v162: two carports on רחוב השרון stood on the sidewalk up to the asphalt; on the GovMap photo they are 4.5 m further back [building, dx, dz]
   for(const[i,dx,dz]of[[1328,3.9,-4.4],[1330,3.1,-4.5]]){const b=BL[i];if(!b)continue;const f=q=>[q[0]+dx,q[1]+dz];b.P=b.P.map(f);b.cx+=dx;b.cz+=dz;b.door=f(b.door);if(b.rect){b.rect[0]+=dx;b.rect[1]+=dz}if(b.o0){b.o0.P=b.o0.P.map(f);b.o0.cx+=dx;b.o0.cz+=dz}}
   // v108: Amit: Karaso is a lot bigger in real life -> grow it a further 20 % to the north and east (the south-west corner on the street stays; B1103 next door becomes part of it)
@@ -4619,7 +4626,6 @@ EYFACT[92]={d:'#8796a3',bal:0};
   // ---------------------------------------------------------------- terrain surface (the rendered grid; meshY is exact on it)
   const ST=LITE?20:10,TX0=B[0]+10,TZ0=B[2]-70,TNX=Math.ceil((B[1]+80-TX0)/ST)+1,TNZ=Math.ceil((B[3]+70-TZ0)/ST)+1;
   const TH=new Float32Array(TNX*TNZ);for(let j=0;j<TNZ;j++)for(let i=0;i<TNX;i++){const v=EYG.y(TX0+i*ST,TZ0+j*ST);TH[j*TNX+i]=v===null?-4:v}
-  {const[px,pz,pa,pb,pg]=H8O.PAD,L=EYG.y(px,pz),c=Math.cos(pg),s=Math.sin(pg);for(let j=Math.floor((pz-60-TZ0)/ST);j<(pz+60-TZ0)/ST;j++)for(let i=Math.floor((px-60-TX0)/ST);i<(px+60-TX0)/ST;i++){const dx=TX0+i*ST-px,dz=TZ0+j*ST-pz;if(Math.abs(dx*c+dz*s)<pa+ST&&Math.abs(-dx*s+dz*c)<pb+ST&&TH[j*TNX+i]>L)TH[j*TNX+i]=L}}// v188: the ground grid (10-20 m) must not cut through the levelled garden
   // v108: meshY = the terrain mesh, raised to the terraced garden round each building (__EYAP) off the roads and sidewalks; meshY0 = the bare terrain
   function meshY(x,z){const h=meshY0(x,z),a=window.__EYAP?window.__EYAP(x,z):-1e9;return a>h?a:h}
   function meshY0(x,z){let fi=(x-TX0)/ST,fj=(z-TZ0)/ST;let i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=TNX-1||j>=TNZ-1)return GY(x,z);const u=fi-i,v=fj-j;
@@ -5184,7 +5190,7 @@ float eyVN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eyH
       if(!ap)HADO[i]={k:'house',h:6.6+(h<.3?.5:0),f:2,fk:tl||h>=.55?'modp':'mod',c:W[Math.floor(h*4)]};i++}}
     for(const b of BL){if(!IRIN(b.cx,b.cz))continue;if(b.k!=='house'&&b.k!=='commercial'&&b.k!=='apartments')continue;if(b.A>700)continue;
       const h=hs(b.cx*.37,b.cz*.53),south=b.cz>-5135;HADO[b.i]={k:'house',h:b.A<60?3.4:6.6+(h<.3?.5:0),f:b.A<60?1:2,fk:h<.55?'mod':'modp',c:W[south?3+Math.floor(h*3):Math.floor(h*4)],ir:1};n++}
-    HADO[H8O.id]=H8O.HADO;window.__IRB=n}
+    HADO[H8O.id]=H8O.HADO;for(const i of HADO_SKIP)HADO[i]={skip:1};window.__IRB=n}
   // paver textures (canvas): 20×10 cm rectangles in stretcher bond, 2 m per uv repeat; colour per paver, dark joints, matching bump
   const irPav=(cols,jc,bw,bh,seed)=>{const S=512,c=cvs(S,S),g=c.getContext('2d'),cb=cvs(S,S),gb=cb.getContext('2d');let sd=seed;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     g.fillStyle=jc;g.fillRect(0,0,S,S);gb.fillStyle='#000';gb.fillRect(0,0,S,S);const nx=Math.round(2/bw),ny=Math.round(2/bh),pw=S/nx,ph=S/ny;
@@ -5499,7 +5505,7 @@ PACK();  // v99: height of the filled ground round each building (see eyrbt.js);
     let busy=false;const apF=(x,z)=>{if(!APG){if(!BL.length||BL[BL.length-1].base===undefined)return -1e9;APG=new Map();for(const b of BL){if(!b.base||b.cust||b.k==='greenhouse'||!b.P)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of b.P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
           b.bbA=[x0-APW,x1+APW,z0-APW,z1+APW];for(let i=Math.floor(b.bbA[0]/20);i<=Math.floor(b.bbA[1]/20);i++)for(let j=Math.floor(b.bbA[2]/20);j<=Math.floor(b.bbA[3]/20);j++){const k=i*100003+j;let L=APG.get(k);if(!L)APG.set(k,L=[]);L.push(b)}}}
       const L=APG.get(Math.floor(x/20)*100003+Math.floor(z/20));if(!L)return -1e9;let best=-1e9,g=null,cap=1e9;/* v146: a neighbour's terrace never climbs over this house's own floor and front door */
-      for(const b of L){const bb=b.bbA;if(x<bb[0]||x>bb[1]||z<bb[2]||z>bb[3])continue;const top=b.base-.08,d=pdist(b.P,x,z);if(d<=0)return -1e9;if(d>=APW)continue;if(b.i===92&&H8O.front(b,x,z))continue;/* v188: steps go down there, no garden terrace */{const c=top+Math.max(0,d-(b.i===92?5:2.2));if(c<cap)cap=c}if(top<=best)continue;
+      for(const b of L){const bb=b.bbA;if(x<bb[0]||x>bb[1]||z<bb[2]||z>bb[3])continue;const top=b.base-.08,d=pdist(b.P,x,z);if(d<=0)return -1e9;if(d>=APW)continue;if(b.i===H8O.id&&H8O.front(b,x,z))continue;/* v188: steps go down there, no garden terrace */{const c=top+Math.max(0,d-(b.i===H8O.id?5:2.2));if(c<cap)cap=c}if(top<=best)continue;
         if(g===null){if(pave(x,z))return -1e9;g=meshY0(x,z)}if(top<=g)continue;const h=top-(top-g)*sm_(APW-BNK,APW,d);if(h>best)best=h}
       // v128: no cliffs. The yard is raised at most 1.1 m above the natural ground (a house on a slope shows its stone plinth instead of
       //  sitting on a 2-3 m mound) and slopes down to the sidewalk/road level over the last 4.5 m before the paving (max ~1:2.5)
@@ -5618,6 +5624,8 @@ const EYBIZ={"S":[[1650,"Power Club Fitness Center","gym","#0d0d0d","#c6ff00","�
       const dx=b.door?b.door[0]-b.cx:0,dz=b.door?b.door[1]-b.cz:0;EYBIZ.S.push([bi,name,cat,bg,fg,sub,v,dx,dz]);n++}
     window.__EYUSER=EYBIZ.S.slice(-n);console.log('EY user shops',n)}
   if(BL[1267])BL[1267].n='קניון ההדרים';
+  // nobody's business stands in that house, and the house beside it had the same (guessed) number
+  EYBIZ.S=EYBIZ.S.filter(s=>s[0]!==H8O.id);for(const h of EYBIZ.H)if(h[0]===2799)h[2]='4א';D.S=D.S.filter(s=>s[0]!==H8O.id);
   const EYBIZB=new Set(EYBIZ.S.map(s=>s[0]));window.__EYBIZ=EYBIZ;
   // shop / institution signs on the facade facing the street (real names)
   const SIGNS=[];{const seen=new Set();for(const s of D.S){const b=BL[s[0]];if(!b||b.de===undefined)continue;if(s[0]===1115||s[0]===1267||EYBIZB.has(s[0]))continue;const key=s[0]+'|'+s[1];if(seen.has(key))continue;seen.add(key);SIGNS.push({b,t:NM[s[1]],cat:s[2]||''})}
@@ -21283,6 +21291,7 @@ return{genG,ST,SK,gen}})();
 // v144: ROOMS — turns a home (DGEN data) into meshes inside the real house: wall cladding, wallpaper, panelling, floors, ceilings, curtains, skirting, contact shadows,
 // all the furniture, its collision, and the family. Built per floor, only when you get to that floor. H = the built house of inplace.js.
 const ROOMS=(()=>{const cw=DEC.col;let STORE={};try{STORE=JSON.parse(localStorage.getItem('wc-homes')||'{}')||{}}catch(e){STORE={}}
+const H8O_ID=window.H8O?H8O.id:-1;/* v193: the house moved from number 8 (B92) to number 4: a saved, edited copy moves along */try{const s=STORE.h92;if(s&&s.M&&s.M.own&&!STORE['h'+H8O_ID]){const c=Math.cos(.07983),n=Math.sin(.07983),dx=s.x-1839.8,dz=s.z+5128.18,u=dx*c+dz*n,v=-dx*n+dz*c,C2=Math.cos(H8O.ang),S2=Math.sin(H8O.ang);Object.assign(s,{key:'h'+H8O_ID,bi:H8O_ID,x:+(H8O.AT[0]+u*C2-v*S2).toFixed(1),z:+(H8O.AT[1]+u*S2+v*C2).toFixed(1)});STORE[s.key]=s;delete STORE.h92;localStorage.setItem('wc-homes',JSON.stringify(STORE))}}catch(e){}
 let api={skip:null};const save=()=>{try{localStorage.setItem('wc-homes',JSON.stringify(STORE));return true}catch(e){toast('','לא הצלחתי לשמור את הבית',2);return false}};
 // ---- the wall faces of every room, with their windows and doors
 function spans(H){const S=[],rAt=(k,u,v)=>{let b=null,ba=1e9;for(const r of H.rooms)if(r.k===k&&u>r.x0&&u<r.x1&&v>r.z0&&v<r.z1){const a=(r.x1-r.x0)*(r.z1-r.z0);if(a<ba){ba=a;b=r}}return b};
@@ -21292,7 +21301,7 @@ function spans(H){const S=[],rAt=(k,u,v)=>{let b=null,ba=1e9;for(const r of H.ro
   const cnt=new Map();for(const q of S){const c=cnt.get(q.r)||0;q.i=c;cnt.set(q.r,c+1)}return S}
 // ---- units: a house is one home, every flat is one
 function units(H){const m=new Map();for(const r of H.rooms){if(r.t==='hall'||r.t==='shop'||r.t==='store')continue;const key='h'+H.b.i+(r.un||'');let u=m.get(key);if(!u)m.set(key,u={key,rooms:[],k:r.k,fam:r.fam||H.famN,seed:(H.b.i*7919+(r.un?r.k*131+(r.un.endsWith('a')?17:53):0))%2147483000+3});r.id=u.rooms.length;r.U=u;u.rooms.push(r)}
-  for(const u of m.values()){const s=STORE[u.key];if(s&&!s.M){try{s.M=DGEN.gen(H,u,{st:s.gst});delete s.gst;STORE[u.key]=s;save()}catch(e){console.error('DGEN',e);delete STORE[u.key]}}if(s&&s.M&&H.b.i===92&&s.M.own===1&&H.X78){/* v190: the plan of this house was corrected: a saved copy of the old one is replaced, what the player added stays */const N=H.X78(H,u),m0=162,nu=Math.max(...N.I.map(i=>i.u));let e=0;for(const it of s.M.I)if(it.u>m0)N.I.push(Object.assign({},it,{u:nu+(++e)}));s.M=N;STORE[u.key]=s;save()}if(s&&s.M)u.S=s}return[...m.values()]}
+  for(const u of m.values()){const s=STORE[u.key];if(s&&!s.M){try{s.M=DGEN.gen(H,u,{st:s.gst});delete s.gst;STORE[u.key]=s;save()}catch(e){console.error('DGEN',e);delete STORE[u.key]}}if(s&&s.M&&H.b.i===H8O_ID&&s.M.own===1&&H.X78){/* v190: the plan of this house was corrected: a saved copy of the old one is replaced, what the player added stays */const N=H.X78(H,u),m0=162,nu=Math.max(...N.I.map(i=>i.u));let e=0;for(const it of s.M.I)if(it.u>m0)N.I.push(Object.assign({},it,{u:nu+(++e)}));s.M=N;STORE[u.key]=s;save()}if(s&&s.M)u.S=s}return[...m.values()]}
 const model=(H,u)=>{if(u.S)return u.S.M;if(!u.M){try{u.M=DGEN.gen(H,u)}catch(e){console.error('DGEN',e);u.M={v:1,st:'villa',R:{},I:[]}}}return u.M};
 const own=(H,u)=>{if(!u.S){u.S=STORE[u.key]={key:u.key,bi:H.b.i,k:u.k,n:'הבית שלי',x:+H.D.tx.toFixed(1),z:+H.D.tz.toFixed(1),t:Date.now(),fam:null,M:JSON.parse(JSON.stringify(model(H,u)))};save()}return u.S};
 // ---- surfaces of a floor
@@ -21984,17 +21993,17 @@ let OG=null,OL=[];
 function out(b,hx,hz){const F=O.frame(b),d=Math.hypot(hx-F.Ox,hz-F.Oz);if(!OG){if(d>75||!window.__EYGY)return;OG=new THREE.Group();const gy=(u,v)=>{const p=F.toW(u,v);return groundY(p[0],p[1])},y0=b.base;OG.position.set(F.Ox,0,F.Oz);OG.rotation.y=-F.ang;const Q=DEC.newQ(),q=DEC.painter(Q,TR(0,0,0));
     const ob=(u,v,hw,hd,ya,hh)=>{const p=F.toW(u,v);addO(OL,p[0],p[1],F.ang,hw,hd,ya,ya+hh)};
     // the pergola along the garden front: u 0..5.4, v −13.2..−9.45
-    const U0=-1.6,U1=5.6,V0=-12.9,V1=-9.42,WD='#7a4b2c';let g=1e9,gm=-1e9;for(let i=0;i<=4;i++)for(let j=0;j<=3;j++){const y=gy(U0+(U1-U0)*i/4,V0+(V1-V0)*j/3);g=Math.min(g,y);gm=Math.max(gm,y)}const fy_=y0-.03;O.TER=[U0-.15,U1+.15,V0-.15,V1+.1,fy_];
+    const U0=-1.6,U1=5.0,V0=-12.6,V1=-9.42,WD='#7a4b2c';let g=1e9,gm=-1e9;for(let i=0;i<=4;i++)for(let j=0;j<=3;j++){const y=gy(U0+(U1-U0)*i/4,V0+(V1-V0)*j/3);g=Math.min(g,y);gm=Math.max(gm,y)}const fy_=y0-.03;O.TER=[U0-.15,U1+.15,V0-.15,V1+.1,fy_];
     q.b('P',U1-U0+.3,fy_-g+.3,V1-V0+.25,(U0+U1)/2,g-.3,(V0+V1)/2-.025,'#bdb9b0');for(let u=Math.ceil(U0);u<U1;u++)q.b('P',.005,.002,V1-V0,u,fy_,(V0+V1)/2,'#8f8b83');for(let v=-12;v<-9.4;v++)q.b('P',U1-U0,.002,.005,(U0+U1)/2,fy_,v,'#8f8b83');
     {const n=Math.ceil((fy_-g)/.17);for(let j=1;j<n;j++)q.b('P',1.6,fy_-j*.17-g+.2,.3,1.5,g-.2,V0-.15-j*.3+.15,'#c9c5bc')}
     const T=fy_+2.62;for(const u of[U0+.1,(U0+U1)/2,U1-.1]){q.r('W',.13,2.62,.13,u,fy_,V0+.1,WD,.01);q.b('M',.17,.05,.17,u,fy_,V0+.1,'#3a3d40');ob(u,V0+.1,.08,.08,fy_-.2,2.7)}q.r('W',U1-U0+.3,.2,.1,(U0+U1)/2,T,V0+.1,WD,.008);q.r('W',U1-U0+.3,.2,.07,(U0+U1)/2,T,V1-.02,WD,.008);for(let u=U0+.05;u<U1;u+=.6)q.r('W',.08,.16,V1-V0+.35,u,T+.17,(V0+V1)/2,'#6d4227',.006);q.b('W',U1-U0+.4,.02,V1-V0+.4,(U0+U1)/2,T+.33,(V0+V1)/2,'#8a5a38');
     // fan, bulbs, heater
     {const x=1.6,z=-11.2;q.c('M',.02,.3,x,T-.12,z,'#4a4d50');q.c('M',.1,.12,x,T-.22,z,'#4a4d50',.08,18);q.s('G',.075,x,T-.26,z,'#fff0cf',1,.6,1);for(let k=0;k<4;k++){const a=k*h+.4;q.r('W',.62,.014,.13,x+Math.cos(a)*.42,T-.16,z+Math.sin(a)*.42,'#8a3f22',.006,.12,-a)}}
     for(const z of[V0+.2,-11.2])for(let k=0;k<11;k++){const u=U0+.4+k*(U1-U0-.8)/10,s=.12*Math.sin(k/10*P*2)**2;if(z>-12&&k>3&&k<6)continue;q.c('P',.003,.1+s,u,T-.1-s,z,DK,.003,5);q.s('G',.034,u,T-.13-s,z,'#ffe0a0')}
-    {const x=4.9,z=-12.3;q.c('M',.2,.7,x,fy_,z,'#b9bcbf',.2,20);q.c('M',.03,1.35,x,fy_+.7,z,'#b9bcbf');q.c('M',.08,.18,x,fy_+2.0,z,'#8d9296',.1,18);q.c('M',.4,.07,x,fy_+2.2,z,'#d9dcde',.12,28);ob(x,z,.2,.2,fy_-.1,2.2)}
+    {const x=4.35,z=-12.2;q.c('M',.2,.7,x,fy_,z,'#b9bcbf',.2,20);q.c('M',.03,1.35,x,fy_+.7,z,'#b9bcbf');q.c('M',.08,.18,x,fy_+2.0,z,'#8d9296',.1,18);q.c('M',.4,.07,x,fy_+2.2,z,'#d9dcde',.12,28);ob(x,z,.2,.2,fy_-.1,2.2)}
     const it=(id,u,v,r,o)=>{const f=DEC.CAT[id];o=o||{};const s=o.s||1;f.b(DEC.painter(Q,TR(u,fy_+(o.y||0),v,0,r,0,s,s,s)),o.c||f.c,o.w||f.w,DEC.rs(Math.round(u*71+v*37)+4001),o);if(f.h>.3&&!o.y){const p=F.toW(u,v);addO(OL,p[0],p[1],F.ang-r,f.w*s/2*.95,f.d*s/2*.95,fy_-.1,fy_+f.h*s)}};
     // low outdoor sofa with beige cushions, stone table, two woven chairs, dining corner, lit shelves on the wall
-    const sf=(u,v,r,w)=>{const p=DEC.painter(Q,TR(u,fy_,v,0,r,0));p.r('W',w,.1,.8,0,.16,0,'#8a6240',.01);for(const x of[-w/2+.06,w/2-.06])for(const z of[-.34,.34])p.r('W',.06,.16,.06,x,0,z,'#7a5436',.006);const n=Math.round(w/.75);for(let i=0;i<n;i++){const x=-w/2+w*(i+.5)/n;p.q('C',w/n-.02,.17,.74,x,.26,.02,'#d9cbb3',.12);p.q('C',w/n-.04,.17,.42,x,.36,-.3,'#d9cbb3',.4,-1.25)}p.q('C',.44,.15,.4,w*.28,.46,-.12,'#a8705e',.8,-1.0,-.3);ob(u,v,Math.abs(Math.cos(r))*w/2+Math.abs(Math.sin(r))*.4,Math.abs(Math.sin(r))*w/2+Math.abs(Math.cos(r))*.4,fy_-.1,.75)};sf(4.4,-10.15,P*1.5,1.5);sf(2.6,-12.35,0,2.0);
+    const sf=(u,v,r,w)=>{const p=DEC.painter(Q,TR(u,fy_,v,0,r,0));p.r('W',w,.1,.8,0,.16,0,'#8a6240',.01);for(const x of[-w/2+.06,w/2-.06])for(const z of[-.34,.34])p.r('W',.06,.16,.06,x,0,z,'#7a5436',.006);const n=Math.round(w/.75);for(let i=0;i<n;i++){const x=-w/2+w*(i+.5)/n;p.q('C',w/n-.02,.17,.74,x,.26,.02,'#d9cbb3',.12);p.q('C',w/n-.04,.17,.42,x,.36,-.3,'#d9cbb3',.4,-1.25)}p.q('C',.44,.15,.4,w*.28,.46,-.12,'#a8705e',.8,-1.0,-.3);ob(u,v,Math.abs(Math.cos(r))*w/2+Math.abs(Math.sin(r))*.4,Math.abs(Math.sin(r))*w/2+Math.abs(Math.cos(r))*.4,fy_-.1,.75)};sf(4.4,-10.15,P*1.5,1.5);sf(2.6,-12.12,0,2.0);
     q.r('T',.95,.05,.55,2.75,fy_+.36,-11.2,'#cfcabf',.01);q.r('W',.85,.36,.42,2.75,fy_,-11.2,'#6b4a33',.01);ob(2.75,-11.2,.45,.27,fy_-.1,.45);for(const[x,k]of[[2.5,'#5a7a3a'],[2.62,'#7fb0c9'],[3.0,'#5a3526']])q.c('N',.03,.2,x,fy_+.41,-11.15,'#fff',.022,12),q.c('P',.028,.1,x,fy_+.412,-11.15,k,.028,12);
     const wv=(u,v,r)=>{const p=DEC.painter(Q,TR(u,fy_,v,0,r,0)),c='#cdbb98';for(const x of[-.28,.28])for(const z of[-.26,.26])p.c('W',.016,z<0?.8:.62,x,0,z,'#a8835a',.02,8,z*.15,0,-x*.1);p.q('C',.54,.12,.52,0,.32,0,'#cfc2ab',.2);p.q('C',.38,.12,.34,0,.42,-.12,'#8a5a50',.7,-1.05);for(let k=0;k<9;k++){p.b('C',.56,.016,.012,0,.42+k*.042,-.29-k*.006,c);for(const s of[-1,1])p.b('C',.012,.016,.52,s*.31,.4+k*.024,0,c)}ob(u,v,.3,.3,fy_-.1,.8)};wv(1.45,-10.95,h-.3);wv(1.55,-11.75,h+.35);
     it('dinblk',-.55,-11.4,h,{w:1.5,c:'#8a6240'});for(const[u,v,r]of[[-1.15,-11.7,h],[-1.15,-11.05,h],[.05,-11.35,-h]])it('chblk',u,v,r,{s:.95});q.c('P',.07,.14,-.5,fy_+.76,-11.4,'#c9beb0',.09,16);
@@ -23337,7 +23346,7 @@ const MENU=(()=>{
   if(box){mk(box,'👤 עיצוב דמות',()=>{try{V46.panel(true)}catch(e){}});
     mk(box,'⚙️ הגדרות',()=>{try{__EXTRA.settings(true)}catch(e){}});
     mk(box,'🎮 שליטה',()=>{document.getElementById('menu').classList.toggle('wckeys')});
-    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 192 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
+    const tg=document.createElement('div');tg.id='wcmtag';tg.textContent='גרסה 193 · עולם פתוח · אבן יהודה והשרון';box.parentNode.insertBefore(tg,box.nextSibling)}
   // v192: the game opens without the start menu, so what it offered is in the pause menu (II / Esc)
   const pb=document.querySelector('#pause .btns');
   if(pb){mk(pb,'👤 עיצוב דמות',()=>{setPause(false);try{V46.panel(true)}catch(e){}});
@@ -23903,7 +23912,7 @@ const V46=(()=>{
 {const st=document.createElement('style');st.textContent='body.wcnocur,body.wcnocur *{cursor:none!important}';document.head.appendChild(st);
  setInterval(()=>{const play=game.mode==='play'&&!isTouch();document.body.classList.toggle('wcnocur',play)},100);
  {const cr=document.createElement('div');cr.id='wccred';cr.textContent='מפה: OpenStreetMap, Overture · צילום אוויר 2026: המרכז למיפוי ישראל (GovMap) · תמונות רחוב: KartaView · גובה עצים: Meta / WRI (CC BY 4.0) · רהיטים: Poly Haven (CC0) · מזג אוויר: Open-Meteo.com (CC BY 4.0) · חלק מהמכוניות: CARLA (CC BY 4.0) · פנים: ICT-FaceKit (MIT), סריקת ראש מאת Lee Perry-Smith / Infinite-Realities (CC BY 3.0)';cr.style.cssText='position:fixed;left:12px;bottom:6px;z-index:60;font:11px system-ui,sans-serif;color:#fff;opacity:.8;text-shadow:0 1px 2px #000;pointer-events:none;direction:rtl';document.body.appendChild(cr);setInterval(()=>{cr.style.display=game.mode==='menu'||game.mode==='pause'?'block':'none'},500)}
- {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 192';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'||game.mode==='pause'?'block':'none'},300)}
+ {const vb=document.createElement('div');vb.id='wcver';vb.textContent='גרסה 193';vb.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:60;background:#ffb25c;color:#2a1500;font:800 18px system-ui,sans-serif;padding:6px 14px;border-radius:10px;direction:rtl;pointer-events:none';document.body.appendChild(vb);setInterval(()=>{vb.style.display=game.mode==='menu'||game.mode==='pause'?'block':'none'},300)}
  canvas.addEventListener('mousedown',()=>{if(game.mode==='play'&&!document.pointerLockElement)lock()});
  addEventListener('keydown',e=>{if(game.mode==='play'&&!document.pointerLockElement&&!isTouch()&&!/Escape|KeyP/.test(e.code)){try{lock()}catch(err){}}})}
 
@@ -24940,4 +24949,4 @@ window.__wcLostReload=function(){var n=Date.now(),l=[];try{l=JSON.parse(localSto
 })();
 </script>
 
-<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 192: המשחק נפתח ישר ברחוב, בלי מסכים בדרך; טעינה מהירה וקלה יותר לאייפד</div><script>(function(){var busy=false;function fs(){if(window.__MT0==='1')return;var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>
+<div id="buildtag" style="position:fixed;left:8px;bottom:6px;font:12px sans-serif;color:#fff;background:#0008;padding:2px 6px;border-radius:4px;z-index:99999;pointer-events:none">גרסה 193: הבית של עמית עבר למספר הנכון, אירוס הארגמן 4</div><script>(function(){var busy=false;function fs(){if(window.__MT0==='1')return;var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(busy||document.fullscreenElement||document.webkitFullscreenElement||!rq)return;busy=true;var p;try{p=rq.call(d,{navigationUI:'hide'})}catch(e){busy=false;return}Promise.resolve(p).then(function(){try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){}).then(function(){busy=false})}addEventListener('pointerdown',function(e){if(e.pointerType==='touch')fs()},true);})();</script></body></html>

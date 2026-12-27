@@ -29,7 +29,8 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     A/=2;cx/=6*A;cz/=6*A;if(A<0){P.reverse();A=-A}
     return{i:b[9]!==undefined?b[9]:i,anx:b[10],o0:b[11]?(()=>{const Q=dec(b[11]);let A=0,cx=0,cz=0;for(let k=0,j=Q.length-1;k<Q.length;j=k++){const f=Q[j][0]*Q[k][1]-Q[k][0]*Q[j][1];A+=f;cx+=(Q[j][0]+Q[k][0])*f;cz+=(Q[j][1]+Q[k][1])*f}A/=2;return{P:A<0?Q.reverse():Q,A:Math.abs(A),cx:cx/6/A,cz:cz/6/A}})():null,k:KIND[b[0]],f:b[1],h:b[2]/10,roof:b[3],n:b[4]>=0?NM[b[4]]:null,door:[B[0]+b[5]/10,B[2]+b[6]/10],rect:b[7]?[B[0]+b[7][0]/10,B[2]+b[7][1]/10,b[7][2]/10,b[7][3]/10,b[7][4]/1000]:null,P,A,cx,cz}});
   {const b=BL[1115];if(b){const s=1.12,f=q=>[b.cx+(q[0]-b.cx)*s,b.cz+(q[1]-b.cz)*s];b.P=b.P.map(f);b.A*=s*s;b.door=f(b.door);if(b.rect){const r=b.rect,c=f([r[0],r[1]]);b.rect=[c[0],c[1],r[2]*s,r[3]*s,r[4]]}}}
-  {const b=BL[H8O.id];if(b)b.door=H8O.frame(b).toW(...H8O.DOOR)}
+  H8O.put(BL);
+  if(typeof EYSHP!=='undefined')delete EYSHP.S[H8O.id];
   // v162: two carports on רחוב השרון stood on the sidewalk up to the asphalt; on the GovMap photo they are 4.5 m further back [building, dx, dz]
   for(const[i,dx,dz]of[[1328,3.9,-4.4],[1330,3.1,-4.5]]){const b=BL[i];if(!b)continue;const f=q=>[q[0]+dx,q[1]+dz];b.P=b.P.map(f);b.cx+=dx;b.cz+=dz;b.door=f(b.door);if(b.rect){b.rect[0]+=dx;b.rect[1]+=dz}if(b.o0){b.o0.P=b.o0.P.map(f);b.o0.cx+=dx;b.o0.cz+=dz}}
   // v108: Amit: Karaso is a lot bigger in real life -> grow it a further 20 % to the north and east (the south-west corner on the street stays; B1103 next door becomes part of it)
@@ -52,7 +53,6 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
   // ---------------------------------------------------------------- terrain surface (the rendered grid; meshY is exact on it)
   const ST=LITE?20:10,TX0=B[0]+10,TZ0=B[2]-70,TNX=Math.ceil((B[1]+80-TX0)/ST)+1,TNZ=Math.ceil((B[3]+70-TZ0)/ST)+1;
   const TH=new Float32Array(TNX*TNZ);for(let j=0;j<TNZ;j++)for(let i=0;i<TNX;i++){const v=EYG.y(TX0+i*ST,TZ0+j*ST);TH[j*TNX+i]=v===null?-4:v}
-  {const[px,pz,pa,pb,pg]=H8O.PAD,L=EYG.y(px,pz),c=Math.cos(pg),s=Math.sin(pg);for(let j=Math.floor((pz-60-TZ0)/ST);j<(pz+60-TZ0)/ST;j++)for(let i=Math.floor((px-60-TX0)/ST);i<(px+60-TX0)/ST;i++){const dx=TX0+i*ST-px,dz=TZ0+j*ST-pz;if(Math.abs(dx*c+dz*s)<pa+ST&&Math.abs(-dx*s+dz*c)<pb+ST&&TH[j*TNX+i]>L)TH[j*TNX+i]=L}}// v188: the ground grid (10-20 m) must not cut through the levelled garden
   // v108: meshY = the terrain mesh, raised to the terraced garden round each building (__EYAP) off the roads and sidewalks; meshY0 = the bare terrain
   function meshY(x,z){const h=meshY0(x,z),a=window.__EYAP?window.__EYAP(x,z):-1e9;return a>h?a:h}
   function meshY0(x,z){let fi=(x-TX0)/ST,fj=(z-TZ0)/ST;let i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=TNX-1||j>=TNZ-1)return GY(x,z);const u=fi-i,v=fj-j;
@@ -623,6 +623,8 @@ const EYC=(()=>{window.__wcPh&&__wcPh('ey');
     {const n0=OBB.length;collide(b,top+para+(b.roof===1||b.roof===4||b.roof===5?3:0),gnd);for(let q=n0;q<OBB.length;q++)OBB[q].bi=b.i}}
   if(KEEP>=0)S_=KEEP;
 PACK();/*@include src/ext/eybiz.js*//*@include src/eyuser.js*/  if(BL[1267])BL[1267].n='קניון ההדרים';
+  // nobody's business stands in that house, and the house beside it had the same (guessed) number
+  EYBIZ.S=EYBIZ.S.filter(s=>s[0]!==H8O.id);for(const h of EYBIZ.H)if(h[0]===2799)h[2]='4א';D.S=D.S.filter(s=>s[0]!==H8O.id);
   const EYBIZB=new Set(EYBIZ.S.map(s=>s[0]));window.__EYBIZ=EYBIZ;
   // shop / institution signs on the facade facing the street (real names)
   const SIGNS=[];{const seen=new Set();for(const s of D.S){const b=BL[s[0]];if(!b||b.de===undefined)continue;if(s[0]===1115||s[0]===1267||EYBIZB.has(s[0]))continue;const key=s[0]+'|'+s[1];if(seen.has(key))continue;seen.add(key);SIGNS.push({b,t:NM[s[1]],cat:s[2]||''})}

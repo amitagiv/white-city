@@ -50,7 +50,7 @@
         if(best){const{w,F}=best,wd=Math.min(2.4,F[1]-F[0]-.04),t=F[0]<.1?F[0]+wd/2:F[1]>w.L-.1?F[1]-wd/2:(F[0]+F[1])/2,wood=h1<.4,o=.055,A=on(w,t-wd/2,o),E_=on(w,t+wd/2,o),y1=top-.02,p=on(w,t,.025),pc=wood?C('#eaffff'):C('#f6f1e6');HXN.panel++;
           box(UB,p[0],base,p[1],wd,y1-base,.05,w.ry,wood?C('#7a5638'):C('#d8cdb6'));tb(b.cx,b.cz,wood?'n_wd':'n_st').quad([A[0],base,A[1]],[E_[0],base,E_[1]],[E_[0],y1,E_[1]],[A[0],y1,A[1]],w.nx,0,w.nz,pc,[0,0,wd/3.4,0,wd/3.4,H/3.05,0,H/3.05])}}
       // gas cylinders against a side wall
-      if(h1<.62){for(const w of W.slice().sort((p,q)=>hs(p.i,b.cx)-hs(q.i,b.cx))){if(w===dw||w.L<2.4)continue;const F=freeW(w,base,base+1.6,-99)[0];if(!F||F[1]-F[0]<1.1)continue;const t=(F[0]+F[1])/2,p=on(w,t,.3);if(!openAt(w,t-.3,t+.3,.2,1)||Math.abs(meshY(p[0],p[1])-base)>.7)continue;push(KL,tk*64+kitId.gas,[p[0],meshY(p[0],p[1])+.02,p[1],w.ry]);obb(p[0],p[1],-w.ry,.42,.2,base+1.2,base-1);HXN.gas++;break}}
+      if(h1<.62){for(const w of W.slice().sort((p,q)=>hs(p.i,b.cx)-hs(q.i,b.cx))){if(w===dw||w.L<2.4)continue;const F=freeW(w,base,base+1.6,-99)[0];if(!F||F[1]-F[0]<1.1)continue;const t=(F[0]+F[1])/2,p=on(w,t,.3);if(!openAt(w,t-.3,t+.3,.2,1)||Math.abs(meshY(p[0],p[1])-base)>.7)continue;push(KL,tk*128+kitId.gas,[p[0],meshY(p[0],p[1])+.02,p[1],w.ry]);obb(p[0],p[1],-w.ry,.42,.2,base+1.2,base-1);HXN.gas++;break}}
       if(HE)yard(b,tk,HE,h1,h2,mod,box)}
     // ridge and hip tiles, gutters
     function roofs(b,tk,box){const col=(b.rtC||C(0x9a7e6c)).clone().multiplyScalar(.5),gc=hs(b.cx,7)<.6?C('#e6e4de'):C('#6a4a38');
@@ -79,7 +79,7 @@
       const slab=(r,f,c,t)=>t?tb(r.x,r.z,t).box(r.x,f.lo-.25,r.z,r.w,f.hi-f.lo+.4,r.d,-r.a,c):box(UB,r.x,f.lo-.25,r.z,r.w,f.hi-f.lo+.4,r.d,-r.a,c),taken=[];
       for(const q of HE[3]){const r=R4(HE,q),f=free(r);if(!f)continue;HXN.patio++;taken.push(r);(window.__HXTK=window.__HXTK||[]).push(r);slab(r,f,mod?C('#8a857b'):C('#90836d'),mod?0:'hx_pave');const y1=Math.max(f.hi+2.35,b.base+2.35);if(b.h<2.9)continue;
         if(r.on||h1<.4){HXN.cover++;HXN.at.push(['cover',b.i,Math.round(r.x),Math.round(r.z)]);const w=WD[Math.floor(h2*2.99)];if(r.on)shed(tk,box,r,y1,h2<.45?1:0,ALW,C('#f1efe9'));else shed(tk,box,r,y1,1,mod?GRD:w,mod?GRD:w)}
-        if(!f.door&&Math.min(r.w,r.d)>=2.6&&h2<.75){push(KL,tk*64+kitId.gset,[r.x,f.hi+.14,r.z,-r.a+(r.w>=r.d?0:PI/2)]);obb(r.x,r.z,r.a+(r.w>=r.d?0:PI/2),.76,.45,f.hi+.8,f.lo-1)}}
+        if(!f.door&&Math.min(r.w,r.d)>=2.6&&h2<.75){push(KL,tk*128+kitId.gset,[r.x,f.hi+.14,r.z,-r.a+(r.w>=r.d?0:PI/2)]);obb(r.x,r.z,r.a+(r.w>=r.d?0:PI/2),.76,.45,f.hi+.8,f.lo-1)}}
       for(const q of HE[4]){const r=R4(HE,q),f=free(r);if(!f||f.door||taken.some(t=>Math.hypot(t.x-r.x,t.z-r.z)<4))continue;
         // a car must be able to reach it: road or sidewalk within 9 m along its axis
         const al=r.w>=r.d,ux=al?r.ca:-r.sa,uz=al?r.sa:r.ca,hl=(al?r.w:r.d)/2;let ok=false;for(const s of[-1,1])for(let k=1;k<9&&!ok;k++){const x=r.x+ux*s*(hl+k),z=r.z+uz*s*(hl+k);if(mask(x,z)&4&&k>1)break;if(paveAt(x,z)&3)ok=true}

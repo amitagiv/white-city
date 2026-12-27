@@ -40,6 +40,9 @@ vec4 sxT(vec3 p){${LO?'return texture2D(wcSX,abs(sxN.y)>.6?p.xz:abs(sxN.x)>abs(s
 #ifdef SXON
 {float sd=length(vViewPosition);sxF=1.-smoothstep(${LO?'14.,34.':'26.,70.'},sd);
  if(sxF>.002){vec3 q0=cross(dFdx(vSX),dFdy(vSX));sxN=q0/max(length(q0),1e-12);float up=abs(sxN.y),nr=1.-smoothstep(${LO?'2.,7.':'4.,14.'},sd);
+ #ifdef WCIN
+ sxF*=.14;nr*=.3;// furniture inside a home is clean
+ #endif
  vec3 P=vSX/SXS;vec4 a=sxT(P*.9);float b=a.g-.5,wet=0.;
  #if WCSX == 2
   // paint: road dust low down and behind the wheels, a film on roof and bonnet, dried drops, hairlines that show in the light

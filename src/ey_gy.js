@@ -20,7 +20,7 @@ const EYG=(()=>{
   const EC=new Map(),BL=300;
   // v158: courts, playground floors, skate park and the pond stand on level ground: [x,z,half,half,angle,height|null,min] in 64 m cells
   const PADS=new Map();{const add=(x,z,a,b,g,mn)=>{const o=[x,z,a,b,Math.cos(g),Math.sin(g),null,mn],r=Math.hypot(a,b)+18;for(let i=Math.floor((x-r)/64);i<=Math.floor((x+r)/64);i++)for(let j=Math.floor((z-r)/64);j<=Math.floor((z+r)/64);j++){const k=i*4099+j;if(!PADS.has(k))PADS.set(k,[]);PADS.get(k).push(o)}},bb=P=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of P){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}return[(a+b)/2,(c+d)/2,(b-a)/2+1.5,(d-c)/2+1.5]};
-    for(const q of EYPRK.C)add(q[1],q[2],q[3]/2+1,q[4]/2+1,q[5]);for(const s of EYPRK.S)if(s.s.length||s.open)add(...bb([].concat(...s.s.map(q=>q[1]),s.open||[])),0);for(const k of['beach','skate'])add(...bb(EYPRK.X[k]),0);add(...bb(EYPRK.X.pond.p),0,1)}
+    for(const q of EYPRK.C)add(q[1],q[2],q[3]/2+1,q[4]/2+1,q[5]);for(const s of EYPRK.S)if(s.s.length||s.open)add(...bb([].concat(...s.s.map(q=>q[1]),s.open||[])),0);for(const k of['beach','skate'])add(...bb(EYPRK.X[k]),0);add(...bb(EYPRK.X.pond.p),0,1);add(1840.12,-5132.11,8.7,9.45,.07983)/* v188: אירוס הארגמן 8, house and garden on one level */}
   const KP=[4119+EYSH[0],-998+EYSH[1],48,40,null];
   function edge(e,t){const k=e*1e6+Math.round(t/6);let v=EC.get(k);if(v===undefined){const q=Math.round(t/6)*6;let w=null;
       try{w=e===0?wildY(B[0]-8,q):e===1?wildY(B[1]+8,q):e===2?wildY(q,B[2]-8):wildY(q,B[3]+8)}catch(x){}

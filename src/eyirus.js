@@ -122,16 +122,21 @@
     for(const run of WL){// smooth into straight bays of ~2.4 m
       let acc=0;const pts=[run[0]];for(let i=1;i<run.length;i++){acc+=Math.hypot(run[i][0]-run[i-1][0],run[i][1]-run[i-1][1]);if(acc>=2.3||i===run.length-1){pts.push(run[i]);acc=0}}
       for(let i=0;i+1<pts.length;i++){const A=pts[i],Bq=pts[i+1],L=Math.hypot(Bq[0]-A[0],Bq[1]-A[1]);if(L<.4)continue;const dx=(Bq[0]-A[0])/L,dz=(Bq[1]-A[1])/L;let nx=-dz,nz=dx;if(nx*A[2]+nz*A[3]<0){nx=-nx;nz=-nz}
-        const x=(A[0]+Bq[0])/2,z=(A[1]+Bq[1])/2,hb=hOf(x,z),typ=A[4]?2:hb?(hs(hb.i*.37,hb.i*.11)<.62?0:1):0,ry=Math.atan2(nx,nz),y0=sY(x-nx*.4,z-nz*.4)-.02,bot=Math.min(y0,meshY(x+nx*.5,z+nz*.5))-.35;
+        const x=(A[0]+Bq[0])/2,z=(A[1]+Bq[1])/2,hb=hOf(x,z),H8_=hb&&hb.i===H8O.id&&!A[4],HF=H8_?H8O.frame(hb):null,HT=H8_?HF.toW(H8O.GATE[0],H8O.GATE[1]):null,typ=A[4]?2:H8_?0:hb?(hs(hb.i*.37,hb.i*.11)<.62?0:1):0,ry=Math.atan2(nx,nz),y0=sY(x-nx*.4,z-nz*.4)-.02,bot=Math.min(y0,meshY(x+nx*.5,z+nz*.5))-.35;
         // gate: the bay nearest the house door gets a grey slat gate instead of the wall
-        let gate=false;if(typ<2&&hb&&!hb.irGate){const g=segD(hb.door[0],hb.door[1],A,Bq);if(g[0]<14){const bb=hb;let near=true;for(let j=0;j+1<pts.length;j++){if(j===i)continue;const g2=segD(bb.door[0],bb.door[1],pts[j],pts[j+1]);if(g2[0]<g[0]-.01){near=false;break}}if(near){gate=true;hb.irGate=1}}}
+        let gate=false;if(typ<2&&hb&&!hb.irGate){const TD=HT||hb.door,g=segD(TD[0],TD[1],A,Bq);if(g[0]<(HT?1.6:14)){const bb=hb;let near=true;for(let j=0;j+1<pts.length;j++){if(j===i)continue;const g2=segD(TD[0],TD[1],pts[j],pts[j+1]);if(g2[0]<g[0]-.01){near=false;break}}if(near){gate=true;hb.irGate=1}}}
         const Gp=tb(x,z,'gwP'),Gd=tb(x,z,'det'),H=typ===0?.75:typ===2?1.35:1.65,ext=L+.1;
-        if(gate){// gate leaf: grey horizontal slats on a frame, 1.5 m tall
+        if(gate&&H8_){// v188: אירוס הארגמן 8: a blue slat gate standing open between two white pillars, wall on both sides of it
+          const g0=Math.max(.85,Math.min(L-.85,(HT[0]-A[0])*dx+(HT[1]-A[1])*dz)),gx=A[0]+dx*g0,gz=A[1]+dz*g0;H8O.gate={x:gx,z:gz,y:y0};
+          for(const[s0,s1]of[[0,g0-.75],[g0+.75,L]]){const w=s1-s0;if(w<.12)continue;const m=(s0+s1)/2,X=A[0]+dx*m,Z=A[1]+dz*m;Gp.box(X,bot,Z,w,H+.62+(y0-bot),.2,ry,STW);Gd.box(X,y0+H+.62,Z,w,.06,.26,ry,CAPC);bayTag(obb(X,Z,Math.atan2(dz,dx),w/2,.12,y0+H+.7,bot),y0+H,y0,{},STW,SLC[0])}
+          for(const s of[-1,1]){const X=gx+dx*s*.73,Z=gz+dz*s*.73;Gp.box(X,bot,Z,.34,1.62+(y0-bot),.34,ry,STW);Gd.box(X,y0+1.62,Z,.4,.06,.4,ry,CAPC);bayTag(obb(X,Z,Math.atan2(dz,dx),.18,.18,y0+1.7,bot),y0+1.6,y0,{},STW,SLC[0])}
+          const hx=gx-dx*.54,hz=gz-dz*.54,ox=nx*.98+dx*.18,oz=nz*.98+dz*.18,q9=Math.atan2(-oz,ox),BLU=C('#47697f');for(let q=0;q<4;q++)Gd.box(hx+ox*.55,y0+.14+q*.31,hz+oz*.55,1.06,.26,.03,q9,BLU);for(const w of[.03,1.07])Gd.box(hx+ox*w,y0+.08,hz+oz*w,.05,1.34,.05,q9,C('#43677f'))}
+        else if(gate){// gate leaf: grey horizontal slats on a frame, 1.5 m tall
           for(let q=0;q<11;q++)Gd.box(x,y0+.12+q*.125,z,ext-.3,.09,.035,ry,GTC_);Gd.box(x,y0+.05,z,ext-.3,.06,.05,ry,C('#5d6367'));
           if(typeof obb==='function')bayTag(obb(x,z,Math.atan2(dz,dx),L/2,.1,y0+1.5,bot),y0,y0,{slat:1},STW,GTC_)}
         else{Gp.box(x,bot,z,ext,H+(y0-bot),.2,ry,STW);Gd.box(x,y0+H,z,ext+.04,.06,.26,ry,CAPC);
           if(typ===2){Gd.box(x+nx*.02,y0+H+.08,z+nz*.02,ext-.36,.82,.03,ry,C('#c3cacd'));Gd.box(x+nx*.02,y0+H+.9,z+nz*.02,ext-.3,.04,.06,ry,C('#9ea5a9'))}
-          if(typ===0){for(let q=0;q<7;q++)Gd.box(x+nx*.02,y0+H+.1+q*.135,z+nz*.02,ext-.34,.1,.025,ry,SLC[(i+q)%SLC.length]);}
+          if(typ===0){for(let q=0;q<7;q++)Gd.box(x+nx*.02,y0+H+.1+q*.135,z+nz*.02,ext-.34,.1,.025,ry,H8_?C(q%2?'#4a6c83':'#446479'):SLC[(i+q)%SLC.length]);}
           if(typeof obb==='function')bayTag(obb(x,z,Math.atan2(dz,dx),L/2+.02,.12,y0+H+(typ===0?1.1:typ===2?.95:.08),bot),y0+H,y0,typ===1?{}:{slat:1},STW,SLC[0])}
         nWB++;
         // pillars at the bay ends

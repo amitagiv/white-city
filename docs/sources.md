@@ -99,3 +99,7 @@ No new external assets. The 28 CARLA cars (CC BY 4.0, already credited) were rep
 ## Getting in and out of cars (v185, 2026-12-26)
 
 Own work: all moves are keyed in code, no motion files. Truck and van doors are cut from the models already listed above.
+
+## House at אירוס הארגמן 8 (v188, 2026-12-27)
+
+Own work, everything modelled and drawn in code. The owner's own walk video (IMG_1910) was used as a reference only: no picture, person or personal thing from it is in the game or in this repository.

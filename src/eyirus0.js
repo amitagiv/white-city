@@ -27,7 +27,7 @@
       if(!ap)HADO[i]={k:'house',h:6.6+(h<.3?.5:0),f:2,fk:tl||h>=.55?'modp':'mod',c:W[Math.floor(h*4)]};i++}}
     for(const b of BL){if(!IRIN(b.cx,b.cz))continue;if(b.k!=='house'&&b.k!=='commercial'&&b.k!=='apartments')continue;if(b.A>700)continue;
       const h=hs(b.cx*.37,b.cz*.53),south=b.cz>-5135;HADO[b.i]={k:'house',h:b.A<60?3.4:6.6+(h<.3?.5:0),f:b.A<60?1:2,fk:h<.55?'mod':'modp',c:W[south?3+Math.floor(h*3):Math.floor(h*4)],ir:1};n++}
-    window.__IRB=n}
+    HADO[H8O.id]=H8O.HADO;window.__IRB=n}
   // paver textures (canvas): 20×10 cm rectangles in stretcher bond, 2 m per uv repeat; colour per paver, dark joints, matching bump
   const irPav=(cols,jc,bw,bh,seed)=>{const S=512,c=cvs(S,S),g=c.getContext('2d'),cb=cvs(S,S),gb=cb.getContext('2d');let sd=seed;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
     g.fillStyle=jc;g.fillRect(0,0,S,S);gb.fillStyle='#000';gb.fillRect(0,0,S,S);const nx=Math.round(2/bw),ny=Math.round(2/bh),pw=S/nx,ph=S/ny;

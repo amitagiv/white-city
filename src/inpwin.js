@@ -24,9 +24,9 @@ function mk(H,list){H.win=list;H.wm=[];const by={};for(const W of list){W.H=H;W.
 function panes(H){const L=[];for(const W of H.win||[])for(const p of W.pn)L.push(p);
   // mirrors of the furniture
   H.grp.updateMatrixWorld(true);H.grp.traverse(o=>{if(o.userData.mir)for(const r of o.userData.mir){v.set(r[0],r[1],r[2]).applyMatrix4(o.matrixWorld);s.set(r[3],r[4],r[5]).transformDirection(o.matrixWorld);if(Math.abs(s.y)<.3)L.push([v.x,v.y,v.z,s.x,s.z,r[6],r[7]])}});GLASS.dyn(L)}
-function step(H,dt){let ch=0;for(const W of H.win||[]){if(W.o===W.t)continue;W.o+=Math.max(-dt*1.7,Math.min(dt*1.7,W.t-W.o));if(Math.abs(W.o-W.t)<.005)W.o=W.t;for(let i=0;i<W.n.length;i++)place(W,i,W.fr,W.gl);W.fr.instanceMatrix.needsUpdate=W.gl.instanceMatrix.needsUpdate=true;ch=1}
+function step(H,dt){let ch=0;for(const W of H.win||[]){if(W.go){const h=player.hum,[u,w]=H.toL(h.x,h.z),du=u-W.u,dv=w-W.v,t=!player.car&&Math.abs(h.y-H.fy(0)-W.k*H.SH)<1&&Math.abs(du*W.nu+dv*W.nv)<1.7&&Math.abs(du*W.tu+dv*W.tv)<W.w/2+.5?1:0;if(t!==W.t){W.t=t;sfx('slide',h.x,h.z)}W.go.off=W.o>.45?1:0}if(W.o===W.t)continue;W.o+=Math.max(-dt*1.7,Math.min(dt*1.7,W.t-W.o));if(Math.abs(W.o-W.t)<.005)W.o=W.t;for(let i=0;i<W.n.length;i++)place(W,i,W.fr,W.gl);W.fr.instanceMatrix.needsUpdate=W.gl.instanceMatrix.needsUpdate=true;ch=1}
   if((H.pT=(H.pT||0)-dt)<0||ch){H.pT=1.5;panes(H)}sunT-=dt;if(sunT<0){sunT=.8;sun(H)}}
-function prompt(H,h){if(!H.win)return null;const[u,w]=H.toL(h.x,h.z);let b=null,bd=1.25;const y=h.y-H.fy(0);for(const W of H.win){if(W.kd===2||Math.abs(W.k*H.SH-y)>1)continue;const du=u-W.u,dv=w-W.v,out=du*W.nu+dv*W.nv,al=Math.abs(du*W.tu+dv*W.tv);if(out<-.1||out>1.25||al>W.w/2+.25)continue;
+function prompt(H,h){if(!H.win)return null;const[u,w]=H.toL(h.x,h.z);let b=null,bd=1.25;const y=h.y-H.fy(0);for(const W of H.win){if(W.kd===2||W.go||Math.abs(W.k*H.SH-y)>1)continue;const du=u-W.u,dv=w-W.v,out=du*W.nu+dv*W.nv,al=Math.abs(du*W.tu+dv*W.tv);if(out<-.1||out>1.25||al>W.w/2+.25)continue;
     // facing it
     const f=[Math.sin(camYaw),Math.cos(camYaw)],[au,av]=[f[0]*Math.cos(H.ang)+f[1]*Math.sin(H.ang),-f[0]*Math.sin(H.ang)+f[1]*Math.cos(H.ang)];if(au*W.nu+av*W.nv>-.55)continue;const d=out+al*.4;if(d<bd){bd=d;b=W}}
   return b?{k:'E',t:b.t>.5?'לסגור את החלון':'לפתוח את החלון',f:()=>{b.t=b.t>.5?0:1;sfx('slide',h.x,h.z)}}:null}

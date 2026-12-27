@@ -72,10 +72,10 @@ function remO(list){const S=new Set(list);for(const o of list)for(let i=Math.flo
 const SUR=['כהן','לוי','מזרחי','פרץ','ביטון','אברהם','פרידמן','שפירא','גולן','אוחיון','בן דוד','רוזן','אזולאי','קפלן','שרעבי','דהן','נחום','ברק'];
 const LINES=['ברוכים הבאים! תרגישו בבית 😊','רוצים קפה? המים כבר רותחים','הילדים למעלה, תגידו להם לרדת לארוחה','שמעתם? פותחים עוד חנות בקרסו','תורידו נעליים בבקשה, רק שטפנו','מה שלומך? מזמן לא ראינו אותך','הגינה פורחת השנה, ראיתם?'];
 /*@include src/inpwin.js*/
-/*@include src/h78.js*/
+/*@include src/h78.js*//*@include src/h8.js*/
 // ---- 6. build one house
 let cur=null,tagged=false,chkT=0,fpAuto=false,lightT=0,inside=false;
-function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:null,XF=X&&X.O.frame(b),P=X?b.o0.P:b.P;const R=(s=>()=>(s=s*16807%2147483647)/2147483647)((D.seed||b.i*7919)%2147483646+1);
+function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:b.i===H8.id?H8:null,XF=X&&X.O.frame(b),P=X&&b.o0?b.o0.P:b.P;const R=(s=>()=>(s=s*16807%2147483647)/2147483647)((D.seed||b.i*7919)%2147483646+1);
   // min-area rectangle, long side = u
   let best=null;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];if(Math.hypot(c[0]-a[0],c[1]-a[1])<.5)continue;const ang=Math.atan2(c[1]-a[1],c[0]-a[0]),ca=Math.cos(ang),sa=Math.sin(ang);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
     for(const q of P){const u=(q[0]-b.cx)*ca+(q[1]-b.cz)*sa,v=-(q[0]-b.cx)*sa+(q[1]-b.cz)*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const A=(u1-u0)*(v1-v0);if(!best||A<best.A)best={A,ang,u0,u1,v0,v1}}
@@ -115,12 +115,12 @@ function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:nu
       let ok=true;for(const[x,z]of[[x0,z0],[x1,z0],[x0,z1],[x1,z1],[(x0+x1)/2,z0],[(x0+x1)/2,z1]])if(!ins(x,z,.12)){ok=false;break}if(!ok)continue;
       const sc=Math.hypot((x0+x1)/2-DP[0],(z0+z1)/2-DP[1])+R()*.5;if(!bestS||sc>bestS.sc)bestS={sc,x0,x1,z0,z1,dir:e,nR,rise,tr,SL}}ST=bestS;if(!ST){NF=1;SH=b.h}}
   const inSt=(u,v,m)=>{if(CO){const t=(CO.vFar-v)*CO.sv;return u>CO.uA-m&&u<CO.uB+m&&t>-m-1&&t<CO.s0t+m}return ST&&u>ST.x0-m&&u<ST.x1+m&&v>ST.z0-m&&v<ST.z1+m};
-  const HO=CO?[CO.uA,CO.uL,Math.min(CO.vt(0),CO.vt(CO.s0t)),Math.max(CO.vt(0),CO.vt(CO.s0t))]:ST?[ST.x0,ST.x1,ST.z0,ST.z1]:null;
+  const HO=CO?[CO.uA,CO.uL,Math.min(CO.vt(0),CO.vt(CO.s0t)),Math.max(CO.vt(0),CO.vt(CO.s0t))]:ST?ST.hole||[ST.x0,ST.x1,ST.z0,ST.z1]:null;
   const W=[],F=[],S=[],G=[],GL=[],MI=[],OB=[],NP=[],acts=[],floors=[],OPN=[],PARTS=[],SASH=[],SG=[],SGR=[];   // walls, furniture, shiny, glow, glass, mirror, collision, npcs, E actions
   const wObb=(u0_,v0_,u1_,v1_,t,y0,h)=>{const mu=(u0_+u1_)/2,mv=(v0_+v1_)/2,l=Math.hypot(u1_-u0_,v1_-v0_);if(l<.05)return;const[wx,wz]=toW(mu,mv);addO(OB,wx,wz,wAng((u1_-u0_)/l,(v1_-v0_)/l),l/2,t/2,y0,h)};
   const wallC=['#f3f0ea','#efece4','#f4f1ea','#e9e4da','#eef0ec'][Math.floor(R()*5)];
   // ---- floors, ceilings, stairs
-  const LM=X?L.map(q=>[Math.max(X.O.UD,q[0]),q[1]]):L;const slab=(y,up,hole,mat,list)=>{const cont=(up&&y<b.base+1?L:LM).map(q=>new THREE.Vector2(q[0],q[1]));let holes=[];if(hole)holes=[[new THREE.Vector2(hole[0],hole[2]),new THREE.Vector2(hole[1],hole[2]),new THREE.Vector2(hole[1],hole[3]),new THREE.Vector2(hole[0],hole[3])]];
+  const LM=X?L.map(q=>[Math.max(X.O.UD,q[0]),q[1]]):L;const slab=(y,up,hole,mat,list)=>{const cont=(up&&y<b.base+1?L:LM).map(q=>new THREE.Vector2(q[0],q[1]));let holes=[];if(hole)holes=hole.poly?[(up?hole.poly:hole.polyC||hole.poly).map(q=>new THREE.Vector2(q[0],q[1]))]:[[new THREE.Vector2(hole[0],hole[2]),new THREE.Vector2(hole[1],hole[2]),new THREE.Vector2(hole[1],hole[3]),new THREE.Vector2(hole[0],hole[3])]];
     let tri;try{tri=THREE.ShapeUtils.triangulateShape(cont,holes)}catch(e){return}const pts=cont.concat(...holes),p=[],n=[],uv=[],ix=[];for(const q of pts){p.push(q.x,y,q.y);n.push(0,up?1:-1,0);uv.push(q.x/2.4,q.y/2.4)}
     for(const t of tri)up?ix.push(t[0],t[2],t[1]):ix.push(t[0],t[1],t[2]);
     // make the winding face the right way whatever the polygon orientation
@@ -163,7 +163,7 @@ function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:nu
       const gaps=[];if(k===0){if(MODE==='shop'){for(const o of SDO)if(o.e===i){op.push({s:o.s,w:1.9,lo:0,hi:2.6,door:1,slide:1});gaps.push([o.s,1.0])}}else if(i===de){op.push({s:sD,w:1.0,lo:0,hi:2.15,door:1});gaps.push([sD,.5])}}
       const shopE=MODE==='shop'&&gaps.length;
       // v153: the windows of the room are the windows you see from the street (same place, same size)
-      if(X){for(const[u,v,f,kn]of X.O.OPS){if(f!==k||segD(u,v,e.a,e.c)>.35)continue;const K=X.O.K[kn];op.push({s:(u-e.a[0])*e.tu+(v-e.a[1])*e.tv,w:K.w,lo:Math.max(.03,K.y-K.h/2),hi:K.y+K.h/2,kd:K.door?1:0})}}
+      if(X){for(const[u,v,f,kn,so]of X.O.OPS){if(f!==k||segD(u,v,e.a,e.c)>.35)continue;const K=X.O.K[kn];op.push({s:(u-e.a[0])*e.tu+(v-e.a[1])*e.tv,w:K.w,lo:Math.max(.03,K.y-K.h/2),hi:K.y+K.h/2,kd:K.door?1:0,shut:so?1:0,go:K.go});if(K.go)gaps.push([(u-e.a[0])*e.tu+(v-e.a[1])*e.tv,K.w/2-.02,1])}}
       else if(b.wo){const WO=b.wo;for(let q=0;q<WO.length;q+=6){if(WO[q]!==i)continue;const s=WO[q+1],ww=WO[q+3],yc=b.base+WO[q+2]-y0,lo=yc-WO[q+4]/2,hi=yc+WO[q+4]/2;if(yc<0||yc>h||op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.04))continue;const pu=e.a[0]+e.tu*s+e.nu*.4,pv=e.a[1]+e.tv*s+e.nv*.4;if(!ins(pu,pv,0))continue;
           op.push({s,w:ww,lo:Math.max(.03,lo),hi:Math.min(hi,h-.1),kd:WO[q+5],shut:inSt(pu,pv,.02)?1:0})}}
       else if(e.len>=2.0){const n=Math.max(1,Math.floor((e.len-.8)/(shopE?2.9:3.1))),ww=shopE?2.3:e.len<3?.9:1.3;for(let j=0;j<n;j++){const s=e.len*(j+.5)/n;if(op.some(o=>Math.abs(o.s-s)<(o.w+ww)/2+.35))continue;
@@ -171,12 +171,12 @@ function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:nu
       op.sort((p,q)=>p.s-q.s);
       const S0=X&&k?(X.O.UD-e.a[0])*e.tu:0,piece=(s0,s1,ya,yb)=>{if(X&&k){if(Math.abs(e.tu)<.5){if(e.a[0]<X.O.UD)return}else if(e.tu>0)s0=Math.max(s0,S0);else s1=Math.min(s1,S0)}if(s1-s0<.02||yb-ya<.02)return;const ms=(s0+s1)/2,off=SK+WI/2,u=e.a[0]+e.tu*ms+e.nu*off,v=e.a[1]+e.tv*ms+e.nv*off,ry=Math.atan2(-e.tv,e.tu);
         W.push({g:BG,m:TR(u,y0+(ya+yb)/2,v,0,ry,0,s1-s0,yb-ya,WI),c:col(wallC)})};
-      const wfc=X?'#4a3024':/^mod|com|shop|off|pub/.test(b.fk||'')?'#33373b':'#f4f4f2';let s=-.12;for(const o of op){const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;if(o.shut){bx(F,o.w-.1,o.hi-o.lo-.1,.012,cu+e.nu*(SK-.03),y0+o.lo+.05,cv_+e.nv*(SK-.03),'#23282c',ry);continue}piece(s,o.s-o.w/2,0,h);piece(o.s-o.w/2,o.s+o.w/2,o.hi,h);if(o.lo>0)piece(o.s-o.w/2,o.s+o.w/2,0,o.lo);s=o.s+o.w/2;
+      const wfc=X?X.O.fc:/^mod|com|shop|off|pub/.test(b.fk||'')?'#33373b':'#f4f4f2';let s=-.12;for(const o of op){const cu=e.a[0]+e.tu*o.s,cv_=e.a[1]+e.tv*o.s,ry=Math.atan2(-e.tv,e.tu),off=SK+WI/2;if(o.shut){bx(F,o.w-.1,o.hi-o.lo-.1,.012,cu+e.nu*(SK-.03),y0+o.lo+.05,cv_+e.nv*(SK-.03),'#23282c',ry);continue}piece(s,o.s-o.w/2,0,h);piece(o.s-o.w/2,o.s+o.w/2,o.hi,h);if(o.lo>0)piece(o.s-o.w/2,o.s+o.w/2,0,o.lo);s=o.s+o.w/2;
         OPN.push({k,e:i,s:o.s,u:cu+e.nu*off,v:cv_+e.nv*off,hw:o.w/2,door:o.door,nu:e.nu,nv:e.nv,tu:e.tu,tv:e.tv,lo:o.lo,hi:o.hi});
         if(!o.door){// frame, glass, inner sill, curtains
           const fr=(w,hh,dx,dy)=>bx(F,w,hh,.07,cu+e.nu*(off-.03)+e.tu*dx,y0+dy,cv_+e.nv*(off-.03)+e.tv*dx,wfc,ry);
           fr(o.w,.06,0,o.lo);fr(o.w,.06,0,o.hi-.06);fr(.06,o.hi-o.lo,-o.w/2+.03,o.lo);fr(.06,o.hi-o.lo,o.w/2-.03,o.lo);
-          SASH.push({k,u:cu+e.nu*(off-.02),v:cv_+e.nv*(off-.02),tu:e.tu,tv:e.tv,nu:e.nu,nv:e.nv,ry,y:y0+o.lo+.06,w:o.w-.12,h:o.hi-o.lo-.12,kd:shopE?2:o.kd||0,c:wfc});
+          SASH.push({k,u:cu+e.nu*(off-.02),v:cv_+e.nv*(off-.02),tu:e.tu,tv:e.tv,nu:e.nu,nv:e.nv,ry,y:y0+o.lo+.06,w:o.w-.12,h:o.hi-o.lo-.12,kd:shopE?2:o.kd||0,c:wfc});if(o.go){/* v188: a glass sliding door you walk through: one half stands still, the other one slides away by itself */const W_=SASH[SASH.length-1],hf=(a,b)=>wObb(cu+e.tu*a+e.nu*off,cv_+e.tv*a+e.nv*off,cu+e.tu*b+e.nu*off,cv_+e.tv*b+e.nv*off,.08,y0,y0+o.hi);hf(-o.w/2,0);hf(0,o.w/2);W_.go=OB[OB.length-1]}
           bx(F,o.w+.12,.03,.26,cu+e.nu*(WT+.1),y0+o.lo-.03,cv_+e.nv*(WT+.1),'#e9e4da',ry);
           if(MODE==='shop'&&R()<.75){const cc_=['#e9e1d0','#d8d2c4','#c8d3d9','#e6d8c3','#bfc8b6'][Math.floor(R()*5)];for(const sd of[-1,1])bx(F,.42,Math.min(h-.15,o.hi+.12),.05,cu+e.tu*sd*(o.w/2+.12)+e.nu*(WT+.07),y0+.02,cv_+e.tv*sd*(o.w/2+.12)+e.nv*(WT+.07),cc_,ry);
             bx(S,o.w+1.1,.03,.03,cu+e.nu*(WT+.07),y0+Math.min(h-.12,o.hi+.14),cv_+e.nv*(WT+.07),'#9a9a96',ry)}}
@@ -195,7 +195,7 @@ function build(D,b){const T0=performance.now();const X=b.i===H78.id&&b.o0?H78:nu
     for(const[r0,r1]of runs){if(r1-r0<.4)continue;const pq={k,ua,va,tu,tv,r0,r1};PARTS.push(pq);let ds=doorAt===undefined?(r0+r1)/2:Math.max(r0+.6,Math.min(r1-.6,doorAt));const hasD=doorAt!==-1&&r1-r0>1.05;ds=Math.max(r0+.52,Math.min(r1-.52,ds));pq.hasD=hasD;pq.ds=ds;
       const seg=(s0,s1,ya,yb)=>{if(s1-s0<.02)return;const ms=(s0+s1)/2;W.push({g:BG,m:TR(ua+tu*ms,y0+(ya+yb)/2,va+tv*ms,0,ry,0,s1-s0,yb-ya,.12),c:col(wallC)});};
       if(hasD){seg(r0,ds-.45,0,h);seg(ds+.45,r1,0,h);seg(ds-.45,ds+.45,2.1,h);const du=ua+tu*ds,dv=va+tv*ds;doorsIn.push({k,u:du,v:dv,nu:-tv,nv:tu});
-        for(const sd of[-1,1])bx(F,.06,2.12,.16,du+tu*sd*.48,y0,dv+tv*sd*.48,'#f4f4f2',ry);bx(F,1.02,.06,.16,du,y0+2.1,dv,'#f4f4f2',ry);
+        for(const sd of[-1,1])bx(F,.06,2.12,.16,du+tu*sd*.48,y0,dv+tv*sd*.48,X&&X.pf||'#f4f4f2',ry);bx(F,1.02,.06,.16,du,y0+2.1,dv,X&&X.pf||'#f4f4f2',ry);
         wObb(ua+tu*r0,va+tv*r0,ua+tu*(ds-.45),va+tv*(ds-.45),.12,y0-.1,y0+h);wObb(ua+tu*(ds+.45),va+tv*(ds+.45),ua+tu*r1,va+tv*r1,.12,y0-.1,y0+h)}
       else{seg(r0,r1,0,h);wObb(ua+tu*r0,va+tv*r0,ua+tu*r1,va+tv*r1,.12,y0-.1,y0+h)}}};
   const rooms=[];const sd=DP[0]>=0?1:-1;
@@ -348,7 +348,7 @@ function drop(){if(!cur)return;scene.remove(cur.grp);for(const d of cur.dispose|
 // ---- 7. floor height for the house (y-aware: floors, stairs, stoop)
 function floorAt(x,z,y){const H=cur;if(!H)return -99;const[u,v]=H.toL(x,z);if(Math.abs(u)>H.RW+2||Math.abs(v)>H.RD+2)return -99;
   for(const s of H.stoops){const du=u-s.u,dv=v-s.v,out=-(du*s.nu+dv*s.nv),al=du*s.tu+dv*s.tv;if(out>-.05&&out<1.25&&Math.abs(al)<s.hw-.02&&!H.ins(u,v)){const stH=Math.max(0,H.fy(0)-s.g),nS=Math.max(1,Math.ceil(stH/.17)),j=Math.min(nS-1,Math.floor(Math.max(0,out)/1.2*nS));return H.fy(0)-j*stH/nS}}
-  if(!H.ins(u,v))return -99;let best=H.fy(0);if(y===undefined)return best;const ST=H.ST,CO=H.CO;
+  if(!H.ins(u,v))return -99;let best=H.fy(0);if(y===undefined)return best;const ST=H.ST,CO=H.CO;if(ST&&ST.fl)return ST.fl(H,u,v,y);
   if(CO){const t=(CO.vFar-v)*CO.sv,inC=u>CO.uA&&u<CO.uL&&t>-.2&&t<CO.s0t;for(let k=1;k<H.NF;k++){const f=H.fy(k);if(!inC&&f<=y+.6&&f>best)best=f}
     if(inC){const lA=u<CO.uA+1.15;for(let k=0;k<H.NF-1;k++){const y0=H.fy(k);let r;if(t<CO.LND)r=y0+H.SH/2;else if(lA){const j=Math.min(CO.nH-1,Math.max(0,Math.floor((CO.s0t-t)/CO.tr)));r=y0+(j+1)*CO.r}else{const j=Math.min(CO.nH-1,Math.max(0,Math.floor((t-CO.LND)/CO.tr)));r=y0+H.SH/2+(j+1)*CO.r}if(r<=y+.6&&r>best)best=r}}
     return best}
@@ -365,6 +365,7 @@ function shopsByB(){SHB=new Map();const L_=typeof LIVE!=='undefined'?LIVE:INT.LI
 function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)return;
   if(!SHB&&game.mode==='play')try{shopsByB()}catch(e){SHB=new Map();console.error('INP shops',e)}
   if(INTON){if(cur)drop();return}
+  {const b8=__EYC.BL[H8.id];if(b8&&b8.base!==undefined)try{H8.out(b8,h.x,h.z)}catch(e){if(!H8._e){H8._e=1;console.error('H8 out',e)}}}
   if(TAGQ.length&&++tagN%3===0)tagStep(inside);
   if(chkT<=0){chkT=.3;let bd=16,bD=null,pd=46,pD=null;const fast=player.car&&Math.abs(player.car.vf||0)>5||player.veh;const L_=typeof LIVE!=='undefined'?LIVE:INT.LIVE();for(const D of L_){if(!D.inp)continue;const d=Math.abs(h.x-D.fx)+Math.abs(h.z-D.fz);if(d<bd){bd=d;bD=D}if(d<pd){pd=d;pD=D}}
     if(pD&&!fast&&!cur&&pD.bi!==preB&&!TAGQ.length){preB=pD.bi;const b=__EYC.BL[pD.bi];if(b&&b.P)tagAll({Ox:b.cx,Oz:b.cz,RW:16,RD:16},1)}

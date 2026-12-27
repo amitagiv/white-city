@@ -26,7 +26,7 @@
       K('dry0',wash(1));K('dry1',wash(5));K('dry2',wash(9))}
     function WK(b,W){if(b.anx!==undefined||b.cust||b.k==='industrial'||b.k==='greenhouse'||b.k==='shed'||b.sch&&b.sch.ais||!W.length)return;const base=b.base,top=b.top,H=top-base,nf=Math.max(1,Math.round(H/3.05)),fh=H/nf,tk=tileK(b.cx,b.cz),seed=k=>hs(b.cx*1.31+k*3.7,b.cz*.77+k*1.9),apt=b.k==='apartments',flats=apt||b.k==='house',lo=IOS||LITE;
       const dw=W.find(w=>w.i===b.de);let td=-99;if(dw&&b.door){const q=segD(b.door[0],b.door[1],dw.a,dw.c);td=Math.hypot(q[1]-dw.a[0],q[2]-dw.a[1])}
-      const put=(k,w,t,y,o)=>{const x=w.a[0]+w.dx*t+w.nx*(o||0),z=w.a[1]+w.dz*t+w.nz*(o||0);push(KL,tk*64+kitId['w_'+k],[x,y,z,w.ry]);WKN_[k]=(WKN_[k]||0)+1;if(WKN_.at.length<4000)WKN_.at.push([k,x,y,z,w.nx,w.nz])};
+      const put=(k,w,t,y,o)=>{const x=w.a[0]+w.dx*t+w.nx*(o||0),z=w.a[1]+w.dz*t+w.nz*(o||0);push(KL,tk*128+kitId['w_'+k],[x,y,z,w.ry]);WKN_[k]=(WKN_[k]||0)+1;if(WKN_.at.length<4000)WKN_.at.push([k,x,y,z,w.nx,w.nz])};
       const U=new Map([[dw,[[td,3.1,0,3]]]]) /* the front door, its number plate, bell and lamp */,gy=(w,t,d)=>meshY(w.a[0]+w.dx*t+w.nx*d,w.a[1]+w.dz*t+w.nz*d);
       // a free place of width wd on wall w between heights y0..y1 (m above the floor); e = 0 near an end, 1 the middle
       const spot=(w,wd,y0,y1,e,s)=>{const used=U.get(w)||[],F=freeW(w,base+y0,base+y1,w===dw?td:-99);for(const f of F){const a=f[0]+wd/2+.12,c=f[1]-wd/2-.12;if(c<a)continue;for(const t of e?[(a+c)/2,a,c]:s<.5?[a,c]:[c,a]){if(used.some(q=>Math.abs(q[0]-t)<(q[1]+wd)/2+.06&&q[2]<y1&&q[3]>y0))continue;used.push([t,wd,y0,y1]);U.set(w,used);return t}}return null};

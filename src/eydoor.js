@@ -17,13 +17,15 @@
     const W='#ffffff',G1='#a8a8a8',LEAF=[q=>{q.b(1,2.1,.06,0,1.05,.03,W);for(const x of[-.3,-.2,-.1])q.b(.012,1.9,.004,x,1.05,.0605,'#4c4c4c');for(const y of[.55,1.05,1.55])q.b(.55,.012,.004,.2,y,.0605,'#4c4c4c');hard(q,1)},
       q=>{q.b(1,2.1,.06,0,1.05,.03,W);for(const[y,h]of[[.42,.6],[1.04,.44],[1.66,.62]]){q.b(.8,h+.03,.006,0,y,.062,G1);q.p(.76,h-.01,0,y,.062,.018,.035,W)}hard(q,0)},
       q=>{q.b(1,2.1,.055,0,1.05,.0275,W);for(let k=0;k<13;k++)q.p(.66,.142,.13,.14+k*.152,.055,.012,.008,W);q.b(.13,1.8,.012,-.33,1.05,.057,'#1d2529');for(const x of[-.4,-.26])q.b(.014,1.82,.02,x,1.05,.06,SS);hard(q,1)},
-      q=>{q.b(1,2.1,.06,0,1.05,.03,W);for(const x of[-.215,.215])for(const[y,h]of[[.45,.66],[1.16,.6],[1.75,.4]]){q.b(.36,h+.02,.006,x,y,.062,G1);q.p(.325,h-.02,x,y,.062,.02,.04,W)}hard(q,0)}];
-    let dm,d2;const KD=i=>Math.floor(Math.abs(Math.sin((i||0)*3.7+1.3)*4e4))%4,LG=[];window.__EYDOOR=(b,k)=>{k=KD(b.i);return[LG[k],d2,doorCol(b)]};// the same leaf for the door that swings open (inplace.js)
+      q=>{q.b(1,2.1,.06,0,1.05,.03,W);for(const x of[-.215,.215])for(const[y,h]of[[.45,.66],[1.16,.6],[1.75,.4]]){q.b(.36,h+.02,.006,x,y,.062,G1);q.p(.325,h-.02,x,y,.062,.02,.04,W)}hard(q,0)},
+      // v188: grey-blue leaf with a glazed upper half behind flat bars, lock with a keypad
+      q=>{q.b(1,.98,.06,0,.49,.03,W);for(const s of[-1,1])q.b(.2,1.12,.06,s*.4,1.54,.03,W);q.b(.6,.16,.06,0,2.02,.03,W);q.b(.6,.06,.06,0,1.01,.03,W);q.b(.6,.9,.012,0,1.49,.03,'#cfe0ea');for(const x of[-.2,-.1,0,.1,.2])q.b(.018,.9,.014,x,1.49,.05,'#e9edf0');for(const y of[1.28,1.7])q.b(.6,.016,.012,0,y,.052,'#e9edf0');for(const[y,h]of[[.5,.72]]){q.b(.74,h+.02,.006,0,y,.062,G1);q.p(.7,h-.02,0,y,.062,.018,.04,W)}hard(q,0);q.b(.07,.2,.025,.42,1.28,.07,'#1d2023');q.b(.05,.09,.004,.42,1.31,.084,'#39424a')}];
+    let dm,d2;const KD=i=>i===H8O.id?4:Math.floor(Math.abs(Math.sin((i||0)*3.7+1.3)*4e4))%4,LG=[];window.__EYDOOR=(b,k)=>{k=KD(b.i);return[LG[k],d2,doorCol(b)]};// the same leaf for the door that swings open (inplace.js)
     const A=mk();frame(A);const B2=mk();{const{b,cy}=B2;// apartment lobby: glazed aluminium double door, name board, broad canopy
       for(const x of[-1.27,-.02,.02,1.27])b(.06,2.4,.1,x,1.2,.04,'#6d7376');for(const y of[.06,1.0,2.12,2.38])b(2.6,.06,.1,0,y,.04,'#6d7376');b(2.5,2.3,.02,0,1.2,.03,'#2d3a42');for(const s of[-1,1]){cy(.016,.7,s*.14,1.15,.14,SS);for(const y of[.85,1.45])cy(.01,.06,s*.14,y,.11,SS,PI/2)}
       b(3,.14,1.6,0,2.65,.8,'#d8d4cc');b(3.04,.04,1.64,0,2.74,.81,'#c2bdb2');b(2.9,.02,.05,0,2.57,1.5,'#b5b0a5');for(const x of[-.8,.8])b(.16,.02,.16,x,2.57,.8,'#fff3d6');b(2.7,.14,1,0,-.05,.5,'#cfc6b4');b(2.76,.03,1.05,0,.025,.5,'#d9d1c0');b(1.2,.02,.6,0,.05,.5,'#54442f');
       b(.42,.6,.05,1.62,1.45,.025,'#8d9396');for(let k=0;k<6;k++){b(.24,.05,.01,1.57,1.68-k*.08,.054,'#efe9da');b(.05,.05,.014,1.75,1.68-k*.08,.054,'#30373b')}}
     dm=vcm({roughness:.45,metalness:.05,envMapIntensity:.8});N3.door=dm;d2=dm.clone();
     for(const[k,q]of[[0,A],[1,B2]])(INAME=k?'door_apt':'door_frame',im(merge(q.L),dm,DOORL.filter(o=>o[4]===k),o=>TR(o[0],o[1],o[2],0,o[3],0),true));
-    const DD=[[],[],[],[]];for(const o of DOORL)if(o[4]===0)DD[KD(o[6])].push(o);
+    const DD=[[],[],[],[],[]];for(const o of DOORL)if(o[4]===0)DD[KD(o[6])].push(o);
     DD.forEach((l,k)=>{const q=mk();LEAF[k](q);LG[k]=merge(q.L);const lm=(INAME='door_leaf',im(LG[k],dm,l,o=>TR(o[0],o[1],o[2],0,o[3],0),false));if(lm)l.forEach((o,i)=>lm.setColorAt(i,C(o[5])))})}

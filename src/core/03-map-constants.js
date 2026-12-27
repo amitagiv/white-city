@@ -45,6 +45,7 @@ function groundY(x,z){
   {const ig=window.__INPGY;if(ig){const r=ig(x,z);if(r!==null)return r}}
   {const mg=window.__MALLGY;if(mg){const r=mg(x,z);if(r!==null)return r}}
   {const kg=window.__KARGY;if(kg){const r=kg(x,z);if(r!==null)return r}}
+  {const hg=window.__H8GY;if(hg){const r=hg(x,z);if(r>-99)return r}}
   {const sg=window.__STRIPGY;if(sg){const r=sg(x,z);if(r!==null)return r}}
   const ax=Math.abs(x),az=Math.abs(z);
   if(ax<HALF+RH&&az<HALF+RH){

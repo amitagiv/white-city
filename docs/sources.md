@@ -108,4 +108,8 @@ Own work, everything modelled and drawn in code. The owner's own walk video (IMG
 Wood, corduroy, crumpled cotton, wall paint, concrete-look porcelain, basket weave, rug pile and leather are drawn in code (`tools/home/own189.py`), compared by eye with the owner's walk video IMG_1910 (reference only). Book titles, labels, magazines, rugs and the television picture are drawn in the game and made up.
 
 ## Human face shapes (v191, 2026-12-27)
-ICT-FaceKit (https://github.com/ICT-VGL/ICT-FaceKit), Copyright (c) 2020 USC Institute for Creative Technologies, MIT licence. Its average head and 100 identity directions (from light-stage scans of many people) were fitted onto our own base mesh; every face in the game is a random mix and shows no real person. No scan texture or photo is used.
+ICT-FaceKit (https://github.com/ICT-VGL/ICT-FaceKit), Copyright (c) 2020 USC Institute for Creative Technologies, MIT licence. Its average head and 100 identity directions (from light-stage scans of many people) were fitted onto our own base mesh; every face in the game is a random mix and shows no real person.
+
+Real person: Infinite, 3D Head Scan by Lee Perry-Smith (www.triplegangers.com, Infinite-Realities www.ir-ltd.net), Creative Commons Attribution 3.0 Unported, https://creativecommons.org/licenses/by/3.0/. Copy from the three.js examples (examples/models/gltf/LeePerrySmith). Used for the townsman M08 (shape and skin) and as skin detail on the other men; credited in the menu and www/rb/CREDITS.txt.
+
+Looked at and not used: Google GNM (Apache 2.0, https://github.com/google/GNM; data on a host this machine cannot reach); FaceScape, Eisko, Ten24, 3D Scan Store free scans (research or personal use only).

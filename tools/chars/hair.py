@@ -87,7 +87,7 @@ def grow(H,st,seed=1,dens=1.):
     if st.get('low'):tie=np.array([0,H.eye-.045,H.zb+.018])
     if comb=='tie':d=tn(tie-p)
     bang=np.zeros(n,bool)
-    if st.get('bangs'):bang=(a<46)&(h>.55)&(h<1.02)&(p[:,2]>c[2]+.02);d=np.where(bang[:,None],tn(Z*1.2-U*.6+X*(.25*np.sign(p[:,0]))[:,None]),d);ln=np.where(bang,(H.top-H.eye)*.35+np.linalg.norm(p-(np.array([0,H.eye+.030,H.zf])*[1,1,1]+p*[1,0,0]),axis=1)*1.02,ln)
+    if st.get('bangs'):bang=(a<(46 if H.earV is None else 54))&(h>.55)&(h<(1.02 if H.earV is None else 1.3))&(p[:,2]>c[2]+.02);d=np.where(bang[:,None],tn(Z*1.2-U*.6+X*(.25*np.sign(p[:,0]))[:,None]),d);ln=np.where(bang,(H.top-H.eye)*.35+np.linalg.norm(p-(np.array([0,H.eye+.030,H.zf])*[1,1,1]+p*[1,0,0]),axis=1)*1.02,ln)
     if comb=='part':# top hair starts further from the ends: equal height of the tips
         ln=np.where(bang,ln,ln*(1+.12*top))
     long=ln.max()>.12;K=17 if long else 12 if comb=='out' else 7;ph=r.uniform(0,6.283,n);lift=st['lift'];mess=st['mess'];lay=r.random(n)
@@ -126,9 +126,9 @@ def grow(H,st,seed=1,dens=1.):
         Tq=np.linspace(0,1,K)[None]*e[:,None]*(K-1);k0=np.minimum(Tq.astype(int),K-2);w=(Tq-k0)[...,None];C=C[i[:,None],k0]*(1-w)+C[i[:,None],k0+1]*w
     wd=st['w']*(.85+.4*r.random(n))*(1 if long else np.clip(ln/.03,.55,1));wd=np.where(bang,wd*.9,wd)*(1 if comb=='out' else .42+.58*edge if H.earV is None else .30+.70*edge)
     if comb=='part':# no lock may cross the face
-        x,y,z=C[...,0],C[...,1]-H.eye,C[...,2]-c[2];an_=np.abs(np.arctan2(x,z));mid=lambda q:(q[:,1:]+q[:,:-1])/2;am_=np.abs(np.arctan2(mid(x),mid(z)));ok=~((((an_<np.radians(57))&(y<.052)&(y>-.115)).any(1)|((am_<np.radians(57))&(mid(y)<.052)&(mid(y)>-.115)).any(1))&~bang);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
-    if not long and comb!='out' and H.earV is not None:
-        e=H.P[np.isin(np.arange(len(H.P)),EARS)];te=cKDTree(e);ok=(te.query(C[:,1:].reshape(-1,3))[0].reshape(n,-1)>.004).all(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
+        x,y,z=C[...,0],C[...,1]-H.eye,C[...,2]-c[2];an_=np.abs(np.arctan2(x,z));mid=lambda q:(q[:,1:]+q[:,:-1])/2;am_=np.abs(np.arctan2(mid(x),mid(z)));ok=~((((an_<np.radians(57 if H.earV is None else 64))&(y<.052)&(y>-.115)).any(1)|((am_<np.radians(57 if H.earV is None else 64))&(mid(y)<.052)&(mid(y)>-.115)).any(1))&~bang);ok&=~((y<-.075)&(z>-.012)&(np.abs(x)<.056)).any(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
+    if (not long and comb!='out' or comb=='tie') and H.earV is not None:
+        e=H.P[np.isin(np.arange(len(H.P)),EARS)];te=cKDTree(e);ok=(te.query(C[:,1:].reshape(-1,3))[0].reshape(len(C),-1)>.004).all(1)&(te.query(p)[0]>(.011 if comb=='tie' else 0));C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
     elif not long and comb!='out':# nothing hangs over the ears
         ok=~((C[...,1]<H.eye-.004)&(C[...,2]>c[2]-.045)&(C[...,2]<c[2]+.022)).any(1)&~((C[...,1]<H.eye+.012)&(np.abs(C[...,0])>H.rx*.96)&(C[...,2]>c[2]-.08)&(C[...,2]<c[2]+.022)).any(1);C,wd,p,N,lay=C[ok],wd[ok],p[ok],N[ok],lay[ok]
     out=[(C,wd,p,N,lay)]

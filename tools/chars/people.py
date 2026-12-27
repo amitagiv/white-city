@@ -77,5 +77,8 @@ PEOPLE={
 }
 # v190: everybody gets the head of a person that could exist: (seed, strength) of tools/chars/scan.py
 SC=dict(M01=5,M02=11,M03=28,M04=9,M05=16,M06=12,M07=7,M08=36,M09=35,M10=34,M11=4,M12=23,M13=29,M14=26,C1=8,C2=20,F01=1,F02=2,F03=33,F04=25,F05=3,F06=6,F07=37,F08=32,F09=17,F10=14,F11=30,F12=24,F13=13,F14=38,C3=21)
+REAL='M08'   # this one is a real man: scan and skin of Lee Perry-Smith (CC BY 3.0)
+PEOPLE[REAL].update(scan='real',photo=1.,stubble=.12,scank=.25)
 for n_,k_ in SC.items():
     p_=PEOPLE[n_];p_.setdefault('scan',(k_,.78 if p_['sex']=='m' else .7));p_.setdefault('lid',.12);p_.setdefault('squint',.14)
+    if p_['sex']=='m':p_.setdefault('photo',.5)

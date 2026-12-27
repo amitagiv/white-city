@@ -20,7 +20,18 @@ def calm(d):
         if not bad.any():break
         m[_T[bad].ravel()]=True;q=m.copy();q[(_A@m)>0]=True;d[q]+=((_A[q]@d)/_dg[q][:,None]-d[q])*.6;m*=k%8!=7
     return d
+# a real person: the 3D head scan of Lee Perry-Smith (Infinite-Realities / triplegangers, CC BY 3.0) fitted with the same head model;
+# uv = where every vertex of our head lies on the photo of his skin (scanphoto.jpg: brows, lids and lips taken out), so any face can use that skin
+_d=os.path.dirname(os.path.abspath(__file__))
+def photo(src,F,uv,S,raster):
+    """the photographed skin laid on a face picture: (colour linear, weight)"""
+    import scipy.ndimage as nd
+    from PIL import Image
+    d=np.load(_d+'/scanphoto.npz');t=np.zeros((max(src.max(),HV.max())+1,3),np.float32);t[HV]=np.c_[d['uv'],d['ok']];A,cov=raster(uv,F,t[src],S)
+    im=np.asarray(Image.open(_d+'/scanphoto.jpg').convert('RGB'),np.float32)/255;im=np.where(im<=.04045,im/12.92,((im+.055)/1.055)**2.4);w=np.clip(A[...,2],0,1)*cov;xy=[(1-A[...,1])*1024-.5,A[...,0]*1024-.5]
+    return np.dstack([nd.map_coordinates(im[...,i],xy,order=1,mode='nearest') for i in range(3)]),w
 def amounts(s):
+    if isinstance(s,str):return np.load(_d+'/scanphoto.npz')['w'].astype(float)   # 'real'
     s=(s,) if not isinstance(s[0],(tuple,list)) else s;return sum(np.random.default_rng(int(k)).normal(0,1,100)*a for k,a in s)
 def head(w,even=.6):
     d=G[...,0]+G[...,1:]@w;d=d*(1-even/2)+d[_mi]*[-1,1,1]*(even/2);d=calm(d);X=X0-C0+d   # real faces are uneven, but only a little
@@ -33,6 +44,8 @@ def apply(b,P,sp):
     if g not in _r:_r[g]=m.morph(b,dict(gender=g,age=.5,muscle=.55,weight=.5,race=cau),{})
     e=m.item(b,'low-poly');q=m.fit(e,P);cen=[sph(q[q[:,0]*s>0]) for s in(1,-1)];eye=(cen[0][0]+cen[1][0])/2
     keep={n:v for n,v in sp.get('face',{}).items() if n.startswith(('head/head-fat','neck/'))};dl=m.morph(b,{**B,'race':cau},keep)-_r[g];e0=[m.fit(e,_r[g]+d) for d in(0,dl)];de=e0[1].mean(0)-e0[0].mean(0)
+    if not g:# the average head is half man, half woman: women lean to the soft side (jaw, brow, nose)
+        M_=m.morph(b,dict(gender=1.,age=.5,muscle=.55,weight=.5,race=cau),{});f0=m.fit(e,M_).mean(0);f1=m.fit(e,_r[g]).mean(0);dl=dl+((_r[g]-f1)-(M_-f0))*sp.get('fem',.42)
     X,E=head(amounts(sp['scan']));X=X+eye+(dl[HV]-de)*sp.get('scank',.7);E=E+eye
     y=P[HV][:,1]-eye[1];t=m.smooth(y,-2.05,-1.35)[:,None];N=P.copy();N[HV]=P[HV]*(1-t)+X*t
     cub=np.unique(np.concatenate([np.atleast_1d(v) for v in b.rig['cubes'].values()]).astype(int));o=np.setdiff1d(np.where(P[:,1]>eye[1]-2.3)[0],np.r_[HV,cub]);d,j=cKDTree(P[HV]).query(P[o],8);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);N[o]+=((N[HV]-P[HV])[j]*w[...,None]).sum(1)

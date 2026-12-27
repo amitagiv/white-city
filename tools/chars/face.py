@@ -4,6 +4,7 @@
               freckles, age spots, oily T-zone + moist lips in the roughness map, the soft base of the eyebrows
   iris()      fibres, collarette, dark limbal ring, pupil, veins; the upper lid's shadow on the eyeball
   brows() / beard()   short hairs that grow from the skin, added to the strand hair"""
+import scan
 import numpy as np
 from numba import njit
 from scipy import ndimage
@@ -65,23 +66,27 @@ def paint(sm,sp,uv,idx,src,Q,N,W,J,ao,lm,browpts,seed,lum=None,close=False):
     red=np.clip(cheek*(.85 if fem else .62)+nose*.75+nasol*.25+ear*.85+chin*.35+kn*.7+el*.55+kne*.5+foot*.35,0,1.2)*lt*sp.get('blush',1.)
     m1=noise(p,95,r)-.5;m2=noise(p,240,r)-.5;m3=noise(p,34,r)-.5;red=np.clip(red*(1+m1*.8)+np.maximum(m1+m3*.6,0)*.22*lt,0,1.3)
     c=c*(1+red[...,None]*np.array([.10,-.17,-.16],np.float32))*(1+(m2*.07+m3*.06+m1*.05)[...,None])
+    if sp.get('photo') and close:# real photographed skin: redness, blotches, beard shadow, moles, relative to its own mean colour
+        ph,pw=scan.photo(src,idx,uv,S,raster);pw=pw*smooth(p[...,1],lm.chin[1]-.006,lm.chin[1]+.010)*smooth(p[...,2],lm.tip[2]-.088,lm.tip[2]-.058);q=pw>.6;mean=np.median(ph[q],0);rt=np.clip(ph/mean,.25,1.9);y=(rt@LW)[...,None];rt=y**(.8 if lt>.6 else .55)*(rt/y);ps=float(sp['photo']);c=c*(1+(rt-1)*(pw*ps)[...,None]);red=red*(1-.6*ps)
     k=np.clip(sock*.34+bag*(.20+.45*old+sp.get('tired',0)),0,.75)[...,None];c=c*(1-k*np.array([.36,.50,.42],np.float32))
     c=c*(1+fore[...,None]*np.array([.05,.045,.0],np.float32)*lt)
     if not fem and sp.get('beardzone',1):# shaved skin is a little bluer and greyer
         bz=np.clip(g([0,lm.chin[1]+.012,lm.chin[2]-.035],[.052,.024,.05])*1.2-.15,0,1)*smooth(lm.tip[1]-p[...,1],.012,.026)*fr;c=c*(1-bz[...,None]*np.array([.15,.10,.055],np.float32))
     # moles, freckles, age spots: by position, so they are round on the skin
+    head=lambda q:(q[:,1]>lm.chin[1]-.02)&(q[:,2]>lm.tip[2]-.09);body=lambda q:~head(q)
     F3=src[idx];ar=np.linalg.norm(np.cross(Q[F3[:,1]]-Q[F3[:,0]],Q[F3[:,2]]-Q[F3[:,0]]),axis=1);ct=Q[F3].mean(1)
     def spots(n,rad,dark,where):
+        if where is body and close:return   # the face picture holds a sliver of the neck: all the moles of the body would land there
         w=ar*where(ct);w=np.nan_to_num(w)
         if w.sum()<=0 or n<1:return
         f=r.choice(len(F3),n,p=w/w.sum());u=r.random((n,2));q=u.sum(1)>1;u[q]=1-u[q];U=uv[idx[f]];b=np.c_[1-u.sum(1),u];xy=(U*b[...,None]).sum(1);e=np.sqrt(np.abs((U[:,1,0]-U[:,0,0])*(U[:,2,1]-U[:,0,1])-(U[:,1,1]-U[:,0,1])*(U[:,2,0]-U[:,0,0]))/np.maximum(ar[f],1e-12))*S
         for (x,y),pm in zip(xy,e):
             R=rad(r)*pm;x,y=x*S,(1-y)*S;R2=int(R*2.2)+2;x0,x1,y0,y1=max(0,int(x)-R2),min(S,int(x)+R2+1),max(0,int(y)-R2),min(S,int(y)+R2+1)
             if x1<=x0 or y1<=y0:continue
-            Y_,X_=np.mgrid[y0:y1,x0:x1];d=np.hypot(X_+.5-x,Y_+.5-y)/max(R,.6);k=(1-smooth(d,.55,1.35))*dark*r.uniform(.6,1);c[y0:y1,x0:x1]*=1-k[...,None]*np.array([.62,.80,.88],np.float32)
-    head=lambda q:(q[:,1]>lm.chin[1]-.02)&(q[:,2]>lm.tip[2]-.09);spots(int(r.integers(1,5)),lambda r:r.uniform(.0005,.0010),.5,head);spots(int(r.integers(7,17)),lambda r:r.uniform(.0009,.0019),.62,lambda q:~head(q))
+            Y_,X_=np.mgrid[y0:y1,x0:x1];d=np.hypot(X_+.5-x,Y_+.5-y)/max(R,.6);k=(1-smooth(d,.55,1.35))*dark*min(1,(R/.6)**2)*r.uniform(.6,1);c[y0:y1,x0:x1]*=1-k[...,None]*np.array([.62,.80,.88],np.float32)
+    spots(int(r.integers(1,5)),lambda r:r.uniform(.0005,.0010),.5,head);spots(int(r.integers(7,17)),lambda r:r.uniform(.0009,.0019),.62,body)
     fk=sp.get('freck',0)
-    if fk:spots(int(330*fk),lambda r:r.uniform(.0005,.0011),.30,lambda q:head(q)*np.exp(-((q[:,1]-lm.ey+.028)/.022)**2)*np.exp(-(q[:,0]/.05)**2));spots(int(420*fk),lambda r:r.uniform(.0008,.0016),.22,lambda q:~head(q))
+    if fk:spots(int(330*fk),lambda r:r.uniform(.0005,.0011),.30,lambda q:head(q)*np.exp(-((q[:,1]-lm.ey+.028)/.022)**2)*np.exp(-(q[:,0]/.05)**2));spots(int(420*fk),lambda r:r.uniform(.0008,.0016),.22,body)
     if old>.2:spots(int(50*old),lambda r:r.uniform(.0014,.0036),.20,head);spots(int(70*old),lambda r:r.uniform(.002,.005),.24,lambda q:~head(q)&(q[:,1]<1.2))
     if close and not fem and sp.get('stubble',0)>.15:
         st=lambda q:((q[:,1]<lm.tip[1]-.006)&(q[:,1]>lm.chin[1]-.03)&(np.abs(q[:,0])<.075))*np.clip(1.25-np.exp(-((q[:,0]/.024)**2+((q[:,1]-(lm.tip[1]-.027))/.0085)**2))*1.3-smooth(q[:,1],lm.tip[1]-.030+0*q[:,1],lm.tip[1]-.006)*(np.abs(q[:,0])>.032),0,1)*(1-smooth(np.degrees(np.arctan2(np.abs(q[:,0]),q[:,2]-lm.back-.075)),48.,76.));spots(int(5200*sp['stubble']),lambda r:r.uniform(.00013,.00026),.55,st)

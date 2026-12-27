@@ -30,7 +30,7 @@ function tagAll(H,later){let n=0;const qs=new Set(TAGQ);const hr=H?Math.max(H.RW
 // ---- 2. materials and textures of the interiors
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 const RR=(s=>()=>(s=s*16807%2147483647)/2147483647)(4242);
-const plasterT=cvs(256,256,(g,w,h)=>{g.fillStyle='#f1eee8';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=RR();g.fillStyle=v<.5?'rgba(120,110,95,.05)':'rgba(255,255,255,.12)';g.fillRect(RR()*w,RR()*h,1+RR()*2,1+RR()*2)}});
+const plasterT=cvs(512,512,(g,w,h)=>{g.fillStyle='#f1eee8';g.fillRect(0,0,w,h);for(let i=0;i<26000;i++){const v=RR();g.fillStyle=v<.5?'rgba(120,110,95,.028)':'rgba(255,255,255,.07)';g.fillRect(RR()*w,RR()*h,1,1+RR())}});
 const porcT=cvs(512,512,(g,w,h)=>{const u=w/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=RR()*10;g.fillStyle=`rgb(${222-v|0},${217-v|0},${207-v|0})`;g.fillRect(i*u,j*u,u,u);
     g.strokeStyle='rgba(150,140,125,.18)';g.lineWidth=1.2;for(let k=0;k<3;k++){g.beginPath();let x=i*u+RR()*u,y=j*u+RR()*u;g.moveTo(x,y);for(let s=0;s<6;s++){x+=(RR()-.5)*40;y+=(RR()-.3)*30;g.lineTo(x,y)}g.stroke()}}
   g.strokeStyle='#bdb5a8';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*u,0);g.lineTo(i*u,h);g.stroke();g.beginPath();g.moveTo(0,i*u);g.lineTo(w,i*u);g.stroke()}});
@@ -386,7 +386,7 @@ function update(dt){const h=player.hum;if(!h)return;chkT-=dt;if(window.__MIN)ret
   // lights in the rooms of the floor you are on
   if(H.dec&&!(window.DSG&&DSG.on)){const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0)-.3)/H.SH)));ROOMS.level(H,lv);if(H._nx!==undefined&&inside&&(H._nt=(H._nt||0)+dt)>1.2){H._nt=0;if(H._nx>=0&&H._nx<H.NF&&!H.dec[H._nx])H.todo.push(...ROOMS.ensureQ(H,H._nx));H._nx=undefined}}
   lightT-=dt;if(lightT<=0){lightT=.5;const lv=Math.max(0,Math.min(H.NF-1,Math.round((h.y-H.fy(0))/H.SH)));const rs=H.rooms.filter(r=>r.k===lv).map(r=>({r,d:Math.hypot((r.x0+r.x1)/2-pu,(r.z0+r.z1)/2-pv)})).sort((a,b)=>a.d-b.d);
-    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const t=q.r.lt,[wx,wz]=t?H.toW(t[0],t[1]):H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,t?H.fy(lv)+t[2]:H.floors[lv].ct-.35,wz);l.intensity=(.55+nt*.7)*(t?t[3]:1);l.distance=8;l.decay=2}else l.intensity=0})}}
+    const nt=typeof nightF!=='undefined'?nightF:0;LT.forEach((l,i)=>{const q=rs[i];if(q&&(pin||dd<6)){const t=q.r.lt,[wx,wz]=t?H.toW(t[0],t[1]):H.toW((q.r.x0+q.r.x1)/2,(q.r.z0+q.r.z1)/2);l.position.set(wx,t?H.fy(lv)+t[2]:H.floors[lv].ct-.35,wz);l.intensity=(.55+nt*.7)*(t?t[3]:1);l.distance=8;l.decay=2;l.color.set(t&&t[4]||0xfff1dc)}else{l.intensity=0;l.color.set(i<2?0xfff1dc:0xfff6ea)}})}}
 function prompt(){if(!cur||player.car||player.veh)return null;const h=player.hum;
   for(const a of cur.acts){if(Math.hypot(h.x-a.n.x,h.z-a.n.z)<1.7&&Math.abs(h.y-a.n.y)<1.2)return{k:'E',t:a.t,f:a.f}}
   return WINS.prompt(cur,h)}

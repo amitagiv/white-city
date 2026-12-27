@@ -103,3 +103,6 @@ Own work: all moves are keyed in code, no motion files. Truck and van doors are 
 ## House at אירוס הארגמן 8 (v188, 2026-12-27)
 
 Own work, everything modelled and drawn in code. The owner's own walk video (IMG_1910) was used as a reference only: no picture, person or personal thing from it is in the game or in this repository.
+
+## Home materials and prints (v189, 2026-12-27)
+Wood, corduroy, crumpled cotton, wall paint, concrete-look porcelain, basket weave, rug pile and leather are drawn in code (`tools/home/own189.py`), compared by eye with the owner's walk video IMG_1910 (reference only). Book titles, labels, magazines, rugs and the television picture are drawn in the game and made up.
